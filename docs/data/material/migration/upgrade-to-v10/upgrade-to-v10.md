@@ -263,3 +263,24 @@ function memoize(fn) {
   };
 }
 ```
+
+### Drawer ModalProps removed
+
+The deprecated `ModalProps` prop of Drawer and SwipeableDrawer has been removed.
+Use `slotProps.root` instead.
+The root slot is the Modal, and it is only rendered for `variant="temporary"`, so it applies in the same cases as `ModalProps` did.
+Props nested inside `ModalProps`, such as `slots` and `slotProps.backdrop`, are applied when moved to `slotProps.root`.
+A `slotProps.root.slotProps.backdrop` is merged with the backdrop props of the Drawer, such as its `transitionDuration`.
+
+Use the [drawer-props codemod](https://github.com/mui/material-ui/tree/HEAD/packages/mui-codemod#drawer-props) below to migrate the code:
+
+```bash
+npx @mui/codemod@latest deprecations/drawer-props <path>
+```
+
+```diff
+ <Drawer
+-  ModalProps={{ keepMounted: true }}
++  slotProps={{ root: { keepMounted: true } }}
+ />
+```
