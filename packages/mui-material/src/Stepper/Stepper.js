@@ -118,8 +118,11 @@ const Stepper = React.forwardRef(function Stepper(inProps, ref) {
     className,
     component = 'ol',
     connector = defaultConnector,
+    elevation,
     nonLinear = false,
     orientation = 'horizontal',
+    square,
+    variant,
     ...other
   } = props;
 
@@ -250,6 +253,10 @@ Stepper.propTypes /* remove-proptypes */ = {
    */
   connector: PropTypes.element,
   /**
+   * @ignore
+   */
+  elevation: PropTypes.number,
+  /**
    * If set the `Stepper` will not assist in controlling steps for linear flow.
    * @default false
    */
@@ -260,6 +267,10 @@ Stepper.propTypes /* remove-proptypes */ = {
    */
   orientation: PropTypes.oneOf(['horizontal', 'vertical']),
   /**
+   * @ignore
+   */
+  square: PropTypes.bool,
+  /**
    * The system prop that allows defining system overrides as well as additional CSS styles.
    */
   sx: PropTypes.oneOfType([
@@ -267,6 +278,13 @@ Stepper.propTypes /* remove-proptypes */ = {
     PropTypes.func,
     PropTypes.object,
   ]),
+  /**
+   * The variant to use.
+   * Stepper doesn't render a Paper, so the built-in values have no visual effect.
+   * Use it to match custom variants in the theme.
+   */
+  variant: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([PropTypes.oneOf(['elevation', 'outlined']), PropTypes.string]),
 };
 
 export default Stepper;
