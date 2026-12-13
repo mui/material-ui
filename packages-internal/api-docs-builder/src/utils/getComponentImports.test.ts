@@ -77,4 +77,13 @@ describe('getComponentImports', () => {
       "import { Button } from '@mui/base';",
     ]);
   });
+
+  it('runs in linear time for paths with many package segments and no src directory', () => {
+    const project = createProject();
+    const filename = `${'/packages/mui-a'.repeat(10000)}/Button.tsx`;
+
+    const start = performance.now();
+    getComponentImports('Button', filename, project);
+    expect(performance.now() - start).to.be.lessThan(500);
+  });
 });
