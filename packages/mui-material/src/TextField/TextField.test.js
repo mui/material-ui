@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import * as React from 'react';
 import { spy } from 'sinon';
-import { createRenderer, fireEvent, screen, isJsdom } from '@mui/internal-test-utils';
+import { createRenderer, fireEvent, screen, isJsdom, waitFor } from '@mui/internal-test-utils';
 import FormControl from '@mui/material/FormControl';
 import { inputBaseClasses } from '@mui/material/InputBase';
 import MenuItem from '@mui/material/MenuItem';
@@ -382,6 +382,70 @@ describe('<TextField />', () => {
       render(<TextField slotProps={{ htmlInput: { 'data-testid': 'input-element' } }} />);
 
       expect(screen.getByRole('textbox')).to.have.attribute('data-testid', 'input-element');
+    });
+  });
+
+  describe('form reset', () => {
+    it('syncs both labels when a reset button restores the default values', async () => {
+      const { user } = render(
+        <form>
+          <TextField label="First name" defaultValue="Ada" />
+          <TextField label="Last name" />
+          <button type="reset">Reset</button>
+        </form>,
+      );
+
+      const firstName = screen.getByRole('textbox', { name: 'First name' });
+      const lastName = screen.getByRole('textbox', { name: 'Last name' });
+
+      await user.clear(firstName);
+      await user.type(lastName, 'Lovelace');
+      await user.click(screen.getByRole('button', { name: 'Reset' }));
+
+      expect(firstName).to.have.property('value', 'Ada');
+      expect(lastName).to.have.property('value', '');
+      await waitFor(() => {
+        expect(firstName.labels[0]).to.have.attribute('data-shrink', 'true');
+        expect(lastName.labels[0]).to.have.attribute('data-shrink', 'false');
+      });
+    });
+
+    it('syncs a multiline field associated with an external form', async () => {
+      const { user } = render(
+        <React.Fragment>
+          <form id="profile-form">
+            <button type="button" onClick={(event) => event.currentTarget.form.reset()}>
+              Reset
+            </button>
+          </form>
+          <TextField label="Notes" multiline slotProps={{ htmlInput: { form: 'profile-form' } }} />
+        </React.Fragment>,
+      );
+
+      const notes = screen.getByRole('textbox', { name: 'Notes' });
+      await user.type(notes, 'Draft');
+      await user.click(screen.getByRole('button', { name: 'Reset' }));
+
+      expect(notes).to.have.property('value', '');
+      await waitFor(() => {
+        expect(notes.labels[0]).to.have.attribute('data-shrink', 'false');
+      });
+    });
+
+    it('keeps the edited value and label when the reset is canceled', async () => {
+      const { user } = render(
+        <form onReset={(event) => event.preventDefault()}>
+          <TextField label="Name" />
+          <button type="reset">Reset</button>
+        </form>,
+      );
+
+      const name = screen.getByRole('textbox', { name: 'Name' });
+      await user.type(name, 'Ada');
+      await user.click(screen.getByRole('button', { name: 'Reset' }));
+
+      expect(name).to.have.property('value', 'Ada');
+      expect(name.labels[0]).to.have.attribute('data-shrink', 'true');
     });
   });
 

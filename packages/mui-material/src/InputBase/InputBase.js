@@ -466,6 +466,39 @@ const InputBase = React.forwardRef(function InputBase(inProps, ref) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  React.useEffect(() => {
+    if (isControlled || !onFilled) {
+      return undefined;
+    }
+
+    const root = inputRef.current?.getRootNode?.();
+    if (!root) {
+      return undefined;
+    }
+
+    let active = true;
+    function handleReset(event) {
+      const input = inputRef.current;
+      if (event.target !== input?.form) {
+        return;
+      }
+
+      // The browser restores the values after the reset event finishes dispatching.
+      setTimeout(() => {
+        if (active && !event.defaultPrevented && input === inputRef.current) {
+          checkDirty(input);
+        }
+      }, 0);
+    }
+
+    // Listen at the root so the current form owner is used even if it changes.
+    root.addEventListener('reset', handleReset, true);
+    return () => {
+      active = false;
+      root.removeEventListener('reset', handleReset, true);
+    };
+  }, [checkDirty, isControlled, onFilled]);
+
   const handleClick = (event) => {
     if (inputRef.current && event.currentTarget === event.target) {
       inputRef.current.focus();
