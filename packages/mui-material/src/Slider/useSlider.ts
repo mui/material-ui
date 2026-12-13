@@ -146,7 +146,8 @@ function setValueIndex(values: number[], newValue: number, index: number) {
 // The browser can take over a touch to scroll the page when the slider's `touch-action` allows
 // panning across it, for example `pan-y` on a horizontal slider.
 function allowsTouchPanning(slider: HTMLElement, orientation: 'horizontal' | 'vertical') {
-  const touchAction = ownerWindow(slider).getComputedStyle(slider).touchAction;
+  // Not every environment reports `touch-action`.
+  const touchAction = ownerWindow(slider).getComputedStyle(slider).touchAction ?? '';
   const panAcross = orientation === 'vertical' ? 'pan-x' : 'pan-y';
   return (
     touchAction === 'auto' ||
@@ -700,6 +701,10 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     }
 
     moveCountRef.current += 1;
+    if (moveCountRef.current > INTENTIONAL_DRAG_COUNT_THRESHOLD) {
+      // The drag is intentional now, so a later cancel, for example from a pinch, ends it where it is.
+      valueBeforeTouchPressRef.current = null;
+    }
 
     // Cancel move in case some other element consumed a pointerup event and it was not fired.
     if (nativeEvent.type === 'pointermove' && (nativeEvent as PointerEvent).buttons === 0) {
@@ -766,11 +771,26 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     valueBeforeTouchPressRef.current = null;
     const pendingTouchPress = pendingTouchPressRef.current;
     pendingTouchPressRef.current = null;
+    // A held back press only counts as a tap if the finger lifts where it pressed. Otherwise it was
+    // a swipe across the slider that the browser didn't turn into a scroll.
+    const abandoned =
+      cancelled ||
+      (pendingTouchPress != null &&
+        (Math.abs(finger.x - pendingTouchPress.x) > TRACK_DRAG_THRESHOLD_PX ||
+          Math.abs(finger.y - pendingTouchPress.y) > TRACK_DRAG_THRESHOLD_PX));
 
     const rangeDrag = rangeDragRef.current;
-    if (rangeDrag && cancelled) {
-      // A range drag the browser cancelled ends where the range is, and a tap isn't applied.
-      if (rangeDrag.tapFinger == null) {
+    if (rangeDrag && abandoned) {
+      // A tap isn't applied. If the range already moved, undo it while the browser may have claimed
+      // the touch to scroll the page, and otherwise end where it is.
+      if (rangeDrag.tapFinger == null && valueBeforeTouchPress) {
+        if (!areValuesEqual(rangeDrag.lastRange, rangeDrag.startRange)) {
+          setValueState(rangeDrag.startRange);
+          if (onChange) {
+            handleChange(nativeEvent, rangeDrag.startRange, -1);
+          }
+        }
+      } else if (rangeDrag.tapFinger == null) {
         onChangeCommitted?.(nativeEvent, rangeDrag.lastRange);
       }
     } else if (rangeDrag) {
@@ -796,22 +816,23 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     } else {
       const newFingerValue = getValueAtFinger(finger);
 
-      if (pendingTouchPress && !cancelled && newFingerValue) {
+      if (pendingTouchPress && !abandoned && newFingerValue) {
         // A tap the browser didn't claim for scrolling, so apply the held back press now.
         focusThumb(sliderRef, newFingerValue.activeIndex, undefined, false);
         setThumbValue(nativeEvent, newFingerValue.newValue, newFingerValue.activeIndex);
       }
 
-      if (cancelled && valueBeforeTouchPress) {
+      // Only undo what this gesture changed, so newer values from a controlled parent are kept.
+      if (cancelled && valueBeforeTouchPress && lastChangedValueRef.current != null) {
         // The browser claimed a held back press to scroll the page, possibly after the finger had
         // already moved the thumb a little, so undo the gesture.
         setThumbValue(nativeEvent, valueBeforeTouchPress.value, lastUsedThumbIndexRef.current);
       }
 
       let committedValue: number | number[] | null | undefined;
-      if (!cancelled) {
+      if (!abandoned) {
         committedValue = lastChangedValueRef.current ?? newFingerValue?.newValue;
-      } else if (!valueBeforeTouchPress) {
+      } else if (cancelled && !valueBeforeTouchPress) {
         // A drag the browser cancelled ends where the thumb is.
         committedValue = lastChangedValueRef.current ?? copyValue(valueDerived);
       }
@@ -876,6 +897,11 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
       if ('pointerId' in event) {
         // Keep focus where it is.
         event.preventDefault();
+        if (event.pointerType === 'touch' && allowsTouchPanning(slider, orientation)) {
+          // Hold the range back like a thumb press below, so scrolling over the track doesn't move it.
+          pendingTouchPressRef.current = finger;
+          valueBeforeTouchPressRef.current = { value: copyValue(valueDerived) };
+        }
       }
       return true;
     }
@@ -888,6 +914,12 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
       // If the browser may still claim this touch to scroll the page, hold the value back until the
       // finger moves along the slider or lifts, so scrolling over the slider doesn't move it.
       // The thumb closest to the press is already picked above.
+      const thumbInput = slider.querySelector(`input[type="range"][data-index="${activeIndex}"]`);
+      if (thumbInput != null && thumbInput === getActiveElement(ownerDocument(slider))) {
+        // Keep focus on the thumb. This doesn't stop the browser from scrolling.
+        event.preventDefault();
+      }
+      cancelFocusFrame();
       pendingTouchPressRef.current = finger;
       valueBeforeTouchPressRef.current = { value: copyValue(valueDerived) };
       return true;

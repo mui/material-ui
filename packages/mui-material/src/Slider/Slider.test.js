@@ -523,6 +523,142 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
       expect(handleChange.callCount).to.equal(1);
       expect(handleChange.args[0][1]).to.deep.equal([52, 60]);
     });
+
+    it('should keep a newer controlled value when the browser claims the touch', () => {
+      const handleChange = spy();
+      const { container, setProps } = renderPannableSlider({
+        defaultValue: undefined,
+        value: 10,
+        onChange: handleChange,
+      });
+
+      fireEvent.pointerDown(container.firstChild, {
+        buttons: 1,
+        clientX: 50,
+        clientY: 40,
+        pointerId: 1,
+        pointerType: 'touch',
+      });
+      setProps({ value: 15 });
+      fireEvent.pointerCancel(document.body, {
+        clientX: 0,
+        clientY: 0,
+        pointerId: 1,
+        pointerType: 'touch',
+      });
+
+      expect(handleChange.callCount).to.equal(0);
+      expect(screen.getByRole('slider')).to.have.attribute('aria-valuenow', '15');
+    });
+
+    it('should not apply a held back press when the finger lifts away from it', () => {
+      const handleChange = spy();
+      const handleChangeCommitted = spy();
+      const { container } = renderPannableSlider({
+        onChange: handleChange,
+        onChangeCommitted: handleChangeCommitted,
+      });
+
+      fireEvent.pointerDown(container.firstChild, {
+        buttons: 1,
+        clientX: 10,
+        clientY: 40,
+        pointerId: 1,
+        pointerType: 'touch',
+      });
+      fireEvent.pointerMove(document.body, {
+        buttons: 1,
+        clientX: 12,
+        clientY: 10,
+        pointerId: 1,
+        pointerType: 'touch',
+      });
+      fireEvent.pointerUp(document.body, {
+        clientX: 12,
+        clientY: 10,
+        pointerId: 1,
+        pointerType: 'touch',
+      });
+
+      expect(handleChange.callCount).to.equal(0);
+      expect(handleChangeCommitted.callCount).to.equal(0);
+      expect(screen.getByRole('slider')).to.have.attribute('aria-valuenow', '0');
+    });
+
+    it('should keep a deliberate drag when the browser cancels it later', () => {
+      const handleChange = spy();
+      const handleChangeCommitted = spy();
+      const { container } = renderPannableSlider({
+        onChange: handleChange,
+        onChangeCommitted: handleChangeCommitted,
+      });
+
+      fireEvent.pointerDown(container.firstChild, {
+        buttons: 1,
+        clientX: 10,
+        clientY: 40,
+        pointerId: 1,
+        pointerType: 'touch',
+      });
+      [20, 30, 40, 50].forEach((clientX) => {
+        fireEvent.pointerMove(document.body, {
+          buttons: 1,
+          clientX,
+          clientY: 40,
+          pointerId: 1,
+          pointerType: 'touch',
+        });
+      });
+      fireEvent.pointerCancel(document.body, {
+        clientX: 0,
+        clientY: 0,
+        pointerId: 1,
+        pointerType: 'touch',
+      });
+
+      expect(handleChange.callCount).to.equal(4);
+      expect(handleChangeCommitted.callCount).to.equal(1);
+      expect(handleChangeCommitted.args[0][1]).to.equal(50);
+      expect(screen.getByRole('slider')).to.have.attribute('aria-valuenow', '50');
+    });
+
+    it('should undo a track drag when the browser claims the touch', () => {
+      const handleChange = spy();
+      const handleChangeCommitted = spy();
+      const { container } = renderPannableSlider({
+        draggableTrack: true,
+        defaultValue: [20, 60],
+        onChange: handleChange,
+        onChangeCommitted: handleChangeCommitted,
+      });
+
+      fireEvent.pointerDown(container.firstChild, {
+        buttons: 1,
+        clientX: 40,
+        clientY: 40,
+        pointerId: 1,
+        pointerType: 'touch',
+      });
+      fireEvent.pointerMove(document.body, {
+        buttons: 1,
+        clientX: 46,
+        clientY: 41,
+        pointerId: 1,
+        pointerType: 'touch',
+      });
+      expect(handleChange.lastCall.args[1]).to.deep.equal([26, 66]);
+
+      fireEvent.pointerCancel(document.body, {
+        clientX: 0,
+        clientY: 0,
+        pointerId: 1,
+        pointerType: 'touch',
+      });
+
+      expect(handleChange.lastCall.args[1]).to.deep.equal([20, 60]);
+      expect(handleChangeCommitted.callCount).to.equal(0);
+      expect(screen.getAllByRole('slider')[0]).to.have.attribute('aria-valuenow', '20');
+    });
   });
 
   describe('prop: classes', () => {
