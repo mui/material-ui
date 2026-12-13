@@ -23,10 +23,27 @@ import type { EventHandlers } from '../utils/types';
 import areArraysEqual from '../utils/areArraysEqual';
 import contains from '../utils/contains';
 import getActiveElement from '../utils/getActiveElement';
+import addDecimalValues from './utils/addDecimalValues';
+import getDraggedRange from './utils/getDraggedRange';
+import getRawValueAtFinger from './utils/getRawValueAtFinger';
+import roundValueToStep from './utils/roundValueToStep';
 
 const INTENTIONAL_DRAG_COUNT_THRESHOLD = 2;
+// A track press that moves less than this is a tap.
+const TRACK_DRAG_THRESHOLD_PX = 4;
+const MIN_THUMB_HIT_SIZE_PX = 24;
 const EMPTY_MARKS: readonly Mark[] = [];
 const EMPTY_OBJ = {};
+
+// Moves are measured from the press, so snapping can't accumulate.
+interface RangeDrag {
+  startValue: number;
+  startRange: [number, number];
+  // A controlled parent may not have applied it yet.
+  lastRange: [number, number];
+  // Null once the pointer moves past the tap threshold.
+  tapFinger: { x: number; y: number } | null;
+}
 
 function getNewValue(
   currentValue: number,
@@ -35,9 +52,24 @@ function getNewValue(
   min: number,
   max: number,
 ): number {
-  const precision = Math.max(getDecimalPrecision(currentValue), getDecimalPrecision(step));
-  const newValue = Number((currentValue + direction * step).toFixed(precision));
+  const newValue = addDecimalValues(currentValue, direction * step);
   return direction === 1 ? Math.min(newValue, max) : Math.max(newValue, min);
+}
+
+// The value doesn't have to be one of the marks (e.g. a `defaultValue` between two marks),
+// so find its neighbour by value rather than by its index in `marksValues`.
+function getAdjacentMarkValue(marksValues: number[], value: number, direction: 1 | -1) {
+  let adjacentValue: number | undefined;
+  for (let i = 0; i < marksValues.length; i += 1) {
+    const markValue = marksValues[i];
+    if (
+      (markValue - value) * direction > 0 &&
+      (adjacentValue === undefined || (markValue - adjacentValue) * direction < 0)
+    ) {
+      adjacentValue = markValue;
+    }
+  }
+  return adjacentValue;
 }
 
 function asc(a: number, b: number) {
@@ -101,6 +133,16 @@ function trackFinger(
   };
 }
 
+export function valueToPercent(value: number, min: number, max: number) {
+  return ((value - min) * 100) / (max - min);
+}
+
+function setValueIndex(values: number[], newValue: number, index: number) {
+  const output = values.slice();
+  output[index] = newValue;
+  return output.sort(asc);
+}
+
 // The browser can take over a touch to scroll the page when the slider's `touch-action` allows
 // panning across it, for example `pan-y` on a horizontal slider.
 function allowsTouchPanning(slider: HTMLElement, orientation: 'horizontal' | 'vertical') {
@@ -115,41 +157,6 @@ function allowsTouchPanning(slider: HTMLElement, orientation: 'horizontal' | 've
 
 function copyValue(value: number | readonly number[]): number | number[] {
   return typeof value === 'number' ? value : value.slice();
-}
-
-export function valueToPercent(value: number, min: number, max: number) {
-  return ((value - min) * 100) / (max - min);
-}
-
-function percentToValue(percent: number, min: number, max: number) {
-  return (max - min) * percent + min;
-}
-
-function getDecimalPrecision(num: number) {
-  // This handles the case when num is very small (0.00000001), js will turn this into 1e-8.
-  // When num is bigger than 1 or less than -1 it won't get converted to this notation so it's fine.
-  // 0 is excluded because its exponential notation (0e+0) has no negative exponent.
-  if (num !== 0 && Math.abs(num) < 1) {
-    const parts = num.toExponential().split('e-');
-    const matissaDecimalPart = parts[0].split('.')[1];
-    return (matissaDecimalPart ? matissaDecimalPart.length : 0) + parseInt(parts[1], 10);
-  }
-
-  const decimalPart = num.toString().split('.')[1];
-  return decimalPart ? decimalPart.length : 0;
-}
-
-function roundValueToStep(value: number, step: number, min: number) {
-  const nearest = Math.round((value - min) / step) * step + min;
-  // The step grid starts at `min`, so keep the decimals of both.
-  const precision = Math.max(getDecimalPrecision(step), getDecimalPrecision(min));
-  return Number(nearest.toFixed(precision));
-}
-
-function setValueIndex(values: number[], newValue: number, index: number) {
-  const output = values.slice();
-  output[index] = newValue;
-  return output.sort(asc);
 }
 
 function focusThumb(
@@ -217,12 +224,31 @@ const axisProps = {
 
 export const Identity = (x: number) => x;
 
+// Uses the thumb's own box, not its larger touch area, so a short range can still be dragged.
+// The box grows to at least 24px (WCAG 2.5.8 target size), so small thumbs stay easy to grab.
+// A thumb is the parent of a range input, which also matches custom thumb slots.
+function isOnThumb(slider: Element, finger: { x: number; y: number }) {
+  return Array.from(slider.querySelectorAll('input[type="range"]')).some((input) => {
+    const rect = input.parentElement?.getBoundingClientRect();
+    if (rect == null) {
+      return false;
+    }
+    const halfWidth = Math.max(rect.width, MIN_THUMB_HIT_SIZE_PX) / 2;
+    const halfHeight = Math.max(rect.height, MIN_THUMB_HIT_SIZE_PX) / 2;
+    return (
+      Math.abs(finger.x - (rect.left + rect.width / 2)) <= halfWidth &&
+      Math.abs(finger.y - (rect.top + rect.height / 2)) <= halfHeight
+    );
+  });
+}
+
 export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue {
   const {
     'aria-labelledby': ariaLabelledby,
     defaultValue,
     disabled = false,
     disableSwap = false,
+    draggableTrack = false,
     isRtl = false,
     marks: marksProp = false,
     max = 100,
@@ -247,6 +273,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
   const [active, setActive] = React.useState(-1);
   const [open, setOpen] = React.useState(-1);
   const [dragging, setDragging] = React.useState(false);
+  const [draggingRange, setDraggingRange] = React.useState(false);
   const moveCountRef = React.useRef(0);
   // Ref (not state) because setActive() always accompanies updates, providing the re-render.
   const lastUsedThumbIndexRef = React.useRef(-1);
@@ -256,6 +283,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
   // Tracks which pointer owns the current drag session, so stray pointerup/pointermove
   // events from a second pointer don't interfere.
   const activePointerIdRef = React.useRef<number>(-1);
+  const rangeDragRef = React.useRef<RangeDrag | null>(null);
   // Where a touch press started, while its value is held back because the browser may still claim
   // the touch to scroll the page.
   const pendingTouchPressRef = React.useRef<{ x: number; y: number } | null>(null);
@@ -305,6 +333,18 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     },
   );
 
+  const setThumbValue = (
+    event: Event | React.SyntheticEvent,
+    newValue: number | number[],
+    activeIndex: number,
+  ) => {
+    lastUsedThumbIndexRef.current = activeIndex;
+    setValueState(newValue);
+    if (onChange && !areValuesEqual(newValue, valueDerived)) {
+      handleChange(event, newValue, activeIndex);
+    }
+  };
+
   const range = Array.isArray(valueDerived);
   const values = React.useMemo(() => {
     if (typeof valueDerived === 'number') {
@@ -323,6 +363,8 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
 
     return sortedValues;
   }, [valueDerived, min, max]);
+
+  const trackDraggable = draggableTrack && values.length === 2;
 
   const marks = React.useMemo<readonly Mark[]>(() => {
     if (marksProp === true && step != null) {
@@ -370,7 +412,6 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
   const changeValue = (event: React.KeyboardEvent | React.ChangeEvent, valueInput: number) => {
     const index = Number(event.currentTarget.getAttribute('data-index'));
     const value = values[index];
-    const marksIndex = marksValues.indexOf(value);
 
     let newValue: number | number[] = valueInput;
     if (marks && step == null) {
@@ -380,7 +421,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
       } else if (newValue <= marksValues[0]) {
         newValue = marksValues[0];
       } else {
-        newValue = newValue < value ? marksValues[marksIndex - 1] : marksValues[marksIndex + 1];
+        newValue = getAdjacentMarkValue(marksValues, value, newValue < value ? -1 : 1) ?? value;
       }
     }
 
@@ -486,13 +527,13 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
             if (event.key === 'Home' || currentMarkIndex === 0) {
               newValue = marksValues[0];
             } else {
-              newValue = marksValues[currentMarkIndex - 1];
+              newValue = getAdjacentMarkValue(marksValues, value, -1);
             }
           } else if (incrementKeys.includes(event.key)) {
             if (event.key === 'End' || currentMarkIndex === marksValues.length - 1) {
               newValue = maxMarksValue;
             } else {
-              newValue = marksValues[currentMarkIndex + 1];
+              newValue = getAdjacentMarkValue(marksValues, value, 1);
             }
           }
         }
@@ -520,6 +561,9 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
   if (disabled && active !== -1) {
     setActive(-1);
   }
+  if (disabled && draggingRange) {
+    setDraggingRange(false);
+  }
   if (disabled && focusedThumbIndex !== -1) {
     setFocusedThumbIndex(-1);
   }
@@ -532,10 +576,8 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     };
 
   const previousIndexRef = React.useRef<number>(undefined);
-  let axis = orientation;
-  if (isRtl && orientation === 'horizontal') {
-    axis += '-reverse';
-  }
+  const axis = isRtl && orientation === 'horizontal' ? 'horizontal-reverse' : orientation;
+  const axisCoordinate = orientation === 'vertical' ? 'y' : 'x';
 
   // Converts finger coordinates to a slider value and determines the active thumb.
   // For range sliders, reads `previousIndexRef.current` to decide which thumb is active:
@@ -543,29 +585,18 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
   //   ≥0 = drag in progress → keep same thumb
   // Callers must reset `previousIndexRef.current = -1` before calling on a new interaction.
   const getValueAtFinger = (finger: { x: number; y: number }) => {
-    const { current: slider } = sliderRef;
+    const slider = sliderRef.current;
     if (!slider) {
       return null;
     }
-    const { width, height, bottom, left } = slider.getBoundingClientRect();
-    let percent;
 
-    if (axis.startsWith('vertical')) {
-      percent = (bottom - finger.y) / height;
-    } else {
-      percent = (finger.x - left) / width;
-    }
+    const rawValue = getRawValueAtFinger(finger, slider, axis, min, max);
 
-    if (axis.includes('-reverse')) {
-      percent = 1 - percent;
-    }
-
-    let newValue;
-    newValue = percentToValue(percent, min, max);
+    let newValue: number | number[];
     if (step) {
-      newValue = roundValueToStep(newValue, step, min);
+      newValue = roundValueToStep(rawValue, step, min);
     } else {
-      const closestIndex = findClosest(marksValues, newValue);
+      const closestIndex = findClosest(marksValues, rawValue);
       newValue = marksValues[closestIndex!];
     }
 
@@ -597,7 +628,48 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
       }
     }
 
-    return { newValue, activeIndex };
+    return { rawValue, newValue, activeIndex };
+  };
+
+  const isPendingTap = (drag: RangeDrag, finger: { x: number; y: number }) =>
+    drag.tapFinger != null &&
+    Math.abs(finger[axisCoordinate] - drag.tapFinger[axisCoordinate]) <= TRACK_DRAG_THRESHOLD_PX;
+
+  const getRangeAtFinger = (drag: RangeDrag, finger: { x: number; y: number }) => {
+    const slider = sliderRef.current;
+    if (!slider) {
+      return null;
+    }
+    const rawValue = getRawValueAtFinger(finger, slider, axis, min, max);
+    return getDraggedRange(
+      drag.startRange,
+      addDecimalValues(rawValue, -drag.startValue),
+      min,
+      max,
+      // Like getValueAtFinger, a step of 0 means marks only.
+      step || marksValues,
+    );
+  };
+
+  const moveRange = (
+    drag: RangeDrag,
+    finger: { x: number; y: number },
+    event: TouchEvent | PointerEvent,
+  ) => {
+    if (isPendingTap(drag, finger)) {
+      return;
+    }
+    // No longer a tap, even if snapping keeps the range in place.
+    drag.tapFinger = null;
+    const nextRange = getRangeAtFinger(drag, finger);
+    if (!nextRange || areValuesEqual(nextRange, drag.lastRange)) {
+      return;
+    }
+    drag.lastRange = nextRange;
+    setValueState(nextRange);
+    if (onChange) {
+      handleChange(event, nextRange, -1);
+    }
   };
 
   const handleTouchMove = useEventCallback((nativeEvent: TouchEvent | PointerEvent) => {
@@ -636,6 +708,19 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
       return;
     }
 
+    const rangeDrag = rangeDragRef.current;
+    if (rangeDrag) {
+      ReactDOM.flushSync(() => {
+        moveRange(rangeDrag, finger, nativeEvent);
+        // Show drag feedback even while snapping holds the range in place.
+        if (rangeDrag.tapFinger == null) {
+          setDragging(true);
+          setDraggingRange(true);
+        }
+      });
+      return;
+    }
+
     const newFingerValue = getValueAtFinger(finger);
 
     if (!newFingerValue) {
@@ -647,15 +732,10 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     // Flush them synchronously to move the thumb in the same frame as the pointer.
     ReactDOM.flushSync(() => {
       focusThumb(sliderRef, newFingerValue.activeIndex, setActive, false);
-      lastUsedThumbIndexRef.current = newFingerValue.activeIndex;
-      setValueState(newFingerValue.newValue);
+      setThumbValue(nativeEvent, newFingerValue.newValue, newFingerValue.activeIndex);
 
       if (!dragging && moveCountRef.current > INTENTIONAL_DRAG_COUNT_THRESHOLD) {
         setDragging(true);
-      }
-
-      if (onChange && !areValuesEqual(newFingerValue.newValue, valueDerived)) {
-        handleChange(nativeEvent, newFingerValue.newValue, newFingerValue.activeIndex);
       }
     });
   });
@@ -673,49 +753,71 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
       return;
     }
 
-    const newFingerValue = getValueAtFinger(finger);
+    setActive(-1);
+    setDraggingRange(false);
+    if (nativeEvent.type === 'touchend') {
+      setOpen(-1);
+    }
+
     // `pointercancel` fires when the browser takes over the gesture, for example to scroll the
     // page, so the pointer position doesn't pick a value.
     const cancelled = nativeEvent.type === 'pointercancel';
     const valueBeforeTouchPress = valueBeforeTouchPressRef.current;
     valueBeforeTouchPressRef.current = null;
-
-    if (pendingTouchPressRef.current && !cancelled && newFingerValue) {
-      // A tap the browser didn't claim for scrolling, so apply the held back press now.
-      focusThumb(sliderRef, newFingerValue.activeIndex, undefined, false);
-      lastUsedThumbIndexRef.current = newFingerValue.activeIndex;
-      setValueState(newFingerValue.newValue);
-
-      if (onChange && !areValuesEqual(newFingerValue.newValue, valueDerived)) {
-        handleChange(nativeEvent, newFingerValue.newValue, newFingerValue.activeIndex);
-      }
-    }
+    const pendingTouchPress = pendingTouchPressRef.current;
     pendingTouchPressRef.current = null;
 
-    if (cancelled && valueBeforeTouchPress) {
-      // The browser claimed a held back press to scroll the page, possibly after the finger had
-      // already moved the thumb a little, so undo the gesture.
-      setValueState(valueBeforeTouchPress.value);
-
-      if (onChange && !areValuesEqual(valueBeforeTouchPress.value, valueDerived)) {
-        handleChange(nativeEvent, valueBeforeTouchPress.value, lastUsedThumbIndexRef.current);
+    const rangeDrag = rangeDragRef.current;
+    if (rangeDrag && cancelled) {
+      // A range drag the browser cancelled ends where the range is, and a tap isn't applied.
+      if (rangeDrag.tapFinger == null) {
+        onChangeCommitted?.(nativeEvent, rangeDrag.lastRange);
       }
-    }
+    } else if (rangeDrag) {
+      let value: number | number[] = rangeDrag.lastRange;
+      // After a missed pointerup, the hover position isn't where the user released.
+      if (rangeDrag.tapFinger && nativeEvent.type !== 'pointermove') {
+        if (isPendingTap(rangeDrag, finger)) {
+          // Use the current value, in case a controlled parent changed it during the press.
+          previousIndexRef.current = -1;
+          const tap = getValueAtFinger(rangeDrag.tapFinger);
+          if (tap) {
+            value = tap.newValue;
+            focusThumb(sliderRef, tap.activeIndex, undefined, false);
+            setThumbValue(nativeEvent, value, tap.activeIndex);
+          }
+        } else {
+          // The release is the first event past the threshold.
+          moveRange(rangeDrag, finger, nativeEvent);
+          value = rangeDrag.lastRange;
+        }
+      }
+      onChangeCommitted?.(nativeEvent, value);
+    } else {
+      const newFingerValue = getValueAtFinger(finger);
 
-    setActive(-1);
-    if (nativeEvent.type === 'touchend') {
-      setOpen(-1);
-    }
+      if (pendingTouchPress && !cancelled && newFingerValue) {
+        // A tap the browser didn't claim for scrolling, so apply the held back press now.
+        focusThumb(sliderRef, newFingerValue.activeIndex, undefined, false);
+        setThumbValue(nativeEvent, newFingerValue.newValue, newFingerValue.activeIndex);
+      }
 
-    let committedValue: number | number[] | null | undefined;
-    if (!cancelled) {
-      committedValue = lastChangedValueRef.current ?? newFingerValue?.newValue;
-    } else if (!valueBeforeTouchPress) {
-      // A drag the browser cancelled ends where the thumb is.
-      committedValue = lastChangedValueRef.current ?? copyValue(valueDerived);
-    }
-    if (newFingerValue && committedValue != null && onChangeCommitted) {
-      onChangeCommitted(nativeEvent, committedValue);
+      if (cancelled && valueBeforeTouchPress) {
+        // The browser claimed a held back press to scroll the page, possibly after the finger had
+        // already moved the thumb a little, so undo the gesture.
+        setThumbValue(nativeEvent, valueBeforeTouchPress.value, lastUsedThumbIndexRef.current);
+      }
+
+      let committedValue: number | number[] | null | undefined;
+      if (!cancelled) {
+        committedValue = lastChangedValueRef.current ?? newFingerValue?.newValue;
+      } else if (!valueBeforeTouchPress) {
+        // A drag the browser cancelled ends where the thumb is.
+        committedValue = lastChangedValueRef.current ?? copyValue(valueDerived);
+      }
+      if (newFingerValue && committedValue != null && onChangeCommitted) {
+        onChangeCommitted(nativeEvent, committedValue);
+      }
     }
 
     // Release pointer capture if applicable
@@ -729,10 +831,87 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     touchIdRef.current = undefined;
     activePointerIdRef.current = -1;
     lastChangedValueRef.current = null;
+    rangeDragRef.current = null;
 
     // eslint-disable-next-line @typescript-eslint/no-use-before-define
     stopListening();
   });
+
+  // Returns true when the caller should listen for move and end events.
+  const startDrag = (event: TouchEvent | React.PointerEvent<HTMLSpanElement>) => {
+    const finger = trackFinger(event, touchIdRef);
+    const slider = sliderRef.current;
+    if (!finger || !slider) {
+      return false;
+    }
+
+    previousIndexRef.current = -1;
+    // The previous gesture may have ended without a release event.
+    rangeDragRef.current = null;
+    pendingTouchPressRef.current = null;
+    valueBeforeTouchPressRef.current = null;
+    setDraggingRange(false);
+
+    const newFingerValue = getValueAtFinger(finger);
+    if (!newFingerValue) {
+      return false;
+    }
+
+    const { rawValue, activeIndex, newValue } = newFingerValue;
+    // The unsnapped value makes the area end at the thumbs, even with coarse steps.
+    if (
+      trackDraggable &&
+      rawValue > values[0] &&
+      rawValue < values[1] &&
+      !isOnThumb(slider, finger)
+    ) {
+      cancelFocusFrame();
+      const startRange: [number, number] = [values[0], values[1]];
+      rangeDragRef.current = {
+        startValue: rawValue,
+        startRange,
+        lastRange: startRange,
+        tapFinger: finger,
+      };
+      if ('pointerId' in event) {
+        // Keep focus where it is.
+        event.preventDefault();
+      }
+      return true;
+    }
+
+    if (
+      'pointerId' in event &&
+      event.pointerType === 'touch' &&
+      allowsTouchPanning(slider, orientation)
+    ) {
+      // If the browser may still claim this touch to scroll the page, hold the value back until the
+      // finger moves along the slider or lifts, so scrolling over the slider doesn't move it.
+      // The thumb closest to the press is already picked above.
+      pendingTouchPressRef.current = finger;
+      valueBeforeTouchPressRef.current = { value: copyValue(valueDerived) };
+      return true;
+    }
+
+    if ('pointerId' in event) {
+      setActive(activeIndex);
+      const thumbInput = slider.querySelector(`input[type="range"][data-index="${activeIndex}"]`);
+      if (thumbInput != null && thumbInput === getActiveElement(ownerDocument(slider))) {
+        event.preventDefault();
+      } else {
+        cancelFocusFrame();
+        focusFrameRef.current = requestAnimationFrame(() => {
+          focusFrameRef.current = null;
+          focusThumb(sliderRef, activeIndex, undefined, false);
+        });
+      }
+    } else {
+      focusThumb(sliderRef, activeIndex, setActive, false);
+    }
+
+    setThumbValue(event, newValue, activeIndex);
+    return true;
+  };
 
   const handleTouchStart = useEventCallback((nativeEvent: TouchEvent) => {
     if (disabled) {
@@ -755,20 +934,8 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
       // A number that uniquely identifies the current finger in the touch session.
       touchIdRef.current = touch.identifier;
     }
-    const finger = trackFinger(nativeEvent, touchIdRef);
-    if (finger !== false) {
-      previousIndexRef.current = -1;
-      const newFingerValue = getValueAtFinger(finger);
-      if (newFingerValue) {
-        focusThumb(sliderRef, newFingerValue.activeIndex, setActive, false);
-        lastUsedThumbIndexRef.current = newFingerValue.activeIndex;
-
-        setValueState(newFingerValue.newValue);
-
-        if (onChange && !areValuesEqual(newFingerValue.newValue, valueDerived)) {
-          handleChange(nativeEvent, newFingerValue.newValue, newFingerValue.activeIndex);
-        }
-      }
+    if (!startDrag(nativeEvent)) {
+      return;
     }
 
     moveCountRef.current = 0;
@@ -826,60 +993,12 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
         return;
       }
 
-      previousIndexRef.current = -1;
-      const finger = trackFinger(event, touchIdRef);
-
-      // If the browser may still claim this touch to scroll the page, hold the value back until the
-      // finger moves along the slider or lifts, so scrolling over the slider doesn't move it.
-      pendingTouchPressRef.current =
-        finger !== false &&
-        event.pointerType === 'touch' &&
-        sliderRef.current != null &&
-        allowsTouchPanning(sliderRef.current, orientation)
-          ? finger
-          : null;
-      valueBeforeTouchPressRef.current = pendingTouchPressRef.current
-        ? { value: copyValue(valueDerived) }
-        : null;
-
-      if (finger !== false && pendingTouchPressRef.current) {
-        // Pick the thumb closest to the press now, not to wherever the finger is when it first moves.
-        getValueAtFinger(finger);
-      }
-
-      if (finger !== false && !pendingTouchPressRef.current) {
-        const newFingerValue = getValueAtFinger(finger);
-        if (newFingerValue) {
-          const thumbInput = sliderRef.current?.querySelector(
-            `input[type="range"][data-index="${newFingerValue.activeIndex}"]`,
-          );
-          const doc = ownerDocument(sliderRef.current);
-          const pressedOnFocusedThumb = thumbInput != null && thumbInput === getActiveElement(doc);
-
-          setActive(newFingerValue.activeIndex);
-          lastUsedThumbIndexRef.current = newFingerValue.activeIndex;
-
-          if (pressedOnFocusedThumb) {
-            event.preventDefault();
-          } else {
-            cancelFocusFrame();
-            focusFrameRef.current = requestAnimationFrame(() => {
-              focusFrameRef.current = null;
-              focusThumb(sliderRef, newFingerValue.activeIndex, undefined, false);
-            });
-          }
-
-          setValueState(newFingerValue.newValue);
-
-          if (onChange && !areValuesEqual(newFingerValue.newValue, valueDerived)) {
-            handleChange(event, newFingerValue.newValue, newFingerValue.activeIndex);
-          }
-        }
+      if (!startDrag(event)) {
+        return;
       }
 
       moveCountRef.current = 0;
       activePointerIdRef.current = event.pointerId;
-      const doc = ownerDocument(sliderRef.current);
 
       // Use pointer capture for reliable drag tracking
       try {
@@ -891,6 +1010,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
         // enhancement for reliable drag tracking.
       }
 
+      const doc = ownerDocument(sliderRef.current);
       doc.addEventListener('pointermove', handleTouchMove, { passive: true });
       doc.addEventListener('pointerup', handleTouchEnd);
       doc.addEventListener('pointercancel', handleTouchEnd);
@@ -1020,9 +1140,10 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
 
   return {
     active,
-    axis: axis as keyof typeof axisProps,
+    axis,
     axisProps,
     dragging,
+    draggingRange,
     focusedThumbIndex,
     getHiddenInputProps,
     getRootProps,
@@ -1031,6 +1152,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     open,
     range,
     rootRef: handleRef,
+    trackDraggable,
     trackLeap,
     trackOffset,
     values,
