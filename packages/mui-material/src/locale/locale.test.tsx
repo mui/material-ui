@@ -97,22 +97,6 @@ describe('locale', () => {
     });
   });
 
-  it('formats TablePagination numbers the same way in every runtime', () => {
-    // These locales use a stand-in locale, because Chromium has no number data for them.
-    const expected = {
-      azAZ: ['1.000', '12.345'],
-      hyAM: ['1000', '12 345'],
-      uzUZ: ['1 000', '12 345'],
-    };
-
-    Object.entries(expected).forEach(([name, output]) => {
-      const formatNumber =
-        locales[name as keyof typeof expected].components?.MuiTablePagination?.defaultProps
-          ?.formatNumber;
-      expect([formatNumber?.(1000), formatNumber?.(12345)], name).to.deep.equal(output);
-    });
-  });
-
   [
     { count: 100, label: '1-10 कुल 100 में' },
     { count: -1, label: '1-10 कुल 10 से अधिक में' },
@@ -137,8 +121,10 @@ describe('locale', () => {
   // The browser must show the Node (server) output, or React fails to hydrate.
   (
     [
+      { name: 'azAZ', label: '1.001–2.000 of 1.234.567' },
       { name: 'beBY', label: '1001–2000 з 1\u00a0234\u00a0567' },
       { name: 'bnBD', label: '১,০০১–২,০০০ / ১২,৩৪,৫৬৭' },
+      { name: 'hyAM', label: '1001–2000 of 1\u00a0234\u00a0567' },
       { name: 'isIS', label: '1.001–2.000 af 1.234.567' },
       { name: 'kkKZ', label: '1\u00a0234\u00a0567 қатардың ішінен 1\u00a0001–2\u00a0000' },
       { name: 'kmKH', label: '1,001 - 2,000 នៃ 1,234,567' },
@@ -152,6 +138,7 @@ describe('locale', () => {
       { name: 'siLK', label: '1,001–2,000 දක්වා 1,234,567' },
       { name: 'tlTL', label: '1,001–2,000 ng 1,234,567' },
       { name: 'urPK', label: '1,234,567 میں سے 1,001 سے 2,000 قطاریں' },
+      { name: 'uzUZ', label: '1\u00a0001–2\u00a0000, jami 1\u00a0234\u00a0567' },
     ] as const
   ).forEach(({ name, label }) => {
     it(`formats the ${name} TablePagination numbers the same way in every runtime`, () => {

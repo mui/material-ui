@@ -25,7 +25,8 @@ export const uzUZ: Localization = {
         },
         labelRowsPerPage: 'Sahifadagi qatorlar:',
         // Chromium has no uz-UZ number data. ru-RU formats numbers the same way.
-        formatNumber: buildFormatNumber('ru-RU'),
+        // uz-UZ is the fallback for Intl polyfills.
+        formatNumber: buildFormatNumber(['ru-RU', 'uz-UZ']),
         labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${formatNumber(from)}–${formatNumber(to)}, jami ${count !== -1 ? formatNumber(count) : `${formatNumber(to)} tadan koʻp`}`,
       },

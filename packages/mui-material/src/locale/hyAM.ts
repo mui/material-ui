@@ -25,7 +25,8 @@ export const hyAM: Localization = {
         // },
         labelRowsPerPage: 'Տողեր մեկ էջում`',
         // Chromium has no hy-AM number data. pl-PL formats numbers the same way.
-        formatNumber: buildFormatNumber('pl-PL'),
+        // hy-AM is the fallback for Intl polyfills.
+        formatNumber: buildFormatNumber(['pl-PL', 'hy-AM']),
         // labelDisplayedRows: ({ from, to, count }) =>
         //   `${from}–${to} / ${count !== -1 ? count : `more than ${to}`}`,
       },

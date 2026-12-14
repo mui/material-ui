@@ -25,7 +25,8 @@ export const azAZ: Localization = {
         },
         labelRowsPerPage: 'Səhifəyə düşən sətrlər:',
         // Chromium has no az-AZ number data. tr-TR formats numbers the same way.
-        formatNumber: buildFormatNumber('tr-TR'),
+        // az-AZ is the fallback for Intl polyfills.
+        formatNumber: buildFormatNumber(['tr-TR', 'az-AZ']),
         // labelDisplayedRows: ({ from, to, count }) =>
         //   `${from}–${to} dən ${count !== -1 ? count : `more than ${to}`}`,
       },
