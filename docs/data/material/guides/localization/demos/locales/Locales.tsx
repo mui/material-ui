@@ -24,9 +24,7 @@ export default function Locales() {
       <ThemeProvider theme={themeWithLocale}>
         <Autocomplete
           options={Object.keys(locales)}
-          getOptionLabel={(key) =>
-            key === 'kuCKB' ? 'ckb' : key.replace(/(?=[A-Z])/, '-')
-          }
+          getOptionLabel={(key) => key.replace(/(?=[A-Z])/, '-')}
           style={{ width: 300 }}
           value={locale}
           disableClearable
