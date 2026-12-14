@@ -362,9 +362,6 @@ importers:
       fast-glob:
         specifier: 3.3.3
         version: 3.3.3
-      git-url-parse:
-        specifier: 16.1.0
-        version: 16.1.0
       globby:
         specifier: 16.2.4
         version: 16.2.4
