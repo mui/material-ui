@@ -3,6 +3,6 @@ import sharedConfig from '../vitest.shared.mts';
 
 export default mergeConfig(await sharedConfig(import.meta.url), {
   test: {
-    exclude: ['scripts/syncCareers.test.ts'],
+    exclude: ['scripts/syncCareers.test.mts'],
   },
 });

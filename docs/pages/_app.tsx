@@ -1,18 +1,15 @@
 import 'docs/src/modules/components/bootstrap';
 // --- Post bootstrap -----
 import * as React from 'react';
-import { AdConfig } from '@mui/internal-core-docs/Ad';
-import { SandboxConfig } from '@mui/internal-core-docs/DemoContext';
+import type { AdConfig } from '@mui/internal-core-docs/Ad';
+import type { SandboxConfig } from '@mui/internal-core-docs/DemoContext';
 import {
   DocsApp,
   printConsoleBanner,
   reportWebVitals as _reportWebVitals,
 } from '@mui/internal-core-docs/DocsApp';
-import {
-  DEFAULT_DOCS_CONFIG,
-  type DocsConfig,
-  VersionEntry,
-} from '@mui/internal-core-docs/DocsProvider';
+import type { DocsConfig, VersionEntry } from '@mui/internal-core-docs/DocsProvider';
+import { DEFAULT_DOCS_CONFIG } from '@mui/internal-core-docs/DocsProvider';
 import type { NotificationMessage } from '@mui/internal-core-docs/AppLayout';
 import findActivePage from '@mui/internal-core-docs/findActivePage';
 import { getProductInfoFromUrl } from '@mui/internal-core-docs/utils';
@@ -35,19 +32,12 @@ import {
   muiSvgLogotypeString,
 } from '@mui/internal-core-docs/svgIcons';
 
-import { fontClasses as _fontClasses } from '@mui/internal-core-docs/nextFonts';
 import versionsJson from '../versions.json';
 import translationsJson from '../translations/translations.json';
 import '../public/static/components-gallery/base-theme.css';
 import './global.css';
 
-// Workaround: turbopack's pages-router Custom App detection misfires when
-// `_app.tsx` contains a re-export of an imported binding (either
-// `export ... from`, or `import { x } from ...; export { x }`), causing
-// the global CSS imports above to be rejected. Re-export as a fresh local
-// binding to keep the file recognized as the Custom App.
-// Related issue - https://github.com/vercel/next.js/issues/93162
-export const fontClasses = _fontClasses;
+export { fontClasses } from '@mui/internal-core-docs/nextFonts';
 
 // Remove the license warning from demonstration purposes
 LicenseInfo.setLicenseKey(process.env.NEXT_PUBLIC_MUI_LICENSE!);
@@ -312,6 +302,10 @@ export default function MyApp(props: AppProps) {
     productCategoryId,
   } = useProductData(pageProps);
   const demoDisplayName = useDemoDisplayName();
+
+  React.useEffect(() => {
+    void import('@mui/internal-core-docs/ThemeContext/syntax.css');
+  }, []);
 
   return (
     <DocsApp

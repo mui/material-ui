@@ -1,6 +1,6 @@
 import { standardNavIcons } from '@mui/internal-core-docs/AppLayout';
 import pagesApi from 'docs/data/material/pagesApi';
-import { MuiPage } from '@mui/internal-core-docs/MuiPage';
+import type { MuiPage } from '@mui/internal-core-docs/MuiPage';
 
 const pages: MuiPage[] = [
   {
@@ -9,6 +9,11 @@ const pages: MuiPage[] = [
     children: [
       { pathname: '/material-ui/getting-started', title: 'Overview' },
       { pathname: '/material-ui/getting-started/installation' },
+      {
+        pathname: '/material-ui/getting-started/coding-agents',
+        newFeature: true,
+        title: 'Coding agents',
+      },
       { pathname: '/material-ui/getting-started/usage' },
       { pathname: '/material-ui/getting-started/mcp', newFeature: true, title: 'MCP' },
       { pathname: '/material-ui/llms.txt', newFeature: true, title: 'llms.txt' },
@@ -300,6 +305,11 @@ const pages: MuiPage[] = [
       {
         pathname: '/material-ui/experimental-api/classname-generator',
         title: 'ClassName generator',
+      },
+      {
+        pathname: '/material-ui/experimental-api/enhance-density',
+        title: 'Enhance density',
+        newFeature: true,
       },
       { pathname: '/material-ui/experimental-api/pigment-css', title: 'Pigment CSS' },
     ],

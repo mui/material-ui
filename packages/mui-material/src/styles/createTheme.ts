@@ -3,21 +3,24 @@ import type { PaletteOptions } from './createPalette';
 import {
   resolveFocusVisible,
   mergeFocusVisibleInput,
-  isResolvedFocusVisible,
+  isOutlineColorFromResolvedRing,
 } from './focusVisible';
 import type { ColorSystemOptions } from './createThemeFoundation';
-import createThemeWithVars, {
-  CssVarsThemeOptions,
-  ColorSystem,
-  DefaultColorScheme,
-} from './createThemeWithVars';
-import createThemeNoVars, {
+import type { CssVarsThemeOptions, ColorSystem, DefaultColorScheme } from './createThemeWithVars';
+import createThemeWithVars from './createThemeWithVars';
+import type {
   Theme,
   CssThemeVariables,
   ThemeOptions as ThemeNoVarsOptions,
 } from './createThemeNoVars';
+import createThemeNoVars from './createThemeNoVars';
 
-export type { Theme, CssThemeVariables, FocusVisible } from './createThemeNoVars';
+export type {
+  Theme,
+  CssThemeVariables,
+  FocusVisible,
+  FocusVisibleOptions,
+} from './createThemeNoVars';
 
 type CssVarsOptions = CssThemeVariables extends {
   enabled: true;
@@ -143,7 +146,8 @@ export default function createTheme(
       // equality — the one case where a pinned `primary.main` is indistinguishable and gets reset.
       if (
         !authoredColor ||
-        (isResolvedFocusVisible(rawFocusVisible) && authoredColor === theme.palette.primary.main)
+        (isOutlineColorFromResolvedRing(options.focusVisible, args) &&
+          authoredColor === theme.palette.primary.main)
       ) {
         const { outlineColor, ...rest } = focusVisibleInput;
         focusVisibleInput = rest;

@@ -1,6 +1,7 @@
 import type { UseDemoOpts } from '@mui/internal-docs-infra/useDemo';
 import type { Code } from '@mui/internal-docs-infra/CodeHighlighter/types';
-import { buildExportConfig, codeSandboxTsconfigOverride } from './exportConfig';
+import type { buildExportConfig } from './exportConfig';
+import { codeSandboxTsconfigOverride } from './exportConfig';
 
 const JAVASCRIPT_EXTENSIONS = ['.js', '.mjs', '.jsx', '.ts', '.tsx'];
 
@@ -21,7 +22,6 @@ export function createDemoUseOptions({
     export: exportConfig,
     exportCodeSandbox: codeSandboxTsconfigOverride,
     disabled: disableLiveEdit,
-    resetOnExpand: true,
     actionSource: 'initial',
     selectedTransform,
     onSelectedTransformChange,
@@ -99,24 +99,4 @@ export function getDemoEditingDependencies(code: Code | undefined) {
 export function resetDemo(resetSource: (() => void) | undefined, remountPreview: () => void) {
   resetSource?.();
   remountPreview();
-}
-
-export function expandDemo(expand: () => void, remountPreview: () => void) {
-  expand();
-  remountPreview();
-}
-
-export function toggleDemoExpanded(
-  expanded: boolean,
-  expand: () => void,
-  setExpanded: (expanded: boolean) => void,
-  remountPreview: () => void,
-  onCollapse?: () => void,
-) {
-  if (expanded) {
-    setExpanded(false);
-    onCollapse?.();
-  } else {
-    expandDemo(expand, remountPreview);
-  }
 }

@@ -1,4 +1,4 @@
-import { PropType } from './models';
+import type { PropType } from './models';
 
 export default function getTypeHash(type: PropType): string {
   switch (type.type) {
@@ -6,6 +6,8 @@ export default function getTypeHash(type: PropType): string {
       return type.value.toString();
     case 'InstanceOfNode':
       return `${type.type}.${type.instance}`;
+    case 'ElementNode':
+      return `${type.type}.${type.elementType}`;
     case 'array':
       return `array(${getTypeHash(type.arrayType)})`;
     case 'InterfaceNode':

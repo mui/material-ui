@@ -1,6 +1,7 @@
 import path from 'path';
 import { LANGUAGES } from '@mui/internal-core-docs/constants';
-import { ProjectSettings, findApiPages } from '@mui/internal-api-docs-builder';
+import type { ProjectSettings } from '@mui/internal-api-docs-builder';
+import { findApiPages } from '@mui/internal-api-docs-builder';
 import generateUtilityClass, { isGlobalState } from '@mui/utils/generateUtilityClass';
 import { getMaterialUiComponentInfo } from './getMaterialUiComponentInfo';
 
@@ -8,6 +9,9 @@ const generateClassName = (componentName: string, slot: string, globalStatePrefi
   if (componentName === 'MuiSwipeableDrawer') {
     // SwipeableDrawer uses Drawer classes without modifying them
     return generateUtilityClass('MuiDrawer', slot, globalStatePrefix);
+  }
+  if (componentName === 'MuiPigmentContainer') {
+    return generateUtilityClass('MuiContainer', slot, globalStatePrefix);
   }
 
   return generateUtilityClass(componentName, slot, globalStatePrefix);
@@ -21,12 +25,7 @@ export const projectSettings: ProjectSettings = {
     {
       name: 'material',
       rootPath: path.join(process.cwd(), 'packages/mui-material'),
-      entryPointPath: [
-        'src/index.d.ts',
-        'src/PigmentStack/PigmentStack.tsx',
-        'src/PigmentContainer/PigmentContainer.tsx',
-        'src/PigmentGrid/PigmentGrid.tsx',
-      ],
+      entryPointPath: 'src/index.d.ts',
     },
     {
       name: 'lab',

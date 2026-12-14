@@ -1,7 +1,8 @@
 import * as React from 'react';
 import { Tabs } from '@base-ui/react/tabs';
 import IconButton from '@mui/material/IconButton';
-import { alpha, styled, type CSSObject, type Theme } from '@mui/material/styles';
+import { alpha, styled } from '@mui/material/styles';
+import type { CSSObject, Theme } from '@mui/material/styles';
 import { useTranslate } from '../i18n';
 import { DemoComponentTheme } from '../DemoThemeProviders';
 import { DemoErrorBoundary } from './DemoErrorBoundary';
@@ -71,8 +72,8 @@ export const DemoRoot = styled('div')(({ theme }) => ({
     marginLeft: 0,
     marginRight: 0,
   },
-  // Keep each demo as an independent layout and style boundary.
-  contain: 'layout style',
+  // Layout containment shifts fixed-position overlays inside demos.
+  contain: 'style',
 
   // Square the toolbar against any visible source window, matching master's
   // `openDemoSource` styling for focused snippets and expanded source.
@@ -544,11 +545,7 @@ export interface DemoContainerProps {
   codeId?: string;
   /** Slot rendered after the code panel (AI hero, ads, etc.). */
   afterCode?: React.ReactNode;
-  /**
-   * Optional render wrapper for the tabs + code region. Used by the live
-   * demo to inject a `<Tabs.Root>` provider connecting `DemoFileTabBar` and
-   * the code panel; the loading skeleton omits it.
-   */
+  /** Optional wrapper around the tabs and source. */
   renderTabsAndCode?: (children: React.ReactNode) => React.ReactNode;
 }
 
@@ -614,17 +611,20 @@ export function DemoContainer(props: DemoContainerProps) {
   // demo element directly, while the live `DemoContent` and the SSR
   // `DemoContentLoading` skeleton still share the exact same theming.
   const themedName = name ?? 'demo';
-  const themedPreview = (
-    <DemoErrorBoundary key={previewEpoch} name={themedName} onReset={onReset}>
-      <DemoComponentTheme
-        isolated={isolated}
-        iframe={iframe}
-        iframeStyle={iframe ? previewStyle : undefined}
-        name={themedName}
-      >
-        {preview}
-      </DemoComponentTheme>
-    </DemoErrorBoundary>
+  const themedPreview = React.useMemo(
+    () => (
+      <DemoErrorBoundary key={previewEpoch} name={themedName} onReset={onReset}>
+        <DemoComponentTheme
+          isolated={isolated}
+          iframe={iframe}
+          iframeStyle={iframe ? previewStyle : undefined}
+          name={themedName}
+        >
+          {preview}
+        </DemoComponentTheme>
+      </DemoErrorBoundary>
+    ),
+    [previewEpoch, themedName, onReset, isolated, iframe, previewStyle, preview],
   );
 
   const tabsAndCode = (

@@ -8,6 +8,7 @@ import composeClasses from '@mui/utils/composeClasses';
 import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
 import { useDefaultProps } from '../DefaultPropsProvider';
+import { buttonBaseClasses } from '../ButtonBase';
 import InputBase from '../InputBase';
 import MenuItem from '../MenuItem';
 import Select from '../Select';
@@ -57,6 +58,10 @@ const TablePaginationToolbar = styled(Toolbar, {
     [`& .${tablePaginationClasses.actions}`]: {
       flexShrink: 0,
       marginLeft: 20,
+      ...(theme.focusVisible && {
+        [`& .${buttonBaseClasses.root}.${buttonBaseClasses.focusVisible}`]:
+          theme.applyFocusVisible('inset'),
+      }),
     },
   })),
 );
@@ -104,11 +109,17 @@ const TablePaginationSelect = styled(Select, {
 });
 
 const TablePaginationInputBase = styled(InputBase)(
-  memoTheme(({ theme }) => ({
-    [`& .${tablePaginationClasses.select}:focus`]: {
-      backgroundColor: (theme.vars || theme).palette.action.focus,
-    },
-  })),
+  memoTheme(({ theme }) =>
+    theme.focusVisible
+      ? {
+          [`& .${tablePaginationClasses.select}:focus-visible`]: theme.focusVisible,
+        }
+      : {
+          [`& .${tablePaginationClasses.select}:focus`]: {
+            backgroundColor: (theme.vars || theme).palette.action.focus,
+          },
+        },
+  ),
 );
 
 const TablePaginationMenuItem = styled(MenuItem, {
@@ -244,7 +255,7 @@ const TablePagination = React.forwardRef(function TablePagination(inProps, ref) 
     },
   });
 
-  const [SelectSlot, selectSlotProps] = useSlot('select', {
+  const [SelectSlot, { classes: selectClasses, ...selectSlotProps }] = useSlot('select', {
     className: classes.select,
     elementType: TablePaginationSelect,
     externalForwardedProps,
@@ -276,19 +287,21 @@ const TablePagination = React.forwardRef(function TablePagination(inProps, ref) 
         {rowsPerPageOptions.length > 1 && (
           <SelectSlot
             variant="standard"
-            {...(!selectProps.variant && { input: <TablePaginationInputBase /> })}
+            {...(!selectProps.variant && {
+              input: <TablePaginationInputBase internalDisabledThemeFocusVisible />,
+            })}
             value={rowsPerPage}
             onChange={onRowsPerPageChange}
             id={selectId}
             labelId={labelId}
             {...selectProps}
             classes={{
-              ...selectProps.classes,
+              ...selectClasses,
               // TODO v5 remove `classes.input`
-              root: clsx(classes.input, classes.selectRoot, (selectProps.classes || {}).root),
-              select: clsx(classes.select, (selectProps.classes || {}).select),
+              root: clsx(classes.input, classes.selectRoot, selectClasses?.root),
+              select: clsx(classes.select, selectClasses?.select),
               // TODO v5 remove `selectIcon`
-              icon: clsx(classes.selectIcon, (selectProps.classes || {}).icon),
+              icon: clsx(classes.selectIcon, selectClasses?.icon),
             }}
             disabled={disabled}
             {...selectSlotProps}
@@ -346,9 +359,6 @@ TablePagination.propTypes /* remove-proptypes */ = {
    * Override or extend the styles applied to the component.
    */
   classes: PropTypes.object,
-  /**
-   * @ignore
-   */
   colSpan: PropTypes.number,
   /**
    * The component used for the root node.
@@ -476,7 +486,7 @@ TablePagination.propTypes /* remove-proptypes */ = {
     displayedRows: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
     menuItem: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
     root: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
-    select: PropTypes.object,
+    select: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
     selectLabel: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
     spacer: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
     toolbar: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),

@@ -1,6 +1,6 @@
 import type { Documentation } from 'react-docgen';
-import { JSDocTagInfo } from '@typescript/typescript6';
-import { ComponentInfo, Slot, HookInfo, SeeMore, ApiItemDescription } from './utils.types';
+import type { JSDocTagInfo } from '@typescript/typescript6';
+import type { ComponentInfo, Slot, HookInfo, SeeMore, ApiItemDescription } from './utils.types';
 
 export type AdditionalPropsInfo = {
   cssApi?: boolean;
@@ -159,6 +159,10 @@ export interface ComponentClassDefinition {
   className: string;
   description: string;
   isGlobal: boolean;
+  /**
+   * `false` when the theme `styleOverrides` do not accept the key.
+   */
+  isStyleOverridesKey?: false;
   isDeprecated?: boolean;
   deprecationInfo?: string;
 }
