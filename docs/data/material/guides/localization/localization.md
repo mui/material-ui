@@ -71,7 +71,7 @@ The [Data Grid and Data Grid Pro](/x/react-data-grid/) components have their own
 | Khmer                   | km-KH               | `kmKH`      |
 | Kazakh                  | kk-KZ               | `kkKZ`      |
 | Korean                  | ko-KR               | `koKR`      |
-| Kurdish (Central)       | ku-CKB              | `kuCKB`     |
+| Kurdish (Central)       | ckb                 | `kuCKB`     |
 | Kurdish (Kurmanji)      | ku-Latn             | `kuLatn`    |
 | Macedonian              | mk-MK               | `mkMK`      |
 | Myanmar                 | my-MY               | `myMY`      |
