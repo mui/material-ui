@@ -71,9 +71,8 @@ The read only rating has a role of "img", and an aria-label that describes the d
 
 :::warning
 When a read-only rating has no value, it calls `getLabelText` with `null`.
-The [included locales](/material-ui/guides/localization/) then put "null" in the label, for example "null Sterne" with `deDE`.
-To prevent this, set `value` to `0` instead of `null`.
-You can also pass a `getLabelText` function that handles `null`.
+The [included locales](/material-ui/guides/localization/) then put "null" in the label.
+Pass a `getLabelText` function that handles `null`, or set `value` to `0`.
 :::
 
 ### Keyboard
