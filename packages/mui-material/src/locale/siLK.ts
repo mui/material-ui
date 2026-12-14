@@ -24,7 +24,9 @@ export const siLK: Localization = {
           return 'පෙර පිටුවට යන්න';
         },
         labelRowsPerPage: 'පිටුවක පේළි:',
-        formatNumber: buildFormatNumber('si-LK'),
+        // Chromium has no si-LK number data. en-US formats numbers the same way.
+        // si-LK is the fallback for Intl polyfills.
+        formatNumber: buildFormatNumber(['en-US', 'si-LK']),
         labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${formatNumber(from)}–${formatNumber(to)} දක්වා ${count !== -1 ? formatNumber(count) : `${formatNumber(to)} ට වැඩි ප්‍රමාණයකින්`}`,
       },

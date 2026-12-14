@@ -24,7 +24,9 @@ export const urPK: Localization = {
           return 'پچھلے صفحے پر جائیں';
         },
         labelRowsPerPage: 'ایک صفحے پر قطاریں:',
-        formatNumber: buildFormatNumber('ur-PK'),
+        // WebKit uses Indian digit grouping for ur-PK. en-US formats positive numbers like Node does.
+        // ur-PK is the fallback for Intl polyfills.
+        formatNumber: buildFormatNumber(['en-US', 'ur-PK']),
         labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${count !== -1 ? `${formatNumber(count)} میں سے` : `${formatNumber(to)} سے ذیادہ میں سے`} ${formatNumber(from)} سے ${formatNumber(to)} قطاریں`,
       },

@@ -24,7 +24,9 @@ export const kuLatn: Localization = {
           return 'Biçe rûpela berê';
         },
         labelRowsPerPage: 'Rêz li ser rûpelê:',
-        formatNumber: buildFormatNumber('ku-Latn'),
+        // Chromium has no ku-Latn number data. tr-TR formats numbers the same way.
+        // ku-Latn is the fallback for Intl polyfills.
+        formatNumber: buildFormatNumber(['tr-TR', 'ku-Latn']),
         labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${formatNumber(from)}–${formatNumber(to)} of ${count !== -1 ? formatNumber(count) : `zêdetir ji ${formatNumber(to)}`}`,
       },

@@ -25,7 +25,9 @@ export const tlTL: Localization = {
           return 'Pumunta sa nakaraang pahina';
         },
         labelRowsPerPage: 'Mga hilera bawat pahina:',
-        formatNumber: buildFormatNumber('tl-TL'),
+        // WebKit has no tl-TL number data. fil-PH formats numbers the same way.
+        // tl-TL is the fallback for Intl polyfills.
+        formatNumber: buildFormatNumber(['fil-PH', 'tl-TL']),
         labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${formatNumber(from)}–${formatNumber(to)} ng ${count !== -1 ? formatNumber(count) : `higit sa ${formatNumber(to)}`}`,
       },

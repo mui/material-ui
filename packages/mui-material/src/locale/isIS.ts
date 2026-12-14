@@ -24,7 +24,9 @@ export const isIS: Localization = {
           return 'Fara á fyrri síðu';
         },
         labelRowsPerPage: 'Raðir á síðu:',
-        formatNumber: buildFormatNumber('is-IS'),
+        // Chromium has no is-IS number data. da-DK formats numbers the same way.
+        // is-IS is the fallback for Intl polyfills.
+        formatNumber: buildFormatNumber(['da-DK', 'is-IS']),
         labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${formatNumber(from)}–${formatNumber(to)} af ${count !== -1 ? formatNumber(count) : `fleiri en ${formatNumber(to)}`}`,
       },

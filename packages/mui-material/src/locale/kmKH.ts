@@ -24,7 +24,9 @@ export const kmKH: Localization = {
           return 'ទៅទំព័រមុន';
         },
         labelRowsPerPage: 'ចំនួនជួរដេកក្នុងមួយទំព័រ:',
-        formatNumber: buildFormatNumber('km-KH'),
+        // Chromium has no km-KH number data. en-US formats numbers the same way.
+        // km-KH is the fallback for Intl polyfills.
+        formatNumber: buildFormatNumber(['en-US', 'km-KH']),
         labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${formatNumber(from)} - ${formatNumber(to)} នៃ ${count !== -1 ? formatNumber(count) : `ច្រើនជាង ${formatNumber(to)}`}`,
       },

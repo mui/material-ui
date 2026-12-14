@@ -25,7 +25,9 @@ export const neNP: Localization = {
           return 'अघिल्लो पृष्ठमा जानुहोस्';
         },
         labelRowsPerPage: 'प्रति पृष्ठ पङ्क्तिहरू:',
-        formatNumber: buildFormatNumber('ne-NP'),
+        // Chromium has no ne-NP number data. hi-IN with Devanagari digits formats numbers the same way.
+        // ne-NP is the fallback for Intl polyfills.
+        formatNumber: buildFormatNumber(['hi-IN', 'ne-NP'], { numberingSystem: 'deva' }),
         labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${formatNumber(from)}–${formatNumber(to)} को ${count !== -1 ? formatNumber(count) : `धेरै ${formatNumber(to)}`}`,
       },

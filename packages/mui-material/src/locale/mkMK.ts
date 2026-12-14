@@ -25,7 +25,9 @@ export const mkMK: Localization = {
           return 'Оди на предходна страница';
         },
         labelRowsPerPage: 'Редови по страница:',
-        formatNumber: buildFormatNumber('mk-MK'),
+        // Chromium has no mk-MK number data. sr-RS formats numbers the same way.
+        // mk-MK is the fallback for Intl polyfills.
+        formatNumber: buildFormatNumber(['sr-RS', 'mk-MK']),
         labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${formatNumber(from)}–${formatNumber(to)} од ${count !== -1 ? formatNumber(count) : `повеќе од ${formatNumber(to)}`}`,
       },

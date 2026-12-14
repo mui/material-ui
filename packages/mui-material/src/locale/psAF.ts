@@ -24,7 +24,9 @@ export const psAF: Localization = {
           return 'مخکینۍ پاڼې ته لاړ شه';
         },
         labelRowsPerPage: 'په پاڼه کی د کرښو شمیر',
-        formatNumber: buildFormatNumber('ps-AF'),
+        // Chromium has no ps-AF number data. fa-IR formats positive numbers the same way.
+        // ps-AF is the fallback for Intl polyfills.
+        formatNumber: buildFormatNumber(['fa-IR', 'ps-AF']),
         labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${count !== -1 ? formatNumber(count) : `${formatNumber(to)} زیات له`} ${formatNumber(to)}- ${formatNumber(from)} د`,
       },

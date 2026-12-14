@@ -24,7 +24,9 @@ export const kkKZ: Localization = {
           return 'Алдыңғы бетке өту';
         },
         labelRowsPerPage: 'Беттегі қатарлар:',
-        formatNumber: buildFormatNumber('kk-KZ'),
+        // Chromium has no kk-KZ number data. ru-RU formats numbers the same way.
+        // kk-KZ is the fallback for Intl polyfills.
+        formatNumber: buildFormatNumber(['ru-RU', 'kk-KZ']),
         labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${count !== -1 ? formatNumber(count) : `+${formatNumber(to)}`} қатардың ішінен ${formatNumber(from)}–${formatNumber(to)}`,
       },
