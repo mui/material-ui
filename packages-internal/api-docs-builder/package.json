@@ -17,7 +17,7 @@
   "dependencies": {
     "@babel/core": "^8.1.5",
     "@babel/preset-typescript": "^8.1.5",
-    "@babel/traverse": "^8.1.5",
+    "@babel/traverse": "^8.1.6",
     "@mui/internal-docs-utils": "workspace:^",
     "@mui/internal-markdown": "workspace:^",
     "@typescript/typescript6": "^6.0.2",
@@ -25,8 +25,8 @@
     "es-toolkit": "^1.53.2",
     "fast-glob": "^3.3.3",
     "prettier": "^3.10.2",
-    "react-docgen": "^8.0.4",
-    "recast": "^0.24.3",
+    "react-docgen": "^8.0.5",
+    "recast": "^0.24.4",
     "remark": "^15.0.1",
     "unist-util-visit": "^5.2.0"
   },
