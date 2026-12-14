@@ -233,7 +233,9 @@ export const generateDirectionClasses = (
     return classNames;
   }
   if (typeof direction === 'object') {
-    return Object.entries(direction).map(([key, value]) => `direction-${key}-${value}`);
+    return Object.entries(direction)
+      .filter(([, value]) => value != null)
+      .map(([key, value]) => `direction-${key}-${value}`);
   }
 
   return [`direction-${keys[0]}-${String(direction)}`];

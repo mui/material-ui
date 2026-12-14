@@ -423,6 +423,9 @@ describe('grid generator', () => {
           md: 'row',
         }),
       ).to.deep.equal(['direction-xs-row', 'direction-sm-column', 'direction-md-row']);
+      expect(generateDirectionClasses({ xs: 'column', md: null })).to.deep.equal([
+        'direction-xs-column',
+      ]);
     });
 
     it('should use breakpoint names for a responsive array', () => {
