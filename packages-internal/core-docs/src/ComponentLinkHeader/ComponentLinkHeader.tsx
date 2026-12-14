@@ -5,7 +5,7 @@ import Tooltip from '@mui/material/Tooltip';
 import ChatRounded from '@mui/icons-material/ChatRounded';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import { styled } from '@mui/material/styles';
-import { type MarkdownHeaders } from '@mui/internal-markdown';
+import type { MarkdownHeaders } from '@mui/internal-markdown';
 import {
   FigmaIcon,
   BundleSizeIcon,
@@ -108,7 +108,7 @@ export function ComponentLinkHeader(props: ComponentLinkHeaderProps) {
             size="small"
             variant="outlined"
             rel="nofollow"
-            href={`https://bundlephobia.com/package/${packageName}@latest`}
+            href={`https://bundlephobia.com/package/${packageName}`}
             icon={<BundleSizeIcon color="primary" />}
             data-ga-event-category="ComponentLinkHeader"
             data-ga-event-action="click"

@@ -1,7 +1,9 @@
-import { Breakpoints } from '../createBreakpoints/createBreakpoints';
-import { Spacing } from '../createTheme/createSpacing';
-import { ResponsiveStyleValue } from '../styleFunctionSx';
-import { GridDirection, GridOwnerState } from './GridProps';
+import { breakpointKeys } from '../createBreakpoints/createBreakpoints';
+import type { Breakpoints } from '../createBreakpoints/createBreakpoints';
+import type { Spacing } from '../createTheme/createSpacing';
+import { getValue } from '../spacing';
+import type { ResponsiveStyleValue } from '../styleFunctionSx';
+import type { GridDirection, GridOwnerState } from './GridProps';
 import { traverseBreakpoints } from './traverseBreakpoints';
 
 interface Props {
@@ -110,7 +112,7 @@ export const generateGridRowSpacingStyles = ({ theme, ownerState }: Props) => {
     theme.breakpoints,
     ownerState.rowSpacing,
     (appendStyle, value) => {
-      const spacing = typeof value === 'string' ? value : theme.spacing?.(value);
+      const spacing = theme.spacing ? getValue(theme.spacing as any, value) : value;
       appendStyle(styles, {
         [getSelfSpacingVar('row')]: spacing,
         '> *': {
@@ -131,7 +133,7 @@ export const generateGridColumnSpacingStyles = ({ theme, ownerState }: Props) =>
     theme.breakpoints,
     ownerState.columnSpacing,
     (appendStyle, value) => {
-      const spacing = typeof value === 'string' ? value : theme.spacing?.(value);
+      const spacing = theme.spacing ? getValue(theme.spacing as any, value) : value;
       appendStyle(styles, {
         [getSelfSpacingVar('column')]: spacing,
         '> *': {
@@ -215,13 +217,26 @@ export const generateSpacingClassNames = (
 
 export const generateDirectionClasses = (
   direction: ResponsiveStyleValue<GridDirection> | undefined,
+  keys: readonly string[] = breakpointKeys,
 ): string[] => {
   if (direction === undefined) {
     return [];
   }
+  if (Array.isArray(direction)) {
+    // A responsive array is indexed by breakpoint, as in the styles.
+    const classNames: string[] = [];
+    direction.forEach((value, index) => {
+      if (value != null && keys[index]) {
+        classNames.push(`direction-${keys[index]}-${value}`);
+      }
+    });
+    return classNames;
+  }
   if (typeof direction === 'object') {
-    return Object.entries(direction).map(([key, value]) => `direction-${key}-${value}`);
+    return Object.entries(direction)
+      .filter(([, value]) => value != null)
+      .map(([key, value]) => `direction-${key}-${value}`);
   }
 
-  return [`direction-xs-${String(direction)}`];
+  return [`direction-${keys[0]}-${String(direction)}`];
 };

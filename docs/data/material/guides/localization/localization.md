@@ -45,6 +45,7 @@ The [Data Grid and Data Grid Pro](/x/react-data-grid/) components have their own
 | Armenian                | hy-AM               | `hyAM`      |
 | Azerbaijani             | az-AZ               | `azAZ`      |
 | Bangla                  | bn-BD               | `bnBD`      |
+| Belarusian              | be-BY               | `beBY`      |
 | Bulgarian               | bg-BG               | `bgBG`      |
 | Catalan                 | ca-ES               | `caES`      |
 | Chinese (Hong Kong)     | zh-HK               | `zhHK`      |
@@ -67,10 +68,11 @@ The [Data Grid and Data Grid Pro](/x/react-data-grid/) components have their own
 | Indonesian              | id-ID               | `idID`      |
 | Italian                 | it-IT               | `itIT`      |
 | Japanese                | ja-JP               | `jaJP`      |
-| Khmer                   | kh-KH               | `khKH`      |
+| Khmer                   | km-KH               | `kmKH`      |
 | Kazakh                  | kk-KZ               | `kkKZ`      |
 | Korean                  | ko-KR               | `koKR`      |
 | Kurdish (Central)       | ku-CKB              | `kuCKB`     |
+| Kurdish (Kurmanji)      | ku-Latn             | `kuLatn`    |
 | Macedonian              | mk-MK               | `mkMK`      |
 | Myanmar                 | my-MY               | `myMY`      |
 | Malay                   | ms-MS               | `msMS`      |
@@ -94,6 +96,7 @@ The [Data Grid and Data Grid Pro](/x/react-data-grid/) components have their own
 | Tagalog                 | tl-TL               | `tlTL`      |
 | Ukrainian               | uk-UA               | `ukUA`      |
 | Urdu (Pakistan)         | ur-PK               | `urPK`      |
+| Uzbek                   | uz-UZ               | `uzUZ`      |
 | Vietnamese              | vi-VN               | `viVN`      |
 
 <!-- #target-branch-reference -->
@@ -107,5 +110,5 @@ However, Material UI aims to support the [100 most common](https://en.wikipedia
 
 ## RTL Support
 
-Right-to-left languages such as Arabic, Persian, Hebrew, Kurdish, and others are supported.
+Right-to-left languages such as Arabic, Persian, Hebrew, Kurdish (Central), and others are supported.
 Follow [this guide](/material-ui/customization/right-to-left/) to use them.

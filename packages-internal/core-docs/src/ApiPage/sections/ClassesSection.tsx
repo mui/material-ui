@@ -1,18 +1,12 @@
 /* eslint-disable react/no-danger */
 import * as React from 'react';
 import Box from '@mui/material/Box';
-import {
-  type PropsTranslations,
-  type ComponentClassDefinition,
-} from '@mui/internal-api-docs-builder';
+import type { PropsTranslations, ComponentClassDefinition } from '@mui/internal-api-docs-builder';
 import { SectionTitle } from '../../SectionTitle';
 import { useTranslate } from '../../i18n';
 import type { ClassDefinition } from '../definitions/types';
-import {
-  type ApiDisplayLayout,
-  ToggleDisplayOption,
-  useApiPageOption,
-} from './ToggleDisplayOption';
+import { ToggleDisplayOption, useApiPageOption } from './ToggleDisplayOption';
+import type { ApiDisplayLayout } from './ToggleDisplayOption';
 import { getClassApiDefinitions } from '../definitions/classes';
 import ClassesTable from '../table/ClassesTable';
 import ClassesList from '../list/ClassesList';
@@ -81,6 +75,12 @@ export function ClassesSection(props: ClassesSectionProps) {
     return null;
   }
 
+  // Hide the rule names and the theme hint when no class is a `styleOverrides` key.
+  const hasStyleOverridesKeys =
+    !formattedClasses.some((item) => item.isStyleOverridesKey === false) ||
+    formattedClasses.some((item) => !item.isGlobal && item.isStyleOverridesKey !== false);
+  const showClassKeys = displayClassKeys && hasStyleOverridesKeys;
+
   return (
     <React.Fragment>
       <Box sx={{ display: 'flex', alignItems: 'baseline', mb: 1 }}>
@@ -93,15 +93,15 @@ export function ClassesSection(props: ClassesSectionProps) {
       </Box>
       {spreadHint && <p dangerouslySetInnerHTML={{ __html: spreadHint }} />}
       {displayOption === 'table' ? (
-        <ClassesTable classes={formattedClasses} displayClassKeys={displayClassKeys} />
+        <ClassesTable classes={formattedClasses} displayClassKeys={showClassKeys} />
       ) : (
         <ClassesList
           classes={formattedClasses}
           displayOption={displayOption}
-          displayClassKeys={displayClassKeys}
+          displayClassKeys={showClassKeys}
         />
       )}
-      {styleOverridesLink && (
+      {styleOverridesLink && hasStyleOverridesKeys && (
         <React.Fragment>
           <br />
           <p dangerouslySetInnerHTML={{ __html: t('api-docs.overrideStyles') }} />

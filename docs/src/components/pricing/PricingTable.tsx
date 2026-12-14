@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { alpha, styled, ThemeProvider } from '@mui/material/styles';
-import Box, { BoxProps } from '@mui/material/Box';
+import type { BoxProps } from '@mui/material/Box';
+import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
 import Collapse from '@mui/material/Collapse';
@@ -18,7 +19,8 @@ import { useLicenseModel } from 'docs/src/components/pricing/LicenseModelContext
 import SupportAgentIcon from '@mui/icons-material/SupportAgent';
 import { MultiAppSwitchTable } from 'docs/src/components/pricing/MultiAppSwitch';
 import InfoPrioritySupport from 'docs/src/components/pricing/InfoPrioritySupport';
-import { PlanName, planInfo } from './PricingCards';
+import type { PlanName } from './PricingCards';
+import { planInfo } from './PricingCards';
 
 // TODO: Collapse should expose an API to customize the duration based on the height.
 function transitionTheme(theme: any) {
@@ -378,6 +380,7 @@ const rowHeaders: Record<string, React.ReactNode> = {
   'data-grid/edit-cell': (
     <ColumnHead label="Cell editing" href="/x/react-data-grid/editing/#cell-editing" />
   ),
+  'data-grid/undo-redo': <ColumnHead label="Undo and redo" href="/x/react-data-grid/undo-redo/" />,
   'data-grid/file-csv': (
     <ColumnHead label="CSV export" href="/x/react-data-grid/export/#csv-export" />
   ),
@@ -408,6 +411,13 @@ const rowHeaders: Record<string, React.ReactNode> = {
       href="/x/react-data-grid/virtualization/#row-virtualization"
     />
   ),
+  'data-grid/list-view': <ColumnHead label="List view" href="/x/react-data-grid/list-view/" />,
+  'data-grid/server-side-lazy-loading': (
+    <ColumnHead
+      label="Server-side lazy loading"
+      href="/x/react-data-grid/server-side-data/lazy-loading/"
+    />
+  ),
   'data-grid/tree-data': <ColumnHead label="Tree data" href="/x/react-data-grid/tree-data/" />,
   'data-grid/master-detail': (
     <ColumnHead label="Master detail" href="/x/react-data-grid/master-detail/" />
@@ -419,6 +429,13 @@ const rowHeaders: Record<string, React.ReactNode> = {
     <ColumnHead label="Aggregation" href="/x/react-data-grid/aggregation/" />
   ),
   'data-grid/pivoting': <ColumnHead label="Pivoting" href="/x/react-data-grid/pivoting/" />,
+  'data-grid/formulas': <ColumnHead label="Formulas" href="/x/react-data-grid/formulas/" />,
+  'data-grid/charts-integration': (
+    <ColumnHead label="Charts integration" href="/x/react-data-grid/charts-integration/" />
+  ),
+  'data-grid/ai-assistant': (
+    <ColumnHead label="AI Assistant" href="/x/react-data-grid/ai-assistant/" />
+  ),
   'data-grid/accessibility': (
     <ColumnHead label="Accessibility" href="/x/react-data-grid/accessibility/" />
   ),
@@ -494,7 +511,12 @@ const rowHeaders: Record<string, React.ReactNode> = {
   'tree-view/drag-to-reorder': (
     <ColumnHead label="Drag to reorder" href="/x/react-tree-view/rich-tree-view/ordering/" />
   ),
-  'tree-view/virtualization': <ColumnHead label="Virtualization" />,
+  'tree-view/virtualization': (
+    <ColumnHead label="Virtualization" href="/x/react-tree-view/rich-tree-view/virtualization/" />
+  ),
+  'tree-view/lazy-loading': (
+    <ColumnHead label="Lazy loading" href="/x/react-tree-view/rich-tree-view/lazy-loading/" />
+  ),
 
   // Scheduler
   'scheduler/event-calendar': <ColumnHead label="Event Calendar" href="/x/react-scheduler/" />,
@@ -557,7 +579,12 @@ const rowHeaders: Record<string, React.ReactNode> = {
   'scheduler/calendar-import-export': (
     <ColumnHead label="Import & export" href="/x/react-scheduler/event-calendar/import-export/" />
   ),
-  'scheduler/calendar-accessibility': <ColumnHead label="Accessibility & keyboard navigation" />,
+  'scheduler/calendar-accessibility': (
+    <ColumnHead
+      label="Accessibility & keyboard navigation"
+      href="/x/react-scheduler/accessibility/"
+    />
+  ),
   'scheduler/calendar-localization': (
     <ColumnHead label="Localization" href="/x/react-scheduler/event-calendar/localization/" />
   ),
@@ -595,6 +622,9 @@ const rowHeaders: Record<string, React.ReactNode> = {
   'scheduler/timeline-virtualization': (
     <ColumnHead label="Virtualization" href="/x/react-scheduler/event-timeline/virtualization/" />
   ),
+  'scheduler/timeline-dependencies': (
+    <ColumnHead label="Event dependencies" href="/x/react-scheduler/event-timeline/dependencies/" />
+  ),
   'scheduler/timeline-constraints': (
     <ColumnHead
       label="Event constraints"
@@ -616,7 +646,12 @@ const rowHeaders: Record<string, React.ReactNode> = {
   'scheduler/timeline-import-export': (
     <ColumnHead label="Import & export" href="/x/react-scheduler/event-timeline/import-export/" />
   ),
-  'scheduler/timeline-accessibility': <ColumnHead label="Accessibility & keyboard navigation" />,
+  'scheduler/timeline-accessibility': (
+    <ColumnHead
+      label="Accessibility & keyboard navigation"
+      href="/x/react-scheduler/accessibility/"
+    />
+  ),
   'scheduler/timeline-localization': (
     <ColumnHead label="Localization" href="/x/react-scheduler/event-timeline/localization/" />
   ),
@@ -790,6 +825,7 @@ const communityData: Record<string, React.ReactNode> = {
   // data grid - edit
   'data-grid/edit-row': yes,
   'data-grid/edit-cell': yes,
+  'data-grid/undo-redo': no,
   // data grid - export
   'data-grid/file-csv': yes,
   'data-grid/file-print': yes,
@@ -799,11 +835,16 @@ const communityData: Record<string, React.ReactNode> = {
   'data-grid/customizable-components': yes,
   'data-grid/virtualize-column': yes,
   'data-grid/virtualize-row': no,
+  'data-grid/list-view': no,
+  'data-grid/server-side-lazy-loading': no,
   'data-grid/tree-data': no,
   'data-grid/master-detail': no,
   'data-grid/grouping': no,
   'data-grid/aggregation': no,
   'data-grid/pivoting': no,
+  'data-grid/formulas': no,
+  'data-grid/charts-integration': no,
+  'data-grid/ai-assistant': no,
   'data-grid/accessibility': yes,
   'data-grid/keyboard-nav': yes,
   'data-grid/localization': yes,
@@ -843,6 +884,7 @@ const communityData: Record<string, React.ReactNode> = {
   'tree-view/inline-editing': yes,
   'tree-view/drag-to-reorder': no,
   'tree-view/virtualization': no,
+  'tree-view/lazy-loading': no,
   // Scheduler
   'scheduler/event-calendar': yes,
   'scheduler/event-timeline': no,
@@ -873,6 +915,7 @@ const communityData: Record<string, React.ReactNode> = {
   'scheduler/timeline-lazy-loading': no,
   'scheduler/timeline-zooming': no,
   'scheduler/timeline-virtualization': no,
+  'scheduler/timeline-dependencies': no,
   'scheduler/timeline-constraints': no,
   'scheduler/timeline-copy-paste-events': no,
   'scheduler/timeline-undo-redo': no,
@@ -932,6 +975,7 @@ const proData: Record<string, React.ReactNode> = {
   // data grid - edit
   'data-grid/edit-row': yes,
   'data-grid/edit-cell': yes,
+  'data-grid/undo-redo': no,
   // data grid - export
   'data-grid/file-csv': yes,
   'data-grid/file-print': yes,
@@ -941,11 +985,16 @@ const proData: Record<string, React.ReactNode> = {
   'data-grid/customizable-components': yes,
   'data-grid/virtualize-column': yes,
   'data-grid/virtualize-row': yes,
+  'data-grid/list-view': yes,
+  'data-grid/server-side-lazy-loading': yes,
   'data-grid/tree-data': yes,
   'data-grid/master-detail': yes,
   'data-grid/grouping': no,
   'data-grid/aggregation': no,
   'data-grid/pivoting': no,
+  'data-grid/formulas': no,
+  'data-grid/charts-integration': no,
+  'data-grid/ai-assistant': no,
   'data-grid/accessibility': yes,
   'data-grid/keyboard-nav': yes,
   'data-grid/localization': yes,
@@ -985,7 +1034,8 @@ const proData: Record<string, React.ReactNode> = {
   'tree-view/multi-selection': yes,
   'tree-view/inline-editing': yes,
   'tree-view/drag-to-reorder': yes,
-  'tree-view/virtualization': pending,
+  'tree-view/virtualization': yes,
+  'tree-view/lazy-loading': yes,
   // Scheduler
   'scheduler/event-calendar': no,
   'scheduler/event-timeline': no,
@@ -1016,6 +1066,7 @@ const proData: Record<string, React.ReactNode> = {
   'scheduler/timeline-lazy-loading': no,
   'scheduler/timeline-zooming': no,
   'scheduler/timeline-virtualization': no,
+  'scheduler/timeline-dependencies': no,
   'scheduler/timeline-constraints': no,
   'scheduler/timeline-copy-paste-events': no,
   'scheduler/timeline-undo-redo': no,
@@ -1075,6 +1126,7 @@ const premiumData: Record<string, React.ReactNode> = {
   // data grid - edit
   'data-grid/edit-row': yes,
   'data-grid/edit-cell': yes,
+  'data-grid/undo-redo': yes,
   // data grid - export
   'data-grid/file-csv': yes,
   'data-grid/file-print': yes,
@@ -1084,11 +1136,16 @@ const premiumData: Record<string, React.ReactNode> = {
   'data-grid/customizable-components': yes,
   'data-grid/virtualize-column': yes,
   'data-grid/virtualize-row': yes,
+  'data-grid/list-view': yes,
+  'data-grid/server-side-lazy-loading': yes,
   'data-grid/tree-data': yes,
   'data-grid/master-detail': yes,
   'data-grid/grouping': yes,
   'data-grid/aggregation': yes,
   'data-grid/pivoting': yes,
+  'data-grid/formulas': yes,
+  'data-grid/charts-integration': yes,
+  'data-grid/ai-assistant': yes,
   'data-grid/accessibility': yes,
   'data-grid/keyboard-nav': yes,
   'data-grid/localization': yes,
@@ -1127,7 +1184,8 @@ const premiumData: Record<string, React.ReactNode> = {
   'tree-view/multi-selection': yes,
   'tree-view/inline-editing': yes,
   'tree-view/drag-to-reorder': yes,
-  'tree-view/virtualization': pending,
+  'tree-view/virtualization': yes,
+  'tree-view/lazy-loading': yes,
   // Scheduler
   'scheduler/event-calendar': yes,
   'scheduler/event-timeline': yes,
@@ -1155,9 +1213,10 @@ const premiumData: Record<string, React.ReactNode> = {
   'scheduler/timeline-timezone': yes,
   'scheduler/timeline-editing': yes,
   'scheduler/timeline-recurring-events': yes,
-  'scheduler/timeline-lazy-loading': pending,
+  'scheduler/timeline-lazy-loading': yes,
   'scheduler/timeline-zooming': pending,
-  'scheduler/timeline-virtualization': pending,
+  'scheduler/timeline-virtualization': yes,
+  'scheduler/timeline-dependencies': yes,
   'scheduler/timeline-constraints': pending,
   'scheduler/timeline-copy-paste-events': pending,
   'scheduler/timeline-undo-redo': pending,
@@ -1217,6 +1276,7 @@ const enterpriseData: Record<string, React.ReactNode> = {
   // data grid - edit
   'data-grid/edit-row': yes,
   'data-grid/edit-cell': yes,
+  'data-grid/undo-redo': yes,
   // data grid - export
   'data-grid/file-csv': yes,
   'data-grid/file-print': yes,
@@ -1226,11 +1286,16 @@ const enterpriseData: Record<string, React.ReactNode> = {
   'data-grid/customizable-components': yes,
   'data-grid/virtualize-column': yes,
   'data-grid/virtualize-row': yes,
+  'data-grid/list-view': yes,
+  'data-grid/server-side-lazy-loading': yes,
   'data-grid/tree-data': yes,
   'data-grid/master-detail': yes,
   'data-grid/grouping': yes,
   'data-grid/aggregation': yes,
   'data-grid/pivoting': yes,
+  'data-grid/formulas': yes,
+  'data-grid/charts-integration': yes,
+  'data-grid/ai-assistant': yes,
   'data-grid/accessibility': yes,
   'data-grid/keyboard-nav': yes,
   'data-grid/localization': yes,
@@ -1269,7 +1334,8 @@ const enterpriseData: Record<string, React.ReactNode> = {
   'tree-view/multi-selection': yes,
   'tree-view/inline-editing': yes,
   'tree-view/drag-to-reorder': yes,
-  'tree-view/virtualization': pending,
+  'tree-view/virtualization': yes,
+  'tree-view/lazy-loading': yes,
   // Scheduler
   'scheduler/event-calendar': yes,
   'scheduler/event-timeline': yes,
@@ -1297,9 +1363,10 @@ const enterpriseData: Record<string, React.ReactNode> = {
   'scheduler/timeline-timezone': yes,
   'scheduler/timeline-editing': yes,
   'scheduler/timeline-recurring-events': yes,
-  'scheduler/timeline-lazy-loading': pending,
+  'scheduler/timeline-lazy-loading': yes,
   'scheduler/timeline-zooming': pending,
-  'scheduler/timeline-virtualization': pending,
+  'scheduler/timeline-virtualization': yes,
+  'scheduler/timeline-dependencies': yes,
   'scheduler/timeline-constraints': pending,
   'scheduler/timeline-copy-paste-events': pending,
   'scheduler/timeline-undo-redo': pending,
@@ -1714,6 +1781,8 @@ export default function PricingTable({
           {divider}
           {renderNestedRow('data-grid/edit-cell')}
           {divider}
+          {renderNestedRow('data-grid/undo-redo')}
+          {divider}
           <RowCategory>Import & export</RowCategory>
           {renderNestedRow('data-grid/file-csv')}
           {divider}
@@ -1732,6 +1801,10 @@ export default function PricingTable({
           {divider}
           {renderNestedRow('data-grid/virtualize-row')}
           {divider}
+          {renderNestedRow('data-grid/list-view')}
+          {divider}
+          {renderNestedRow('data-grid/server-side-lazy-loading')}
+          {divider}
           <RowCategory>Group & pivot</RowCategory>
           {renderNestedRow('data-grid/tree-data')}
           {divider}
@@ -1743,12 +1816,18 @@ export default function PricingTable({
           {divider}
           {renderNestedRow('data-grid/pivoting')}
           {divider}
+          {renderNestedRow('data-grid/formulas')}
+          {divider}
           <RowCategory>Miscellaneous</RowCategory>
           {renderNestedRow('data-grid/accessibility')}
           {divider}
           {renderNestedRow('data-grid/keyboard-nav')}
           {divider}
           {renderNestedRow('data-grid/localization')}
+          {divider}
+          {renderNestedRow('data-grid/charts-integration')}
+          {divider}
+          {renderNestedRow('data-grid/ai-assistant')}
         </StyledCollapse>
         {divider}
         {renderRow('date-picker/simple')}
@@ -1982,9 +2061,11 @@ export default function PricingTable({
           {divider}
           {renderNestedRow('scheduler/timeline-lazy-loading')}
           {divider}
-          {renderNestedRow('scheduler/timeline-zooming')}
-          {divider}
           {renderNestedRow('scheduler/timeline-virtualization')}
+          {divider}
+          {renderNestedRow('scheduler/timeline-dependencies')}
+          {divider}
+          {renderNestedRow('scheduler/timeline-zooming')}
           {divider}
           {renderNestedRow('scheduler/timeline-constraints')}
           {divider}
@@ -2072,6 +2153,8 @@ export default function PricingTable({
           {renderNestedRow('tree-view/drag-to-reorder')}
           {divider}
           {renderNestedRow('tree-view/virtualization')}
+          {divider}
+          {renderNestedRow('tree-view/lazy-loading')}
           {divider}
         </StyledCollapse>
         {divider}

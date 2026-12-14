@@ -7,13 +7,14 @@ import { ThemeProvider as SystemThemeProvider } from '@mui/system';
 import { createTheme, useTheme, styled } from '@mui/material/styles';
 import GlobalStyles from '@mui/material/GlobalStyles';
 import { unstable_useEnhancedEffect as useEnhancedEffect } from '@mui/utils';
+import type * as StylisPluginRtl from '@mui/stylis-plugin-rtl';
 import { useTranslate } from '../i18n';
 import { ThemeOptionsContext } from '../ThemeContext/ThemeContext';
 import { useDemoContext } from '../DemoContext/DemoContext';
 import { DemoErrorBoundary } from './DemoErrorBoundary';
 import { DemoInstanceThemeProvider } from './DemoThemeProviders';
 
-type RtlModule = typeof import('@mui/stylis-plugin-rtl');
+type RtlModule = typeof StylisPluginRtl;
 
 let rtlModulePromise: Promise<RtlModule> | undefined;
 function loadRtlModule() {
@@ -151,10 +152,12 @@ function DemoIframe(props: DemoIframeProps) {
 
   // If we portal content into the iframe before the load event then that content
   // is dropped in firefox.
-  const [iframeLoaded, onLoad] = React.useReducer(() => true, false);
+  // The initial about:blank load must not suppress the later srcdoc load.
+  const [loadCount, onLoad] = React.useReducer((count: number) => count + 1, 0);
 
   React.useEffect(() => {
     const document = frameRef.current!.contentDocument;
+
     // When we hydrate the iframe then the load event is already dispatched
     // once the iframe markup is parsed (maybe later but the important part is
     // that it happens before React can attach event listeners).
@@ -162,16 +165,17 @@ function DemoIframe(props: DemoIframeProps) {
     // and "replay" the missed load event.
     // See https://github.com/react/react/pull/13862 for ongoing effort in React
     // (though not with iframes in mind).
-    if (document != null && document.readyState === 'complete' && !iframeLoaded) {
+    if (document != null && document.readyState === 'complete' && loadCount <= 0) {
       onLoad();
     }
-  }, [iframeLoaded]);
+  }, [loadCount]);
 
   const document = frameRef.current?.contentDocument;
+
   return (
     <React.Fragment>
       <Iframe onLoad={onLoad} ref={frameRef} title={`${name} demo`} {...other} srcDoc={SRC_DOC} />
-      {iframeLoaded !== false && document
+      {loadCount > 0 && document
         ? ReactDOM.createPortal(
             <FramedDemo document={document} isolated={isolated}>
               {children}
