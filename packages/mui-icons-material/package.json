@@ -55,7 +55,7 @@
     "rimraf": "6.1.4",
     "shx": "0.4.0",
     "svgo": "4.1.0",
-    "yargs": "18.2.0"
+    "yargs": "18.2.1"
   },
   "peerDependencies": {
     "@mui/material": "workspace:*",

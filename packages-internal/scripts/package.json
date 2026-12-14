@@ -31,7 +31,7 @@
     "@babel/core": "^8.1.5",
     "@babel/plugin-syntax-jsx": "^8.1.5",
     "@babel/plugin-syntax-typescript": "^8.1.5",
-    "@babel/types": "^8.1.5",
+    "@babel/types": "^8.1.6",
     "@mui/internal-docs-infra": "catalog:docs",
     "@mui/internal-docs-utils": "workspace:^",
     "@typescript/typescript6": "^6.0.2",
