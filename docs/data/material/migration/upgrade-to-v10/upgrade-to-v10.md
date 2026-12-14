@@ -34,9 +34,6 @@ The Khmer locale is now exported as `kmKH` instead of `khKH`, to match the ISO 6
 +const theme = createTheme(themeOptions, kmKH);
 ```
 
-Numbers in `TablePagination` are now formatted with the `km-KH` locale.
-Previously, `Intl.NumberFormat` didn't recognize `kh-KH` and fell back to the runtime's default locale.
-
 ### Arabic locales replaced
 
 The Standard Arabic locale `ar` replaces the `arEG`, `arSA` and `arSD` locales:
