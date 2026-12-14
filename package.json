@@ -144,7 +144,7 @@
     "yargs": "18.2.0"
   },
   "config": {
-    "valeVersion": "3.30.0"
+    "valeVersion": "3.31.0"
   },
   "packageManager": "pnpm@12.26.0",
   "engines": {
