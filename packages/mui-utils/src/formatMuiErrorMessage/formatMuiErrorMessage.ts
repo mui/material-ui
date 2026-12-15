@@ -6,9 +6,19 @@
  *   throw new Error(`My message: ${foo}`);
  *   throw new Error(`My message: ${foo}` + 'another string');
  *   ...
+ * In development, the plugin passes the message template after the runtime values, with a `%s`
+ * for each value.
  * @param {number} code
  */
 export default function formatMuiErrorMessage(code: number, ...args: string[]): string {
+  if (process.env.NODE_ENV !== 'production') {
+    const template = args[args.length - 1] ?? '';
+    let index = -1;
+    return template.replace(/%s/g, () => {
+      index += 1;
+      return `${args[index]}`;
+    });
+  }
   const url = new URL(`https://mui.com/production-error/?code=${code}`);
   args.forEach((arg) => url.searchParams.append('args[]', arg));
   return `Minified MUI error #${code}; visit ${url} for the full message.`;
