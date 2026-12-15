@@ -264,6 +264,16 @@ describe('createPalette()', () => {
       expect(palette.primary.dark).to.equal('color-mix(in oklch, oklch(0.5 0.5 0), #000 75%)');
     });
 
+    it('should use color-mix with a zero tonalOffset object value', () => {
+      const palette = createPalette({
+        colorSpace: 'oklch',
+        tonalOffset: { light: 0, dark: 0 },
+        primary: { main: 'oklch(0.5 0.5 0)' },
+      });
+      expect(palette.primary.light).to.equal('color-mix(in oklch, oklch(0.5 0.5 0), #fff 0%)');
+      expect(palette.primary.dark).to.equal('color-mix(in oklch, oklch(0.5 0.5 0), #000 0%)');
+    });
+
     it('should use color-mix when using color space variable', () => {
       const palette = createPalette({
         colorSpace: 'var(--mui-colorSpace)',
