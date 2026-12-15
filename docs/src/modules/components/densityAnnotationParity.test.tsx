@@ -122,6 +122,16 @@ async function settledItems(claims: Claim[]): Promise<AnnotateItem[]> {
   const demo = document.querySelector('[data-demo]') as HTMLElement;
   const isComplete = (items: AnnotateItem[]) =>
     claims.every((claim) => items.some((item) => item.source.claim === claim));
+  // A transition still in flight (e.g. the Tooltip's Grow) scales what it wraps, and two
+  // equal frames don't prove it ended: the animation clock can stall between frames.
+  const isAnimating = () =>
+    stage
+      .getAnimations({ subtree: true })
+      .some(
+        (animation) =>
+          (animation.playState === 'running' || animation.playState === 'paused') &&
+          animation.effect?.getComputedTiming().endTime !== Infinity,
+      );
   let previous = '';
   let items: AnnotateItem[] = [];
   for (let frame = 0; frame < 120; frame += 1) {
@@ -129,7 +139,7 @@ async function settledItems(claims: Claim[]): Promise<AnnotateItem[]> {
     await new Promise(requestAnimationFrame);
     const current = resolveClaims(stage, demo, claims).items;
     const key = JSON.stringify(current.map((item) => item.source.value));
-    if (isComplete(current) && key === previous) {
+    if (isComplete(current) && key === previous && !isAnimating()) {
       return current;
     }
     previous = key;
@@ -171,24 +181,28 @@ function mismatchesOf(claims: Claim[], items: AnnotateItem[]) {
   return mismatches;
 }
 
+function stageView(family: string, state: State) {
+  return (
+    <React.Fragment>
+      <CssBaseline />
+      <Box data-stage sx={DENSITY_STAGE_SX}>
+        <Box data-demo sx={{ display: 'contents' }}>
+          <ThemeProvider theme={DENSITY_THEME}>
+            {DENSITY_COMPONENTS[family].render(state)}
+          </ThemeProvider>
+        </Box>
+      </Box>
+    </React.Fragment>
+  );
+}
+
 describe.skipIf(isJsdom())('density annotation parity', () => {
   const { render } = createRenderer();
 
   Object.keys(DENSITY_COMPONENTS).forEach((family) => {
     test(`${family} tokens equal the values they label`, async () => {
       ignoreActWarnings();
-      const view = (state: State) => (
-        <React.Fragment>
-          <CssBaseline />
-          <Box data-stage sx={DENSITY_STAGE_SX}>
-            <Box data-demo sx={{ display: 'contents' }}>
-              <ThemeProvider theme={DENSITY_THEME}>
-                {DENSITY_COMPONENTS[family].render(state)}
-              </ThemeProvider>
-            </Box>
-          </Box>
-        </React.Fragment>
-      );
+      const view = (state: State) => stageView(family, state);
       const states = toolbarStates(family);
       const { setProps } = render(view(states[0]));
       const mismatches: string[] = [];
@@ -212,5 +226,23 @@ describe.skipIf(isJsdom())('density annotation parity', () => {
       expect(mismatches).to.deep.equal([]);
       expect(tokens, 'no claim carries a token').to.be.greaterThan(0);
     });
+  });
+
+  test('measures once transitions end, even if the animation clock stalls', async () => {
+    ignoreActWarnings();
+    const state = { placement: 'right' };
+    render(stageView('Tooltip', state));
+    // Hold the Tooltip's Grow transition mid-flight across several frames, as a loaded
+    // browser can, so consecutive frames measure the same scaled-down arrow.
+    const transitions = document.getAnimations();
+    expect(transitions.length).to.be.greaterThan(0);
+    transitions.forEach((animation) => {
+      animation.pause();
+      animation.currentTime = 60;
+    });
+    setTimeout(() => transitions.forEach((animation) => animation.play()), 300);
+
+    const claims = annotationsFor('Tooltip', state);
+    expect(mismatchesOf(claims, await settledItems(claims))).to.deep.equal([]);
   });
 });
