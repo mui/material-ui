@@ -1352,7 +1352,7 @@ export function getThemedComponents(): ThemeOptions {
                     borderColor: (theme.vars || theme).palette.primary[200],
                     boxShadow: `0px 2px 8px ${(theme.vars || theme).palette.primary[100]}`,
                   },
-                  '&:focus-visible': theme.focusVisible,
+                  '&:focus-visible': theme.applyFocusVisible('outset'),
                 },
                 '&:is(a, button)': {
                   '&:hover': {

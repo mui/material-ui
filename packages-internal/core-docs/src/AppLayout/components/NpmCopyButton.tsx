@@ -71,7 +71,7 @@ const CopyButton = styled('button')(({ theme }) => ({
   backgroundColor: 'transparent',
   cursor: 'copy',
   WebkitTapHighlightColor: 'transparent',
-  '&:focus-visible': theme.focusVisible,
+  '&:focus-visible': theme.applyFocusVisible('outset'),
 }));
 
 export function NpmCopyButton(

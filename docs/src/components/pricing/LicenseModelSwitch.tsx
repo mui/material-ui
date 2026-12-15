@@ -16,7 +16,7 @@ const StyledTabs = styled(Tabs)(({ theme }) => ({
   border: '1px solid',
   borderColor: (theme.vars || theme).palette.grey[100],
   backgroundColor: (theme.vars || theme).palette.grey[50],
-  '&:has(.Mui-focusVisible)': theme.focusVisible,
+  '&:has(.Mui-focusVisible)': theme.applyFocusVisible('outset'),
   '& .MuiTabs-scroller, & .MuiTab-root': {
     // Override inline-style to see the box-shadow
     overflow: 'visible!important',

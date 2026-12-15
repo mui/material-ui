@@ -36,7 +36,7 @@ const SearchButtonStyled = styled('button')(({ theme }) => [
       borderColor: (theme.vars || theme).palette.grey[300],
       boxShadow: 'none',
     },
-    '&:focus-visible': theme.focusVisible,
+    '&:focus-visible': theme.applyFocusVisible('outset'),
   },
   theme.applyDarkStyles({
     backgroundColor: alpha(theme.palette.primaryDark[700], 0.4),

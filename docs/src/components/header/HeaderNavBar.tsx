@@ -45,7 +45,7 @@ const Navigation = styled('nav')(({ theme }) => [
             // Reset on touch devices, it doesn't add specificity
           },
         },
-        '&:focus-visible': theme.focusVisible,
+        '&:focus-visible': theme.applyFocusVisible('outset'),
       },
     },
   },

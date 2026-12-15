@@ -313,7 +313,7 @@ export const CodeSource = styled('div', {
     top: theme.spacing(1),
     visibility: 'visible',
     opacity: 1,
-    ...theme.focusVisible,
+    ...theme.applyFocusVisible('outset'),
     boxShadow: '0 2px 4px rgba(0, 0, 0, 0.5)',
   },
   '& .editable-code-wrapper .editable-code-overlay kbd': {

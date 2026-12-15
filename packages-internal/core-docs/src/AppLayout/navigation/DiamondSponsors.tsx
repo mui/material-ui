@@ -22,10 +22,7 @@ const NativeLink = styled('a')(({ theme }) => ({
   '&:hover': {
     backgroundColor: (theme.vars || theme).palette.grey[50],
   },
-  '&:focus-visible': {
-    ...theme.focusVisible,
-    outlineOffset: '-3px',
-  },
+  '&:focus-visible': theme.applyFocusVisible('inset'),
   '& img': {
     display: 'inline-block',
   },
