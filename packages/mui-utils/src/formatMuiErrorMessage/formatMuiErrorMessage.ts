@@ -12,6 +12,7 @@
  */
 export default function formatMuiErrorMessage(code: number, ...args: string[]): string {
   if (process.env.NODE_ENV !== 'production') {
+    // Without a template, return '' rather than throw while an error is being constructed.
     const template = args[args.length - 1] ?? '';
     let index = -1;
     return template.replace(/%s/g, () => {
