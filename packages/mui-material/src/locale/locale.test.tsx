@@ -30,6 +30,73 @@ describe('locale', () => {
     });
   });
 
+  it('formats TablePagination numbers with the locale', () => {
+    render(
+      <ThemeProvider theme={createTheme({}, locales.deDE)}>
+        <TablePagination
+          component="div"
+          count={2000}
+          page={0}
+          rowsPerPage={10}
+          onPageChange={() => {}}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByText('1–10 von 2.000')).not.to.equal(null);
+  });
+
+  it('overrides the TablePagination number format through the theme', () => {
+    const theme = createTheme({}, locales.deDE, {
+      components: {
+        MuiTablePagination: {
+          defaultProps: { formatNumber: (value: number) => `<${value}>` },
+        },
+      },
+    });
+    render(
+      <ThemeProvider theme={theme}>
+        <TablePagination
+          component="div"
+          count={2000}
+          page={0}
+          rowsPerPage={10}
+          onPageChange={() => {}}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByText('<1>–<10> von <2000>')).not.to.equal(null);
+  });
+
+  it('sets formatNumber and reads it from the labelDisplayedRows arguments', () => {
+    const formatNumber = (value: number) => `<${value}>`;
+
+    Object.entries(locales).forEach(([name, locale]) => {
+      const defaultProps = locale.components?.MuiTablePagination?.defaultProps;
+      if (!defaultProps) {
+        return;
+      }
+
+      expect(defaultProps.formatNumber, name).to.be.a('function');
+      if (!defaultProps.labelDisplayedRows) {
+        return;
+      }
+
+      expect(
+        defaultProps.labelDisplayedRows({ from: 1, to: 10, count: 100, page: 0, formatNumber }),
+        name,
+      )
+        .to.include('<1>')
+        .and.to.include('<10>')
+        .and.to.include('<100>');
+      expect(
+        defaultProps.labelDisplayedRows({ from: 1, to: 10, count: -1, page: 0, formatNumber }),
+        name,
+      ).to.include('<10>');
+    });
+  });
+
   [
     { count: 100, label: '1-10 कुल 100 में' },
     { count: -1, label: '1-10 कुल 10 से अधिक में' },
@@ -54,8 +121,10 @@ describe('locale', () => {
   // The browser must show the Node (server) output, or React fails to hydrate.
   (
     [
+      { name: 'azAZ', label: '1.001–2.000 of 1.234.567' },
       { name: 'beBY', label: '1001–2000 з 1\u00a0234\u00a0567' },
       { name: 'bnBD', label: '১,০০১–২,০০০ / ১২,৩৪,৫৬৭' },
+      { name: 'hyAM', label: '1001–2000 of 1\u00a0234\u00a0567' },
       { name: 'isIS', label: '1.001–2.000 af 1.234.567' },
       { name: 'kkKZ', label: '1\u00a0234\u00a0567 қатардың ішінен 1\u00a0001–2\u00a0000' },
       { name: 'kmKH', label: '1,001 - 2,000 នៃ 1,234,567' },
@@ -70,6 +139,7 @@ describe('locale', () => {
       { name: 'tgTJ', label: '1 001–2 000 аз 1 234 567' },
       { name: 'tlTL', label: '1,001–2,000 ng 1,234,567' },
       { name: 'urPK', label: '1,234,567 میں سے 1,001 سے 2,000 قطاریں' },
+      { name: 'uzUZ', label: '1\u00a0001–2\u00a0000, jami 1\u00a0234\u00a0567' },
     ] as const
   ).forEach(({ name, label }) => {
     it(`formats the ${name} TablePagination numbers the same way in every runtime`, () => {

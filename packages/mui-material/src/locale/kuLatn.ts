@@ -1,10 +1,6 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-// Chromium has no ku-Latn number data. tr-TR formats numbers the same way.
-// ku-Latn is the fallback for Intl polyfills.
-const formatNumber = buildFormatNumber(['tr-TR', 'ku-Latn']);
-
 export const kuLatn: Localization = {
   components: {
     MuiBreadcrumbs: {
@@ -28,7 +24,10 @@ export const kuLatn: Localization = {
           return 'Biçe rûpela berê';
         },
         labelRowsPerPage: 'Rêz li ser rûpelê:',
-        labelDisplayedRows: ({ from, to, count }) =>
+        // Chromium has no ku-Latn number data. tr-TR formats numbers the same way.
+        // ku-Latn is the fallback for Intl polyfills.
+        formatNumber: buildFormatNumber(['tr-TR', 'ku-Latn']),
+        labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${formatNumber(from)}–${formatNumber(to)} of ${count !== -1 ? formatNumber(count) : `zêdetir ji ${formatNumber(to)}`}`,
       },
     },

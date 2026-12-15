@@ -1,10 +1,6 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-// Chromium has no kk-KZ number data. ru-RU formats numbers the same way.
-// kk-KZ is the fallback for Intl polyfills.
-const formatNumber = buildFormatNumber(['ru-RU', 'kk-KZ']);
-
 export const kkKZ: Localization = {
   components: {
     MuiBreadcrumbs: {
@@ -28,7 +24,10 @@ export const kkKZ: Localization = {
           return 'Алдыңғы бетке өту';
         },
         labelRowsPerPage: 'Беттегі қатарлар:',
-        labelDisplayedRows: ({ from, to, count }) =>
+        // Chromium has no kk-KZ number data. ru-RU formats numbers the same way.
+        // kk-KZ is the fallback for Intl polyfills.
+        formatNumber: buildFormatNumber(['ru-RU', 'kk-KZ']),
+        labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${count !== -1 ? formatNumber(count) : `+${formatNumber(to)}`} қатардың ішінен ${formatNumber(from)}–${formatNumber(to)}`,
       },
     },

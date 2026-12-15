@@ -1,10 +1,6 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-// Chromium has no tg-TJ number data. ru-RU formats numbers the same way.
-// tg-TJ is the fallback for Intl polyfills.
-const formatNumber = buildFormatNumber(['ru-RU', 'tg-TJ']);
-
 export const tgTJ: Localization = {
   components: {
     MuiBreadcrumbs: {
@@ -28,7 +24,10 @@ export const tgTJ: Localization = {
           return 'Гузаштан ба саҳифаи қаблӣ';
         },
         labelRowsPerPage: 'Сатрҳо дар саҳифа:',
-        labelDisplayedRows: ({ from, to, count }) =>
+        // Chromium has no tg-TJ number data. ru-RU formats numbers the same way.
+        // tg-TJ is the fallback for Intl polyfills.
+        formatNumber: buildFormatNumber(['ru-RU', 'tg-TJ']),
+        labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${formatNumber(from)}–${formatNumber(to)} аз ${count !== -1 ? formatNumber(count) : `зиёда аз ${formatNumber(to)}`}`,
       },
     },

@@ -1,4 +1,5 @@
 import type { Localization } from './utils/LocaleTextApi';
+import buildFormatNumber from './utils/buildFormatNumber';
 
 export const azAZ: Localization = {
   components: {
@@ -23,6 +24,9 @@ export const azAZ: Localization = {
           return 'Əvvəlki səhifəyə keç';
         },
         labelRowsPerPage: 'Səhifəyə düşən sətrlər:',
+        // Chromium has no az-AZ number data. tr-TR formats numbers the same way.
+        // az-AZ is the fallback for Intl polyfills.
+        formatNumber: buildFormatNumber(['tr-TR', 'az-AZ']),
         // labelDisplayedRows: ({ from, to, count }) =>
         //   `${from}–${to} dən ${count !== -1 ? count : `more than ${to}`}`,
       },

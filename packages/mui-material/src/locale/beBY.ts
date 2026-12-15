@@ -1,10 +1,6 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-// Chromium has no be-BY number data. pl-PL formats numbers the same way.
-// be-BY is the fallback for Intl polyfills.
-const formatNumber = buildFormatNumber(['pl-PL', 'be-BY']);
-
 export const beBY: Localization = {
   components: {
     MuiBreadcrumbs: {
@@ -28,7 +24,10 @@ export const beBY: Localization = {
           return 'Перайсці на папярэднюю старонку';
         },
         labelRowsPerPage: 'Радкоў на старонцы:',
-        labelDisplayedRows: ({ from, to, count }) =>
+        // Chromium has no be-BY number data. pl-PL formats numbers the same way.
+        // be-BY is the fallback for Intl polyfills.
+        formatNumber: buildFormatNumber(['pl-PL', 'be-BY']),
+        labelDisplayedRows: ({ from, to, count, formatNumber }) =>
           `${formatNumber(from)}–${formatNumber(to)} з ${count !== -1 ? formatNumber(count) : `больш чым ${formatNumber(to)}`}`,
       },
     },
