@@ -85,7 +85,7 @@ export function decomposeColor(color: string): ColorObject {
 
   if (!['rgb', 'rgba', 'hsl', 'hsla', 'color'].includes(type)) {
     throw /* minify-error */ new Error(
-      `MUI: Unsupported \`${color}\` color.\n` +
+      `Unsupported \`${color}\` color.\n` +
         'The following formats are supported: #nnn, #nnnnnn, rgb(), rgba(), hsl(), hsla(), color().',
     );
   }
@@ -99,7 +99,7 @@ export function decomposeColor(color: string): ColorObject {
     colorSpace = values.shift();
     if (!['srgb', 'display-p3', 'a98-rgb', 'prophoto-rgb', 'rec-2020'].includes(colorSpace!)) {
       throw /* minify-error */ new Error(
-        `MUI: unsupported \`${colorSpace}\` color space.\n` +
+        `unsupported \`${colorSpace}\` color space.\n` +
           'The following color spaces are supported: srgb, display-p3, a98-rgb, prophoto-rgb, rec-2020.',
       );
     }
