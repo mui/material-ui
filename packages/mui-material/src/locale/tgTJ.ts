@@ -1,7 +1,9 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('tg-TJ');
+// Chromium has no tg-TJ number data. ru-RU formats numbers the same way.
+// tg-TJ is the fallback for Intl polyfills.
+const formatNumber = buildFormatNumber(['ru-RU', 'tg-TJ']);
 
 export const tgTJ: Localization = {
   components: {
