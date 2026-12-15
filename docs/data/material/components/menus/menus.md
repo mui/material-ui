@@ -96,7 +96,7 @@ You can learn more about this in the [overrides documentation page](/material-ui
 The `MenuItem` is a wrapper around `ListItem` with some additional styles.
 You can use the same list composition features with the `MenuItem` component:
 
-🎨 If you are looking for inspiration, you can check [MUI Treasury's customization examples](https://mui-treasury.com/primitive/menu).
+🎨 If you are looking for inspiration, you can check [MUI Treasury's customization examples](https://www.mui-treasury.com/primitive/menu).
 
 ## Max height menu
 
@@ -125,7 +125,7 @@ Here is an example of a context menu. (Right click to open.)
 
 ## Grouped Menu
 
-Display categories with the `ListSubheader` component.
+To display categories, wrap each set of items in a `List` with `role="group"`, and name it with a `ListSubheader` through `aria-labelledby`.
 
 {{"component": "file://./demos/grouped/index.ts"}}
 
