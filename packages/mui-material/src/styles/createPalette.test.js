@@ -71,6 +71,22 @@ describe('createPalette()', () => {
     });
   });
 
+  it('should keep the main color when a tonalOffset object value is 0', () => {
+    const palette = createPalette({
+      primary: { main: deepOrange[500] },
+      tonalOffset: {
+        light: 0,
+        dark: 0,
+      },
+    });
+
+    expect(palette.primary).to.deep.include({
+      main: deepOrange[500],
+      light: lighten(deepOrange[500], 0),
+      dark: darken(deepOrange[500], 0),
+    });
+  });
+
   it('should calculate contrastText using the provided contrastThreshold', () => {
     const palette = createPalette({ contrastThreshold: 7 });
     expect(
@@ -164,19 +180,19 @@ describe('createPalette()', () => {
     it('throws an exception when a wrong color is provided', () => {
       expect(() => createPalette({ primary: '#fff' })).toThrowMinified(
         [
-          'MUI: The color (primary) provided to augmentColor(color) is invalid.',
+          'The color (primary) provided to augmentColor(color) is invalid.',
           'The color object needs to have a `main` property or a `500` property.',
         ].join('\n'),
       );
       expect(() => createPalette({ primary: { main: { foo: 'bar' } } })).toThrowMinified(
         [
-          'MUI: The color (primary) provided to augmentColor(color) is invalid.',
+          'The color (primary) provided to augmentColor(color) is invalid.',
           '`color.main` should be a string, but `{"foo":"bar"}` was provided instead.',
         ].join('\n'),
       );
       expect(() => createPalette({ primary: { main: undefined } })).toThrowMinified(
         [
-          'MUI: The color (primary) provided to augmentColor(color) is invalid.',
+          'The color (primary) provided to augmentColor(color) is invalid.',
           '`color.main` should be a string, but `undefined` was provided instead.',
         ].join('\n'),
       );
@@ -246,6 +262,16 @@ describe('createPalette()', () => {
       expect(palette.primary.main).to.equal('oklch(0.5 0.5 0)');
       expect(palette.primary.light).to.equal('color-mix(in oklch, oklch(0.5 0.5 0), #fff 50%)');
       expect(palette.primary.dark).to.equal('color-mix(in oklch, oklch(0.5 0.5 0), #000 75%)');
+    });
+
+    it('should use color-mix with a zero tonalOffset object value', () => {
+      const palette = createPalette({
+        colorSpace: 'oklch',
+        tonalOffset: { light: 0, dark: 0 },
+        primary: { main: 'oklch(0.5 0.5 0)' },
+      });
+      expect(palette.primary.light).to.equal('color-mix(in oklch, oklch(0.5 0.5 0), #fff 0%)');
+      expect(palette.primary.dark).to.equal('color-mix(in oklch, oklch(0.5 0.5 0), #000 0%)');
     });
 
     it('should use color-mix when using color space variable', () => {

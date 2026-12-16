@@ -41,7 +41,7 @@ const TabList = React.forwardRef(function TabList(
   const context = useTabContext();
   if (context === null) {
     throw /* minify-error */ new TypeError(
-      'MUI: No TabContext provided. ' +
+      'No TabContext provided. ' +
         'TabList must be used within a TabContext. ' +
         'Wrap your Tabs with <TabContext value={...}>. ' +
         'See https://mui.com/material-ui/react-tabs/#experimental-api for more info.',
