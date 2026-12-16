@@ -125,29 +125,26 @@ export interface ParseResult {
   themeDefaultProps: boolean | undefined | null;
 }
 
-export default async function parseTest(componentFilename: string): Promise<ParseResult> {
+/**
+ * Returns `null` when the component has no test file.
+ */
+export default async function parseTest(componentFilename: string): Promise<ParseResult | null> {
   const testFilenames = getTestFilesNames(componentFilename);
 
   if (testFilenames.length === 0) {
-    throw new Error(
-      `Could not find any test file next to ${componentFilename}. The test filename should end with '.test.{js,ts,tsx}'.`,
-    );
+    return null;
   }
 
   let descriptor: ReturnType<typeof findConformanceDescriptor> = null;
 
-  try {
-    for await (const testFilename of testFilenames) {
-      if (descriptor === null) {
-        const babelParseResult = await parseTestFile(testFilename);
-        if (babelParseResult === null) {
-          throw new Error(`Could not parse ${testFilename}.`);
-        }
-        descriptor = findConformanceDescriptor(babelParseResult);
+  for await (const testFilename of testFilenames) {
+    if (descriptor === null) {
+      const babelParseResult = await parseTestFile(testFilename);
+      if (babelParseResult === null) {
+        throw new Error(`Could not parse ${testFilename}.`);
       }
+      descriptor = findConformanceDescriptor(babelParseResult);
     }
-  } catch (error) {
-    console.error(error);
   }
 
   const result: ParseResult = {

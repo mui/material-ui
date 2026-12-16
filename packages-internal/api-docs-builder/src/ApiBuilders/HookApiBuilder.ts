@@ -11,6 +11,7 @@ import type { ProjectSettings } from '../ProjectSettings';
 import { computeApiDescription } from './ComponentApiBuilder';
 import { toGitHubPath, writePrettifiedFile } from '../buildApiUtils';
 import type { TypeScriptProject } from '../utils/createTypeScriptProject';
+import docgenBabelOptions from '../utils/docgenBabelOptions';
 import generateApiTranslations from '../utils/generateApiTranslation';
 import type { HookApiContent, HookReactApi, ParsedProperty } from '../types/ApiBuilder.types';
 import type { HookInfo } from '../types/utils.types';
@@ -433,6 +434,7 @@ export async function generateHookApi(
   }
 
   const results = docgenParse(src, {
+    babelOptions: docgenBabelOptions,
     resolver: {
       resolve(file) {
         const foundPaths: any[] = [];
