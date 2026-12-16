@@ -84,7 +84,7 @@ export function AdCarbonInline() {
         let response;
         try {
           response = await fetch('https://srv.buysellads.com/ads/CE7DC23W.json');
-        } catch (err) {
+        } catch {
           // Ad blocker crashes this request
           return null;
         }

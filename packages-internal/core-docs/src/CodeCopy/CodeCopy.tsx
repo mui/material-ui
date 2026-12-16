@@ -80,7 +80,7 @@ function InitCodeCopy() {
           }, 2000);
         }
         // eslint-disable-next-line no-empty
-      } catch (error) {}
+      } catch {}
     }
 
     // Track the hovered/focused code block so `CodeCopyProvider` can copy it on Ctrl/⌘+C.
