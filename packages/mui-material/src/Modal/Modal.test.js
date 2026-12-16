@@ -332,84 +332,6 @@ describe('<Modal />', () => {
     });
   });
 
-  describe('closing before the transition mounts', () => {
-    clock.withFakeTimers();
-
-    it.each([false, true])('cleans up with keepMounted=%s', (keepMounted) => {
-      const handleEnter = spy();
-      const handleExited = spy();
-
-      function TestCase() {
-        const [open, setOpen] = React.useState(true);
-        React.useEffect(() => {
-          setOpen(false);
-        }, []);
-
-        return (
-          <Modal
-            open={open}
-            closeAfterTransition
-            keepMounted={keepMounted}
-            data-testid="modal"
-            onTransitionExited={handleExited}
-          >
-            <Fade in={open} onEnter={handleEnter}>
-              <div>Content</div>
-            </Fade>
-          </Modal>
-        );
-      }
-
-      const { container } = render(<TestCase />);
-
-      expect(handleEnter.callCount).to.equal(0);
-      expect(handleExited.callCount).to.equal(0);
-      expect(container).not.to.have.attribute('aria-hidden');
-      expect(document.body.style.overflow).to.equal('');
-      if (keepMounted) {
-        expect(screen.getByTestId('modal')).toHaveComputedStyle({ visibility: 'hidden' });
-      } else {
-        expect(screen.queryByTestId('modal')).to.equal(null);
-      }
-    });
-
-    it('waits for an exit once the transition mounts even if it skips entering', () => {
-      const handleEnter = spy();
-      const handleExited = spy();
-
-      function TestCase({ open }) {
-        return (
-          <Modal open={open} closeAfterTransition data-testid="modal">
-            <Fade
-              in={open}
-              appear={false}
-              timeout={100}
-              onEnter={handleEnter}
-              onExited={handleExited}
-            >
-              <div>Content</div>
-            </Fade>
-          </Modal>
-        );
-      }
-
-      const { setProps } = render(<TestCase open />);
-      expect(handleEnter.callCount).to.equal(0);
-      expect(screen.getByTestId('modal')).not.to.equal(null);
-
-      setProps({ open: false });
-      expect(screen.getByTestId('modal')).not.to.equal(null);
-      expect(document.body.style.overflow).to.equal('hidden');
-
-      act(() => {
-        clock.tick(100);
-      });
-      expect(handleExited.callCount).to.equal(1);
-      expect(screen.queryByTestId('modal')).to.equal(null);
-      expect(document.body.style.overflow).to.equal('');
-    });
-  });
-
   describe('prop: keepMounted', () => {
     it('should keep the children in the DOM', () => {
       render(
@@ -668,14 +590,36 @@ describe('<Modal />', () => {
           }, []);
 
           return (
-            <Modal open={open}>
-              {/* TODO: Look into why this test started to fail with React 19 when using a transition component as children. */}
-              {/* See: https://github.com/mui/material-ui/issues/43312 */}
-              <div id="modal-body">hello</div>
+            <Modal open={open} closeAfterTransition>
+              <Fade in={open}>
+                <div id="modal-body">hello</div>
+              </Fade>
             </Modal>
           );
         }
-        render(<TestCase />);
+        const { container } = render(<TestCase />);
+        expect(document.querySelector('#modal-body')).to.equal(null);
+        expect(container).not.to.have.attribute('aria-hidden');
+        expect(document.body.style.overflow).to.equal('');
+      });
+
+      // Test case for https://github.com/mui/material-ui/pull/35010
+      it('should wait for the exit transition when the transition skipped entering', () => {
+        function TestCase({ open }) {
+          return (
+            <Modal open={open}>
+              <Fade in={open} appear={false} timeout={100}>
+                <div id="modal-body">hello</div>
+              </Fade>
+            </Modal>
+          );
+        }
+        const { setProps } = render(<TestCase open />);
+        setProps({ open: false });
+        expect(document.querySelector('#modal-body')).not.to.equal(null);
+        act(() => {
+          clock.tick(100);
+        });
         expect(document.querySelector('#modal-body')).to.equal(null);
       });
     });

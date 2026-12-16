@@ -53,12 +53,12 @@ function useModal(parameters: UseModalParameters): UseModalReturnValue {
   const [exited, setExited] = React.useState(true);
 
   useEnhancedEffect(() => {
-    // A portal may not mount until after the modal closes. Only wait for an exit
-    // if the transition was mounted while open, even if it skipped entering.
-    if (open && hasTransition && modalRef.current) {
+    // The portal can mount the transition after the modal has closed: only wait for
+    // an exit once the transition was mounted while open, even if it skipped entering.
+    if (open && modalNode) {
       setExited(false);
     }
-  }, [open, hasTransition, modalNode]);
+  }, [open, modalNode]);
 
   let ariaHiddenProp = true;
   if (parameters['aria-hidden'] === 'false' || parameters['aria-hidden'] === false) {
