@@ -247,10 +247,6 @@ npx skills sync
 pnpm dlx skills sync
 ```
 
-```bash yarn
-yarn dlx skills sync
-```
-
 </codeblock>
 
 See [Coding agents](/material-ui/getting-started/coding-agents/) for keeping them up to date.

@@ -20,7 +20,7 @@ Don't use skills for:
 - API reference or anything version-specific: that belongs in the docs, which ship with the package. Skills installed from GitHub are the latest version, not the installed one.
 - Styling guidance or styled examples.
 - MCP configuration.
-- Workflows for contributors to this repo (review, release): those live in `.agents/skills/`, are marked `metadata.internal: true`, and are never published.
+- Workflows for contributors to this repo: those live in `.agents/skills/` and are never published.
 
 How to write them:
 

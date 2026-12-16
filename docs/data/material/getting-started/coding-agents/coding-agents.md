@@ -18,14 +18,10 @@ npx skills sync
 pnpm dlx skills sync
 ```
 
-```bash yarn
-yarn dlx skills sync
-```
-
 </codeblock>
 
 This links the skills that ship with `@mui/material` from `node_modules` into your coding agent's skills folder, so they match your installed version, also after upgrades.
-To run sync after dependency installation, add a `prepare` script:
+To run sync after dependency installation, install `skills` as a dev dependency and add a `prepare` script:
 
 ```json
 {
