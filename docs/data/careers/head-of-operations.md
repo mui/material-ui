@@ -1,5 +1,7 @@
 # Head of Operations
 
+<!-- ashby-id: 86ab11dc-0320-4e14-9b5b-7c8b3fb5bb71 -->
+
 <p class="description">You will take ownership of designing, implementing, and overseeing most of the business operations to support MUI's growth.</p>
 
 ## Details of the role
@@ -92,13 +94,3 @@ Depending on the day, you'll:
 
 We offer competitive compensation commensurate with your experience level and location and are prepared to pay top market rates for someone who can clearly exceed the role's expectations.
 You can find the other perks and benefits on the [careers](https://mui.com/careers/#perks-and-benefits) page.
-
-## How to apply
-
-[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/86ab11dc-0320-4e14-9b5b-7c8b3fb5bb71/application?utm_source=ZNRrPGBkqO)
-
-Don't meet every requirement?
-Apply anyway!
-Research shows that certain folks are less likely to apply for a role than others [unless they meet 100%](https://hbr.org/2014/08/why-women-dont-apply-for-jobs-unless-theyre-100-qualified) of the outlined qualifications.
-If this role excites you, we want to hear from you.
-We'd love for you to share the unique skills, passion, and experience you could bring to MUI.

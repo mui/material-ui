@@ -208,7 +208,7 @@ function extractMarkdownInfo(markdownPath: string): { title: string; description
     }
 
     return { title, description };
-  } catch (error) {
+  } catch {
     return {
       title: path.basename(markdownPath, '.md'),
       description: '',
@@ -607,7 +607,13 @@ async function buildLlmsDocs(argv: ArgumentsCamelCase<CommandOptions>): Promise<
   const errorsOutputPath = 'material-ui/errors.md';
   const errorsFilePath = path.join(outputDir, errorsOutputPath);
   fs.mkdirSync(path.dirname(errorsFilePath), { recursive: true });
-  fs.writeFileSync(errorsFilePath, errorCodesToMarkdown(errorCodes), 'utf-8');
+  fs.writeFileSync(
+    errorsFilePath,
+    errorCodesToMarkdown(errorCodes, {
+      formatError: (code, message) => `MUI error #${code}: ${message}`,
+    }),
+    'utf-8',
+  );
   processedCount += 1;
   generatedFiles.push({
     outputPath: errorsOutputPath,
