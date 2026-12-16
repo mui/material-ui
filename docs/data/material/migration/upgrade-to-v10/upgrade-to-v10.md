@@ -34,9 +34,6 @@ The Khmer locale is now exported as `kmKH` instead of `khKH`, to match the ISO 6
 +const theme = createTheme(themeOptions, kmKH);
 ```
 
-Numbers in `TablePagination` are now formatted with the `km-KH` locale.
-Previously, `Intl.NumberFormat` didn't recognize `kh-KH` and fell back to the runtime's default locale.
-
 ### Spacing uses CSS gap
 
 Stack, DialogActions, CardActions and AccordionActions now space their children with the CSS `gap` property instead of a margin on each child after the first.
@@ -248,6 +245,23 @@ With the updated type, TypeScript can still infer a readonly array after a `!Arr
      return value.xs;
    }
  }
+```
+
+### memoize removed
+
+The undocumented `memoize()` utility exported from `@mui/system/memoize` has been removed because Material UI no longer uses it.
+If you imported it, use a memoization library or define your own helper:
+
+```js
+function memoize(fn) {
+  const cache = new Map();
+  return (arg) => {
+    if (!cache.has(arg)) {
+      cache.set(arg, fn(arg));
+    }
+    return cache.get(arg);
+  };
+}
 ```
 
 ### IconButton edge margins match the padding
