@@ -173,7 +173,7 @@ export default function createThemeWithVars(options = {}, ...args) {
 
   if (!defaultScheme) {
     throw /* minify-error */ new Error(
-      `MUI: The \`colorSchemes.${defaultColorScheme}\` option is either missing or invalid.`,
+      `The \`colorSchemes.${defaultColorScheme}\` option is either missing or invalid.`,
     );
   }
 
