@@ -32,7 +32,7 @@ const StyledAppContainer = styled(AppContainer)(({ theme }) => ({
 }));
 
 // Written by docs/scripts/syncCareers.mts.
-const ASHBY_ID_COMMENT = /<!-- ashby-id: ([0-9a-f-]+) -->/i;
+const ASHBY_ID_COMMENT = /<!--\s*ashby-id:\s*(\S+?)\s*-->/;
 
 function getAshbyId(rendered) {
   for (const chunk of rendered) {

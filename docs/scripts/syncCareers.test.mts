@@ -57,6 +57,34 @@ describe('syncCareers', () => {
     });
   });
 
+  describe('How to apply section', () => {
+    it.each([
+      [
+        'at the end',
+        '<h2>Overview</h2><p>Join us.</p><h2>How to apply</h2><p><a href="https://jobs.ashbyhq.com/MUI/1/application">Apply</a></p><h3>Tips</h3><ul><li><p>Be yourself.</p></li></ul>',
+        '## Overview\n\nJoin us.',
+      ],
+      [
+        'before another section',
+        '<h2>Overview</h2><p>Join us.</p><h2><strong>How to Apply:</strong></h2><p>Apply below.</p><h2>Interview process</h2><p>Three calls.</p>',
+        '## Overview\n\nJoin us.\n\n## Interview process\n\nThree calls.',
+      ],
+      [
+        'nested under another section',
+        '<h2>Overview</h2><p>Join us.</p><h3>How to apply</h3><p>Apply below.</p><h3>Team</h3><p>Small.</p>',
+        '## Overview\n\nJoin us.\n\n### Team\n\nSmall.',
+      ],
+    ])('is dropped %s', (_, html, expected) => {
+      expect(htmlToMarkdown(html)).to.equal(expected);
+    });
+
+    it('keeps text that only mentions how to apply', () => {
+      expect(htmlToMarkdown('<h2>How to apply your skills</h2><p>See how to apply.</p>')).to.equal(
+        '## How to apply your skills\n\nSee how to apply.',
+      );
+    });
+  });
+
   describe('isActiveAshbyJob', () => {
     const now = Date.parse('2026-11-26T00:00:00.000Z');
 
@@ -171,8 +199,14 @@ describe('syncCareers', () => {
       });
     });
 
-    it('finds no Ashby UUID in a page that only has the template placeholder', () => {
-      expect(parseRoleMarkdown('# Role\n\n<!-- ashby-id: __ID__ -->\n').ashbyId).to.equal(null);
+    it.each([
+      ['<!-- ashby-id: engineer-42 -->', 'engineer-42'],
+      ['<!--ashby-id:engineer-42-->', 'engineer-42'],
+      ['<!--   ashby-id:   engineer-42   -->', 'engineer-42'],
+      ['<!-- ashby-id: -->', null],
+      ['<!-- ## Interview process -->', null],
+    ])('reads the Ashby ID from %s', (comment, ashbyId) => {
+      expect(parseRoleMarkdown(`# Role\n\n${comment}\n`).ashbyId).to.equal(ashbyId);
     });
   });
 
@@ -184,7 +218,10 @@ describe('syncCareers', () => {
 
     it.each(slugs)('%s has the Ashby ID its apply link needs', (slug) => {
       const markdown = fs.readFileSync(path.join(docs, `data/careers/${slug}.md`), 'utf8');
-      expect(parseRoleMarkdown(markdown).ashbyId).not.to.equal(null);
+      // Also rejects the `__ID__` placeholder from ROLE_TEMPLATE.md.
+      expect(parseRoleMarkdown(markdown).ashbyId).to.match(
+        /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/,
+      );
     });
   });
 
