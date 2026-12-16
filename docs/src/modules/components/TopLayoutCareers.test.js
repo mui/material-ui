@@ -1,7 +1,19 @@
 import { createRenderer, screen } from '@mui/internal-test-utils';
 import { UserLanguageProvider } from '@mui/internal-core-docs/i18n';
 import { describe, expect, it, vi } from 'vitest';
+import ContactPage from 'docs/pages/company/contact';
 import TopLayoutCareers from './TopLayoutCareers';
+
+// Vitest doesn't run the docs Markdown loader.
+vi.mock('docs/src/pages/company/contact/contact.md?muiMarkdown', () => ({
+  docs: {
+    en: {
+      title: 'Contact us',
+      description: 'Contact.',
+      rendered: ['<h1>Contact us</h1>'],
+    },
+  },
+}));
 
 vi.mock('docs/src/layouts/AppHeader', () => ({ default: () => null }));
 vi.mock('docs/src/layouts/AppFooter', () => ({ default: () => null }));
@@ -24,19 +36,19 @@ describe('TopLayoutCareers', () => {
     en: { title: 'Role', description: 'A role.', rendered: ['<h2>How to apply</h2>'] },
   };
 
-  function renderLayout(props) {
+  function renderPage(page) {
     render(
       <UserLanguageProvider
         defaultUserLanguage="en"
         translations={{ en: { backToOpenRoles: 'Back to open roles' } }}
       >
-        <TopLayoutCareers docs={docs} {...props} />
+        {page}
       </UserLanguageProvider>,
     );
   }
 
   it('ends role pages with the note encouraging everyone to apply', () => {
-    renderLayout();
+    renderPage(<TopLayoutCareers docs={docs} />);
 
     const main = screen.getByRole('main');
     expect(main.textContent).to.match(
@@ -48,10 +60,10 @@ describe('TopLayoutCareers', () => {
     );
   });
 
-  it('leaves the note out of pages that are not roles', () => {
-    renderLayout({ showApplyNote: false });
+  it('leaves the note out of the contact page', () => {
+    renderPage(<ContactPage />);
 
-    expect(screen.getByRole('heading', { name: 'How to apply' })).not.to.equal(null);
+    expect(screen.getByRole('heading', { name: 'Contact us' })).not.to.equal(null);
     expect(screen.queryByText(/Apply anyway!/)).to.equal(null);
   });
 });

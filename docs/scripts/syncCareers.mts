@@ -169,13 +169,34 @@ function applyMuiNonBreakingSpaces(text: string): string {
     .replace(BRAND_NAME_PATTERN, (match) => match.replace(' ', '\u00A0'));
 }
 
+// Ignores apostrophe style and whitespace, including line breaks that `mdastToString` drops.
+function normalizeNoteText(text: string): string {
+  return text.replace(/\u2019/g, "'").replace(/\s+/g, '');
+}
+
+// Mirrors the note rendered by `TopLayoutCareers`.
+const APPLY_NOTE_SENTENCES = [
+  "Don't meet every requirement?",
+  'Apply anyway!',
+  'Research shows that certain folks are less likely to apply for a role than others unless they meet 100% of the outlined qualifications.',
+  'If this role excites you, we want to hear from you.',
+  "We'd love for you to share the unique skills, passion, and experience you could bring to MUI.",
+].map(normalizeNoteText);
+
+/**
+ * Matches paragraphs made up only of sentences from the note, so that one with role-specific
+ * instructions is kept whole.
+ */
 function isApplyNote(node: MdastNode): boolean {
-  return (
-    node.type === 'paragraph' &&
-    mdastToString(node as never)
-      .trim()
-      .startsWith("Don't meet every requirement?")
+  if (node.type !== 'paragraph') {
+    return false;
+  }
+  const text = normalizeNoteText(mdastToString(node as never));
+  const remainder = APPLY_NOTE_SENTENCES.reduce(
+    (rest, sentence) => rest.replace(sentence, ''),
+    text,
   );
+  return text !== '' && remainder === '';
 }
 
 /**

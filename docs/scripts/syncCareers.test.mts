@@ -55,6 +55,47 @@ describe('syncCareers', () => {
       );
     });
 
+    const researchHtml =
+      'Research shows that certain folks are less likely to apply for a role than others <a href="https://hbr.org/2014/08/why-women-dont-apply-for-jobs-unless-theyre-100-qualified">unless they meet 100%</a> of the outlined qualifications.';
+
+    it.each([
+      [
+        'the full note in one paragraph',
+        `<p>Don't meet every requirement? Apply anyway! ${researchHtml} If this role excites you, we want to hear from you. We'd love for you to share the unique skills, passion, and experience you could bring to MUI.</p>`,
+      ],
+      [
+        'the full note split into paragraphs with curly apostrophes',
+        `<p>Don\u2019t meet every requirement?</p><p>Apply anyway!</p><p>${researchHtml}</p><p>If this role excites you, we want to hear from you.</p><p>We\u2019d love for you to share the unique skills, passion, and experience you could bring to MUI.</p>`,
+      ],
+      [
+        'a note with a line break and a non-breaking space',
+        '<p>Don\u2019t meet every requirement?<br>Apply&nbsp;anyway!</p>',
+      ],
+    ])('drops %s', (_, noteHtml) => {
+      const applyUrl = 'https://jobs.ashbyhq.com/MUI/5678/application?utm_source=ZNRrPGBkqO';
+
+      expect(htmlToMarkdown(`<p>Join us.</p>${noteHtml}`, { applyUrl })).to.equal(
+        `Join us.\n\n## How to apply\n\n[Apply now for this position 📮](${applyUrl})`,
+      );
+    });
+
+    it('keeps role-specific instructions that start like the apply note', () => {
+      const applyUrl = 'https://jobs.ashbyhq.com/MUI/5678/application?utm_source=ZNRrPGBkqO';
+      const html =
+        "<p>Don't meet every requirement? Email recruiting for help with the certification waiver.</p>";
+
+      expect(htmlToMarkdown(html, { applyUrl })).to.equal(
+        [
+          "Don't meet every requirement?",
+          'Email recruiting for help with the certification waiver.',
+          '',
+          '## How to apply',
+          '',
+          `[Apply now for this position 📮](${applyUrl})`,
+        ].join('\n'),
+      );
+    });
+
     it('appends How to apply when the standard footer paragraph is absent and strips empty headings and boundary hrs', () => {
       const html =
         '<p></p><hr /><h2>Overview</h2><hr /><p>Join our team.</p><hr><h2>&nbsp;</h2><h2></h2>';
