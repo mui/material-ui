@@ -3,7 +3,7 @@ import synonyms from '../data/material/components/material-icons/demos/search-ic
 
 // The script runs `fetch` on import, so assert on its source instead.
 const source = Object.values(
-  import.meta.glob('./updateIconSynonyms.js', { query: '?raw', import: 'default', eager: true }),
+  import.meta.glob('./updateIconSynonyms.ts', { query: '?raw', import: 'default', eager: true }),
 )[0];
 
 const SYNONYMS_PATH = 'docs/data/material/components/material-icons/demos/search-icons/synonyms';

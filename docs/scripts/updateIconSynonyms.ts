@@ -9,6 +9,13 @@ import myDestRewriter from '../../packages/mui-icons-material/renameFilters/mate
 // eslint-disable-next-line import/extensions
 import { LEGACY_OUTLINE_ICONS } from './legacyOutlineIcons.mjs';
 
+const currentSynonyms: Record<string, string> = synonyms;
+
+interface MaterialIcon {
+  name: string;
+  tags: string[];
+}
+
 // The search-icons demo owns the synonyms list since the demos migration.
 const SYNONYMS_FILE = path.join(
   __dirname,
@@ -26,11 +33,11 @@ function getIconNames() {
     .map((file) => path.basename(file, '.mjs'));
 }
 
-function not(a, b) {
+function not(a: string[], b: string) {
   return a.filter((value) => !b.includes(value));
 }
 
-function union(a, b) {
+function union(a: string[], b: string[]) {
   return [...new Set([...a, ...b])];
 }
 
@@ -38,10 +45,10 @@ async function run() {
   try {
     const response = await fetch('https://fonts.google.com/metadata/icons');
     const text = await response.text();
-    const data = JSON.parse(text.replace(")]}'", ''));
+    const data: { icons: MaterialIcon[] } = JSON.parse(text.replace(")]}'", ''));
 
-    const materialIcons = data.icons.reduce((acc, icon) => {
-      icon.tags = not(icon.tags, icon.name.replace('_')) // remove the icon name strings from the tags
+    const materialIcons = data.icons.reduce<Record<string, string[]>>((acc, icon) => {
+      icon.tags = not(icon.tags, icon.name.replace('_', '')) // remove the icon name strings from the tags
         .filter((t) => {
           // remove invalid tags
           if (
@@ -67,14 +74,14 @@ async function run() {
       return acc;
     }, {});
 
-    const npmPackageIcons = getIconNames().reduce((acc, icon) => {
+    const npmPackageIcons = getIconNames().reduce<Record<string, boolean>>((acc, icon) => {
       const name = icon.replace(/(Outlined|TwoTone|Rounded|Sharp)$/, '');
       acc[name] = true;
 
       return acc;
     }, {});
 
-    const iconList = union(Object.keys(materialIcons), Object.keys(synonyms))
+    const iconList = union(Object.keys(materialIcons), Object.keys(currentSynonyms))
       .filter((icon) => {
         // The icon is not in @mui/material so no point in having synonyms.
         // Also exclude legacy *Outline duplicates removed in v9.
@@ -84,17 +91,17 @@ async function run() {
 
     let newSynonyms = 'const synonyms = {\n';
     iconList.forEach((icon) => {
-      const synonymsIconStrings = synonyms[icon] ? synonyms[icon].split(' ') : [];
+      const synonymsIconStrings = currentSynonyms[icon] ? currentSynonyms[icon].split(' ') : [];
 
       // Some MD tags have multiple words in a string, so we separate those out to dedupe them
       const materialIconStrings = materialIcons[icon]
-        ? materialIcons[icon].reduce((tags, tag) => tags.concat(tag.split(' ')), [])
+        ? materialIcons[icon].flatMap((tag) => tag.split(' '))
         : [];
 
-      let mergedStrings = union(synonymsIconStrings, materialIconStrings);
-      mergedStrings = mergedStrings
+      const allStrings = union(synonymsIconStrings, materialIconStrings);
+      const mergedStrings = allStrings
         // remove strings that are substrings of others
-        .filter((tag) => !mergedStrings.some((one) => one.includes(tag) && one !== tag))
+        .filter((tag) => !allStrings.some((one) => one.includes(tag) && one !== tag))
         .sort()
         .join(' ');
 

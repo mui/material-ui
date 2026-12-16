@@ -6,11 +6,13 @@ import * as colors from '@mui/material/colors';
 // use netlify deploy preview if you want to test changes
 const HOST = 'https://next.mui.com/';
 
-function getColorHref(name, variant) {
+type ColorVariants = Record<string, string>;
+
+function getColorHref(name: string, variant: string) {
   return `static/colors-preview/${name}-${variant}-24x24.svg`;
 }
 
-function buildColorType(name, variants) {
+function buildColorType(name: string, variants: ColorVariants) {
   const typesFilename = path.resolve(__dirname, `../packages/mui-material/src/colors/${name}.d.ts`);
 
   const typescript = `
@@ -42,7 +44,7 @@ export default ${name};
   return fs.writeFile(typesFilename, typescript, { encoding: 'utf8' });
 }
 
-function buildColorPreviews(name, variants) {
+function buildColorPreviews(name: string, variants: ColorVariants) {
   const nextPublicPath = path.resolve(__dirname, '../docs/public/');
 
   return Promise.all(
