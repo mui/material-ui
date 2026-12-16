@@ -6,7 +6,7 @@ import { createTheme, ThemeProvider } from '@mui/material/styles';
 import Pagination, { paginationClasses as classes } from '@mui/material/Pagination';
 import { paginationItemClasses } from '@mui/material/PaginationItem';
 import describeConformance from '../../test/describeConformance';
-import { queryAllByIcon } from '../../test/icons';
+import { getByIcon } from '../../test/icons';
 import FirstPageIcon from '../internal/svg-icons/FirstPage';
 import LastPageIcon from '../internal/svg-icons/LastPage';
 import NavigateBeforeIcon from '../internal/svg-icons/NavigateBefore';
@@ -78,12 +78,12 @@ describe('<Pagination />', () => {
 
     const buttons = screen.getAllByRole('button');
 
-    expect(queryAllByIcon(buttons[0], LastPageIcon)).to.have.length(1);
-    expect(queryAllByIcon(buttons[1], NavigateNextIcon)).to.have.length(1);
+    getByIcon(buttons[0], LastPageIcon);
+    getByIcon(buttons[1], NavigateNextIcon);
     expect(buttons[2].textContent).to.equal('1');
     expect(buttons[6].textContent).to.equal('5');
-    expect(queryAllByIcon(buttons[7], NavigateBeforeIcon)).to.have.length(1);
-    expect(queryAllByIcon(buttons[8], FirstPageIcon)).to.have.length(1);
+    getByIcon(buttons[7], NavigateBeforeIcon);
+    getByIcon(buttons[8], FirstPageIcon);
   });
 
   it('renders correct amount of buttons on correct order when boundaryCount is zero', () => {
@@ -98,11 +98,11 @@ describe('<Pagination />', () => {
     );
 
     const buttons = screen.getAllByRole('button');
-    expect(queryAllByIcon(buttons[4], NavigateBeforeIcon)).to.have.length(1);
+    getByIcon(buttons[4], NavigateBeforeIcon);
     expect(buttons[1].textContent).to.equal('5');
     expect(buttons[2].textContent).to.equal('6');
     expect(buttons[3].textContent).to.equal('7');
-    expect(queryAllByIcon(buttons[0], NavigateNextIcon)).to.have.length(1);
+    getByIcon(buttons[0], NavigateNextIcon);
   });
 
   it('hides the next button when hideNextButton is true', () => {

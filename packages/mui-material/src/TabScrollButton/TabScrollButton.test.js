@@ -3,10 +3,11 @@ import { createRenderer } from '@mui/internal-test-utils';
 import TabScrollButton, { tabScrollButtonClasses as classes } from '@mui/material/TabScrollButton';
 import { createSvgIcon } from '@mui/material/utils';
 import describeConformance from '../../test/describeConformance';
-import { queryAllByIcon } from '../../test/icons';
+import { getByIcon } from '../../test/icons';
 import KeyboardArrowLeft from '../internal/svg-icons/KeyboardArrowLeft';
 import KeyboardArrowRight from '../internal/svg-icons/KeyboardArrowRight';
 
+// Each stub draws a distinct shape so tests can tell them apart with `getByIcon`.
 const ArrowBackIcon = createSvgIcon(<path d="M3 3h9v18H3z" />, 'ArrowBack');
 const ArrowForwardIcon = createSvgIcon(<path d="M12 3h9v18h-9z" />, 'ArrowForward');
 
@@ -45,13 +46,13 @@ describe('<TabScrollButton />', () => {
     it('should render with the left icon', () => {
       render(<TabScrollButton {...defaultProps} {...defaultProps} direction="left" disabled />);
 
-      expect(queryAllByIcon(document.body, KeyboardArrowLeft)).to.have.length(1);
+      getByIcon(document.body, KeyboardArrowLeft);
     });
 
     it('should render with the right icon', () => {
       render(<TabScrollButton {...defaultProps} {...defaultProps} direction="right" disabled />);
 
-      expect(queryAllByIcon(document.body, KeyboardArrowRight)).to.have.length(1);
+      getByIcon(document.body, KeyboardArrowRight);
     });
   });
 
@@ -67,7 +68,7 @@ describe('<TabScrollButton />', () => {
       />,
     );
 
-    expect(queryAllByIcon(document.body, ArrowBackIcon)).to.have.length(1);
+    getByIcon(document.body, ArrowBackIcon);
   });
 
   it('should render with the custom end icon', () => {
@@ -82,6 +83,6 @@ describe('<TabScrollButton />', () => {
       />,
     );
 
-    expect(queryAllByIcon(document.body, ArrowForwardIcon)).to.have.length(1);
+    getByIcon(document.body, ArrowForwardIcon);
   });
 });

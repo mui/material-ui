@@ -6,9 +6,11 @@ import SvgIcon from './SvgIcon';
  * Private module reserved for @mui packages.
  */
 export default function createSvgIcon(path, displayName) {
+  const testId = `${displayName}Icon`;
+
   function Component(props, ref) {
     return (
-      <SvgIcon _builtinTestId={`${displayName}Icon`} ref={ref} {...props}>
+      <SvgIcon _builtinTestId={testId} ref={ref} {...props}>
         {path}
       </SvgIcon>
     );

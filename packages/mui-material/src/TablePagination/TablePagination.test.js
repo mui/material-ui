@@ -24,12 +24,13 @@ import IconButton, { iconButtonClasses } from '@mui/material/IconButton';
 import { svgIconClasses } from '@mui/material/SvgIcon';
 import { createSvgIcon } from '@mui/material/utils';
 import describeConformance from '../../test/describeConformance';
-import { getByIcon, queryAllByIcon } from '../../test/icons';
+import { getByIcon } from '../../test/icons';
 import FirstPageIcon from '../internal/svg-icons/FirstPage';
 import LastPageIcon from '../internal/svg-icons/LastPage';
 import KeyboardArrowLeft from '../internal/svg-icons/KeyboardArrowLeft';
 import KeyboardArrowRight from '../internal/svg-icons/KeyboardArrowRight';
 
+// Each stub draws a distinct shape so tests can tell them apart with `getByIcon`.
 const ArrowBackIcon = createSvgIcon(<path d="M3 3h9v18H3z" />, 'ArrowBack');
 const ArrowForwardIcon = createSvgIcon(<path d="M12 3h9v18h-9z" />, 'ArrowForward');
 const KeyboardDoubleArrowLeftRoundedIcon = createSvgIcon(
@@ -954,10 +955,10 @@ describe('<TablePagination />', () => {
         </table>,
       );
 
-      expect(queryAllByIcon(document.body, KeyboardDoubleArrowLeftRoundedIcon)).to.have.length(1);
-      expect(queryAllByIcon(document.body, KeyboardDoubleArrowRightRoundedIcon)).to.have.length(1);
-      expect(queryAllByIcon(document.body, ArrowBackIcon)).to.have.length(1);
-      expect(queryAllByIcon(document.body, ArrowForwardIcon)).to.have.length(1);
+      getByIcon(document.body, KeyboardDoubleArrowLeftRoundedIcon);
+      getByIcon(document.body, KeyboardDoubleArrowRightRoundedIcon);
+      getByIcon(document.body, ArrowBackIcon);
+      getByIcon(document.body, ArrowForwardIcon);
     });
   });
 

@@ -27,10 +27,10 @@ const ArrowBackIcon = createSvgIcon(<path d="M3 3h18v18H3z" />, 'ArrowBack');
 const ArrowForwardIcon = createSvgIcon(<path d="M3 3h18v18H3z" />, 'ArrowForward');
 
 function findScrollButton(container, direction) {
-  return (
-    queryAllByIcon(container, direction === 'left' ? KeyboardArrowLeft : KeyboardArrowRight)[0] ??
-    null
-  );
+  return queryAllByIcon(
+    container,
+    direction === 'left' ? KeyboardArrowLeft : KeyboardArrowRight,
+  )[0];
 }
 
 function hasLeftScrollButton(container) {

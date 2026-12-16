@@ -3,7 +3,7 @@ import { render } from '@mui/internal-test-utils';
 
 type IconComponent = React.ComponentType<any> | React.ExoticComponent<any>;
 
-const glyphCache = new WeakMap<object, string>();
+const glyphCache = new WeakMap<IconComponent, string>();
 
 function getGlyph(svg: Element): string {
   return Array.from(svg.children)
@@ -13,26 +13,24 @@ function getGlyph(svg: Element): string {
 }
 
 function getIconName(Icon: any): string {
-  return Icon?.type?.render?.displayName ?? Icon?.displayName ?? 'icon';
+  return Icon.type?.render?.displayName ?? 'icon';
 }
 
-/**
- * Returns the markup of the shapes drawn by `Icon`, without its root `<svg>` element.
- */
-export function getIconGlyph(Icon: IconComponent): string {
-  let glyph = glyphCache.get(Icon);
-  if (glyph === undefined) {
-    const { container, unmount } = render(React.createElement(Icon), {
-      container: document.createElement('div'),
-    });
-    const svg = container.querySelector('svg');
-    glyph = svg ? getGlyph(svg) : undefined;
-    unmount();
-    if (glyph === undefined) {
-      throw new Error(`${getIconName(Icon)} does not render an <svg> element.`);
-    }
-    glyphCache.set(Icon, glyph);
+function getIconGlyph(Icon: IconComponent): string {
+  const cached = glyphCache.get(Icon);
+  if (cached !== undefined) {
+    return cached;
   }
+  const { container, unmount } = render(React.createElement(Icon), {
+    container: document.createElement('div'),
+  });
+  const svg = container.querySelector('svg');
+  const glyph = svg && getGlyph(svg);
+  unmount();
+  if (glyph == null) {
+    throw new Error(`${getIconName(Icon)} does not render an <svg> element.`);
+  }
+  glyphCache.set(Icon, glyph);
   return glyph;
 }
 

@@ -3,7 +3,7 @@ import { createRenderer, screen } from '@mui/internal-test-utils';
 import StepIcon, { stepIconClasses as classes } from '@mui/material/StepIcon';
 import SvgIcon from '@mui/material/SvgIcon';
 import describeConformance from '../../test/describeConformance';
-import { queryAllByIcon } from '../../test/icons';
+import { getByIcon } from '../../test/icons';
 import CheckCircleIcon from '../internal/svg-icons/CheckCircle';
 import WarningIcon from '../internal/svg-icons/Warning';
 
@@ -23,12 +23,12 @@ describe('<StepIcon />', () => {
   it('renders <CheckCircle> when completed', () => {
     render(<StepIcon completed icon={1} />);
 
-    expect(queryAllByIcon(document.body, CheckCircleIcon)).to.have.length(1);
+    getByIcon(document.body, CheckCircleIcon);
   });
 
   it('renders <Warning> when error occurred', () => {
     render(<StepIcon icon={1} error />);
-    expect(queryAllByIcon(document.body, WarningIcon)).to.have.length(1);
+    getByIcon(document.body, WarningIcon);
   });
 
   it('contains text "3" when position is "3"', () => {
