@@ -14,6 +14,8 @@ minimumReleaseAge: 4320
 minimumReleaseAgeExclude:
   - '@mui/*'
   - '@base-ui/*'
+  # Security update: GHSA-qxr8-q827-836c
+  - '@babel/register@8.1.8'
 # Drop exemptions from minimumReleaseAgeExclude once the lockfile stops resolving them,
 # so the security-update entries Renovate adds do not accumulate.
 minimumReleaseAgeExcludePrune: true
@@ -55,6 +57,9 @@ overrides:
   'lerna@10.1.3>minimatch': '11.0.10'
   'nx@24.1.1>minimatch': '11.0.10'
   '@nx/devkit@24.1.1>minimatch': '11.0.10'
+  # Security update: GHSA-qxr8-q827-836c. lerna pins npm-packlist@11.3.0 exactly, which uses glob@13.
+  # Drop once lerna releases with npm-packlist >= 11.3.2.
+  'lerna@10.1.3>npm-packlist': '11.3.2'
 
 allowBuilds:
   '@vvago/vale': true
