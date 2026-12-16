@@ -81,17 +81,6 @@ The Material Design guidelines name the icons using "snake_case" naming (for exa
 
 {{"component": "file://./demos/svg-material/index.ts"}}
 
-### Testing
-
-Each icon exposed from `@mui/icons-material` has a `data-testid` attribute with the name of the icon.
-For instance, `@mui/icons-material/Delete` renders:
-
-```html
-<svg data-testid="DeleteIcon"></svg>
-```
-
-Pass your own `data-testid` to the icon to override it.
-
 ## SvgIcon
 
 If you need a custom SVG icon (not available in the [Material Icons](/material-ui/material-icons/)) you can use the `SvgIcon` wrapper.
