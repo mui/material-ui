@@ -6,7 +6,6 @@ Skills for people who build with Material UI. Each skill is a folder here, and 
 
 - **npm:** `npx skills sync` links the skills from `node_modules` into the project's agent folders, so they match the installed version. This is the channel the docs recommend.
 - **`skills` CLI:** `npx skills add mui/material-ui` installs from the default branch. The root `skills.sh.json` points it here.
-- **Plugin marketplaces** (Claude Code, Codex): the root `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json` point here. They install from the default branch and aren't advertised in the docs.
 
 ## Guidelines
 
