@@ -6,7 +6,6 @@ import MobileStepper, { mobileStepperClasses as classes } from '@mui/material/Mo
 import KeyboardArrowRight from '../internal/svg-icons/KeyboardArrowRight';
 import KeyboardArrowLeft from '../internal/svg-icons/KeyboardArrowLeft';
 import describeConformance from '../../test/describeConformance';
-import { getByIcon } from '../../test/icons';
 
 describe('<MobileStepper />', () => {
   const { render } = createRenderer();
@@ -106,14 +105,14 @@ describe('<MobileStepper />', () => {
     render(<MobileStepper {...defaultProps} />);
     const backButton = screen.getByRole('button', { name: 'back' });
     expect(backButton).not.to.equal(null);
-    getByIcon(backButton, KeyboardArrowLeft);
+    expect(screen.queryByTestId('KeyboardArrowLeftIcon')).not.to.equal(null);
   });
 
   it('should render next button', () => {
     render(<MobileStepper {...defaultProps} />);
     const nextButton = screen.getByRole('button', { name: 'next' });
     expect(nextButton).not.to.equal(null);
-    getByIcon(nextButton, KeyboardArrowRight);
+    expect(screen.queryByTestId('KeyboardArrowRightIcon')).not.to.equal(null);
   });
 
   it('should render two buttons and text displaying progress when supplied with variant text', () => {

@@ -1,11 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { createRenderer, isJsdom } from '@mui/internal-test-utils';
+import { createRenderer, isJsdom, screen } from '@mui/internal-test-utils';
 import Icon from '@mui/material/Icon';
 import SpeedDialIcon, { speedDialIconClasses as classes } from '@mui/material/SpeedDialIcon';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import describeConformance from '../../test/describeConformance';
-import { getByIcon } from '../../test/icons';
-import AddIcon from '../internal/svg-icons/Add';
 
 describe('<SpeedDialIcon />', () => {
   const { render } = createRenderer();
@@ -23,7 +21,7 @@ describe('<SpeedDialIcon />', () => {
 
   it('should render the Add icon by default', () => {
     render(<SpeedDialIcon />);
-    getByIcon(document.body, AddIcon);
+    expect(screen.getAllByTestId('AddIcon').length).to.equal(1);
   });
 
   it('should render an Icon', () => {

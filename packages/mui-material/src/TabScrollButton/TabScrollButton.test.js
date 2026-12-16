@@ -1,15 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { createRenderer } from '@mui/internal-test-utils';
+import { createRenderer, screen } from '@mui/internal-test-utils';
 import TabScrollButton, { tabScrollButtonClasses as classes } from '@mui/material/TabScrollButton';
 import { createSvgIcon } from '@mui/material/utils';
 import describeConformance from '../../test/describeConformance';
-import { getByIcon } from '../../test/icons';
-import KeyboardArrowLeft from '../internal/svg-icons/KeyboardArrowLeft';
-import KeyboardArrowRight from '../internal/svg-icons/KeyboardArrowRight';
 
-// Each stub draws a distinct shape so tests can tell them apart with `getByIcon`.
-const ArrowBackIcon = createSvgIcon(<path d="M3 3h9v18H3z" />, 'ArrowBack');
-const ArrowForwardIcon = createSvgIcon(<path d="M12 3h9v18h-9z" />, 'ArrowForward');
+const ArrowBackIcon = createSvgIcon(<path d="M3 3h18v18H3z" />, 'ArrowBack');
+const ArrowForwardIcon = createSvgIcon(<path d="M3 3h18v18H3z" />, 'ArrowForward');
 
 describe('<TabScrollButton />', () => {
   const defaultProps = {
@@ -46,13 +42,13 @@ describe('<TabScrollButton />', () => {
     it('should render with the left icon', () => {
       render(<TabScrollButton {...defaultProps} {...defaultProps} direction="left" disabled />);
 
-      getByIcon(document.body, KeyboardArrowLeft);
+      expect(screen.getAllByTestId('KeyboardArrowLeftIcon').length).to.equal(1);
     });
 
     it('should render with the right icon', () => {
       render(<TabScrollButton {...defaultProps} {...defaultProps} direction="right" disabled />);
 
-      getByIcon(document.body, KeyboardArrowRight);
+      expect(screen.getAllByTestId('KeyboardArrowRightIcon').length).to.equal(1);
     });
   });
 
@@ -68,7 +64,7 @@ describe('<TabScrollButton />', () => {
       />,
     );
 
-    getByIcon(document.body, ArrowBackIcon);
+    expect(screen.getAllByTestId('ArrowBackIcon')).to.have.lengthOf(1);
   });
 
   it('should render with the custom end icon', () => {
@@ -83,6 +79,6 @@ describe('<TabScrollButton />', () => {
       />,
     );
 
-    getByIcon(document.body, ArrowForwardIcon);
+    expect(screen.getAllByTestId('ArrowForwardIcon')).to.have.lengthOf(1);
   });
 });

@@ -15,8 +15,6 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 import ButtonBase, { buttonBaseClasses } from '@mui/material/ButtonBase';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import describeConformance from '../../test/describeConformance';
-import { getByIcon } from '../../test/icons';
-import IndeterminateCheckBoxIcon from '../internal/svg-icons/IndeterminateCheckBox';
 import * as ripple from '../../test/ripple';
 
 describe('<Checkbox />', () => {
@@ -102,7 +100,7 @@ describe('<Checkbox />', () => {
   describe('prop: indeterminate', () => {
     it('should render an indeterminate icon', () => {
       render(<Checkbox indeterminate />);
-      getByIcon(document.body, IndeterminateCheckBoxIcon);
+      expect(screen.getByTestId('IndeterminateCheckBoxIcon')).not.to.equal(null);
     });
 
     it('should not set aria-checked', () => {

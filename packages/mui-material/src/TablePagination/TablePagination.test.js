@@ -24,21 +24,15 @@ import IconButton, { iconButtonClasses } from '@mui/material/IconButton';
 import { svgIconClasses } from '@mui/material/SvgIcon';
 import { createSvgIcon } from '@mui/material/utils';
 import describeConformance from '../../test/describeConformance';
-import { getByIcon } from '../../test/icons';
-import FirstPageIcon from '../internal/svg-icons/FirstPage';
-import LastPageIcon from '../internal/svg-icons/LastPage';
-import KeyboardArrowLeft from '../internal/svg-icons/KeyboardArrowLeft';
-import KeyboardArrowRight from '../internal/svg-icons/KeyboardArrowRight';
 
-// Each stub draws a distinct shape so tests can tell them apart with `getByIcon`.
-const ArrowBackIcon = createSvgIcon(<path d="M3 3h9v18H3z" />, 'ArrowBack');
-const ArrowForwardIcon = createSvgIcon(<path d="M12 3h9v18h-9z" />, 'ArrowForward');
+const ArrowBackIcon = createSvgIcon(<path d="M3 3h18v18H3z" />, 'ArrowBack');
+const ArrowForwardIcon = createSvgIcon(<path d="M3 3h18v18H3z" />, 'ArrowForward');
 const KeyboardDoubleArrowLeftRoundedIcon = createSvgIcon(
-  <path d="M3 3h18v9H3z" />,
+  <path d="M3 3h18v18H3z" />,
   'KeyboardDoubleArrowLeftRounded',
 );
 const KeyboardDoubleArrowRightRoundedIcon = createSvgIcon(
-  <path d="M3 12h18v9H3z" />,
+  <path d="M3 3h18v18H3z" />,
   'KeyboardDoubleArrowRightRounded',
 );
 
@@ -796,12 +790,12 @@ describe('<TablePagination />', () => {
           </table>,
         );
 
-        expect(getByIcon(document.body, FirstPageIcon)).to.have.class(svgIconClasses.fontSizeSmall);
-        expect(getByIcon(document.body, LastPageIcon)).to.have.class(svgIconClasses.fontSizeLarge);
-        expect(getByIcon(document.body, KeyboardArrowLeft)).to.have.class(
+        expect(screen.getByTestId('FirstPageIcon')).to.have.class(svgIconClasses.fontSizeSmall);
+        expect(screen.getByTestId('LastPageIcon')).to.have.class(svgIconClasses.fontSizeLarge);
+        expect(screen.getByTestId('KeyboardArrowLeftIcon')).to.have.class(
           svgIconClasses.fontSizeInherit,
         );
-        expect(getByIcon(document.body, KeyboardArrowRight)).to.have.class(
+        expect(screen.getByTestId('KeyboardArrowRightIcon')).to.have.class(
           svgIconClasses.fontSizeMedium,
         );
       });
@@ -955,10 +949,10 @@ describe('<TablePagination />', () => {
         </table>,
       );
 
-      getByIcon(document.body, KeyboardDoubleArrowLeftRoundedIcon);
-      getByIcon(document.body, KeyboardDoubleArrowRightRoundedIcon);
-      getByIcon(document.body, ArrowBackIcon);
-      getByIcon(document.body, ArrowForwardIcon);
+      expect(screen.getByTestId('KeyboardDoubleArrowLeftRoundedIcon')).not.to.equal(null);
+      expect(screen.getByTestId('KeyboardDoubleArrowRightRoundedIcon')).not.to.equal(null);
+      expect(screen.getByTestId('ArrowBackIcon')).not.to.equal(null);
+      expect(screen.getByTestId('ArrowForwardIcon')).not.to.equal(null);
     });
   });
 

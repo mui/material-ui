@@ -17,8 +17,6 @@ import { ThemeProvider, createTheme, hexToRgb } from '@mui/material/styles';
 import CheckBox from '../internal/svg-icons/CheckBox';
 import defaultTheme from '../styles/defaultTheme';
 import describeConformance from '../../test/describeConformance';
-import { getByIcon } from '../../test/icons';
-import CancelIcon from '../internal/svg-icons/Cancel';
 import { blend, contrastRatio, WCAG_MINIMUM_RATIO, WCAG_NON_TEXT_RATIO } from '../../test/contrast';
 import { FAILING_PALETTE_COLORS, PALETTE_CONTRAST_COLORS } from '../../test/contrastContract';
 
@@ -434,7 +432,7 @@ describe('<Chip />', () => {
       render(<Chip label="Custom delete icon Chip" onDelete={() => {}} />);
 
       const chip = screen.getByRole('button');
-      const icon = getByIcon(document.body, CancelIcon);
+      const icon = screen.getByTestId('CancelIcon');
 
       expect(chip).to.have.class(classes.deletable);
       expect(chip).to.contain(icon);
@@ -449,7 +447,7 @@ describe('<Chip />', () => {
       const chip = container.querySelector(`.${classes.root}`);
       expect(chip).to.have.class(classes.colorPrimary);
       expect(chip).to.have.class(classes.deletable);
-      const icon = getByIcon(document.body, CancelIcon);
+      const icon = screen.getByTestId('CancelIcon');
       expect(icon).to.have.class(classes.deleteIcon);
     });
 
@@ -461,7 +459,7 @@ describe('<Chip />', () => {
       const chip = container.querySelector(`.${classes.root}`);
       expect(chip).to.have.class(classes.colorSecondary);
       expect(chip).to.have.class(classes.deletable);
-      const icon = getByIcon(document.body, CancelIcon);
+      const icon = screen.getByTestId('CancelIcon');
       expect(icon).to.have.class(classes.deleteIcon);
     });
 
@@ -478,7 +476,7 @@ describe('<Chip />', () => {
       const chip = container.querySelector(`.${classes.root}`);
       expect(chip).to.have.class(classes.colorPrimary);
       expect(chip).to.have.class(classes.deletable);
-      const icon = getByIcon(document.body, CancelIcon);
+      const icon = screen.getByTestId('CancelIcon');
       expect(icon).to.have.class(classes.deleteIcon);
     });
 
@@ -495,7 +493,7 @@ describe('<Chip />', () => {
       const chip = container.querySelector(`.${classes.root}`);
       expect(chip).to.have.class(classes.colorPrimary);
       expect(chip).to.have.class(classes.deletable);
-      const icon = getByIcon(document.body, CancelIcon);
+      const icon = screen.getByTestId('CancelIcon');
       expect(icon).to.have.class(classes.deleteIcon);
     });
 
@@ -506,7 +504,7 @@ describe('<Chip />', () => {
         <Chip label="Custom delete icon Chip" onDelete={handleDelete} deleteIcon={<CheckBox />} />,
       );
 
-      fireEvent.click(getByIcon(document.body, CheckBox));
+      fireEvent.click(screen.getByTestId('CheckBoxIcon'));
 
       expect(handleDelete.callCount).to.equal(1);
     });
@@ -775,7 +773,7 @@ describe('<Chip />', () => {
       const { container } = render(<Chip size="small" onDelete={() => {}} />);
 
       const chip = container.querySelector(`.${classes.root}`);
-      const icon = getByIcon(document.body, CancelIcon);
+      const icon = screen.getByTestId('CancelIcon');
       expect(chip).to.have.class(classes.sizeSmall);
       expect(icon).to.have.class(classes.deleteIcon);
     });

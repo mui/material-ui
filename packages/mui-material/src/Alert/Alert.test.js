@@ -7,11 +7,6 @@ import { iconButtonClasses } from '@mui/material/IconButton';
 import { svgIconClasses } from '@mui/material/SvgIcon';
 import AlarmIcon from '@mui/icons-material/Alarm';
 import describeConformance from '../../test/describeConformance';
-import { getByIcon, queryAllByIcon } from '../../test/icons';
-import SuccessOutlinedIcon from '../internal/svg-icons/SuccessOutlined';
-import InfoOutlinedIcon from '../internal/svg-icons/InfoOutlined';
-import ErrorOutlineIcon from '../internal/svg-icons/ErrorOutline';
-import ReportProblemOutlinedIcon from '../internal/svg-icons/ReportProblemOutlined';
 import capitalize from '../utils/capitalize';
 
 describe('<Alert />', () => {
@@ -237,13 +232,13 @@ describe('<Alert />', () => {
         </ThemeProvider>,
       );
 
-      getByIcon(document.body, SuccessOutlinedIcon);
-      getByIcon(document.body, InfoOutlinedIcon);
+      expect(screen.queryByTestId('SuccessOutlinedIcon')).not.to.equal(null);
+      expect(screen.queryByTestId('InfoOutlinedIcon')).not.to.equal(null);
       // overridden icon in theme
-      getByIcon(document.body, AlarmIcon);
-      getByIcon(document.body, ErrorOutlineIcon);
+      expect(screen.queryByTestId('AlarmIcon')).not.to.equal(null);
+      expect(screen.queryByTestId('ErrorOutlineIcon')).not.to.equal(null);
       // default warning icon
-      expect(queryAllByIcon(document.body, ReportProblemOutlinedIcon)).to.have.length(0);
+      expect(screen.queryByTestId('ReportProblemOutlinedIcon')).to.equal(null);
     });
   });
 

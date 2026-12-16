@@ -5,8 +5,6 @@ import Avatar, { avatarClasses as classes } from '@mui/material/Avatar';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import CancelIcon from '../internal/svg-icons/Cancel';
 import describeConformance from '../../test/describeConformance';
-import { getByIcon } from '../../test/icons';
-import PersonIcon from '../internal/svg-icons/Person';
 
 describe('<Avatar />', () => {
   const { render } = createRenderer();
@@ -174,7 +172,7 @@ describe('<Avatar />', () => {
 
       expect(avatar).to.have.tagName('div');
       const cancelIcon = avatar.firstChild;
-      expect(cancelIcon).to.equal(getByIcon(avatar, CancelIcon));
+      expect(cancelIcon).to.have.attribute('data-testid', 'CancelIcon');
     });
 
     it('should merge user classes & spread custom props to the root node', () => {
@@ -265,14 +263,14 @@ describe('<Avatar />', () => {
       const container = render(<Avatar>{''}</Avatar>).container;
       const avatar = container.firstChild;
 
-      expect(avatar.firstChild).to.equal(getByIcon(avatar, PersonIcon));
+      expect(avatar.firstChild).to.have.attribute('data-testid', 'PersonIcon');
     });
 
     it('should fallback if children is false', () => {
       const container = render(<Avatar>{false}</Avatar>).container;
       const avatar = container.firstChild;
 
-      expect(avatar.firstChild).to.equal(getByIcon(avatar, PersonIcon));
+      expect(avatar.firstChild).to.have.attribute('data-testid', 'PersonIcon');
     });
   });
 
@@ -311,7 +309,7 @@ describe('<Avatar />', () => {
       it('hides the Person fallback from assistive technology', () => {
         const { container } = render(<Avatar />);
         const fallback = container.querySelector('svg');
-        expect(fallback).to.equal(getByIcon(container, PersonIcon));
+        expect(fallback).to.have.attribute('data-testid', 'PersonIcon');
         expect(fallback).to.have.attribute('aria-hidden', 'true');
       });
 

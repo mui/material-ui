@@ -10,7 +10,7 @@ export default function createSvgIcon(path, displayName) {
 
   function Component(props, ref) {
     return (
-      <SvgIcon _builtinTestId={testId} ref={ref} {...props}>
+      <SvgIcon data-testid={testId} ref={ref} {...props}>
         {path}
       </SvgIcon>
     );

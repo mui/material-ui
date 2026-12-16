@@ -16,10 +16,8 @@ import Tabs, { tabsClasses as classes } from '@mui/material/Tabs';
 import { svgIconClasses } from '@mui/material/SvgIcon';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { createSvgIcon } from '@mui/material/utils';
+import capitalize from '../utils/capitalize';
 import describeConformance from '../../test/describeConformance';
-import { queryAllByIcon } from '../../test/icons';
-import KeyboardArrowLeft from '../internal/svg-icons/KeyboardArrowLeft';
-import KeyboardArrowRight from '../internal/svg-icons/KeyboardArrowRight';
 
 const isJSDOM = isJsdom();
 
@@ -27,10 +25,7 @@ const ArrowBackIcon = createSvgIcon(<path d="M3 3h18v18H3z" />, 'ArrowBack');
 const ArrowForwardIcon = createSvgIcon(<path d="M3 3h18v18H3z" />, 'ArrowForward');
 
 function findScrollButton(container, direction) {
-  return queryAllByIcon(
-    container,
-    direction === 'left' ? KeyboardArrowLeft : KeyboardArrowRight,
-  )[0];
+  return container.querySelector(`svg[data-testid="KeyboardArrow${capitalize(direction)}Icon"]`);
 }
 
 function hasLeftScrollButton(container) {
