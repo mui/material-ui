@@ -139,14 +139,36 @@ Render the whole `Menu` inside the Dialog in the React tree.
 The Dialog focus trap takes focus from a `MenuPopup` outside it, and the menu closes at once.
 [Without a trigger](#without-a-trigger), the menu stays open, but the arrow keys don't work and Escape closes the Dialog.
 
-Menu v2 positions popups with `position: absolute`.
-A `container` inside a positioned element that clips its overflow, such as the Dialog paper, clips the menu and its submenus.
-To let them extend past that element, set `positionMethod="fixed"` on `MenuPopup` and on each `MenuSubmenuPopup`.
-
 With the default portal container, a `MenuPopup` inside a Dialog can stay under `aria-hidden="true"`, so assistive technology ignores it.
-This happens to a `keepMounted` popup inside a kept-mounted Dialog, and to an open popup after a nested Dialog closes.
-Pass a `container` inside the Dialog and set `positionMethod="fixed"` on each popup level.
-For a `keepMounted` popup, you can also leave `keepMounted` off.
+This can happen when both the Dialog and the popup use `keepMounted`, or when a nested Dialog closes while the popup is open.
+To keep the popup accessible, pass an element inside the Dialog to the `container` prop of `MenuPopup`.
+In the first case, you can also remove `keepMounted` from `MenuPopup`.
+
+By default, Menu v2 positions popups with `position: absolute`.
+To prevent the Dialog paper from clipping the menu, set `positionMethod="fixed"` on `MenuPopup` and each `MenuSubmenuPopup`.
+
+With `defaultOpen` on `Menu` or `keepMounted` on `MenuPopup`, `container={ref.current}` can pass `null` on the first render.
+The popup waits for a container, but changing `ref.current` doesn't trigger a render.
+Use a callback ref to store the element in state:
+
+```jsx
+function AccountDialog({ open, onClose }) {
+  const [container, setContainer] = React.useState(null);
+
+  return (
+    <Dialog open={open} onClose={onClose} aria-label="Account">
+      <div ref={setContainer}>
+        <Menu defaultOpen>
+          <MenuTrigger render={<Button>Options</Button>} />
+          <MenuPopup container={container} positionMethod="fixed">
+            <MenuItem>Profile</MenuItem>
+          </MenuPopup>
+        </Menu>
+      </div>
+    </Dialog>
+  );
+}
+```
 
 ## Submenu
 
