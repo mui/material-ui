@@ -71,6 +71,10 @@ describe('syncCareers', () => {
         'a note with a line break and a non-breaking space',
         '<p>Don\u2019t meet every requirement?<br>Apply&nbsp;anyway!</p>',
       ],
+      [
+        'a note repeated in one paragraph',
+        "<p>Don't meet every requirement? Apply anyway! Don't meet every requirement? Apply anyway!</p>",
+      ],
     ])('drops %s', (_, noteHtml) => {
       const applyUrl = 'https://jobs.ashbyhq.com/MUI/5678/application?utm_source=ZNRrPGBkqO';
 
@@ -93,6 +97,30 @@ describe('syncCareers', () => {
           '',
           `[Apply now for this position 📮](${applyUrl})`,
         ].join('\n'),
+      );
+    });
+
+    it.each([
+      [
+        'instructions after the note',
+        '<p>Don\'t meet every requirement? Apply anyway! Email <a href="mailto:recruiting@example.com">recruiting</a> for help with the certification waiver.</p>',
+        'Email [recruiting](mailto:recruiting@example.com) for help with the certification waiver.',
+      ],
+      [
+        'instructions between note sentences',
+        "<p>Don't meet every requirement? Apply anyway! Mention the waiver. If this role excites you, we want to hear from you.</p>",
+        'Mention the waiver.',
+      ],
+      [
+        'a role-specific link labelled like the note',
+        '<p><a href="mailto:recruiting@example.com">Apply anyway!</a></p>',
+        '[Apply anyway!](mailto:recruiting@example.com)',
+      ],
+    ])('keeps %s', (_, html, expected) => {
+      const applyUrl = 'https://jobs.ashbyhq.com/MUI/5678/application?utm_source=ZNRrPGBkqO';
+
+      expect(htmlToMarkdown(html, { applyUrl })).to.equal(
+        `${expected}\n\n## How to apply\n\n[Apply now for this position 📮](${applyUrl})`,
       );
     });
 

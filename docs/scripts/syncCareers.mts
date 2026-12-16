@@ -174,29 +174,91 @@ function normalizeNoteText(text: string): string {
   return text.replace(/\u2019/g, "'").replace(/\s+/g, '');
 }
 
+const APPLY_NOTE_QUESTION = normalizeNoteText("Don't meet every requirement?");
 // Mirrors the note rendered by `TopLayoutCareers`.
 const APPLY_NOTE_SENTENCES = [
-  "Don't meet every requirement?",
-  'Apply anyway!',
-  'Research shows that certain folks are less likely to apply for a role than others unless they meet 100% of the outlined qualifications.',
-  'If this role excites you, we want to hear from you.',
-  "We'd love for you to share the unique skills, passion, and experience you could bring to MUI.",
-].map(normalizeNoteText);
+  APPLY_NOTE_QUESTION,
+  ...[
+    'Apply anyway!',
+    'Research shows that certain folks are less likely to apply for a role than others unless they meet 100% of the outlined qualifications.',
+    'If this role excites you, we want to hear from you.',
+    "We'd love for you to share the unique skills, passion, and experience you could bring to MUI.",
+  ].map(normalizeNoteText),
+];
+const APPLY_NOTE_LINK = /^https?:\/\/(?:www\.)?hbr\.org\//;
+
+function hasRoleSpecificLink(node: MdastNode): boolean {
+  return (
+    (node.type === 'link' && !APPLY_NOTE_LINK.test(node.url ?? '')) ||
+    (node.children ?? []).some(hasRoleSpecificLink)
+  );
+}
+
+function getSentenceText(sentence: MdastNode[]): string {
+  return normalizeNoteText(sentence.map((node) => mdastToString(node as never)).join(''));
+}
+
+function isApplyNoteSentence(sentence: MdastNode[]): boolean {
+  const remainder = APPLY_NOTE_SENTENCES.reduce(
+    (rest, noteSentence) => rest.replaceAll(noteSentence, ''),
+    getSentenceText(sentence),
+  );
+  return remainder === '' && !sentence.some(hasRoleSpecificLink);
+}
+
+function isLineEnd(node: MdastNode | undefined): boolean {
+  return node?.type === 'break' || (node?.type === 'text' && node.value === '\n');
+}
 
 /**
- * Matches paragraphs made up only of sentences from the note, so that one with role-specific
- * instructions is kept whole.
+ * Splits a paragraph that already has one sentence per line. Each sentence keeps its line end.
  */
-function isApplyNote(node: MdastNode): boolean {
-  if (node.type !== 'paragraph') {
-    return false;
+function splitSentences(paragraph: MdastNode): MdastNode[][] {
+  const sentences: MdastNode[][] = [[]];
+  for (const child of paragraph.children ?? []) {
+    const nodes =
+      child.type === 'text'
+        ? (child.value ?? '')
+            .split(/(\n)/)
+            .filter(Boolean)
+            .map((value) => ({ ...child, value }))
+        : [child];
+    for (const node of nodes) {
+      sentences[sentences.length - 1].push(node);
+      if (isLineEnd(node)) {
+        sentences.push([]);
+      }
+    }
   }
-  const text = normalizeNoteText(mdastToString(node as never));
-  const remainder = APPLY_NOTE_SENTENCES.reduce(
-    (rest, sentence) => rest.replace(sentence, ''),
-    text,
-  );
-  return text !== '' && remainder === '';
+  return sentences.filter((sentence) => sentence.length > 0);
+}
+
+/**
+ * Removes the note's sentences from a paragraph and keeps everything else. Returns no node when
+ * nothing else is left.
+ */
+function removeApplyNote(node: MdastNode): MdastNode[] {
+  if (node.type !== 'paragraph') {
+    return [node];
+  }
+  const sentences = splitSentences(node);
+  const kept = sentences.filter((sentence, index) => {
+    const next = sentences[index + 1];
+    // The question can also introduce role-specific instructions.
+    const introducesInstructions =
+      getSentenceText(sentence) === APPLY_NOTE_QUESTION &&
+      next !== undefined &&
+      !isApplyNoteSentence(next);
+    return introducesInstructions || !isApplyNoteSentence(sentence);
+  });
+  if (kept.length === sentences.length) {
+    return [node];
+  }
+  const children = kept.flat();
+  if (isLineEnd(children[children.length - 1])) {
+    children.pop();
+  }
+  return children.length > 0 ? [{ ...node, children }] : [];
 }
 
 /**
@@ -295,7 +357,7 @@ function remarkNormalizeAshbyJob({ applyUrl, links = {} }: HtmlToMarkdownOptions
       return;
     }
 
-    tree.children = tree.children.filter((node) => !isApplyNote(node));
+    tree.children = tree.children.flatMap(removeApplyNote);
 
     const targetApplyUrl = applyUrl;
     let existingApplyLinkBlockIndex = -1;
