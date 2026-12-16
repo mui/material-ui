@@ -6,7 +6,6 @@ import fetch from 'cross-fetch';
 // eslint-disable-next-line import/no-relative-packages
 import myDestRewriter from '../../packages/mui-icons-material/renameFilters/material-design-icons.mts';
 
-import getIconNames from './getIconNames.mts';
 import { LEGACY_OUTLINE_ICONS } from './legacyOutlineIcons.mts';
 
 interface MaterialIcon {
@@ -28,10 +27,7 @@ const synonymsModule: {
 
 const currentSynonyms = synonymsModule.default;
 
-const ICONS_INDEX_FILE = path.join(
-  import.meta.dirname,
-  '../../packages/mui-icons-material/lib/index.mjs',
-);
+const ICONS_DIR = path.join(import.meta.dirname, '../../packages/mui-icons-material/lib');
 
 function not(a: string[], b: string) {
   return a.filter((value) => !b.includes(value));
@@ -74,9 +70,12 @@ async function run() {
       return acc;
     }, {});
 
-    // Read the index as text because importing the icons would load `@mui/material` sources,
+    // List the files because importing the icons would load `@mui/material` sources,
     // whose JSX in `.js` files tsx can't compile.
-    const iconNames = getIconNames(fs.readFileSync(ICONS_INDEX_FILE, 'utf8'));
+    const iconNames = fs
+      .readdirSync(ICONS_DIR)
+      .filter((file) => file.endsWith('.mjs') && file !== 'index.mjs')
+      .map((file) => path.basename(file, '.mjs'));
     const npmPackageIcons = iconNames.reduce<Record<string, boolean>>((acc, icon) => {
       const name = icon.replace(/(Outlined|TwoTone|Rounded|Sharp)$/, '');
       acc[name] = true;
