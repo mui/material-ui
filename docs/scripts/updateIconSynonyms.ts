@@ -3,11 +3,10 @@ import path from 'path';
 import fs from 'node:fs';
 import fetch from 'cross-fetch';
 import synonyms from 'docs/data/material/components/material-icons/demos/search-icons/synonyms';
-// eslint-disable-next-line import/no-relative-packages, import/extensions
-import myDestRewriter from '../../packages/mui-icons-material/renameFilters/material-design-icons.mjs';
+// eslint-disable-next-line import/no-relative-packages
+import myDestRewriter from '../../packages/mui-icons-material/renameFilters/material-design-icons';
 
-// eslint-disable-next-line import/extensions
-import { LEGACY_OUTLINE_ICONS } from './legacyOutlineIcons.mjs';
+import { LEGACY_OUTLINE_ICONS } from './legacyOutlineIcons';
 
 const currentSynonyms: Record<string, string> = synonyms;
 
