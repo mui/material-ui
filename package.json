@@ -94,8 +94,6 @@
     "@pigment-css/react": "0.0.31",
     "@playwright/test": "1.65.2",
     "@pnpm/find-workspace-dir": "1000.1.5",
-    "@types/babel__core": "7.20.5",
-    "@types/babel__register": "7.17.3",
     "@types/ip": "1.1.3",
     "@types/node": "22.20.8",
     "@types/react": "19.3.3",

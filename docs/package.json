@@ -17,7 +17,6 @@
     "link-check": "tsx ./scripts/reportBrokenLinks.mts"
   },
   "dependencies": {
-    "@babel/core": "^8.1.5",
     "@babel/runtime": "^8.1.5",
     "@base-ui/react": "catalog:docs",
     "@docsearch/react": "catalog:docs",
@@ -52,9 +51,6 @@
     "@tanstack/react-query": "^5.108.4",
     "@tanstack/react-virtual": "^3.14.32",
     "autosuggest-highlight": "^3.3.4",
-    "babel-plugin-optimize-clsx": "^2.6.2",
-    "babel-plugin-react-remove-properties": "^0.3.1",
-    "babel-plugin-transform-react-remove-prop-types": "^0.4.24",
     "chance": "^1.1.13",
     "clipboard-copy": "^4.0.1",
     "clsx": "^2.1.1",
@@ -97,7 +93,6 @@
     "use-count-up": "^3.0.1"
   },
   "devDependencies": {
-    "@babel/preset-typescript": "8.1.5",
     "@mui/internal-api-docs-builder": "workspace:^",
     "@mui/internal-docs-utils": "workspace:^",
     "@mui/internal-scripts": "workspace:^",
