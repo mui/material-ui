@@ -229,27 +229,8 @@ function rehypeCleanAshbyHtml() {
 }
 
 /**
- * Removes each "How to apply" heading and what follows it, up to the next heading of the same or a
- * higher level.
- */
-function removeHowToApply(blocks: MdastNode[]): MdastNode[] {
-  let removedDepth: number | null = null;
-  return blocks.filter((block) => {
-    if (block.type === 'heading') {
-      const depth = block.depth ?? 1;
-      if (removedDepth === null || depth <= removedDepth) {
-        const title = normalizeTitle(mdastToString(block as never));
-        removedDepth = title === 'how to apply' ? depth : null;
-      }
-    }
-    return removedDepth === null;
-  });
-}
-
-/**
  * Remark plugin that normalizes non-breaking spaces in text nodes (applying MUI brand NBSPs),
- * puts each sentence of a paragraph on its own line, tightens list items (spread: false), and drops
- * the "How to apply" section, which `TopLayoutCareers` renders on every role page.
+ * puts each sentence of a paragraph on its own line, and tightens list items (spread: false).
  */
 function remarkNormalizeAshbyJob({ links = {} }: HtmlToMarkdownOptions = {}) {
   function visitMdast(node: MdastNode, inParagraph = false) {
@@ -276,7 +257,6 @@ function remarkNormalizeAshbyJob({ links = {} }: HtmlToMarkdownOptions = {}) {
 
   return (tree: MdastNode) => {
     visitMdast(tree);
-    tree.children = removeHowToApply(tree.children ?? []);
   };
 }
 
