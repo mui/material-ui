@@ -15,17 +15,18 @@ function getTestFilesNames(filepath: string) {
   );
 }
 
-async function parseWithConfig(filename: string) {
+async function parseTestFile(filename: string) {
   const source = await fs.readFile(filename, { encoding: 'utf8' });
-  const partialConfig = await babel.loadPartialConfigAsync({
+
+  return babel.parseAsync(source, {
     filename,
+    babelrc: false,
+    configFile: false,
+    parserOpts: {
+      // JSX syntax makes type assertions and generic arrow functions ambiguous in `.ts` files.
+      plugins: filename.endsWith('.ts') ? ['typescript'] : ['jsx', 'typescript'],
+    },
   });
-
-  if (partialConfig === null) {
-    throw new Error(`Could not load a babel config for ${filename}.`);
-  }
-
-  return babel.parseAsync(source, partialConfig.options);
 }
 
 function findConformanceDescriptor(
@@ -138,7 +139,7 @@ export default async function parseTest(componentFilename: string): Promise<Pars
   try {
     for await (const testFilename of testFilenames) {
       if (descriptor === null) {
-        const babelParseResult = await parseWithConfig(testFilename);
+        const babelParseResult = await parseTestFile(testFilename);
         if (babelParseResult === null) {
           throw new Error(`Could not parse ${testFilename}.`);
         }

@@ -245,24 +245,15 @@ importers:
       '@babel/core':
         specifier: 8.1.5
         version: 8.1.5
-      '@babel/node':
-        specifier: 8.1.5
-        version: 8.1.5(@babel/core@8.1.5)
-      '@babel/plugin-transform-react-constant-elements':
-        specifier: 8.1.5
-        version: 8.1.5(@babel/core@8.1.5)
       '@eslint/compat':
         specifier: 2.1.1
         version: 2.1.1(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))
-      '@mui/internal-babel-plugin-minify-errors':
-        specifier: 3.0.1-canary.8
-        version: 3.0.1-canary.8(@babel/core@8.1.5)
       '@mui/internal-bundle-size-checker':
         specifier: 1.1.1-canary.11
         version: 1.1.1-canary.11(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(rolldown@1.2.16)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.0)
       '@mui/internal-code-infra':
-        specifier: 0.1.1-canary.55
-        version: 0.1.1-canary.55(c1140e0efc1cdfc4be4db86e3af79a83)
+        specifier: https://pkg.pr.new/mui/mui-public/@mui/internal-code-infra@bc483bc
+        version: https://pkg.pr.new/mui/mui-public/@mui/internal-code-infra@bc483bc(c1140e0efc1cdfc4be4db86e3af79a83)
       '@mui/internal-docs-infra':
         specifier: catalog:docs
         version: 0.13.1-canary.58(@types/react@19.3.3)(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(next@16.5.0(@babel/core@8.1.5)(@opentelemetry/api@1.9.0)(@playwright/test@1.65.2)(@types/node@22.20.8)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(prettier@3.10.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(webpack@5.109.2(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(uglify-js@3.19.3))
@@ -335,9 +326,6 @@ importers:
       axe-core:
         specifier: 4.14.1
         version: 4.14.1
-      babel-plugin-module-resolver:
-        specifier: 5.0.3
-        version: 5.0.3
       chalk:
         specifier: 6.0.1
         version: 6.0.1
@@ -539,9 +527,6 @@ importers:
       autosuggest-highlight:
         specifier: ^3.3.4
         version: 3.3.4
-      babel-plugin-module-resolver:
-        specifier: ^5.0.3
-        version: 5.0.3
       babel-plugin-optimize-clsx:
         specifier: ^2.6.2
         version: 2.6.2
@@ -672,9 +657,6 @@ importers:
         specifier: ^3.0.1
         version: 3.0.1(react@19.3.1)
     devDependencies:
-      '@babel/plugin-transform-react-constant-elements':
-        specifier: 8.1.5
-        version: 8.1.5(@babel/core@8.1.5)
       '@babel/preset-typescript':
         specifier: 8.1.5
         version: 8.1.5(@babel/core@8.1.5)
@@ -2141,13 +2123,6 @@ packages:
   '@babel/helpers@8.1.5':
     resolution: {integrity: sha512-5zrfe5e2MpzmB172667S2TvOPEaE7KNRcGv5JLeMnIU9EUyAWAX/7Jb4wEZhCCbTM058WkVCXiQRtyBxbVn+NA==}
     engines: {node: ^22.18.0 || >=24.11.0}
-
-  '@babel/node@8.1.5':
-    resolution: {integrity: sha512-819SHvjUdx/R0g1mtT5KdEZu0R+MsAcrMEDAkkhjaBKlsAtuY+IgGdR6fJv9GOh7ysqf7gUt8QvTIXVEi01b3A==}
-    engines: {node: ^22.18.0 || >=24.11.0}
-    hasBin: true
-    peerDependencies:
-      '@babel/core': ^8.0.0
 
   '@babel/parser@7.29.13':
     resolution: {integrity: sha512-fJM50YYjlTiBhgdkGmC1tBpv+FMAyo4annf2X6Aks+0yRlaiVkYW/3f07xAfVVkYIoZ9fFZp+mEThUFnuybhkQ==}
@@ -3741,21 +3716,24 @@ packages:
   '@mui/core-downloads-tracker@9.4.0':
     resolution: {integrity: sha512-d+gIYM1raJP87yrVQcVg+Q3vycVMArMkgu/TjJLi2vTvO9FHKWNRR1xs9nnN4eLpM9nGxxm02UMvc9BrmcUKvQ==}
 
-  '@mui/internal-babel-plugin-display-name@2.0.1-canary.6':
-    resolution: {integrity: sha512-2VrT71kUpEZKP2uIi3/1P7sr6Wsz5Lt4KASxpDJ8mUtlEgIAtezvg9V5yRIwWnY7BevKB2MPyAHyCwg58sgeYQ==}
+  '@mui/internal-babel-plugin-display-name@https://pkg.pr.new/mui/mui-public/@mui/internal-babel-plugin-display-name@bc483bc9837f2c4a0b20881523c5e6edd11029b5':
+    resolution: {integrity: sha512-dZrojD3jH7yYaYqfKym849Q9KT9FSzODvPc3mLV+gZCdyHg1Vb6q3Vn1p81IkFtgLi71d67Ncf6gO27mL1yWVA==, tarball: https://pkg.pr.new/mui/mui-public/@mui/internal-babel-plugin-display-name@bc483bc9837f2c4a0b20881523c5e6edd11029b5}
+    version: 2.0.0
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@babel/core': ^8.0.0
       '@babel/preset-react': ^8.0.0
 
-  '@mui/internal-babel-plugin-minify-errors@3.0.1-canary.8':
-    resolution: {integrity: sha512-VFtSQtieq/k/VaUQY0DOznetGd9DTwoz4vygwVDCFvucxMox1nhC2x6eWTL6zRdpQ8kGph1Jw50HhwbkB0naSw==}
+  '@mui/internal-babel-plugin-minify-errors@https://pkg.pr.new/mui/mui-public/@mui/internal-babel-plugin-minify-errors@bc483bc9837f2c4a0b20881523c5e6edd11029b5':
+    resolution: {integrity: sha512-htCZBVRQRZBzWSLbY25B8YSyHqsq/JVk8iG9EYxn7EICG7VaVUdO3koWw/kED24glJW7hZTENTtBWjZWNrh3eA==, tarball: https://pkg.pr.new/mui/mui-public/@mui/internal-babel-plugin-minify-errors@bc483bc9837f2c4a0b20881523c5e6edd11029b5}
+    version: 3.0.0
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@babel/core': ^8.0.0
 
-  '@mui/internal-babel-plugin-resolve-imports@3.0.1-canary.9':
-    resolution: {integrity: sha512-e7qgBEPb0dKxbguqbLfRbQllcu9J74buj9eL9qHsl4OjluDRUP7EXX4bMp/V+cIJGeANcguVZfyBb43I9whOTw==}
+  '@mui/internal-babel-plugin-resolve-imports@https://pkg.pr.new/mui/mui-public/@mui/internal-babel-plugin-resolve-imports@bc483bc9837f2c4a0b20881523c5e6edd11029b5':
+    resolution: {integrity: sha512-89B1XDMVWVMJdzgyHMdUJj6WV44wUtNPoe35HO0RieIgRg5D6wahcZG3FNu9iSgyuctk6nmnHoxZgqF6vnPrRQ==, tarball: https://pkg.pr.new/mui/mui-public/@mui/internal-babel-plugin-resolve-imports@bc483bc9837f2c4a0b20881523c5e6edd11029b5}
+    version: 3.0.0
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@babel/core': ^8.0.0
@@ -3784,8 +3762,9 @@ packages:
     resolution: {integrity: sha512-uxcG8qmmwJWhPEyD7tCC4SpC5O8x/Cg6CL8P/yhABaTP35qvOx0ZTHv3RzUDNO7aZsh0fUV8Gr6n7VObd4Sfgw==}
     hasBin: true
 
-  '@mui/internal-code-infra@0.1.1-canary.55':
-    resolution: {integrity: sha512-BX0mifW+tb7tYE8p1HE0CTWusM5e51LQ2ex/6Bo7OJcpr/5+PCZTkMKV8uxtm/7YLsyXvjssOeoVNCoF7c/phQ==}
+  '@mui/internal-code-infra@https://pkg.pr.new/mui/mui-public/@mui/internal-code-infra@bc483bc':
+    resolution: {integrity: sha512-6mrELJA0pGNkAIcDhIpfX3obB936C7On4EFVSkYwPnxLvEVX1E7xz+6Al+hS4eL5Wr8KQGyW8QFkPmFxGkyo3w==, tarball: https://pkg.pr.new/mui/mui-public/@mui/internal-code-infra@bc483bc}
+    version: 0.1.0
     hasBin: true
     peerDependencies:
       '@next/eslint-plugin-next': '*'
@@ -6395,9 +6374,6 @@ packages:
     resolution: {integrity: sha512-Cg7TFGpIr01vOQNODXOOaGz2NpCU5gl8x1qJFbb6hbZxR7XrcE2vtbAsTAbJ7/xwJtUuJEw8K8Zr/AE0LHlesg==}
     engines: {node: '>=10', npm: '>=6'}
 
-  babel-plugin-module-resolver@5.0.3:
-    resolution: {integrity: sha512-h8h6H71ZvdLJZxZrYkaeR30BojTaV7O9GfqacY14SNj5CNB8ocL9tydNzTC0JrnNN7vY3eJhwCmkDj7tuEUaqQ==}
-
   babel-plugin-optimize-clsx@2.6.2:
     resolution: {integrity: sha512-TxgyjdVb7trTAsg/J5ByqJdbBPTYR8yaWLGQGpSxwygw8IFST5gEc1J9QktCGCHCb+69t04DWg9KOE0y2hN30w==}
 
@@ -6881,9 +6857,6 @@ packages:
 
   core-js-pure@3.50.0:
     resolution: {integrity: sha512-6GP3Pxz4IKyWjAfa747vIu/jilB5z29JWROLqH/b+pXVcpgh6tM06ZIBwSuglgVqzDYURhOK6oEzTrG0bCHitA==}
-
-  core-js@3.50.0:
-    resolution: {integrity: sha512-BRWgOLKkFeCgRudR6zrs8p9XJZcE14grzKMMssoYrk6krtuEZ7MTKPIY5RzOnqsEKIR9kst7wNzphttraT+Yqw==}
 
   core-util-is@1.0.3:
     resolution: {integrity: sha512-ZQBvi1DcpJ4GDqanjucZ2Hj3wEO5pZDS89BWbkcrvdxksJorwUDDZamX9ldFkp9aw2lmBDLgkObEA4DWNJ9FYQ==}
@@ -7788,9 +7761,6 @@ packages:
     resolution: {integrity: sha512-S8KoZgRZN+a5rNwqTxlZZePjT/4cnm0ROV70LedRHZ0p8u9fRID0hJUZQpkKLzro8LfmC8sx23bY6tVNxv8pQA==}
     engines: {node: '>= 18.0.0'}
 
-  find-babel-config@2.1.2:
-    resolution: {integrity: sha512-ZfZp1rQyp4gyuxqt1ZqjFGVeVBvmpURMqdIWXbPRfB97Bf6BzdK/xSIbylEINzQ0kB5tlDQfn9HkNXXWsqTqLg==}
-
   find-cache-dir@2.1.0:
     resolution: {integrity: sha512-Tq6PixE0w/VMFfCgbONnkiQIVol/JJL7nRMi20fqzA4NRs9AfeqMGeRdPi3wIhYkxjeBaWh2rxwapn5Tu3IqOQ==}
     engines: {node: '>=6'}
@@ -7874,9 +7844,6 @@ packages:
   fs-minipass@3.0.3:
     resolution: {integrity: sha512-XUBA9XClHbnJWSfBzjkm6RvPsyg3sryZt06BEQoXcF7EK/xpGaQYJgQKDJSUH5SGZ76Y7pFx1QBnXz09rU5Fbw==}
     engines: {node: ^14.17.0 || ^16.13.0 || >=18.0.0}
-
-  fs.realpath@1.0.0:
-    resolution: {integrity: sha512-OO0pH2lK6a0hZnAdau5ItzHPI6pUlvI7jMVnxUQRtw4owF2wk8lOSabtGDCTP4Ggrg2MbGnWO9X8K1t4+fGMDw==}
 
   fsevents@2.3.3:
     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
@@ -7983,11 +7950,6 @@ packages:
   glob@14.0.9:
     resolution: {integrity: sha512-b/6Wnp44YaDWEjgsUduPeOq2X/1/ZvhRpSOwKI5+QpCtLKGpCydMXuQDcmiqFOVosTOoI+g7vXwZrmpz9bU9Lw==}
     engines: {node: 18 || 20 || >=22}
-
-  glob@9.3.5:
-    resolution: {integrity: sha512-e1LleDykUz2Iu+MTYdkSsuWX8lvAjAcs0Xef0lNIu0S2wOAzuTxCJtcd9S3cijlwYF18EsU3rzb8jPVobxDh9Q==}
-    engines: {node: '>=16 || 14 >=14.17'}
-    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   globals@15.15.0:
     resolution: {integrity: sha512-7ACyT3wmyp3I61S4fG682L0VA2RGD9otkqGJIwNUMF1SWUombIIk+af1unuDYgMm082aHYwD+mzJvv9Iu8dsgg==}
@@ -9277,10 +9239,6 @@ packages:
   minimatch@3.1.5:
     resolution: {integrity: sha512-VgjWUsnnT6n+NUk6eZq77zeFdpW2LWDzP6zFGrCbHXiYNul5Dzqk2HHQ5uFH2DNW5Xbp8+jVzaeNt94ssEEl4w==}
 
-  minimatch@8.0.7:
-    resolution: {integrity: sha512-V+1uQNdzybxa14e/p00HZnQNNcTjnRJjDxg2V8wtkjFctq4M7hXFws4oekyTP0Jebeq7QYtpFyOeBAjc88zvYg==}
-    engines: {node: '>=16 || 14 >=14.17'}
-
   minimatch@9.0.9:
     resolution: {integrity: sha512-OBwBN9AL4dqmETlpS2zasx+vTeWclWzkblfZk7KTA5j3jeOONz/tRCnZomUyvNg83wL5Zv9Ss6HMJXAgL8R2Yg==}
     engines: {node: '>=16 || 14 >=14.17'}
@@ -9353,10 +9311,6 @@ packages:
 
   minipass@3.3.6:
     resolution: {integrity: sha512-DxiNidxSEK+tHG6zOIklvNOwm3hvCrbUrdtzY74U6HKTJxvIDfOUL5W5P2Ghd3DTkhhKPYGqeNUIh5qcM4YBfw==}
-    engines: {node: '>=8'}
-
-  minipass@4.2.8:
-    resolution: {integrity: sha512-fNzuVyifolSLFL4NzpF+wEF4qrgqaaKX0haXPQEdQ7NKAN+WecoKMHV09YcuL/DHxrUsYQOK3MiuDf7Ip2OXfQ==}
     engines: {node: '>=8'}
 
   minipass@7.1.3:
@@ -9917,10 +9871,6 @@ packages:
   pkg-pr-new@0.0.95:
     resolution: {integrity: sha512-rpuo5k4FIEHW7A84KBGE4iNTbBxX1+ehtKSKOeRXWuxdIEQCOhSg1X8Wop0Hpn+/YYH1AoKTkHg7RZqsdsZ2zQ==}
     hasBin: true
-
-  pkg-up@3.1.0:
-    resolution: {integrity: sha512-nDywThFk1i4BQK4twPQ6TA4RT8bDY96yeuCVBWL3ePARCiEKDRSrNGbFIgUJpLp+XeIR65v8ra7WuJOFUBtkMA==}
-    engines: {node: '>=8'}
 
   playwright-core@1.65.2:
     resolution: {integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==}
@@ -10511,9 +10461,6 @@ packages:
   require-from-string@2.0.2:
     resolution: {integrity: sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==}
     engines: {node: '>=0.10.0'}
-
-  reselect@4.1.8:
-    resolution: {integrity: sha512-ab9EmR80F/zQTMNeneUr4cv+jSwPJgIlvEmVwLerwrWVbpLlBuls9XHzIeTFy4cegU2NHBp3va0LKOzU5qFEYQ==}
 
   reselect@5.3.0:
     resolution: {integrity: sha512-XGoLeRAVzUTcJ1qkxPQhDJyIZ5d6zzZD9nT7AEZOaaU9UbWclhycElmhO+VD5bFeLuzhPBaOV2oXC8uG35ZSpg==}
@@ -11563,10 +11510,6 @@ packages:
   util@0.10.4:
     resolution: {integrity: sha512-0Pm9hTQ3se5ll1XihRic3FDIku70C+iHUdT/W926rSgHV5QgXsYbKZN8MSC3tJtSkhuROzvsQjAaFENRXr+19A==}
 
-  v8flags@4.0.1:
-    resolution: {integrity: sha512-fcRLaS4H/hrZk9hYwbdRM35D0U8IYMfEClhXxCivOojl+yTRAZH3Zy2sSy6qVCiGbV9YAtPssP6jaChqC9vPCg==}
-    engines: {node: '>= 10.13.0'}
-
   validate-npm-package-license@3.0.4:
     resolution: {integrity: sha512-DpKm2Ui/xN7/HQKCtpZxoRWBhZ9Z0kqtygG8XCgNQ8ZlDnxuQmWhj566j8fN4Cu3/JmbhsDo7fcAJq4s9h27Ew==}
 
@@ -12445,14 +12388,6 @@ snapshots:
     dependencies:
       '@babel/template': 8.1.5
       '@babel/types': 8.1.5
-
-  '@babel/node@8.1.5(@babel/core@8.1.5)':
-    dependencies:
-      '@babel/core': 8.1.5
-      '@babel/register': 8.1.5(@babel/core@8.1.5)
-      commander: 14.0.3
-      core-js: 3.50.0
-      v8flags: 4.0.1
 
   '@babel/parser@7.29.13':
     dependencies:
@@ -13995,18 +13930,18 @@ snapshots:
 
   '@mui/core-downloads-tracker@9.4.0': {}
 
-  '@mui/internal-babel-plugin-display-name@2.0.1-canary.6(@babel/core@8.1.5)(@babel/preset-react@8.1.5(@babel/core@8.1.5))':
+  '@mui/internal-babel-plugin-display-name@https://pkg.pr.new/mui/mui-public/@mui/internal-babel-plugin-display-name@bc483bc9837f2c4a0b20881523c5e6edd11029b5(@babel/core@8.1.5)(@babel/preset-react@8.1.5(@babel/core@8.1.5))':
     dependencies:
       '@babel/core': 8.1.5
       '@babel/preset-react': 8.1.5(@babel/core@8.1.5)
 
-  '@mui/internal-babel-plugin-minify-errors@3.0.1-canary.8(@babel/core@8.1.5)':
+  '@mui/internal-babel-plugin-minify-errors@https://pkg.pr.new/mui/mui-public/@mui/internal-babel-plugin-minify-errors@bc483bc9837f2c4a0b20881523c5e6edd11029b5(@babel/core@8.1.5)':
     dependencies:
       '@babel/core': 8.1.5
       '@babel/helper-module-imports': 8.1.5
       find-package-json: 1.2.0
 
-  '@mui/internal-babel-plugin-resolve-imports@3.0.1-canary.9(@babel/core@8.1.5)':
+  '@mui/internal-babel-plugin-resolve-imports@https://pkg.pr.new/mui/mui-public/@mui/internal-babel-plugin-resolve-imports@bc483bc9837f2c4a0b20881523c5e6edd11029b5(@babel/core@8.1.5)':
     dependencies:
       '@babel/core': 8.1.5
       resolve: 1.22.14
@@ -14071,7 +14006,7 @@ snapshots:
       - tsx
       - yaml
 
-  '@mui/internal-code-infra@0.1.1-canary.55(c1140e0efc1cdfc4be4db86e3af79a83)':
+  '@mui/internal-code-infra@https://pkg.pr.new/mui/mui-public/@mui/internal-code-infra@bc483bc(c1140e0efc1cdfc4be4db86e3af79a83)':
     dependencies:
       '@argos-ci/core': 7.1.1(@types/node@22.20.8)(supports-color@11.0.0)
       '@babel/cli': 8.1.5(@babel/core@8.1.5)
@@ -14079,6 +14014,7 @@ snapshots:
       '@babel/helper-compilation-targets': 8.1.5
       '@babel/plugin-syntax-jsx': 8.1.5(@babel/core@8.1.5)
       '@babel/plugin-syntax-typescript': 8.1.5(@babel/core@8.1.5)
+      '@babel/plugin-transform-react-constant-elements': 8.1.5(@babel/core@8.1.5)
       '@babel/plugin-transform-react-pure-annotations': 8.1.5(@babel/core@8.1.5)
       '@babel/plugin-transform-runtime': 8.1.6(@babel/core@8.1.5)
       '@babel/preset-env': 8.1.5(@babel/core@8.1.5)
@@ -14089,9 +14025,9 @@ snapshots:
       '@eslint/json': 2.1.2
       '@inquirer/confirm': 7.0.0(@types/node@22.20.8)
       '@inquirer/select': 6.0.0(@types/node@22.20.8)
-      '@mui/internal-babel-plugin-display-name': 2.0.1-canary.6(@babel/core@8.1.5)(@babel/preset-react@8.1.5(@babel/core@8.1.5))
-      '@mui/internal-babel-plugin-minify-errors': 3.0.1-canary.8(@babel/core@8.1.5)
-      '@mui/internal-babel-plugin-resolve-imports': 3.0.1-canary.9(@babel/core@8.1.5)
+      '@mui/internal-babel-plugin-display-name': https://pkg.pr.new/mui/mui-public/@mui/internal-babel-plugin-display-name@bc483bc9837f2c4a0b20881523c5e6edd11029b5(@babel/core@8.1.5)(@babel/preset-react@8.1.5(@babel/core@8.1.5))
+      '@mui/internal-babel-plugin-minify-errors': https://pkg.pr.new/mui/mui-public/@mui/internal-babel-plugin-minify-errors@bc483bc9837f2c4a0b20881523c5e6edd11029b5(@babel/core@8.1.5)
+      '@mui/internal-babel-plugin-resolve-imports': https://pkg.pr.new/mui/mui-public/@mui/internal-babel-plugin-resolve-imports@bc483bc9837f2c4a0b20881523c5e6edd11029b5(@babel/core@8.1.5)
       '@napi-rs/keyring': 2.1.2
       '@next/eslint-plugin-next': 16.5.0(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))
       '@octokit/auth-action': 6.0.3
@@ -16894,14 +16830,6 @@ snapshots:
       cosmiconfig: 7.1.0
       resolve: 1.22.14
 
-  babel-plugin-module-resolver@5.0.3:
-    dependencies:
-      find-babel-config: 2.1.2
-      glob: 9.3.5
-      pkg-up: 3.1.0
-      reselect: 4.1.8
-      resolve: 1.22.14
-
   babel-plugin-optimize-clsx@2.6.2:
     dependencies:
       '@babel/generator': 7.29.13
@@ -17384,8 +17312,6 @@ snapshots:
       p-event: 6.0.1
 
   core-js-pure@3.50.0: {}
-
-  core-js@3.50.0: {}
 
   core-util-is@1.0.3: {}
 
@@ -18524,10 +18450,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  find-babel-config@2.1.2:
-    dependencies:
-      json5: 2.2.3
-
   find-cache-dir@2.1.0:
     dependencies:
       commondir: 1.0.1
@@ -18606,8 +18528,6 @@ snapshots:
   fs-minipass@3.0.3:
     dependencies:
       minipass: 7.1.3
-
-  fs.realpath@1.0.0: {}
 
   fsevents@2.3.3:
     optional: true
@@ -18731,13 +18651,6 @@ snapshots:
       minimatch: 11.0.10
       minipass: 7.1.3
       path-scurry: 3.0.0
-
-  glob@9.3.5:
-    dependencies:
-      fs.realpath: 1.0.0
-      minimatch: 8.0.7
-      minipass: 4.2.8
-      path-scurry: 1.11.1
 
   globals@15.15.0: {}
 
@@ -20409,10 +20322,6 @@ snapshots:
     dependencies:
       brace-expansion: 1.1.22
 
-  minimatch@8.0.7:
-    dependencies:
-      brace-expansion: 2.1.8
-
   minimatch@9.0.9:
     dependencies:
       brace-expansion: 2.1.8
@@ -20460,8 +20369,6 @@ snapshots:
   minipass@3.3.6:
     dependencies:
       yallist: 4.0.0
-
-  minipass@4.2.8: {}
 
   minipass@7.1.3: {}
 
@@ -21150,10 +21057,6 @@ snapshots:
       find-up: 5.0.0
 
   pkg-pr-new@0.0.95: {}
-
-  pkg-up@3.1.0:
-    dependencies:
-      find-up: 3.0.0
 
   playwright-core@1.65.2: {}
 
@@ -21900,8 +21803,6 @@ snapshots:
   require-directory@2.1.1: {}
 
   require-from-string@2.0.2: {}
-
-  reselect@4.1.8: {}
 
   reselect@5.3.0: {}
 
@@ -23135,8 +23036,6 @@ snapshots:
   util@0.10.4:
     dependencies:
       inherits: 2.0.3
-
-  v8flags@4.0.1: {}
 
   validate-npm-package-license@3.0.4:
     dependencies:

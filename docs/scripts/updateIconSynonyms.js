@@ -2,18 +2,29 @@
 import path from 'path';
 import fs from 'node:fs';
 import fetch from 'cross-fetch';
-import * as mui from '@mui/icons-material';
 import synonyms from 'docs/data/material/components/material-icons/demos/search-icons/synonyms';
-// eslint-disable-next-line import/no-relative-packages
-import myDestRewriter from '../../packages/mui-icons-material/renameFilters/material-design-icons';
+// eslint-disable-next-line import/no-relative-packages, import/extensions
+import myDestRewriter from '../../packages/mui-icons-material/renameFilters/material-design-icons.mjs';
 
-import { LEGACY_OUTLINE_ICONS } from './legacyOutlineIcons';
+// eslint-disable-next-line import/extensions
+import { LEGACY_OUTLINE_ICONS } from './legacyOutlineIcons.mjs';
 
 // The search-icons demo owns the synonyms list since the demos migration.
 const SYNONYMS_FILE = path.join(
   __dirname,
   '../data/material/components/material-icons/demos/search-icons/synonyms.ts',
 );
+
+const ICONS_DIR = path.join(__dirname, '../../packages/mui-icons-material/lib');
+
+// Read from the file names because importing the icons would load `@mui/material` sources,
+// whose JSX in `.js` files tsx can't compile.
+function getIconNames() {
+  return fs
+    .readdirSync(ICONS_DIR)
+    .filter((file) => file.endsWith('.mjs') && file !== 'index.mjs')
+    .map((file) => path.basename(file, '.mjs'));
+}
 
 function not(a, b) {
   return a.filter((value) => !b.includes(value));
@@ -56,7 +67,7 @@ async function run() {
       return acc;
     }, {});
 
-    const npmPackageIcons = Object.keys(mui).reduce((acc, icon) => {
+    const npmPackageIcons = getIconNames().reduce((acc, icon) => {
       const name = icon.replace(/(Outlined|TwoTone|Rounded|Sharp)$/, '');
       acc[name] = true;
 

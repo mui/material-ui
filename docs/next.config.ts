@@ -40,7 +40,7 @@ const turbopackResolveAlias: Record<string, string> = {
   // Bare `@mui/icons-material` → ESM index for namespace interop; deep imports
   // (`@mui/icons-material/Add`) fall through to the installed package.
   '@mui/icons-material': '../packages/mui-icons-material/lib/index.mjs',
-  // Mirrors the `docs` alias from babel.config.mjs / babel-plugin-module-resolver.
+  // Mirrors the `docs/*` path from the root tsconfig.json.
   docs: '.',
 };
 
