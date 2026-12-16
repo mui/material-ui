@@ -169,115 +169,6 @@ function applyMuiNonBreakingSpaces(text: string): string {
     .replace(BRAND_NAME_PATTERN, (match) => match.replace(' ', '\u00A0'));
 }
 
-// Ignores apostrophe style and whitespace, including line breaks that `mdastToString` drops.
-function normalizeNoteText(text: string): string {
-  return text.replace(/\u2019/g, "'").replace(/\s+/g, '');
-}
-
-const APPLY_NOTE_QUESTION = normalizeNoteText("Don't meet every requirement?");
-// Mirrors the note rendered by `TopLayoutCareers`.
-const APPLY_NOTE_SENTENCES = [
-  APPLY_NOTE_QUESTION,
-  ...[
-    'Apply anyway!',
-    'Research shows that certain folks are less likely to apply for a role than others unless they meet 100% of the outlined qualifications.',
-    'If this role excites you, we want to hear from you.',
-    "We'd love for you to share the unique skills, passion, and experience you could bring to MUI.",
-  ].map(normalizeNoteText),
-];
-const APPLY_NOTE_LINK =
-  /^https?:\/\/(?:www\.)?hbr\.org\/2014\/08\/why-women-dont-apply-for-jobs-unless-theyre-100-qualified\/?(?:[?#]|$)/;
-
-function hasRoleSpecificLink(node: MdastNode): boolean {
-  return (
-    (node.type === 'link' && !APPLY_NOTE_LINK.test(node.url ?? '')) ||
-    (node.children ?? []).some(hasRoleSpecificLink)
-  );
-}
-
-function getSentenceText(sentence: MdastNode[]): string {
-  return normalizeNoteText(sentence.map((node) => mdastToString(node as never)).join(''));
-}
-
-function isApplyNoteSentence(sentence: MdastNode[]): boolean {
-  const remainder = APPLY_NOTE_SENTENCES.reduce(
-    (rest, noteSentence) => rest.replaceAll(noteSentence, ''),
-    getSentenceText(sentence),
-  );
-  return remainder === '' && !sentence.some(hasRoleSpecificLink);
-}
-
-function isLineEnd(node: MdastNode | undefined): boolean {
-  return node?.type === 'break' || (node?.type === 'text' && node.value === '\n');
-}
-
-/**
- * Splits a paragraph that already has one sentence per line, except next to inline formatting. Each
- * sentence keeps its line end.
- */
-function splitSentences(paragraph: MdastNode): MdastNode[][] {
-  const sentences: MdastNode[][] = [[]];
-  const children = paragraph.children ?? [];
-  for (const [index, child] of children.entries()) {
-    let nodes = [child];
-    if (child.type === 'text') {
-      let value = child.value ?? '';
-      const previous = children[index - 1];
-      if (previous && /[.!?]$/.test(mdastToString(previous as never))) {
-        value = value.replace(/^[ \t]+(?=[A-Z0-9"\u201C(]|$)/, '\n');
-      }
-      if (index < children.length - 1) {
-        value = value.replace(/([.!?])[ \t]+$/, '$1\n');
-      }
-      nodes = value
-        .split(/(\n)/)
-        .filter(Boolean)
-        .map((part) => ({ ...child, value: part }));
-    }
-    for (const node of nodes) {
-      sentences[sentences.length - 1].push(node);
-      if (isLineEnd(node)) {
-        sentences.push([]);
-      }
-    }
-  }
-  return sentences.filter((sentence) => sentence.length > 0);
-}
-
-/**
- * Removes the note's sentences from the paragraphs and keeps everything else.
- */
-function removeApplyNote(blocks: MdastNode[]): MdastNode[] {
-  return blocks.flatMap((block, blockIndex) => {
-    if (block.type !== 'paragraph') {
-      return [block];
-    }
-    const sentences = splitSentences(block);
-    const nextBlock = blocks[blockIndex + 1];
-    let following: MdastNode[] = [];
-    if (nextBlock?.type === 'paragraph') {
-      following = splitSentences(nextBlock)[0] ?? [];
-    } else if (nextBlock && nextBlock.type !== 'heading') {
-      following = [nextBlock];
-    }
-    const kept = sentences.filter((sentence, index) => {
-      // The question can also introduce role-specific instructions.
-      const introducesInstructions =
-        getSentenceText(sentence) === APPLY_NOTE_QUESTION &&
-        !isApplyNoteSentence(sentences[index + 1] ?? following);
-      return introducesInstructions || !isApplyNoteSentence(sentence);
-    });
-    if (kept.length === sentences.length) {
-      return [block];
-    }
-    const children = kept.flat();
-    if (isLineEnd(children[children.length - 1])) {
-      children.pop();
-    }
-    return children.length > 0 ? [{ ...block, children }] : [];
-  });
-}
-
 /**
  * Rehype plugin that removes empty spacer blocks (`<p></p>`, `<div>&nbsp;</div>`, empty headings)
  * emitted by Ashby's ProseMirror/Tiptap editor, strips leading/trailing `<hr>` dividers, and
@@ -341,8 +232,7 @@ function rehypeCleanAshbyHtml() {
 /**
  * Remark plugin that normalizes non-breaking spaces in text nodes (applying MUI brand NBSPs),
  * puts each sentence of a paragraph on its own line, tightens list items (spread: false), and
- * inserts the `## How to apply` section. Drops the "Apply anyway" note, which `TopLayoutCareers`
- * renders on every role page.
+ * inserts the `## How to apply` section.
  */
 function remarkNormalizeAshbyJob({ applyUrl, links = {} }: HtmlToMarkdownOptions = {}) {
   function visitMdast(node: MdastNode, inParagraph = false) {
@@ -373,8 +263,6 @@ function remarkNormalizeAshbyJob({ applyUrl, links = {} }: HtmlToMarkdownOptions
     if (!applyUrl || !Array.isArray(tree.children)) {
       return;
     }
-
-    tree.children = removeApplyNote(tree.children);
 
     const targetApplyUrl = applyUrl;
     let existingApplyLinkBlockIndex = -1;
@@ -452,7 +340,21 @@ function remarkNormalizeAshbyJob({ applyUrl, links = {} }: HtmlToMarkdownOptions
       return;
     }
 
-    tree.children.push(howToApplyHeading, applyParagraph);
+    const howToApplyNodes: MdastNode[] = [howToApplyHeading, applyParagraph];
+
+    const insertIndex = tree.children.findIndex(
+      (node) =>
+        node.type === 'paragraph' &&
+        mdastToString(node as never)
+          .trim()
+          .startsWith("Don't meet every requirement?"),
+    );
+
+    if (insertIndex !== -1) {
+      tree.children.splice(insertIndex, 0, ...howToApplyNodes);
+    } else {
+      tree.children.push(...howToApplyNodes);
+    }
   };
 }
 

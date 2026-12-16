@@ -20,7 +20,7 @@ import type { AshbyJob, ExistingRoleFile, OpenRolesData } from './syncCareers.mt
 
 describe('syncCareers', () => {
   describe('htmlToMarkdown', () => {
-    it('converts Ashby ProseMirror HTML to clean Markdown, inserts How to apply, and drops the apply note', () => {
+    it('converts Ashby ProseMirror HTML to clean Markdown and inserts How to apply', () => {
       const html = [
         '<h2>Details of the role</h2>',
         '<ul style="min-height:1.5em">',
@@ -51,101 +51,10 @@ describe('syncCareers', () => {
           '## How to apply',
           '',
           `[Apply now for this position 📮](${applyUrl})`,
-        ].join('\n'),
-      );
-    });
-
-    const researchHtml =
-      'Research shows that certain folks are less likely to apply for a role than others <a href="https://hbr.org/2014/08/why-women-dont-apply-for-jobs-unless-theyre-100-qualified">unless they meet 100%</a> of the outlined qualifications.';
-
-    it.each([
-      [
-        'the full note in one paragraph',
-        `<p>Don't meet every requirement? Apply anyway! ${researchHtml} If this role excites you, we want to hear from you. We'd love for you to share the unique skills, passion, and experience you could bring to MUI.</p>`,
-      ],
-      [
-        'the full note split into paragraphs with curly apostrophes',
-        `<p>Don\u2019t meet every requirement?</p><p>Apply anyway!</p><p>${researchHtml}</p><p>If this role excites you, we want to hear from you.</p><p>We\u2019d love for you to share the unique skills, passion, and experience you could bring to MUI.</p>`,
-      ],
-      [
-        'a note with a line break and a non-breaking space',
-        '<p>Don\u2019t meet every requirement?<br>Apply&nbsp;anyway!</p>',
-      ],
-      [
-        'a note repeated in one paragraph',
-        "<p>Don't meet every requirement? Apply anyway! Don't meet every requirement? Apply anyway!</p>",
-      ],
-    ])('drops %s', (_, noteHtml) => {
-      const applyUrl = 'https://jobs.ashbyhq.com/MUI/5678/application?utm_source=ZNRrPGBkqO';
-
-      expect(htmlToMarkdown(`<p>Join us.</p>${noteHtml}`, { applyUrl })).to.equal(
-        `Join us.\n\n## How to apply\n\n[Apply now for this position 📮](${applyUrl})`,
-      );
-    });
-
-    it('keeps role-specific instructions that start like the apply note', () => {
-      const applyUrl = 'https://jobs.ashbyhq.com/MUI/5678/application?utm_source=ZNRrPGBkqO';
-      const html =
-        "<p>Don't meet every requirement? Email recruiting for help with the certification waiver.</p>";
-
-      expect(htmlToMarkdown(html, { applyUrl })).to.equal(
-        [
+          '',
           "Don't meet every requirement?",
-          'Email recruiting for help with the certification waiver.',
-          '',
-          '## How to apply',
-          '',
-          `[Apply now for this position 📮](${applyUrl})`,
+          'Apply anyway!',
         ].join('\n'),
-      );
-    });
-
-    it.each([
-      [
-        'instructions after the note',
-        '<p>Don\'t meet every requirement? Apply anyway! Email <a href="mailto:recruiting@example.com">recruiting</a> for help with the certification waiver.</p>',
-        'Email [recruiting](mailto:recruiting@example.com) for help with the certification waiver.',
-      ],
-      [
-        'instructions between note sentences',
-        "<p>Don't meet every requirement? Apply anyway! Mention the waiver. If this role excites you, we want to hear from you.</p>",
-        'Mention the waiver.',
-      ],
-      [
-        'a role-specific link labelled like the note',
-        '<p><a href="mailto:recruiting@example.com">Apply anyway!</a></p>',
-        '[Apply anyway!](mailto:recruiting@example.com)',
-      ],
-      [
-        'a link to another article on the same site as the note',
-        '<p><a href="https://hbr.org/2025/02/role-specific-reading">Apply anyway!</a></p>',
-        '[Apply anyway!](https://hbr.org/2025/02/role-specific-reading)',
-      ],
-      [
-        'instructions after a note with inline formatting',
-        "<p>Don't meet every requirement? <strong>Apply anyway!</strong> Email recruiting for help with the certification waiver.</p>",
-        'Email recruiting for help with the certification waiver.',
-      ],
-      [
-        'instructions after a fully formatted note',
-        "<p><strong>Don't meet every requirement?</strong> <strong>Apply anyway!</strong> Email <em>recruiting</em> for help.</p>",
-        'Email *recruiting* for help.',
-      ],
-      [
-        'the question when the next paragraph has instructions',
-        "<p>Don't meet every requirement?</p><p>Email recruiting for help with the certification waiver.</p>",
-        "Don't meet every requirement?\n\nEmail recruiting for help with the certification waiver.",
-      ],
-      [
-        'the question when the next list has instructions',
-        "<p>Don't meet every requirement?</p><ul><li><p>Email recruiting.</p></li></ul>",
-        "Don't meet every requirement?\n\n- Email recruiting.",
-      ],
-    ])('keeps %s', (_, html, expected) => {
-      const applyUrl = 'https://jobs.ashbyhq.com/MUI/5678/application?utm_source=ZNRrPGBkqO';
-
-      expect(htmlToMarkdown(html, { applyUrl })).to.equal(
-        `${expected}\n\n## How to apply\n\n[Apply now for this position 📮](${applyUrl})`,
       );
     });
 
