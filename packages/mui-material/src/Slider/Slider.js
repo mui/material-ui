@@ -5,18 +5,19 @@ import clsx from 'clsx';
 import chainPropTypes from '@mui/utils/chainPropTypes';
 import composeClasses from '@mui/utils/composeClasses';
 import { useRtl } from '@mui/system/RtlProvider';
-import useSlotProps from '@mui/utils/useSlotProps';
 import isHostComponent from '@mui/utils/isHostComponent';
 import { useSlider, valueToPercent } from './useSlider';
 import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
 import { useDefaultProps } from '../DefaultPropsProvider';
+import useSlot from '../utils/useSlot';
+import useId from '../utils/useId';
 import slotShouldForwardProp from '../styles/slotShouldForwardProp';
-import shouldSpreadAdditionalProps from '../utils/shouldSpreadAdditionalProps';
 import capitalize from '../utils/capitalize';
 import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
 import BaseSliderValueLabel from './SliderValueLabel';
 import sliderClasses, { getSliderUtilityClass } from './sliderClasses';
+import { getTransitionStyles } from '../transitions/utils';
 
 function Identity(x) {
   return x;
@@ -119,6 +120,15 @@ export const SliderRoot = styled('span', {
           marginRight: 44,
         },
       },
+      {
+        props: { draggingRange: true },
+        style: {
+          cursor: 'grabbing',
+          [`& .${sliderClasses.track}`]: {
+            cursor: 'grabbing',
+          },
+        },
+      },
     ],
   })),
 );
@@ -132,6 +142,10 @@ export const SliderRail = styled('span', {
   borderRadius: 'inherit',
   backgroundColor: 'currentColor',
   opacity: 0.38,
+  '@media (forced-colors: active)': {
+    border: '1px solid transparent',
+    boxSizing: 'border-box',
+  },
   variants: [
     {
       props: { orientation: 'horizontal' },
@@ -171,14 +185,16 @@ export const SliderTrack = styled('span', {
       borderRadius: 'inherit',
       border: '1px solid currentColor',
       backgroundColor: 'currentColor',
-      transition: theme.transitions.create(['left', 'width', 'bottom', 'height'], {
+      ...getTransitionStyles(theme, ['left', 'width', 'bottom', 'height'], {
         duration: theme.transitions.duration.shortest,
       }),
       variants: [
         {
           props: { size: 'small' },
           style: {
-            border: 'none',
+            '@media (forced-colors: none)': {
+              border: 'none',
+            },
           },
         },
         {
@@ -201,6 +217,12 @@ export const SliderTrack = styled('span', {
           props: { track: false },
           style: {
             display: 'none',
+          },
+        },
+        {
+          props: { trackDraggable: true },
+          style: {
+            cursor: 'grab',
           },
         },
         ...Object.entries(theme.palette)
@@ -233,14 +255,6 @@ export const SliderTrack = styled('span', {
 export const SliderThumb = styled('span', {
   name: 'MuiSlider',
   slot: 'Thumb',
-  overridesResolver: (props, styles) => {
-    const { ownerState } = props;
-    return [
-      styles.thumb,
-      styles[`thumbColor${capitalize(ownerState.color)}`],
-      ownerState.size !== 'medium' && styles[`thumbSize${capitalize(ownerState.size)}`],
-    ];
-  },
 })(
   memoTheme(({ theme }) => ({
     position: 'absolute',
@@ -253,9 +267,12 @@ export const SliderThumb = styled('span', {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    transition: theme.transitions.create(['box-shadow', 'left', 'bottom'], {
+    ...getTransitionStyles(theme, ['box-shadow', 'left', 'bottom'], {
       duration: theme.transitions.duration.shortest,
     }),
+    '@media (forced-colors: active)': {
+      border: '1px solid ButtonBorder',
+    },
     '&::before': {
       position: 'absolute',
       content: '""',
@@ -280,6 +297,9 @@ export const SliderThumb = styled('span', {
         boxShadow: 'none',
       },
     },
+    ...(theme.focusVisible && {
+      [`&.${sliderClasses.focusVisible}`]: theme.focusVisible,
+    }),
     variants: [
       {
         props: { size: 'small' },
@@ -310,12 +330,20 @@ export const SliderThumb = styled('span', {
         .map(([color]) => ({
           props: { color },
           style: {
-            [`&:hover, &.${sliderClasses.focusVisible}`]: {
+            '&:hover': {
               boxShadow: `0px 0px 0px 8px ${theme.alpha((theme.vars || theme).palette[color].main, 0.16)}`,
               '@media (hover: none)': {
                 boxShadow: 'none',
               },
             },
+            ...(!theme.focusVisible && {
+              [`&.${sliderClasses.focusVisible}`]: {
+                boxShadow: `0px 0px 0px 8px ${theme.alpha((theme.vars || theme).palette[color].main, 0.16)}`,
+                '@media (hover: none)': {
+                  boxShadow: 'none',
+                },
+              },
+            }),
             [`&.${sliderClasses.active}`]: {
               boxShadow: `0px 0px 0px 14px ${theme.alpha((theme.vars || theme).palette[color].main, 0.16)}`,
             },
@@ -334,7 +362,7 @@ const SliderValueLabel = styled(BaseSliderValueLabel, {
     whiteSpace: 'nowrap',
     ...theme.typography.body2,
     fontWeight: 500,
-    transition: theme.transitions.create(['transform'], {
+    ...getTransitionStyles(theme, ['transform'], {
       duration: theme.transitions.duration.shortest,
     }),
     position: 'absolute',
@@ -536,12 +564,7 @@ const useUtilityClasses = (ownerState) => {
     markLabel: ['markLabel'],
     markLabelActive: ['markLabelActive'],
     valueLabel: ['valueLabel'],
-    thumb: [
-      'thumb',
-      disabled && 'disabled',
-      size && `thumbSize${capitalize(size)}`,
-      color && `thumbColor${capitalize(color)}`,
-    ],
+    thumb: ['thumb', disabled && 'disabled'],
     active: ['active'],
     disabled: ['disabled'],
     focusVisible: ['focusVisible'],
@@ -552,8 +575,33 @@ const useUtilityClasses = (ownerState) => {
 
 const Forward = ({ children }) => children;
 
-const Slider = React.forwardRef(function Slider(inputProps, ref) {
-  const props = useDefaultProps({ props: inputProps, name: 'MuiSlider' });
+/**
+ * Combines the slider's `aria-labelledby` with the thumb's name from `getAriaLabel`.
+ * `aria-labelledby` takes precedence over `aria-label` in the accessible name computation,
+ * so the thumb also references its own id, for example "Price Minimum".
+ * Returns `inputProps` unchanged when one of the labels is missing, when the thumb already
+ * references itself, or when there is no id it can use.
+ */
+function combineInputLabels(inputProps, defaultId, multiThumb) {
+  const labelledby = inputProps['aria-labelledby'];
+
+  // With several thumbs, an `id` from `slotProps.input` is shared by every thumb,
+  // so it can't identify a single thumb.
+  if (!labelledby || !inputProps['aria-label'] || (multiThumb && inputProps.id != null)) {
+    return inputProps;
+  }
+
+  const id = inputProps.id ?? defaultId;
+
+  if (!id || labelledby.split(/\s+/).includes(id)) {
+    return inputProps;
+  }
+
+  return { ...inputProps, id, 'aria-labelledby': `${labelledby} ${id}` };
+}
+
+const Slider = React.forwardRef(function Slider(inProps, ref) {
+  const props = useDefaultProps({ props: inProps, name: 'MuiSlider' });
 
   const isRtl = useRtl();
 
@@ -561,15 +609,12 @@ const Slider = React.forwardRef(function Slider(inputProps, ref) {
     'aria-label': ariaLabel,
     'aria-valuetext': ariaValuetext,
     'aria-labelledby': ariaLabelledby,
-    // eslint-disable-next-line react/prop-types
-    component = 'span',
-    components = {},
-    componentsProps = {},
     color = 'primary',
     classes: classesProp,
     className,
     disableSwap = false,
     disabled = false,
+    draggableTrack = false,
     getAriaLabel,
     getAriaValueText,
     marks: marksProp = false,
@@ -583,8 +628,8 @@ const Slider = React.forwardRef(function Slider(inputProps, ref) {
     size = 'medium',
     step = 1,
     scale = Identity,
-    slotProps,
-    slots,
+    slotProps = {},
+    slots = {},
     tabIndex,
     track = 'normal',
     value: valueProp,
@@ -624,117 +669,100 @@ const Slider = React.forwardRef(function Slider(inputProps, ref) {
     focusedThumbIndex,
     range,
     dragging,
+    draggingRange,
+    trackDraggable,
     marks,
     values,
     trackOffset,
     trackLeap,
     getThumbStyle,
-  } = useSlider({ ...ownerState, rootRef: ref });
+  } = useSlider({
+    ...ownerState,
+    rootRef: ref,
+    draggableTrack: draggableTrack && track === 'normal',
+  });
+
+  const inputIdPrefix = useId();
+  // `range` is true for any array value, even with a single thumb.
+  const multiThumb = values.length > 1;
 
   ownerState.marked = marks.length > 0 && marks.some((mark) => mark.label);
   ownerState.dragging = dragging;
+  ownerState.trackDraggable = trackDraggable;
+  ownerState.draggingRange = draggingRange;
   ownerState.focusedThumbIndex = focusedThumbIndex;
 
   const classes = useUtilityClasses(ownerState);
 
-  // support both `slots` and `components` for backward compatibility
-  const RootSlot = slots?.root ?? components.Root ?? SliderRoot;
-  const RailSlot = slots?.rail ?? components.Rail ?? SliderRail;
-  const TrackSlot = slots?.track ?? components.Track ?? SliderTrack;
-  const ThumbSlot = slots?.thumb ?? components.Thumb ?? SliderThumb;
-  const ValueLabelSlot = slots?.valueLabel ?? components.ValueLabel ?? SliderValueLabel;
-  const MarkSlot = slots?.mark ?? components.Mark ?? SliderMark;
-  const MarkLabelSlot = slots?.markLabel ?? components.MarkLabel ?? SliderMarkLabel;
-  const InputSlot = slots?.input ?? components.Input ?? 'input';
+  const externalForwardedProps = {
+    slots,
+    slotProps,
+  };
 
-  const rootSlotProps = slotProps?.root ?? componentsProps.root;
-  const railSlotProps = slotProps?.rail ?? componentsProps.rail;
-  const trackSlotProps = slotProps?.track ?? componentsProps.track;
-  const thumbSlotProps = slotProps?.thumb ?? componentsProps.thumb;
-  const valueLabelSlotProps = slotProps?.valueLabel ?? componentsProps.valueLabel;
-  const markSlotProps = slotProps?.mark ?? componentsProps.mark;
-  const markLabelSlotProps = slotProps?.markLabel ?? componentsProps.markLabel;
-  const inputSlotProps = slotProps?.input ?? componentsProps.input;
-
-  const rootProps = useSlotProps({
-    elementType: RootSlot,
+  const [RootSlot, rootProps] = useSlot('root', {
+    elementType: SliderRoot,
     getSlotProps: getRootProps,
-    externalSlotProps: rootSlotProps,
-    externalForwardedProps: other,
-    additionalProps: {
-      ...(shouldSpreadAdditionalProps(RootSlot) && {
-        as: component,
-      }),
+    externalForwardedProps: {
+      ...externalForwardedProps,
+      ...other,
     },
-    ownerState: {
-      ...ownerState,
-      ...rootSlotProps?.ownerState,
-    },
+    ownerState,
     className: [classes.root, className],
   });
 
-  const railProps = useSlotProps({
-    elementType: RailSlot,
-    externalSlotProps: railSlotProps,
+  const [RailSlot, railProps] = useSlot('rail', {
+    elementType: SliderRail,
+    externalForwardedProps,
     ownerState,
     className: classes.rail,
   });
 
-  const trackProps = useSlotProps({
-    elementType: TrackSlot,
-    externalSlotProps: trackSlotProps,
+  const [TrackSlot, trackProps] = useSlot('track', {
+    elementType: SliderTrack,
+    externalForwardedProps,
     additionalProps: {
       style: {
         ...axisProps[axis].offset(trackOffset),
         ...axisProps[axis].leap(trackLeap),
       },
     },
-    ownerState: {
-      ...ownerState,
-      ...trackSlotProps?.ownerState,
-    },
+    ownerState,
     className: classes.track,
   });
 
-  const thumbProps = useSlotProps({
-    elementType: ThumbSlot,
+  const [ThumbSlot, thumbProps] = useSlot('thumb', {
+    elementType: SliderThumb,
     getSlotProps: getThumbProps,
-    externalSlotProps: thumbSlotProps,
-    ownerState: {
-      ...ownerState,
-      ...thumbSlotProps?.ownerState,
-    },
+    externalForwardedProps,
+    ownerState,
     className: classes.thumb,
   });
 
-  const valueLabelProps = useSlotProps({
-    elementType: ValueLabelSlot,
-    externalSlotProps: valueLabelSlotProps,
-    ownerState: {
-      ...ownerState,
-      ...valueLabelSlotProps?.ownerState,
-    },
+  const [ValueLabelSlot, valueLabelProps] = useSlot('valueLabel', {
+    elementType: SliderValueLabel,
+    externalForwardedProps,
+    ownerState,
     className: classes.valueLabel,
   });
 
-  const markProps = useSlotProps({
-    elementType: MarkSlot,
-    externalSlotProps: markSlotProps,
+  const [MarkSlot, markProps] = useSlot('mark', {
+    elementType: SliderMark,
+    externalForwardedProps,
     ownerState,
     className: classes.mark,
   });
 
-  const markLabelProps = useSlotProps({
-    elementType: MarkLabelSlot,
-    externalSlotProps: markLabelSlotProps,
+  const [MarkLabelSlot, markLabelProps] = useSlot('markLabel', {
+    elementType: SliderMarkLabel,
+    externalForwardedProps,
     ownerState,
     className: classes.markLabel,
   });
 
-  const inputSliderProps = useSlotProps({
-    elementType: InputSlot,
+  const [InputSliderSlot, inputSliderProps] = useSlot('input', {
+    elementType: 'input',
     getSlotProps: getHiddenInputProps,
-    externalSlotProps: inputSlotProps,
+    externalForwardedProps,
     ownerState,
   });
 
@@ -800,6 +828,27 @@ const Slider = React.forwardRef(function Slider(inputProps, ref) {
         const style = axisProps[axis].offset(percent);
 
         const ValueLabelComponent = valueLabelDisplay === 'off' ? Forward : ValueLabelSlot;
+        const thumbActive = active === index || draggingRange;
+
+        const thumbInputProps = {
+          'data-index': index,
+          'aria-label': getAriaLabel ? getAriaLabel(index) : ariaLabel,
+          'aria-valuenow': scale(value),
+          'aria-labelledby': ariaLabelledby,
+          'aria-valuetext': getAriaValueText
+            ? getAriaValueText(scale(value), index)
+            : ariaValuetext,
+          value: values[index],
+          ...inputSliderProps,
+        };
+        // Only `getAriaLabel` is combined, so a plain `aria-label` keeps its previous behavior.
+        const inputProps = getAriaLabel
+          ? combineInputLabels(
+              thumbInputProps,
+              inputIdPrefix && `${inputIdPrefix}-thumb-${index}`,
+              multiThumb,
+            )
+          : thumbInputProps;
 
         return (
           /* TODO v6: Change component structure. It will help in avoiding the complicated React.cloneElement API added in SliderValueLabel component. Should be: Thumb -> Input, ValueLabel. Follow Joy UI's Slider structure. */
@@ -813,7 +862,7 @@ const Slider = React.forwardRef(function Slider(inputProps, ref) {
                   ? valueLabelFormat(scale(value), index)
                   : valueLabelFormat,
               index,
-              open: open === index || active === index || valueLabelDisplay === 'on',
+              open: open === index || thumbActive || valueLabelDisplay === 'on',
               disabled,
             })}
             {...valueLabelProps}
@@ -822,7 +871,7 @@ const Slider = React.forwardRef(function Slider(inputProps, ref) {
               data-index={index}
               {...thumbProps}
               className={clsx(classes.thumb, thumbProps.className, {
-                [classes.active]: active === index,
+                [classes.active]: thumbActive,
                 [classes.focusVisible]: focusedThumbIndex === index,
               })}
               style={{
@@ -831,17 +880,7 @@ const Slider = React.forwardRef(function Slider(inputProps, ref) {
                 ...thumbProps.style,
               }}
             >
-              <InputSlot
-                data-index={index}
-                aria-label={getAriaLabel ? getAriaLabel(index) : ariaLabel}
-                aria-valuenow={scale(value)}
-                aria-labelledby={ariaLabelledby}
-                aria-valuetext={
-                  getAriaValueText ? getAriaValueText(scale(value), index) : ariaValuetext
-                }
-                value={values[index]}
-                {...inputSliderProps}
-              />
+              <InputSliderSlot {...inputProps} />
             </ThumbSlot>
           </ValueLabelComponent>
         );
@@ -871,6 +910,8 @@ Slider.propTypes /* remove-proptypes */ = {
   }),
   /**
    * The id of the element containing a label for the slider.
+   * When `getAriaLabel` is also provided, each thumb's accessible name combines both,
+   * for example "Price Minimum".
    */
   'aria-labelledby': PropTypes.string,
   /**
@@ -887,16 +928,13 @@ Slider.propTypes /* remove-proptypes */ = {
 
     return null;
   }),
-  /**
-   * @ignore
-   */
   children: PropTypes.node,
   /**
    * Override or extend the styles applied to the component.
    */
   classes: PropTypes.object,
   /**
-   * @ignore
+   * A CSS class name applied to the root element.
    */
   className: PropTypes.string,
   /**
@@ -905,55 +943,11 @@ Slider.propTypes /* remove-proptypes */ = {
    * [palette customization guide](https://mui.com/material-ui/customization/palette/#custom-colors).
    * @default 'primary'
    */
-  color: PropTypes /* @typescript-to-proptypes-ignore */.oneOfType([
-    PropTypes.oneOf(['primary', 'secondary', 'error', 'info', 'success', 'warning']),
-    PropTypes.string,
-  ]),
-  /**
-   * The components used for each slot inside.
-   *
-   * @deprecated use the `slots` prop instead. This prop will be removed in a future major release. See [Migrating from deprecated APIs](https://mui.com/material-ui/migration/migrating-from-deprecated-apis/) for more details.
-   *
-   * @default {}
-   */
-  components: PropTypes.shape({
-    Input: PropTypes.elementType,
-    Mark: PropTypes.elementType,
-    MarkLabel: PropTypes.elementType,
-    Rail: PropTypes.elementType,
-    Root: PropTypes.elementType,
-    Thumb: PropTypes.elementType,
-    Track: PropTypes.elementType,
-    ValueLabel: PropTypes.elementType,
-  }),
-  /**
-   * The extra props for the slot components.
-   * You can override the existing props or add new ones.
-   *
-   * @deprecated use the `slotProps` prop instead. This prop will be removed in a future major release. See [Migrating from deprecated APIs](https://mui.com/material-ui/migration/migrating-from-deprecated-apis/) for more details.
-   *
-   * @default {}
-   */
-  componentsProps: PropTypes.shape({
-    input: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
-    mark: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
-    markLabel: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
-    rail: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
-    root: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
-    thumb: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
-    track: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
-    valueLabel: PropTypes.oneOfType([
-      PropTypes.func,
-      PropTypes.shape({
-        children: PropTypes.element,
-        className: PropTypes.string,
-        open: PropTypes.bool,
-        style: PropTypes.object,
-        value: PropTypes.node,
-        valueLabelDisplay: PropTypes.oneOf(['auto', 'off', 'on']),
-      }),
+  color: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([
+      PropTypes.oneOf(['primary', 'secondary', 'error', 'info', 'success', 'warning']),
+      PropTypes.string,
     ]),
-  }),
   /**
    * The default value. Use when the component is not controlled.
    */
@@ -969,8 +963,14 @@ Slider.propTypes /* remove-proptypes */ = {
    */
   disableSwap: PropTypes.bool,
   /**
+   * If `true`, dragging the normal track of a two-thumb slider moves both thumbs together.
+   * @default false
+   */
+  draggableTrack: PropTypes.bool,
+  /**
    * Accepts a function which returns a string value that provides a user-friendly name for the thumb labels of the slider.
    * This is important for screen reader users.
+   * When `aria-labelledby` is also provided, the name is appended to the slider's label.
    * @param {number} index The thumb label's index to format.
    * @returns {string}
    */
@@ -1021,11 +1021,11 @@ Slider.propTypes /* remove-proptypes */ = {
    * You can pull out the new value by accessing `event.target.value` (any).
    * **Warning**: This is a generic event not a change event.
    * @param {Value} value The new value.
-   * @param {number} activeThumb Index of the currently moved thumb.
+   * @param {number} activeThumb Index of the currently moved thumb, or -1 when dragging the whole range.
    */
   onChange: PropTypes.func,
   /**
-   * Callback function that is fired when the `mouseup` is triggered.
+   * Callback function that is fired when the pointer or touch interaction ends.
    *
    * @param {React.SyntheticEvent | Event} event The event source of the callback. **Warning**: This is a generic event not a change event.
    * @param {Value} value The new value.
@@ -1054,12 +1054,10 @@ Slider.propTypes /* remove-proptypes */ = {
    * The size of the slider.
    * @default 'medium'
    */
-  size: PropTypes /* @typescript-to-proptypes-ignore */.oneOfType([
-    PropTypes.oneOf(['small', 'medium']),
-    PropTypes.string,
-  ]),
+  size: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([PropTypes.oneOf(['small', 'medium']), PropTypes.string]),
   /**
-   * The props used for each slot inside the Slider.
+   * The props used for each slot inside.
    * @default {}
    */
   slotProps: PropTypes.shape({
@@ -1083,8 +1081,7 @@ Slider.propTypes /* remove-proptypes */ = {
     ]),
   }),
   /**
-   * The components used for each slot inside the Slider.
-   * Either a string to use a HTML element or a component.
+   * The components used for each slot inside.
    * @default {}
    */
   slots: PropTypes.shape({

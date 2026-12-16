@@ -11,6 +11,7 @@ import memoTheme from '../utils/memoTheme';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import getOverlayAlpha from '../styles/getOverlayAlpha';
 import { getPaperUtilityClass } from './paperClasses';
+import { getTransitionStyles } from '../transitions/utils';
 
 const useUtilityClasses = (ownerState) => {
   const { square, elevation, variant, classes } = ownerState;
@@ -44,12 +45,12 @@ const PaperRoot = styled('div', {
   memoTheme(({ theme }) => ({
     backgroundColor: (theme.vars || theme).palette.background.paper,
     color: (theme.vars || theme).palette.text.primary,
-    transition: theme.transitions.create('box-shadow'),
+    ...getTransitionStyles(theme, 'box-shadow'),
     variants: [
       {
         props: ({ ownerState }) => !ownerState.square,
         style: {
-          borderRadius: theme.shape.borderRadius,
+          borderRadius: (theme.vars || theme).shape.borderRadius,
         },
       },
       {
@@ -148,7 +149,7 @@ Paper.propTypes /* remove-proptypes */ = {
    */
   classes: PropTypes.object,
   /**
-   * @ignore
+   * A CSS class name applied to the root element.
    */
   className: PropTypes.string,
   /**
@@ -176,9 +177,6 @@ Paper.propTypes /* remove-proptypes */ = {
    * @default false
    */
   square: PropTypes.bool,
-  /**
-   * @ignore
-   */
   style: PropTypes.object,
   /**
    * The system prop that allows defining system overrides as well as additional CSS styles.
@@ -192,10 +190,8 @@ Paper.propTypes /* remove-proptypes */ = {
    * The variant to use.
    * @default 'elevation'
    */
-  variant: PropTypes /* @typescript-to-proptypes-ignore */.oneOfType([
-    PropTypes.oneOf(['elevation', 'outlined']),
-    PropTypes.string,
-  ]),
+  variant: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([PropTypes.oneOf(['elevation', 'outlined']), PropTypes.string]),
 };
 
 export default Paper;

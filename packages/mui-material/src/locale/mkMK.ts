@@ -1,4 +1,9 @@
 import type { Localization } from './utils/LocaleTextApi';
+import buildFormatNumber from './utils/buildFormatNumber';
+
+// Chromium has no mk-MK number data. sr-RS formats numbers the same way.
+// mk-MK is the fallback for Intl polyfills.
+const formatNumber = buildFormatNumber(['sr-RS', 'mk-MK']);
 
 // Macedonian - Македонски
 export const mkMK: Localization = {
@@ -25,7 +30,7 @@ export const mkMK: Localization = {
         },
         labelRowsPerPage: 'Редови по страница:',
         labelDisplayedRows: ({ from, to, count }) =>
-          `${from}–${to} од ${count !== -1 ? count : `повеќе од ${to}`}`,
+          `${formatNumber(from)}–${formatNumber(to)} од ${count !== -1 ? formatNumber(count) : `повеќе од ${formatNumber(to)}`}`,
       },
     },
     MuiRating: {

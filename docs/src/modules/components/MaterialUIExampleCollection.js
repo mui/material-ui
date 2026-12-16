@@ -48,6 +48,12 @@ const examples = [
     src: '/static/images/examples/tailwindcss.svg',
   },
   {
+    name: 'Next.js App Router + Tailwind CSS',
+    label: 'View TypeScript',
+    link: 'https://github.com/mui/material-ui/tree/master/examples/material-ui-nextjs-tailwind-ts',
+    src: '/static/images/examples/tailwindcss.svg',
+  },
+  {
     name: 'Preact',
     label: 'View JavaScript',
     link: 'https://github.com/mui/material-ui/tree/master/examples/material-ui-preact',
@@ -90,10 +96,12 @@ export default function MaterialUIExampleCollection() {
           >
             <Avatar
               alt={example.name}
-              imgProps={{
-                width: '38',
-                height: '38',
-                loading: 'lazy',
+              slotProps={{
+                img: {
+                  width: '38',
+                  height: '38',
+                  loading: 'lazy',
+                },
               }}
               {...(typeof example.src === 'string'
                 ? { src: example.src }

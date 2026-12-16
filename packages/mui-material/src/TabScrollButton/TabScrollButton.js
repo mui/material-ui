@@ -65,6 +65,7 @@ const TabScrollButton = React.forwardRef(function TabScrollButton(inProps, ref) 
     disabled,
     ...other
   } = props;
+  const { nativeButton, ...buttonBaseProps } = other;
 
   const isRtl = useRtl();
 
@@ -102,9 +103,9 @@ const TabScrollButton = React.forwardRef(function TabScrollButton(inProps, ref) 
       ownerState={ownerState}
       tabIndex={null}
       data-testid={`TabScrollButton-${direction}`}
-      {...other}
+      {...buttonBaseProps}
       style={{
-        ...other.style,
+        ...buttonBaseProps.style,
         ...(orientation === 'vertical' && {
           '--TabScrollButton-svgRotate': `rotate(${isRtl ? -90 : 90}deg)`,
         }),
@@ -133,7 +134,7 @@ TabScrollButton.propTypes /* remove-proptypes */ = {
    */
   classes: PropTypes.object,
   /**
-   * @ignore
+   * A CSS class name applied to the root element.
    */
   className: PropTypes.string,
   /**
@@ -166,9 +167,6 @@ TabScrollButton.propTypes /* remove-proptypes */ = {
     EndScrollButtonIcon: PropTypes.elementType,
     StartScrollButtonIcon: PropTypes.elementType,
   }),
-  /**
-   * @ignore
-   */
   style: PropTypes.object,
   /**
    * The system prop that allows defining system overrides as well as additional CSS styles.

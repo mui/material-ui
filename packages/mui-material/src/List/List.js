@@ -48,6 +48,7 @@ const ListRoot = styled('ul', {
       props: ({ ownerState }) => ownerState.subheader,
       style: {
         paddingTop: 0,
+        isolation: 'isolate', // Prevent overlap with iOS overlay scrollbars.
       },
     },
   ],
@@ -106,7 +107,7 @@ List.propTypes /* remove-proptypes */ = {
    */
   classes: PropTypes.object,
   /**
-   * @ignore
+   * A CSS class name applied to the root element.
    */
   className: PropTypes.string,
   /**

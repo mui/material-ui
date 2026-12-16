@@ -1,7 +1,8 @@
 import * as React from 'react';
 import Box from '@mui/material/Box';
 import Fade from '@mui/material/Fade';
-import Paper, { PaperProps } from '@mui/material/Paper';
+import type { PaperProps } from '@mui/material/Paper';
+import Paper from '@mui/material/Paper';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import PricingTable from 'docs/src/components/pricing/PricingTable';
@@ -48,7 +49,7 @@ const Plan = React.forwardRef<
       )}
       <PlanPrice plan={plan} multiApp={multiApp} />
       {plan !== 'community' && plan !== 'enterprise' && <MultiAppSwitch />}
-      <Box textAlign="left" sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 2 }}>
+      <Box sx={{ textAlign: 'left', display: 'flex', flexDirection: 'column', gap: 2, mt: 2 }}>
         {features.map((feature, index) => (
           <FeatureItem feature={feature} idPrefix={plan} key={index} />
         ))}

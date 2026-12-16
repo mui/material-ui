@@ -1,8 +1,46 @@
-import { expect } from 'chai';
+import { describe, it, expect } from 'vitest';
 import styleFunctionSx from './styleFunctionSx';
 import cssContainerQueries from '../cssContainerQueries';
+import createBreakpoints from '../createBreakpoints/createBreakpoints';
+import createTheme from '../createTheme';
 
 describe('styleFunctionSx', () => {
+  it('keeps a spacing function that registers names through createTheme, and sx resolves them', () => {
+    const scaled = { small: '12px', '-small': '-12px' };
+    const spacing = (...args) => args.map((arg) => scaled[arg] ?? `${arg * 8}px`).join(' ');
+    spacing.mui = true;
+    spacing.keys = new Set(Object.keys(scaled));
+    const theme = createTheme({ spacing });
+
+    expect(theme.spacing).to.equal(spacing);
+    expect(
+      styleFunctionSx({ theme, sx: { p: 'small', mt: '-small', gap: 'small', m: 2 } }),
+    ).to.deep.equal({
+      padding: '12px',
+      marginTop: '-12px',
+      gap: '12px',
+      margin: '16px',
+    });
+  });
+
+  it('resolves numbers against each theme when two vars themes share one spacing function', () => {
+    const spacing = (arg) => (arg === 'small' ? '12px' : `${arg * 8}px`);
+    spacing.mui = true;
+    spacing.keys = new Set(['small']);
+    const base = createTheme({ spacing });
+    const first = { ...base, vars: { spacing: 'var(--first-spacing)' } };
+    const second = { ...base, vars: { spacing: 'var(--second-spacing)' } };
+
+    expect(styleFunctionSx({ theme: first, sx: { m: 2, p: 'small' } })).to.deep.equal({
+      margin: 'calc(2 * var(--first-spacing))',
+      padding: '12px',
+    });
+    expect(styleFunctionSx({ theme: second, sx: { m: 2, p: 'small' } })).to.deep.equal({
+      margin: 'calc(2 * var(--second-spacing))',
+      padding: '12px',
+    });
+  });
+
   const breakpointsValues = {
     xs: 0,
     sm: 600,
@@ -13,44 +51,39 @@ describe('styleFunctionSx', () => {
 
   const round = (value) => Math.round(value * 1e5) / 1e5;
 
-  const theme = cssContainerQueries({
-    spacing: (val) => `${val * 10}px`,
-    breakpoints: {
-      keys: ['xs', 'sm', 'md', 'lg', 'xl'],
-      values: breakpointsValues,
-      unit: 'px',
-      up: (key) => {
-        return `@media (min-width:${breakpointsValues[key]}px)`;
+  const theme = createTheme(
+    cssContainerQueries({
+      spacing: (val) => `${val * 10}px`,
+      breakpoints: createBreakpoints({ values: breakpointsValues }),
+      palette: {
+        primary: {
+          main: 'rgb(0, 0, 255)',
+        },
+        secondary: {
+          main: 'rgb(0, 255, 0)',
+        },
       },
-    },
-    palette: {
-      primary: {
-        main: 'rgb(0, 0, 255)',
-      },
-      secondary: {
-        main: 'rgb(0, 255, 0)',
-      },
-    },
-    typography: {
-      fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-      fontWeightLight: 300,
-      fontSize: 14,
-      body1: {
+      typography: {
         fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: '1rem',
-        letterSpacing: `${round(0.15 / 16)}em`,
-        fontWeight: 400,
-        lineHeight: 1.5,
+        fontWeightLight: 300,
+        fontSize: 14,
+        body1: {
+          fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
+          fontSize: '1rem',
+          letterSpacing: `${round(0.15 / 16)}em`,
+          fontWeight: 400,
+          lineHeight: 1.5,
+        },
+        body2: {
+          fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
+          fontSize: `${14 / 16}rem`,
+          letterSpacing: `${round(0.15 / 14)}em`,
+          fontWeight: 400,
+          lineHeight: 1.43,
+        },
       },
-      body2: {
-        fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-        fontSize: `${14 / 16}rem`,
-        letterSpacing: `${round(0.15 / 14)}em`,
-        fontWeight: 400,
-        lineHeight: 1.43,
-      },
-    },
-  });
+    }),
+  );
 
   describe('system', () => {
     it('resolves system', () => {
@@ -118,6 +151,83 @@ describe('styleFunctionSx', () => {
       });
     });
 
+    it('does not mutate theme.typography when using responsive typography shorthand (object syntax)', () => {
+      const body1Before = { ...theme.typography.body1 };
+
+      const result = styleFunctionSx({
+        theme,
+        sx: { typography: { sm: 'body1' }, width: { sm: '80%' }, mt: { sm: 4 } },
+      });
+
+      // Theme must not be mutated
+      expect(theme.typography.body1).to.deep.equal(body1Before);
+
+      // Output must contain both typography and sibling sx properties
+      expect(result).to.deep.equal({
+        '@media (min-width:600px)': {
+          fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
+          fontSize: '1rem',
+          letterSpacing: `${round(0.15 / 16)}em`,
+          fontWeight: 400,
+          lineHeight: 1.5,
+          width: '80%',
+          marginTop: '40px',
+        },
+      });
+    });
+
+    it('does not mutate theme.typography when using responsive typography shorthand (array syntax)', () => {
+      const body2Before = { ...theme.typography.body2 };
+      const body1Before = { ...theme.typography.body1 };
+
+      const result = styleFunctionSx({
+        theme,
+        sx: { typography: ['body2', 'body1'], width: ['50%', '80%'] },
+      });
+
+      // Theme must not be mutated
+      expect(theme.typography.body2).to.deep.equal(body2Before);
+      expect(theme.typography.body1).to.deep.equal(body1Before);
+
+      // Output must contain both typography and sibling sx properties
+      expect(result).to.deep.equal({
+        '@media (min-width:0px)': {
+          fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
+          fontSize: `${14 / 16}rem`,
+          letterSpacing: `${round(0.15 / 14)}em`,
+          fontWeight: 400,
+          lineHeight: 1.43,
+          width: '50%',
+        },
+        '@media (min-width:600px)': {
+          fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
+          fontSize: '1rem',
+          letterSpacing: `${round(0.15 / 16)}em`,
+          fontWeight: 400,
+          lineHeight: 1.5,
+          width: '80%',
+        },
+      });
+    });
+
+    it('preserves earlier responsive properties when typography shorthand targets the same breakpoint', () => {
+      const result = styleFunctionSx({
+        theme,
+        sx: { color: { sm: 'red' }, typography: { sm: 'body1' } },
+      });
+
+      expect(result).to.deep.equal({
+        '@media (min-width:600px)': {
+          color: 'red',
+          fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
+          fontSize: '1rem',
+          letterSpacing: `${round(0.15 / 16)}em`,
+          fontWeight: 400,
+          lineHeight: 1.5,
+        },
+      });
+    });
+
     it('allow values to be `null` or `undefined`', () => {
       const result = styleFunctionSx({
         theme,
@@ -126,6 +236,14 @@ describe('styleFunctionSx', () => {
       expect(result).to.deep.equal({
         margin: '0px',
       });
+    });
+
+    it('resolves a theme value of 0', () => {
+      const result = styleFunctionSx({
+        theme: createTheme({ zIndex: { base: 0 } }),
+        sx: { zIndex: 'base' },
+      });
+      expect(result).to.deep.equal({ zIndex: 0 });
     });
   });
 
@@ -313,6 +431,23 @@ describe('styleFunctionSx', () => {
         '@container (min-width:600px)': { padding: '10px' },
         '@container (min-width:960px)': { padding: '20px', margin: '10px' },
         '@container (min-width:1280px)': { margin: '20px' },
+      });
+    });
+
+    it('resolves container query shorthands for non-system CSS properties', () => {
+      const result = styleFunctionSx({
+        theme,
+        sx: {
+          opacity: {
+            '@xs': 0.1,
+            '@sm': 0.2,
+          },
+        },
+      });
+
+      expect(result).to.deep.equal({
+        '@container (min-width:0px)': { opacity: 0.1 },
+        '@container (min-width:600px)': { opacity: 0.2 },
       });
     });
   });

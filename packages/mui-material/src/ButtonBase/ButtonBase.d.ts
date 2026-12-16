@@ -65,6 +65,11 @@ export interface ButtonBaseOwnProps {
    */
   LinkComponent?: React.ElementType | undefined;
   /**
+   * Whether the custom component is expected to render a native `<button>` element
+   * when passing a React component to the `component` or `slots` prop.
+   */
+  nativeButton?: boolean | undefined;
+  /**
    * Callback fired when the component is focused with a keyboard.
    * We trigger a `onFocus` callback too.
    */
@@ -74,6 +79,7 @@ export interface ButtonBaseOwnProps {
    */
   sx?: SxProps<Theme> | undefined;
   /**
+   * The `tabIndex` of the root element.
    * @default 0
    */
   tabIndex?: NonNullable<React.HTMLAttributes<any>['tabIndex']> | undefined;
@@ -85,6 +91,13 @@ export interface ButtonBaseOwnProps {
    * A ref that points to the `TouchRipple` element.
    */
   touchRippleRef?: React.Ref<TouchRippleActions> | undefined;
+  /**
+   * The HTML [`type`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button#type)
+   * attribute applied to `button` and `a` elements.
+   * Ignored when rendering non-native buttons.
+   * @default 'button'
+   */
+  type?: string | undefined;
 }
 
 export interface ButtonBaseTypeMap<
@@ -106,7 +119,13 @@ export interface ExtendButtonBaseTypeMap<TypeMap extends OverridableTypeMap> {
 }
 
 export type ExtendButtonBase<TypeMap extends OverridableTypeMap> = ((
-  props: { href: string } & OverrideProps<ExtendButtonBaseTypeMap<TypeMap>, 'a'>,
+  props: {
+    /**
+     * The URL to link to when the button is clicked.
+     * If defined, an `a` element will be used as the root node.
+     */
+    href: string;
+  } & OverrideProps<ExtendButtonBaseTypeMap<TypeMap>, 'a'>,
 ) => React.JSX.Element) &
   OverridableComponent<ExtendButtonBaseTypeMap<TypeMap>>;
 

@@ -30,6 +30,7 @@ export default function responsiveFontSizes(themeInput, options = {}) {
   // Set the baseFontSize for your project. Defaults to 16px (also the browser default).
   const convert = convertLength(typography.htmlFontSize);
   const breakpointValues = breakpoints.map((x) => theme.breakpoints.values[x]);
+  const breakpointUnit = theme.breakpoints.unit ?? 'px';
 
   variants.forEach((variant) => {
     const style = typography[variant];
@@ -71,16 +72,29 @@ export default function responsiveFontSizes(themeInput, options = {}) {
         });
     }
 
+    const responsive = responsiveProperty({
+      cssProperty: 'fontSize',
+      min: minFontSize,
+      max: maxFontSize,
+      unit: 'rem',
+      breakpoints: breakpointValues,
+      breakpointUnit,
+      transform,
+    });
+
+    // https://github.com/mui/material-ui/issues/40255
+    // Preserve the original font size at the largest breakpoint.
+    // Grid alignment can snap the max value away from the original designed size.
+    if (breakpointValues.length > 0) {
+      const lastBreakpoint = breakpointValues[breakpointValues.length - 1];
+      responsive[`@media (min-width:${lastBreakpoint}${breakpointUnit})`] = {
+        fontSize: `${Math.round(maxFontSize * 10000) / 10000}rem`,
+      };
+    }
+
     typography[variant] = {
       ...style,
-      ...responsiveProperty({
-        cssProperty: 'fontSize',
-        min: minFontSize,
-        max: maxFontSize,
-        unit: 'rem',
-        breakpoints: breakpointValues,
-        transform,
-      }),
+      ...responsive,
     };
   });
 

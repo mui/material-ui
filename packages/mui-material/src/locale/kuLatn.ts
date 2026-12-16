@@ -1,4 +1,9 @@
 import type { Localization } from './utils/LocaleTextApi';
+import buildFormatNumber from './utils/buildFormatNumber';
+
+// Chromium has no ku-Latn number data. tr-TR formats numbers the same way.
+// ku-Latn is the fallback for Intl polyfills.
+const formatNumber = buildFormatNumber(['tr-TR', 'ku-Latn']);
 
 export const kuLatn: Localization = {
   components: {
@@ -24,7 +29,7 @@ export const kuLatn: Localization = {
         },
         labelRowsPerPage: 'Rêz li ser rûpelê:',
         labelDisplayedRows: ({ from, to, count }) =>
-          `${from}–${to} of ${count !== -1 ? count : `zêdetir ji ${to}`}`,
+          `${formatNumber(from)}–${formatNumber(to)} of ${count !== -1 ? formatNumber(count) : `zêdetir ji ${formatNumber(to)}`}`,
       },
     },
     MuiRating: {

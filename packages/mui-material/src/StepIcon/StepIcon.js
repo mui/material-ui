@@ -10,6 +10,7 @@ import CheckCircle from '../internal/svg-icons/CheckCircle';
 import Warning from '../internal/svg-icons/Warning';
 import SvgIcon from '../SvgIcon';
 import stepIconClasses, { getStepIconUtilityClass } from './stepIconClasses';
+import { getTransitionStyles } from '../transitions/utils';
 
 const useUtilityClasses = (ownerState) => {
   const { classes, active, completed, error } = ownerState;
@@ -28,7 +29,7 @@ const StepIconRoot = styled(SvgIcon, {
 })(
   memoTheme(({ theme }) => ({
     display: 'block',
-    transition: theme.transitions.create('color', {
+    ...getTransitionStyles(theme, 'color', {
       duration: theme.transitions.duration.shortest,
     }),
     color: (theme.vars || theme).palette.text.disabled,
@@ -127,9 +128,6 @@ StepIcon.propTypes /* remove-proptypes */ = {
    * Override or extend the styles applied to the component.
    */
   classes: PropTypes.object,
-  /**
-   * @ignore
-   */
   className: PropTypes.string,
   /**
    * Mark the step as completed. Is passed to child components.

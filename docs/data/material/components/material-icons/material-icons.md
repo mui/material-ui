@@ -10,7 +10,7 @@ githubLabel: 'package: icons'
 
 <p class="description">2,100+ ready-to-use React Material Icons from the official website.</p>
 
-{{"component": "@mui/docs/ComponentLinkHeader"}}
+{{"component": "@mui/internal-core-docs/ComponentLinkHeader"}}
 <br/>
 
 [@mui/icons-material](https://www.npmjs.com/package/@mui/icons-material)
@@ -49,4 +49,4 @@ Google offers [Material Symbols](https://fonts.google.com/icons?icon.set=Materia
 Browse through the icons below to find the one you need.
 The search field supports synonyms—for example, try searching for "hamburger" or "logout."
 
-{{"demo": "SearchIcons.js", "hideToolbar": true, "bg": true}}
+{{"component": "file://./demos/search-icons/index.ts", "hideToolbar": true, "bg": true}}

@@ -33,17 +33,17 @@ export interface AlertSlots {
   root: React.ElementType;
   /**
    * The component that renders the icon slot.
-   * @default div
+   * @default 'div'
    */
   icon: React.ElementType;
   /**
    * The component that renders the message slot.
-   * @default div
+   * @default 'div'
    */
   message: React.ElementType;
   /**
    * The component that renders the action slot.
-   * @default div
+   * @default 'div'
    */
   action: React.ElementType;
   /**
@@ -53,7 +53,7 @@ export interface AlertSlots {
   closeButton: React.ElementType;
   /**
    * The component that renders the close icon.
-   * @default svg
+   * @default 'svg'
    */
   closeIcon: React.ElementType;
 }
@@ -124,33 +124,6 @@ export interface AlertProps extends StandardProps<PaperProps, 'variant'>, AlertS
    * [palette customization guide](https://mui.com/material-ui/customization/palette/#custom-colors).
    */
   color?: OverridableStringUnion<AlertColor, AlertPropsColorOverrides> | undefined;
-  /**
-   * The components used for each slot inside.
-   *
-   * @deprecated use the `slots` prop instead. This prop will be removed in a future major release. See [Migrating from deprecated APIs](https://mui.com/material-ui/migration/migrating-from-deprecated-apis/) for more details.
-   *
-   * @default {}
-   */
-  components?:
-    | {
-        CloseButton?: React.ElementType | undefined;
-        CloseIcon?: React.ElementType | undefined;
-      }
-    | undefined;
-  /**
-   * The extra props for the slot components.
-   * You can override the existing props or add new ones.
-   *
-   * @deprecated use the `slotProps` prop instead. This prop will be removed in a future major release. See [Migrating from deprecated APIs](https://mui.com/material-ui/migration/migrating-from-deprecated-apis/) for more details.
-   *
-   * @default {}
-   */
-  componentsProps?:
-    | {
-        closeButton?: IconButtonProps | undefined;
-        closeIcon?: SvgIconProps | undefined;
-      }
-    | undefined;
   /**
    * The severity of the alert. This defines the color and icon used.
    * @default 'success'

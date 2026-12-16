@@ -1,9 +1,11 @@
+import { describe, beforeEach, afterEach, it, expect } from 'vitest';
 import * as React from 'react';
 import * as ReactDOM from 'react-dom';
-import { expect } from 'chai';
-import { act, createRenderer, reactMajor, screen } from '@mui/internal-test-utils';
+import { act, createRenderer, fireEvent, reactMajor, screen } from '@mui/internal-test-utils';
 import FocusTrap from '@mui/material/Unstable_TrapFocus';
 import Portal from '@mui/material/Portal';
+import getActiveElement from '../utils/getActiveElement';
+import { FOCUSABLE_ATTRIBUTE } from '../utils/focusable';
 
 interface GenericProps {
   [index: string]: any;
@@ -32,8 +34,6 @@ describe('<FocusTrap />', () => {
           <input autoFocus data-testid="auto-focus" />
         </div>
       </FocusTrap>,
-      // TODO: https://github.com/reactwg/react-18/discussions/18#discussioncomment-893076
-      { strictEffects: false },
     );
 
     expect(screen.getByTestId('auto-focus')).toHaveFocus();
@@ -51,8 +51,6 @@ describe('<FocusTrap />', () => {
           <input autoFocus data-testid="auto-focus" />
         </div>
       </FocusTrap>,
-      // TODO: https://github.com/reactwg/react-18/discussions/18#discussioncomment-893076s
-      { strictEffects: false },
     );
 
     expect(screen.getByTestId('auto-focus')).toHaveFocus();
@@ -63,6 +61,56 @@ describe('<FocusTrap />', () => {
 
     expect(initialFocus).toHaveFocus();
   });
+
+  // React 17 Strict Mode does not run effects twice.
+  it.skipIf(reactMajor < 18)(
+    'should focus the root if the autoFocus element becomes disabled before the effect re-runs',
+    () => {
+      render(
+        <FocusTrap open>
+          <div tabIndex={-1} data-testid="root">
+            <input
+              autoFocus
+              onBlur={(event) => {
+                event.currentTarget.disabled = true;
+              }}
+            />
+          </div>
+        </FocusTrap>,
+      );
+
+      expect(screen.getByTestId('root')).toHaveFocus();
+    },
+  );
+
+  it.skipIf(!('Activity' in React))(
+    'should return focus to the last focused element when <Activity> re-runs the effect',
+    () => {
+      function ActivityHarness(props: { mode: 'hidden' | 'visible' }) {
+        return (
+          <React.Activity mode={props.mode}>
+            <FocusTrap open>
+              <div tabIndex={-1}>
+                <button type="button">Inside</button>
+              </div>
+            </FocusTrap>
+          </React.Activity>
+        );
+      }
+
+      const { setProps } = render(<ActivityHarness mode="visible" />);
+      const button = screen.getByRole('button', { name: 'Inside' });
+      act(() => {
+        button.focus();
+      });
+
+      setProps({ mode: 'hidden' });
+      expect(initialFocus).toHaveFocus();
+
+      setProps({ mode: 'visible' });
+      expect(button).toHaveFocus();
+    },
+  );
 
   it('should focus first focusable child in portal', async () => {
     render(
@@ -108,6 +156,137 @@ describe('<FocusTrap />', () => {
         </div>
       </FocusTrap>,
     );
+    expect(screen.getByTestId('root')).toHaveFocus();
+  });
+
+  it('does not trap shadow DOM focusables back to the root', async () => {
+    const ShadowContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+      function ShadowContent(props, ref) {
+        const hostRef = React.useRef<HTMLDivElement>(null);
+
+        React.useLayoutEffect(() => {
+          const host = hostRef.current!;
+          const shadowRoot = host.shadowRoot ?? host.attachShadow({ mode: 'open' });
+          const shadowButton = document.createElement('button');
+
+          shadowRoot.replaceChildren(shadowButton);
+        }, []);
+
+        return (
+          <div {...props} ref={ref} tabIndex={-1} data-testid="root">
+            <div data-testid="shadow-host" ref={hostRef} />
+          </div>
+        );
+      },
+    );
+
+    render(
+      <FocusTrap open>
+        <ShadowContent />
+      </FocusTrap>,
+    );
+
+    const host = screen.getByTestId('shadow-host');
+    const root = screen.getByTestId('root');
+    const shadowButton = host.shadowRoot!.querySelector('button')!;
+
+    expect(root).toHaveFocus();
+
+    await act(async () => {
+      (shadowButton as HTMLButtonElement).focus();
+    });
+
+    expect(getActiveElement(document)).to.equal(shadowButton);
+
+    // user.tab() simulates focus movement; keyDown tests whether FocusTrap
+    // cancels Tab. fireEvent returns true when the event was not canceled.
+    expect(fireEvent.keyDown(host, { key: 'Tab' })).to.equal(true);
+    expect(root).not.toHaveFocus();
+  });
+
+  it('should focus a marked descendant instead of the root', () => {
+    render(
+      <FocusTrap open>
+        <div data-testid="root">
+          <div {...{ [FOCUSABLE_ATTRIBUTE]: '' }} tabIndex={-1} data-testid="focusable">
+            <button>Click me</button>
+          </div>
+        </div>
+      </FocusTrap>,
+    );
+    expect(screen.getByTestId('focusable')).toHaveFocus();
+  });
+
+  it('should use positive tabIndex order from a marked descendant', async () => {
+    render(
+      <FocusTrap open>
+        <div data-testid="root">
+          <div {...{ [FOCUSABLE_ATTRIBUTE]: '' }} tabIndex={-1} data-testid="focusable">
+            <button type="button" data-testid="normal-tab">
+              Normal
+            </button>
+            <button type="button" tabIndex={1} data-testid="indexed-tab">
+              Indexed
+            </button>
+          </div>
+        </div>
+      </FocusTrap>,
+    );
+
+    const focusable = screen.getByTestId('focusable');
+    expect(focusable).toHaveFocus();
+
+    // user.tab() simulates focus movement; keyDown tests whether FocusTrap
+    // cancels Tab. fireEvent returns false when the event was canceled.
+    expect(fireEvent.keyDown(focusable, { key: 'Tab' })).to.equal(false);
+
+    expect(screen.getByTestId('indexed-tab')).toHaveFocus();
+  });
+
+  it('should prefer the marked descendant over unmarked descendants', () => {
+    render(
+      <FocusTrap open>
+        <div data-testid="root">
+          <div tabIndex={-1} data-testid="other">
+            <button>Other</button>
+          </div>
+          <div {...{ [FOCUSABLE_ATTRIBUTE]: '' }} tabIndex={-1} data-testid="focusable">
+            <button>Focusable</button>
+          </div>
+        </div>
+      </FocusTrap>,
+    );
+    expect(screen.getByTestId('focusable')).toHaveFocus();
+  });
+
+  it('should fall back to rootRef when no descendant is marked focusable', () => {
+    render(
+      <FocusTrap open>
+        <div tabIndex={-1} data-testid="root">
+          <button>Click me</button>
+        </div>
+      </FocusTrap>,
+    );
+    expect(screen.getByTestId('root')).toHaveFocus();
+  });
+
+  it('keeps focus trapped after the React 18 Strict Mode remount', async () => {
+    render(
+      <div>
+        <input data-testid="outside-input" />
+        <FocusTrap open>
+          <div tabIndex={-1} data-testid="root" />
+        </FocusTrap>
+      </div>,
+      { strict: reactMajor <= 18 },
+    );
+
+    expect(screen.getByTestId('root')).toHaveFocus();
+
+    await act(async () => {
+      screen.getByTestId('outside-input').focus();
+    });
+
     expect(screen.getByTestId('root')).toHaveFocus();
   });
 
@@ -338,6 +517,37 @@ describe('<FocusTrap />', () => {
           screen.getByRole('textbox').focus();
         });
         expect(screen.getByRole('textbox')).toHaveFocus();
+      });
+
+      it('keeps enforcing focus when a child is focused before the trap effect runs', async () => {
+        function Test() {
+          const focusRef = React.useRef<HTMLInputElement>(null);
+
+          React.useLayoutEffect(() => {
+            focusRef.current?.focus();
+          }, []);
+
+          return (
+            <div>
+              <input data-testid="outside-input" />
+              <FocusTrap open disableAutoFocus>
+                <div tabIndex={-1} data-testid="root">
+                  <input ref={focusRef} data-testid="focus-input" />
+                </div>
+              </FocusTrap>
+            </div>
+          );
+        }
+
+        render(<Test />, { strictEffects: false });
+
+        expect(screen.getByTestId('focus-input')).toHaveFocus();
+
+        await act(async () => {
+          screen.getByTestId('outside-input').focus();
+        });
+
+        expect(screen.getByTestId('root')).toHaveFocus();
       });
 
       it('should trap once the focus moves inside', async () => {

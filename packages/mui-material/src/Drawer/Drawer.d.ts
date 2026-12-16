@@ -5,9 +5,8 @@ import { InternalStandardProps as StandardProps } from '../internal';
 import { CreateSlotsAndSlotProps, SlotProps } from '../utils/types';
 import { ModalProps } from '../Modal';
 import { BackdropProps } from '../Backdrop';
-import { SlideProps } from '../Slide';
 import { PaperProps } from '../Paper';
-import { TransitionProps } from '../transitions/transition';
+import { TransitionProps } from '../transitions/types';
 import { DrawerClasses } from './drawerClasses';
 
 export interface DrawerRootSlotPropsOverrides {}
@@ -33,7 +32,7 @@ export interface DrawerSlots {
   backdrop: React.ElementType;
   /**
    * The component used for the root element when the variant is `permanent` or `persistent`.
-   * @default div
+   * @default 'div'
    */
   docked: React.ElementType;
   /**
@@ -43,7 +42,7 @@ export interface DrawerSlots {
   paper: React.ElementType;
   /**
    * The component used for the transition.
-   * [Follow this guide](https://mui.com/material-ui/transitions/#transitioncomponent-prop) to learn more about the requirements for this component.
+   * [Follow this guide](/material-ui/transitions/#transition-slots) to learn more about the requirements for this component.
    * @default Slide
    */
   transition: React.ElementType;
@@ -85,7 +84,7 @@ export type DrawerSlotsAndSlotProps = CreateSlotsAndSlotProps<
      * By default, the available props are based on the [Slide](https://mui.com/material-ui/api/slide/#props) component.
      */
     transition: SlotProps<
-      React.ElementType,
+      React.ElementType<TransitionProps>,
       TransitionProps & DrawerTransitionSlotPropsOverrides,
       DrawerOwnerState
     >;
@@ -117,6 +116,7 @@ export interface DrawerProps
   /**
    * Props applied to the [`Modal`](https://mui.com/material-ui/api/modal/) element.
    * @default {}
+   * @deprecated Use `slotProps.root` instead. This prop will be removed in a future major release. See [Migrating from deprecated APIs](/material-ui/migration/migrating-from-deprecated-apis/) for more details.
    */
   ModalProps?: Partial<ModalProps> | undefined;
   /**
@@ -132,17 +132,6 @@ export interface DrawerProps
    * @default false
    */
   open?: boolean | undefined;
-  /**
-   * Props applied to the [`Paper`](https://mui.com/material-ui/api/paper/) element.
-   * @deprecated use the `slotProps.paper` prop instead. This prop will be removed in a future major release. See [Migrating from deprecated APIs](https://mui.com/material-ui/migration/migrating-from-deprecated-apis/) for more details.
-   * @default {}
-   */
-  PaperProps?: Partial<PaperProps<React.ElementType>> | undefined;
-  /**
-   * Props applied to the [`Slide`](https://mui.com/material-ui/api/slide/) element.
-   * @deprecated use the `slotProps.transition` prop instead. This prop will be removed in a future major release. See [Migrating from deprecated APIs](https://mui.com/material-ui/migration/migrating-from-deprecated-apis/) for more details.
-   */
-  SlideProps?: Partial<SlideProps> | undefined;
   /**
    * The system prop that allows defining system overrides as well as additional CSS styles.
    */

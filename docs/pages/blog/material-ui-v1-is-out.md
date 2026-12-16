@@ -18,7 +18,7 @@ We are so excited about this release, as it's setting a new course for the proje
 
 ✨✨✨ See the **[1.0.0 Release Note](https://github.com/mui/material-ui/releases/tag/v1.0.0)** on GitHub. ✨✨✨
 
-<iframe src="https://codesandbox.io/embed/4j7m47vlm4" width="100%" height="300px" frameborder=0></iframe>
+<iframe src="https://codesandbox.io/embed/4j7m47vlm4" title="Material UI v1 button demo on CodeSandbox" style="width: 100%; height: 300px; border: 0"></iframe>
 
 <p class="blog-description">One button</p>
 
@@ -123,9 +123,11 @@ I'm so excited at the idea we are making it stable, but rest assured, it's just 
 Material UI is an MIT-licensed open-source project. It's an independent project with ongoing development helped by the support of these awesome [backers](/material-ui/discover-more/backers/). If you'd like to join them, please consider:
 
 - [Become a backer or sponsor on Open Collective](https://opencollective.com/mui-org).
-- [Become a backer or sponsor on Patreon](https://www.patreon.com/oliviertassinari).
+- [Become a backer or sponsor on Patreon](https://www.patreon.com/cw/oliviertassinari).
 
-![Our gold sponsors](https://cdn-images-1.medium.com/v2/resize:fit:2000/1*fx_BaOxYY0ZJo3n9iXI1Jg.png)<p class="blog-description">Our gold sponsors</p>
+![Our gold sponsors](https://cdn-images-1.medium.com/v2/resize:fit:2000/1*fx_BaOxYY0ZJo3n9iXI1Jg.png)
+
+<p class="blog-description">Our gold sponsors</p>
 
 - GitHub: https://github.com/mui/material-ui ⭐
 - X: https://x.com/MUI_hq

@@ -19,7 +19,7 @@ export default function InfoMobile({ totalPrice }: InfoProps) {
   };
 
   const DrawerList = (
-    <Box sx={{ width: 'auto', px: 3, pb: 3, pt: 8 }} role="presentation">
+    <Box sx={{ width: 'auto', px: 3, pb: 3, pt: 8 }} role="none">
       <IconButton
         onClick={toggleDrawer(false)}
         sx={{ position: 'absolute', right: 8, top: 8 }}
@@ -43,11 +43,13 @@ export default function InfoMobile({ totalPrice }: InfoProps) {
         open={open}
         anchor="top"
         onClose={toggleDrawer(false)}
-        PaperProps={{
-          sx: {
-            top: 'var(--template-frame-height, 0px)',
-            backgroundImage: 'none',
-            backgroundColor: 'background.paper',
+        slotProps={{
+          paper: {
+            sx: {
+              top: 'var(--template-frame-height, 0px)',
+              backgroundImage: 'none',
+              backgroundColor: 'background.paper',
+            },
           },
         }}
       >

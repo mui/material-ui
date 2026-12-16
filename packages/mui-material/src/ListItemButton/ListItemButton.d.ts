@@ -6,7 +6,7 @@ import { OverrideProps } from '../OverridableComponent';
 import { ListItemButtonClasses } from './listItemButtonClasses';
 
 /**
- * This interface is kept for backward compatibility. To extend `LitItemButton`
+ * This interface is kept for backward compatibility. To extend `ListItemButton`
  * props through module augmentation, use `ListItemButtonOwnProps`.
  */
 export interface ListItemButtonBaseProps {
@@ -22,8 +22,7 @@ export interface ListItemButtonBaseProps {
    */
   autoFocus?: boolean | undefined;
   /**
-   * The content of the component if a `ListItemSecondaryAction` is used it must
-   * be the last child.
+   * The content of the component.
    */
   children?: React.ReactNode;
   /**

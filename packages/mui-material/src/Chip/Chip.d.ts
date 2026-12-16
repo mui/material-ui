@@ -6,15 +6,18 @@ import { Theme } from '../styles';
 import { OverridableComponent, OverrideProps } from '../OverridableComponent';
 import { ChipClasses } from './chipClasses';
 
+export interface ChipRootSlotPropsOverrides {}
+export interface ChipLabelSlotPropsOverrides {}
+
 export interface ChipSlots {
   /**
    * The component that renders the root.
-   * @default div
+   * @default 'div'
    */
   root: React.ElementType;
   /**
    * The component that renders the label.
-   * @default span
+   * @default 'span'
    */
   label: React.ElementType;
 }
@@ -26,12 +29,12 @@ export type ChipSlotsAndSlotProps = CreateSlotsAndSlotProps<
      * Props forwarded to the root slot.
      * By default, the available props are based on the div element.
      */
-    root: SlotProps<'div', {}, ChipOwnerState>;
+    root: SlotProps<'div', ChipRootSlotPropsOverrides, ChipOwnerState>;
     /**
      * Props forwarded to the label slot.
      * By default, the available props are based on the span element.
      */
-    label: SlotProps<'span', {}, ChipOwnerState>;
+    label: SlotProps<'span', ChipLabelSlotPropsOverrides, ChipOwnerState>;
   }
 >;
 
@@ -63,7 +66,8 @@ export interface ChipOwnProps {
    * If `false`, the chip will not appear clickable, even if onClick prop is defined.
    * This can be used, for example,
    * along with the component prop to indicate an anchor Chip is clickable.
-   * Note: this controls the UI and does not affect the onClick event.
+   * Note: this does not affect the onClick event. Without `onDelete`, `false` also
+   * removes the button role and keyboard access from the default root.
    */
   clickable?: boolean | undefined;
   /**
@@ -105,6 +109,13 @@ export interface ChipOwnProps {
    * @default 'medium'
    */
   size?: OverridableStringUnion<'small' | 'medium', ChipPropsSizeOverrides> | undefined;
+  /**
+   * If `true`, the component is expected to resolve to a native `<button>` element.
+   * When omitted, custom components inherit the default button semantics of the current wrapper.
+   * Set to `true` when a custom component resolves to a native `<button>`, or `false`
+   * when it resolves to a non-button host.
+   */
+  nativeButton?: boolean | undefined;
   /**
    * If `true`, allows the disabled chip to escape focus.
    * If `false`, allows the disabled chip to receive focus.

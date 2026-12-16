@@ -1,6 +1,6 @@
-import { ComponentsProps } from './props';
-import { ComponentsOverrides } from './overrides';
-import { ComponentsVariants } from './variants';
+import type { ComponentsProps } from './props';
+import type { ComponentsOverrides } from './overrides';
+import type { ComponentsVariants } from './variants';
 
 export interface Components<Theme = unknown> {
   /**
@@ -314,13 +314,6 @@ export interface Components<Theme = unknown> {
         defaultProps?: ComponentsProps['MuiFormLabel'] | undefined;
         styleOverrides?: ComponentsOverrides<Theme>['MuiFormLabel'] | undefined;
         variants?: ComponentsVariants<Theme>['MuiFormLabel'] | undefined;
-      }
-    | undefined;
-  MuiGridLegacy?:
-    | {
-        defaultProps?: ComponentsProps['MuiGridLegacy'] | undefined;
-        styleOverrides?: ComponentsOverrides<Theme>['MuiGridLegacy'] | undefined;
-        variants?: ComponentsVariants<Theme>['MuiGridLegacy'] | undefined;
       }
     | undefined;
   MuiGrid?:
@@ -787,6 +780,13 @@ export interface Components<Theme = unknown> {
         defaultProps?: ComponentsProps['MuiTabs'] | undefined;
         styleOverrides?: ComponentsOverrides<Theme>['MuiTabs'] | undefined;
         variants?: ComponentsVariants<Theme>['MuiTabs'] | undefined;
+      }
+    | undefined;
+  MuiTabScrollButton?:
+    | {
+        defaultProps?: ComponentsProps['MuiTabScrollButton'] | undefined;
+        styleOverrides?: ComponentsOverrides<Theme>['MuiTabScrollButton'] | undefined;
+        variants?: ComponentsVariants<Theme>['MuiTabScrollButton'] | undefined;
       }
     | undefined;
   MuiTextField?:

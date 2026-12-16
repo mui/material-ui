@@ -6,19 +6,24 @@ import { StepIconProps } from '../StepIcon';
 import { StepLabelClasses } from './stepLabelClasses';
 import { CreateSlotsAndSlotProps, SlotProps } from '../utils/types';
 
+export interface StepLabelRootSlotPropsOverrides {}
+export interface StepLabelLabelSlotPropsOverrides {}
+export interface StepLabelStepIconSlotPropsOverrides {}
+
 export interface StepLabelSlots {
   /**
    * The component that renders the root.
-   * @default span
+   * @default 'span'
    */
   root: React.ElementType;
   /**
    * The component that renders the label.
-   * @default span
+   * @default 'span'
    */
   label: React.ElementType;
   /**
    * The component to render in place of the [`StepIcon`](https://mui.com/material-ui/api/step-icon/).
+   * @default StepIcon
    */
   stepIcon: React.ElementType;
 }
@@ -30,17 +35,21 @@ export type StepLabelSlotsAndSlotProps = CreateSlotsAndSlotProps<
      * Props forwarded to the root slot.
      * By default, the available props are based on the span element.
      */
-    root: SlotProps<'span', {}, StepLabelOwnerState>;
+    root: SlotProps<'span', StepLabelRootSlotPropsOverrides, StepLabelOwnerState>;
     /**
      * Props forwarded to the label slot.
      * By default, the available props are based on the span element.
      */
-    label: SlotProps<'span', {}, StepLabelOwnerState>;
+    label: SlotProps<'span', StepLabelLabelSlotPropsOverrides, StepLabelOwnerState>;
     /**
      * Props forwarded to the stepIcon slot.
      * By default, the available props are based on the div element.
      */
-    stepIcon: SlotProps<React.ElementType<StepIconProps>, {}, StepLabelOwnerState>;
+    stepIcon: SlotProps<
+      React.ElementType<StepIconProps>,
+      StepLabelStepIconSlotPropsOverrides,
+      StepLabelOwnerState
+    >;
   }
 >;
 
@@ -57,20 +66,6 @@ export interface StepLabelProps
    */
   classes?: Partial<StepLabelClasses> | undefined;
   /**
-   * The props used for each slot inside.
-   * @default {}
-   * @deprecated use the `slotProps` prop instead. This prop will be removed in a future major release. See [Migrating from deprecated APIs](https://mui.com/material-ui/migration/migrating-from-deprecated-apis/) for more details.
-   */
-  componentsProps?:
-    | {
-        /**
-         * Props applied to the label element.
-         * @default {}
-         */
-        label?: React.HTMLProps<HTMLSpanElement> | undefined;
-      }
-    | undefined;
-  /**
    * If `true`, the step is marked as failed.
    * @default false
    */
@@ -83,16 +78,6 @@ export interface StepLabelProps
    * The optional node to display.
    */
   optional?: React.ReactNode;
-  /**
-   * The component to render in place of the [`StepIcon`](https://mui.com/material-ui/api/step-icon/).
-   * @deprecated Use `slots.stepIcon` instead. This prop will be removed in a future major release. See [Migrating from deprecated APIs](/material-ui/migration/migrating-from-deprecated-apis/) for more details.
-   */
-  StepIconComponent?: React.ElementType<StepIconProps> | undefined;
-  /**
-   * Props applied to the [`StepIcon`](https://mui.com/material-ui/api/step-icon/) element.
-   * @deprecated Use `slotProps.stepIcon` instead. This prop will be removed in a future major release. See [Migrating from deprecated APIs](/material-ui/migration/migrating-from-deprecated-apis/) for more details.
-   */
-  StepIconProps?: Partial<StepIconProps> | undefined;
   /**
    * The system prop that allows defining system overrides as well as additional CSS styles.
    */

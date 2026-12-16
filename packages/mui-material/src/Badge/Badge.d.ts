@@ -14,12 +14,12 @@ export interface BadgeBadgeSlotPropsOverrides {}
 export interface BadgeSlots {
   /**
    * The component that renders the root.
-   * @default span
+   * @default 'span'
    */
   root: React.ElementType;
   /**
    * The component that renders the badge.
-   * @default span
+   * @default 'span'
    */
   badge: React.ElementType;
 }
@@ -98,28 +98,6 @@ export interface BadgeOwnProps extends BadgeSlotsAndSlotProps {
         'primary' | 'secondary' | 'default' | 'error' | 'info' | 'success' | 'warning',
         BadgePropsColorOverrides
       >
-    | undefined;
-  /**
-   * The extra props for the slot components.
-   * You can override the existing props or add new ones.
-   *
-   * @deprecated use the `slotProps` prop instead. This prop will be removed in a future major release. See [Migrating from deprecated APIs](https://mui.com/material-ui/migration/migrating-from-deprecated-apis/) for more details.
-   *
-   * @default {}
-   */
-  componentsProps?: BadgeOwnProps['slotProps'] | undefined;
-  /**
-   * The components used for each slot inside.
-   *
-   * @deprecated use the `slots` prop instead. This prop will be removed in a future major release. See [Migrating from deprecated APIs](https://mui.com/material-ui/migration/migrating-from-deprecated-apis/) for more details.
-   *
-   * @default {}
-   */
-  components?:
-    | {
-        Root?: React.ElementType | undefined;
-        Badge?: React.ElementType | undefined;
-      }
     | undefined;
   /**
    * If `true`, the badge is invisible.

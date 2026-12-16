@@ -13,16 +13,16 @@ function isSerializable(val: any) {
 }
 
 /**
- * `baseTheme` usually comes from `createTheme()` or `extendTheme()`.
+ * `baseTheme` usually comes from `createTheme()`.
  *
  * This function is intended to be used with zero-runtime CSS-in-JS like Pigment CSS
  * For example, in a Next.js project:
  *
  * ```js
  * // next.config.js
- * const { extendTheme } = require('@mui/material/styles');
+ * const { createTheme } = require('@mui/material/styles');
  *
- * const theme = extendTheme();
+ * const theme = createTheme({ cssVariables: true });
  * // `.toRuntimeSource` is Pigment CSS specific to create a theme that is available at runtime.
  * theme.toRuntimeSource = stringifyTheme;
  *
@@ -39,7 +39,7 @@ export function stringifyTheme(baseTheme: Record<string, any> = {}) {
     // eslint-disable-next-line no-plusplus
     for (let index = 0; index < array.length; index++) {
       const [key, value] = array[index];
-      if (!isSerializable(value) || key.startsWith('unstable_')) {
+      if (!isSerializable(value) || key.startsWith('unstable_') || key.startsWith('internal_')) {
         delete object[key];
       } else if (isPlainObject(value)) {
         object[key] = { ...value };
@@ -55,6 +55,7 @@ export function stringifyTheme(baseTheme: Record<string, any> = {}) {
 const theme = ${JSON.stringify(serializableTheme, null, 2)};
 
 theme.breakpoints = createBreakpoints(theme.breakpoints || {});
+theme.motion = { reducedMotion: 'never', ...theme.motion };
 theme.transitions = createTransitions(theme.transitions || {});
 
 export default theme;`;

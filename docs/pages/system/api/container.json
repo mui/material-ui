@@ -1,5 +1,6 @@
 {
   "props": {
+    "children": { "type": { "name": "node" } },
     "classes": { "type": { "name": "object" }, "additionalInfo": { "cssApi": true } },
     "component": { "type": { "name": "elementType" } },
     "disableGutters": { "type": { "name": "bool" }, "default": "false" },
@@ -80,6 +81,5 @@
   "forwardsRefTo": "HTMLElement",
   "filename": "/packages/mui-system/src/Container/Container.tsx",
   "inheritance": null,
-  "demos": "<ul><li><a href=\"/material-ui/react-container/\">Container (Material UI)</a></li>\n<li><a href=\"/system/react-container/\">Container (MUI System)</a></li></ul>",
-  "cssComponent": false
+  "demos": "<ul><li><a href=\"/material-ui/react-container/\">Container (Material UI)</a></li>\n<li><a href=\"/system/react-container/\">Container (MUI System)</a></li></ul>"
 }

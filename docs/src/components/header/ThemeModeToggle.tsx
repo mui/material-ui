@@ -3,7 +3,7 @@ import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
 import DarkModeOutlined from '@mui/icons-material/DarkModeOutlined';
 import LightModeOutlined from '@mui/icons-material/LightModeOutlined';
-import { useColorSchemeShim } from '@mui/docs/ThemeContext';
+import { useColorSchemeShim } from '@mui/internal-core-docs/ThemeContext';
 
 function CssVarsModeToggle(props: { onChange: (newMode: string) => void }) {
   const { mode, systemMode, setMode } = useColorScheme();
@@ -45,7 +45,7 @@ export default function ThemeModeToggle() {
     return <IconButton color="primary" size="small" disableTouchRipple />;
   }
 
-  // TODO remove this code branch, all pages should be migrated to use CssVarsProvider
+  // TODO remove this code branch, all pages should be migrated to use CSS theme variables
   if (!theme.vars) {
     return (
       <Tooltip title={calculatedMode === 'dark' ? 'Turn on the light' : 'Turn off the light'}>

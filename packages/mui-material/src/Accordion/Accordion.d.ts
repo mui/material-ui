@@ -1,10 +1,11 @@
 import * as React from 'react';
 import { SxProps } from '@mui/system';
+import { OverridableStringUnion } from '@mui/types';
 import { Theme } from '../styles';
-import { TransitionProps } from '../transitions/transition';
+import { TransitionProps } from '../transitions/types';
 import { AccordionClasses } from './accordionClasses';
 import { OverridableComponent, OverrideProps } from '../OverridableComponent';
-import { ExtendPaperTypeMap, PaperProps } from '../Paper/Paper';
+import { ExtendPaperTypeMap, PaperOwnProps, PaperProps } from '../Paper/Paper';
 import { CreateSlotsAndSlotProps, SlotComponentProps, SlotProps } from '../utils/types';
 
 export interface AccordionSlots {
@@ -20,7 +21,7 @@ export interface AccordionSlots {
   heading: React.ElementType;
   /**
    * The component that renders the transition.
-   * [Follow this guide](https://mui.com/material-ui/transitions/#transitioncomponent-prop) to learn more about the requirements for this component.
+   * [Follow this guide](/material-ui/transitions/#transition-slots) to learn more about the requirements for this component.
    * @default Collapse
    */
   transition: React.ElementType;
@@ -58,7 +59,7 @@ export type AccordionSlotsAndSlotProps = CreateSlotsAndSlotProps<
      * By default, the available props are based on the [Collapse](https://mui.com/material-ui/api/collapse/#props) component.
      */
     transition: SlotComponentProps<
-      React.ElementType,
+      React.ElementType<TransitionProps>,
       TransitionProps & AccordionTransitionSlotPropsOverrides,
       AccordionOwnerState
     >;
@@ -69,6 +70,8 @@ export type AccordionSlotsAndSlotProps = CreateSlotsAndSlotProps<
     region: SlotProps<'div', AccordionRegionSlotPropsOverrides, AccordionOwnerState>;
   }
 >;
+
+export interface AccordionPropsVariantOverrides {}
 
 export interface AccordionOwnProps {
   /**
@@ -111,21 +114,12 @@ export interface AccordionOwnProps {
    */
   sx?: SxProps<Theme> | undefined;
   /**
-   * The component used for the transition.
-   * [Follow this guide](https://mui.com/material-ui/transitions/#transitioncomponent-prop) to learn more about the requirements for this component.
-   * @deprecated Use `slots.transition` instead. This prop will be removed in a future major release. See [Migrating from deprecated APIs](/material-ui/migration/migrating-from-deprecated-apis/) for more details.
+   * The variant to use.
+   * If it's not set, the component uses the default variant of Paper.
    */
-  TransitionComponent?:
-    | React.JSXElementConstructor<
-        TransitionProps & { children?: React.ReactElement<unknown, any> | undefined }
-      >
+  variant?:
+    | OverridableStringUnion<NonNullable<PaperOwnProps['variant']>, AccordionPropsVariantOverrides>
     | undefined;
-  /**
-   * Props applied to the transition element.
-   * By default, the element is based on this [`Transition`](https://reactcommunity.org/react-transition-group/transition/) component.
-   * @deprecated Use `slotProps.transition` instead. This prop will be removed in a future major release. See [Migrating from deprecated APIs](/material-ui/migration/migrating-from-deprecated-apis/) for more details.
-   */
-  TransitionProps?: TransitionProps | undefined;
 }
 
 export type AccordionTypeMap<
@@ -136,7 +130,7 @@ export type AccordionTypeMap<
     props: AdditionalProps & AccordionOwnProps & AccordionSlotsAndSlotProps;
     defaultComponent: RootComponent;
   },
-  'onChange' | 'classes'
+  'onChange' | 'classes' | 'variant'
 >;
 
 /**

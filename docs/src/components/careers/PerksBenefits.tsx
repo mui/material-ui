@@ -5,11 +5,11 @@ import Stack from '@mui/material/Stack';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 import KeyboardArrowRightRounded from '@mui/icons-material/KeyboardArrowRightRounded';
-import { Link } from '@mui/docs/Link';
-import IconImage from '@mui/docs/IconImage';
+import { Link } from '@mui/internal-core-docs/Link';
+import IconImage from '@mui/internal-core-docs/IconImage';
 import Section from 'docs/src/layouts/Section';
-import SectionHeadline from '@mui/docs/SectionHeadline';
-import ROUTES from 'docs/src/route';
+import SectionHeadline from '@mui/internal-core-docs/SectionHeadline';
+import { ROUTES } from '@mui/internal-core-docs/constants';
 
 const companyInfo = [
   {
@@ -158,7 +158,7 @@ export default function PerksBenefits() {
           size={{ xs: 12, md: 6 }}
         >
           <RemoteAwardCard />
-          <Stack spacing={2} useFlexGap>
+          <Stack spacing={2}>
             {companyInfo.map(({ title, description, routeUrl }) => (
               <Paper
                 key={title}

@@ -1,4 +1,4 @@
-import { expect } from 'chai';
+import { describe, it, expect } from 'vitest';
 import { darken, lighten } from '@mui/system/colorManipulator';
 import { deepOrange, blue, purple, indigo } from '../colors';
 import createPalette, { dark, light } from './createPalette';
@@ -68,6 +68,22 @@ describe('createPalette()', () => {
       main: deepOrange[500],
       light: lighten(deepOrange[500], 0.8),
       dark: darken(deepOrange[500], 0.5),
+    });
+  });
+
+  it('should keep the main color when a tonalOffset object value is 0', () => {
+    const palette = createPalette({
+      primary: { main: deepOrange[500] },
+      tonalOffset: {
+        light: 0,
+        dark: 0,
+      },
+    });
+
+    expect(palette.primary).to.deep.include({
+      main: deepOrange[500],
+      light: lighten(deepOrange[500], 0),
+      dark: darken(deepOrange[500], 0),
     });
   });
 
@@ -246,6 +262,16 @@ describe('createPalette()', () => {
       expect(palette.primary.main).to.equal('oklch(0.5 0.5 0)');
       expect(palette.primary.light).to.equal('color-mix(in oklch, oklch(0.5 0.5 0), #fff 50%)');
       expect(palette.primary.dark).to.equal('color-mix(in oklch, oklch(0.5 0.5 0), #000 75%)');
+    });
+
+    it('should use color-mix with a zero tonalOffset object value', () => {
+      const palette = createPalette({
+        colorSpace: 'oklch',
+        tonalOffset: { light: 0, dark: 0 },
+        primary: { main: 'oklch(0.5 0.5 0)' },
+      });
+      expect(palette.primary.light).to.equal('color-mix(in oklch, oklch(0.5 0.5 0), #fff 0%)');
+      expect(palette.primary.dark).to.equal('color-mix(in oklch, oklch(0.5 0.5 0), #000 0%)');
     });
 
     it('should use color-mix when using color space variable', () => {

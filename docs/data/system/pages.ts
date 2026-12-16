@@ -1,4 +1,4 @@
-import type { MuiPage } from '@mui/docs/MuiPage';
+import type { MuiPage } from '@mui/internal-core-docs/MuiPage';
 import pagesApi from 'docs/data/system/pagesApi';
 
 const pages: readonly MuiPage[] = [
@@ -46,6 +46,10 @@ const pages: readonly MuiPage[] = [
     pathname: '/system/migration',
     title: 'Migration',
     children: [
+      {
+        pathname: '/system/migration/upgrade-to-v10',
+        title: 'Upgrade to v10',
+      },
       {
         pathname: '/system/migration/upgrade-to-v9',
         title: 'Upgrade to v9',

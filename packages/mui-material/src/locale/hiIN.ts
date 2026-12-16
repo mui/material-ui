@@ -1,4 +1,7 @@
 import type { Localization } from './utils/LocaleTextApi';
+import buildFormatNumber from './utils/buildFormatNumber';
+
+const formatNumber = buildFormatNumber('hi-IN');
 
 export const hiIN: Localization = {
   components: {
@@ -24,7 +27,7 @@ export const hiIN: Localization = {
         },
         labelRowsPerPage: 'पंक्तियाँ प्रति पृष्ठ:',
         labelDisplayedRows: ({ from, to, count }) =>
-          `${from}-${to === -1 ? count : to} कुल ${count} में`,
+          `${formatNumber(from)}-${formatNumber(to)} कुल ${count !== -1 ? formatNumber(count) : `${formatNumber(to)} से अधिक`} में`,
       },
     },
     MuiRating: {

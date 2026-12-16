@@ -25,14 +25,10 @@
     }
   },
   "name": "PigmentStack",
-  "imports": [
-    "import PigmentStack from '@mui/material/PigmentStack';",
-    "import { PigmentStack } from '@mui/material';"
-  ],
+  "imports": ["import PigmentStack from '@mui/material/PigmentStack';"],
   "classes": [],
   "muiName": "MuiPigmentStack",
   "filename": "/packages/mui-material/src/PigmentStack/PigmentStack.tsx",
   "inheritance": null,
-  "demos": "<ul><li><a href=\"/material-ui/react-stack/\">Stack</a></li></ul>",
-  "cssComponent": false
+  "demos": "<ul><li><a href=\"/material-ui/react-stack/\">Stack</a></li></ul>"
 }

@@ -1,5 +1,5 @@
+import { describe, it, expect, vi } from 'vitest';
 import * as React from 'react';
-import { expect } from 'chai';
 import { spy, stub } from 'sinon';
 import {
   act,
@@ -17,6 +17,8 @@ import { ThemeProvider, createTheme, hexToRgb } from '@mui/material/styles';
 import CheckBox from '../internal/svg-icons/CheckBox';
 import defaultTheme from '../styles/defaultTheme';
 import describeConformance from '../../test/describeConformance';
+import { blend, contrastRatio, WCAG_MINIMUM_RATIO, WCAG_NON_TEXT_RATIO } from '../../test/contrast';
+import { FAILING_PALETTE_COLORS, PALETTE_CONTRAST_COLORS } from '../../test/contrastContract';
 
 describe('<Chip />', () => {
   const { render } = createRenderer();
@@ -31,7 +33,6 @@ describe('<Chip />', () => {
     testStatOverrides: { prop: 'size', value: 'small', styleKey: 'sizeSmall' },
     refInstanceof: window.HTMLDivElement,
     testComponentPropWith: 'span',
-    skip: ['componentsProp'],
     slots: {
       root: {
         expectedClassName: classes.root,
@@ -63,11 +64,7 @@ describe('<Chip />', () => {
       expect(chip).not.to.have.class(classes.colorPrimary);
       expect(chip).not.to.have.class(classes.colorSecondary);
       expect(chip).not.to.have.class(classes.clickable);
-      expect(chip).not.to.have.class(classes.clickableColorPrimary);
-      expect(chip).not.to.have.class(classes.clickableColorSecondary);
       expect(chip).not.to.have.class(classes.deletable);
-      expect(chip).not.to.have.class(classes.deletableColorPrimary);
-      expect(chip).not.to.have.class(classes.deletableColorSecondary);
     });
 
     it('should render with the color class name based on the color prop', () => {
@@ -82,12 +79,111 @@ describe('<Chip />', () => {
   });
 
   describe('clickable chip', () => {
+    /**
+     * @param {{ mock: { calls: unknown[][] } }} errorSpy
+     * @returns {string[]}
+     */
+    function getWarningMessages(errorSpy) {
+      return errorSpy.mock.calls.map((call) =>
+        String(call[0]).replace(/\s+/g, ' ').trim().toLowerCase(),
+      );
+    }
+
+    /**
+     * @param {{ mock: { calls: unknown[][] } }} errorSpy
+     * @param {string[]} fragments
+     */
+    function expectWarningWithFragments(errorSpy, fragments) {
+      const messages = getWarningMessages(errorSpy);
+
+      expect(messages.length).to.be.greaterThanOrEqual(1);
+      expect(
+        messages.some((message) =>
+          fragments.every((fragment) => message.includes(fragment.toLowerCase())),
+        ),
+      ).to.equal(true);
+    }
+
     it('renders as a button in taborder with the label as the accessible name', () => {
       render(<Chip label="My Chip" onClick={() => {}} />);
 
       const button = screen.getByRole('button');
       expect(button).to.have.property('tabIndex', 0);
       expect(button).toHaveAccessibleName('My Chip');
+    });
+
+    it('forwards nativeButton to ButtonBase when interactive', () => {
+      const CustomButton = React.forwardRef((props, ref) => <button ref={ref} {...props} />);
+
+      render(<Chip label="My Chip" onClick={() => {}} component={CustomButton} nativeButton />);
+
+      const chip = screen.getByRole('button');
+      expect(chip).to.have.tagName('BUTTON');
+      expect(chip).to.have.attribute('type', 'button');
+    });
+
+    it('does not leak nativeButton to DOM when not interactive', () => {
+      const { container } = render(<Chip label="My Chip" nativeButton />);
+
+      expect(container.firstChild).to.have.tagName('DIV');
+      expect(container.firstChild).not.to.have.attribute('nativebutton');
+    });
+
+    it('does not leak disabled-focus props from slotProps.root to the DOM when not interactive', () => {
+      const { container } = render(
+        <Chip
+          label="My Chip"
+          slotProps={{ root: { focusableWhenDisabled: true, skipFocusWhenDisabled: true } }}
+        />,
+      );
+
+      expect(container.firstChild).to.have.tagName('DIV');
+      expect(container.firstChild).not.to.have.attribute('focusablewhendisabled');
+      expect(container.firstChild).not.to.have.attribute('skipfocuswhendisabled');
+    });
+
+    it('does not forward focusableWhenDisabled to ButtonBase', () => {
+      render(<Chip label="My Chip" disabled onClick={() => {}} focusableWhenDisabled />);
+
+      const chip = screen.getByRole('button');
+      expect(chip).to.have.attribute('aria-disabled', 'true');
+      expect(chip).to.have.attribute('tabindex', '-1');
+    });
+
+    it('does not warn when nativeButton is omitted and a custom non-button component is used', () => {
+      const CustomSpan = React.forwardRef((props, ref) => <span ref={ref} {...props} />);
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      render(<Chip label="My Chip" onClick={() => {}} component={CustomSpan} />);
+
+      const messages = getWarningMessages(errorSpy);
+      expect(messages.some((message) => message.includes('nativebutton={false}'))).to.equal(false);
+      expect(screen.getByRole('button')).to.have.tagName('SPAN');
+      errorSpy.mockRestore();
+    });
+
+    it('warns when nativeButton is omitted and a custom button component is used', () => {
+      const CustomButton = React.forwardRef((props, ref) => <button ref={ref} {...props} />);
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      render(<Chip label="My Chip" onClick={() => {}} component={CustomButton} />);
+
+      expectWarningWithFragments(errorSpy, ['nativebutton={true}', 'native <button>']);
+      errorSpy.mockRestore();
+    });
+
+    it('does not warn when nativeButton={false} is set with a custom non-button component', () => {
+      const CustomSpan = React.forwardRef((props, ref) => <span ref={ref} {...props} />);
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      render(
+        <Chip label="My Chip" onClick={() => {}} component={CustomSpan} nativeButton={false} />,
+      );
+
+      const messages = getWarningMessages(errorSpy);
+      expect(messages.some((message) => message.includes('nativebutton={false}'))).to.equal(false);
+      expect(screen.getByRole('button')).to.have.tagName('SPAN');
+      errorSpy.mockRestore();
     });
 
     it('should render link with the button base', () => {
@@ -139,7 +235,6 @@ describe('<Chip />', () => {
       expect(button).to.have.class(classes.root);
       expect(button).to.have.class(classes.colorPrimary);
       expect(button).to.have.class(classes.clickable);
-      expect(button).to.have.class(classes.clickableColorPrimary);
     });
 
     it('should render with the root and outlined clickable primary class', () => {
@@ -151,9 +246,7 @@ describe('<Chip />', () => {
       expect(chip).to.have.class(classes.root);
       expect(chip).to.have.class(classes.colorPrimary);
       expect(chip).to.have.class(classes.clickable);
-      expect(chip).to.have.class(classes.clickableColorPrimary);
       expect(chip).to.have.class(classes.outlined);
-      expect(chip).to.have.class(classes.outlinedPrimary);
     });
 
     it('should render with the root and outlined clickable secondary class', () => {
@@ -163,9 +256,7 @@ describe('<Chip />', () => {
       expect(button).to.have.class(classes.root);
       expect(button).to.have.class(classes.colorSecondary);
       expect(button).to.have.class(classes.clickable);
-      expect(button).to.have.class(classes.clickableColorSecondary);
       expect(button).to.have.class(classes.outlined);
-      expect(button).to.have.class(classes.outlinedSecondary);
     });
 
     it('should render with the root and filled clickable primary class', () => {
@@ -175,9 +266,7 @@ describe('<Chip />', () => {
       expect(chip).to.have.class(classes.root);
       expect(chip).to.have.class(classes.colorPrimary);
       expect(chip).to.have.class(classes.clickable);
-      expect(chip).to.have.class(classes.clickableColorPrimary);
       expect(chip).to.have.class(classes.filled);
-      expect(chip).to.have.class(classes.filledPrimary);
     });
 
     it('should not be focused when a deletable chip is disabled and skipFocusWhenDisabled is true', () => {
@@ -208,9 +297,7 @@ describe('<Chip />', () => {
       expect(chip).to.have.class(classes.root);
       expect(chip).to.have.class(classes.colorSecondary);
       expect(chip).to.have.class(classes.clickable);
-      expect(chip).to.have.class(classes.clickableColorSecondary);
       expect(chip).to.have.class(classes.filled);
-      expect(chip).to.have.class(classes.filledSecondary);
     });
   });
 
@@ -318,9 +405,8 @@ describe('<Chip />', () => {
       const chip = container.querySelector(`.${classes.root}`);
       expect(chip).to.have.class(classes.colorPrimary);
       expect(chip).to.have.class(classes.deletable);
-      expect(chip).to.have.class(classes.deletableColorPrimary);
       const avatar = container.querySelector(`.${classes.avatar}`);
-      expect(avatar).to.have.class(classes.avatarColorPrimary);
+      expect(avatar).to.have.class(classes.avatar);
     });
 
     it('should render with the root, deletable and avatar secondary classes', () => {
@@ -336,9 +422,8 @@ describe('<Chip />', () => {
       const chip = container.querySelector(`.${classes.root}`);
       expect(chip).to.have.class(classes.colorSecondary);
       expect(chip).to.have.class(classes.deletable);
-      expect(chip).to.have.class(classes.deletableColorSecondary);
       const avatar = container.querySelector(`.${classes.avatar}`);
-      expect(avatar).to.have.class(classes.avatarColorSecondary);
+      expect(avatar).to.have.class(classes.avatar);
     });
   });
 
@@ -362,10 +447,8 @@ describe('<Chip />', () => {
       const chip = container.querySelector(`.${classes.root}`);
       expect(chip).to.have.class(classes.colorPrimary);
       expect(chip).to.have.class(classes.deletable);
-      expect(chip).to.have.class(classes.deletableColorPrimary);
       const icon = screen.getByTestId('chip-delete-icon');
       expect(icon).to.have.class(classes.deleteIcon);
-      expect(icon).to.have.class(classes.deleteIconColorPrimary);
     });
 
     it('should render a default icon with the root, deletable, deleteIcon secondary class', () => {
@@ -376,10 +459,8 @@ describe('<Chip />', () => {
       const chip = container.querySelector(`.${classes.root}`);
       expect(chip).to.have.class(classes.colorSecondary);
       expect(chip).to.have.class(classes.deletable);
-      expect(chip).to.have.class(classes.deletableColorSecondary);
       const icon = screen.getByTestId('chip-delete-icon');
       expect(icon).to.have.class(classes.deleteIcon);
-      expect(icon).to.have.class(classes.deleteIconColorSecondary);
     });
 
     it('should render default icon with the root, deletable, deleteIcon primary class and deleteIcon filled primary class', () => {
@@ -395,11 +476,8 @@ describe('<Chip />', () => {
       const chip = container.querySelector(`.${classes.root}`);
       expect(chip).to.have.class(classes.colorPrimary);
       expect(chip).to.have.class(classes.deletable);
-      expect(chip).to.have.class(classes.deletableColorPrimary);
       const icon = screen.getByTestId('chip-delete-icon');
       expect(icon).to.have.class(classes.deleteIcon);
-      expect(icon).to.have.class(classes.deleteIconColorPrimary);
-      expect(icon).to.have.class(classes.deleteIconFilledColorPrimary);
     });
 
     it('should render default icon with the root, deletable, deleteIcon primary class and deleteIcon outlined primary class', () => {
@@ -415,11 +493,8 @@ describe('<Chip />', () => {
       const chip = container.querySelector(`.${classes.root}`);
       expect(chip).to.have.class(classes.colorPrimary);
       expect(chip).to.have.class(classes.deletable);
-      expect(chip).to.have.class(classes.deletableColorPrimary);
       const icon = screen.getByTestId('chip-delete-icon');
       expect(icon).to.have.class(classes.deleteIcon);
-      expect(icon).to.have.class(classes.deleteIconColorPrimary);
-      expect(icon).to.have.class(classes.deleteIconOutlinedColorPrimary);
     });
 
     it('accepts a custom icon', () => {
@@ -439,7 +514,23 @@ describe('<Chip />', () => {
     });
   });
 
-  describe('reacts to keyboard chip', () => {
+  describe('2.1.1 Keyboard: reacts to keyboard chip', () => {
+    it('skips a pointer-only chip with clickable={false} in the tab order (documented gap)', async () => {
+      const handleClick = spy();
+      const { user } = render(
+        <React.Fragment>
+          <Chip label="Filter" onClick={handleClick} clickable={false} />
+          <button type="button">After</button>
+        </React.Fragment>,
+      );
+
+      expect(screen.queryByRole('button', { name: 'Filter' })).to.equal(null);
+      await user.tab();
+      expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+      await user.click(screen.getByText('Filter'));
+      expect(handleClick.callCount).to.equal(1);
+    });
+
     it('should call onKeyDown when a key is pressed', () => {
       const handleKeydown = stub().callsFake((event) => event.key);
       render(<Chip onClick={() => {}} onKeyDown={handleKeydown} />);
@@ -482,7 +573,7 @@ describe('<Chip />', () => {
 
     describe('prop: onDelete', () => {
       ['Backspace', 'Delete'].forEach((key) => {
-        it(`should call onDelete '${key}' is released`, () => {
+        it(`should call onDelete when '${key}' is released`, () => {
           const handleDelete = spy();
           const handleKeyDown = spy();
 
@@ -504,6 +595,19 @@ describe('<Chip />', () => {
 
           expect(handleDelete.callCount).to.equal(1);
         });
+      });
+
+      it('should not call onDelete when disabled', () => {
+        const handleDelete = spy();
+        render(<Chip label="Chip" disabled onDelete={handleDelete} />);
+        const chip = screen.getByRole('button');
+        act(() => {
+          chip.focus();
+        });
+
+        fireEvent.keyUp(chip, { key: 'Backspace' });
+
+        expect(handleDelete.callCount).to.equal(0);
       });
 
       it('should not prevent default on input', () => {
@@ -619,8 +723,10 @@ describe('<Chip />', () => {
         </React.Fragment>,
       );
 
-      expect(screen.getByTestId('test-icon')).to.have.class('MuiChip-iconColorSuccess');
-      expect(screen.getByTestId('test-icon2')).to.have.class('MuiChip-iconColorSuccess');
+      expect(screen.getByTestId('test-icon')).to.have.class(classes.icon);
+      expect(screen.getByTestId('test-icon2')).to.have.class(classes.icon);
+      expect(screen.getByTestId('test-icon')).to.have.class('MuiSvgIcon-colorSuccess');
+      expect(screen.getByTestId('test-icon2')).to.have.class('MuiSvgIcon-colorSuccess');
       expect(screen.getByTestId('test-icon')).toHaveComputedStyle({
         color: hexToRgb(defaultTheme.palette.success.main),
       });
@@ -638,37 +744,42 @@ describe('<Chip />', () => {
       expect(chip).to.have.class(classes.sizeSmall);
     });
 
-    it('should render the label with the labelSmall class', () => {
+    it('should render the label with the sizeSmall chip', () => {
       const { container } = render(<Chip size="small" label="small chip" />);
 
+      const chip = container.querySelector(`.${classes.root}`);
       const label = container.querySelector(`.${classes.label}`);
-      expect(label).to.have.class(classes.labelSmall);
+      expect(chip).to.have.class(classes.sizeSmall);
+      expect(label).to.have.class(classes.label);
     });
 
-    it('should render an avatar with the avatarSmall class', () => {
+    it('should render an avatar on a sizeSmall chip', () => {
       const { container } = render(
         <Chip size="small" avatar={<Avatar className="my-Avatar">MB</Avatar>} />,
       );
 
+      const chip = container.querySelector(`.${classes.root}`);
       const avatar = container.querySelector('.my-Avatar');
+      expect(chip).to.have.class(classes.sizeSmall);
       expect(avatar).to.have.class(classes.avatar);
-      expect(avatar).to.have.class(classes.avatarSmall);
     });
 
-    it('should render an icon with the icon and iconSmall classes', () => {
+    it('should render an icon on a sizeSmall chip', () => {
       const { container } = render(<Chip size="small" icon={<span id="test-icon" />} />);
 
+      const chip = container.querySelector(`.${classes.root}`);
       const icon = container.querySelector('#test-icon');
+      expect(chip).to.have.class(classes.sizeSmall);
       expect(icon).to.have.class(classes.icon);
-      expect(icon).to.have.class(classes.iconSmall);
     });
 
-    it('should render the delete icon with the deleteIcon and deleteIconSmall classes', () => {
-      render(<Chip size="small" onDelete={() => {}} />);
+    it('should render the delete icon on a sizeSmall chip', () => {
+      const { container } = render(<Chip size="small" onDelete={() => {}} />);
 
+      const chip = container.querySelector(`.${classes.root}`);
       const icon = screen.getByTestId('chip-delete-icon');
+      expect(chip).to.have.class(classes.sizeSmall);
       expect(icon).to.have.class(classes.deleteIcon);
-      expect(icon).to.have.class(classes.deleteIconSmall);
     });
   });
 
@@ -758,5 +869,212 @@ describe('<Chip />', () => {
 
       fireEvent.keyUp(chip, { key: ' ' });
     }).not.throw();
+  });
+
+  describe('WCAG 2.2 conformance', () => {
+    describe('1.1.1 Non-text Content', () => {
+      it('hides the delete icon from assistive technology', () => {
+        render(<Chip label="Design" onDelete={() => {}} />);
+
+        const button = screen.getByRole('button', { name: 'Design' });
+        const deleteIcon = button.querySelector(`.${classes.deleteIcon}`);
+        expect(deleteIcon).to.have.attribute('aria-hidden', 'true');
+      });
+    });
+
+    describe('1.4.3 Contrast (Minimum)', () => {
+      const theme = createTheme();
+
+      /** The palette colors whose label falls short of 4.5:1 for a variant. */
+      function failingColors(variant, background) {
+        render(
+          <React.Fragment>
+            {PALETTE_CONTRAST_COLORS.map((color) => (
+              <Chip key={color} label={color} color={color} variant={variant} />
+            ))}
+          </React.Fragment>,
+        );
+        return PALETTE_CONTRAST_COLORS.filter((color) => {
+          const chip = screen.getByText(color).parentElement;
+          const { color: textColor, backgroundColor } = window.getComputedStyle(chip);
+          const fill = backgroundColor === 'rgba(0, 0, 0, 0)' ? background : backgroundColor;
+          return contrastRatio(textColor, fill) < WCAG_MINIMUM_RATIO.normalText;
+        });
+      }
+
+      it('filled labels fall short of 4.5:1 only in the documented palette colors', () => {
+        expect(failingColors('filled', theme.palette.background.paper)).to.deep.equal([
+          ...FAILING_PALETTE_COLORS,
+        ]);
+      });
+
+      it('outlined labels fall short of 4.5:1 only in the documented palette colors', () => {
+        expect(failingColors('outlined', theme.palette.background.paper)).to.deep.equal([
+          ...FAILING_PALETTE_COLORS,
+        ]);
+      });
+
+      it('focused outlined labels meet 4.5:1 in default and secondary', () => {
+        const colors = ['default', ...PALETTE_CONTRAST_COLORS];
+        render(
+          <React.Fragment>
+            {colors.map((color) => (
+              <Chip
+                key={color}
+                label={color}
+                color={color}
+                variant="outlined"
+                onDelete={() => {}}
+                className={classes.focusVisible}
+              />
+            ))}
+          </React.Fragment>,
+        );
+        const failing = colors.filter((color) => {
+          const chip = screen.getByRole('button', { name: color });
+          const { color: textColor, backgroundColor } = window.getComputedStyle(chip);
+          // Composite the translucent focus background over the paper.
+          const fill = blend(backgroundColor, 1, theme.palette.background.paper);
+          return contrastRatio(textColor, fill) < WCAG_MINIMUM_RATIO.normalText;
+        });
+        // When this changes, update Chip/accessibility.md and knownGaps.json.
+        expect(failing).to.deep.equal(['primary', 'error', 'info', 'success', 'warning']);
+      });
+    });
+
+    it('1.4.11 Non-text Contrast: the default delete icon falls short of 3:1 (documented gap)', () => {
+      render(<Chip label="Design" onDelete={() => {}} />);
+
+      const chip = screen.getByRole('button', { name: 'Design' });
+      const deleteIcon = chip.querySelector(`.${classes.deleteIcon}`);
+      // The default fill is translucent, so composite it over the paper background.
+      const fill = blend(
+        window.getComputedStyle(chip).backgroundColor,
+        1,
+        createTheme().palette.background.paper,
+      );
+      const ratio = contrastRatio(window.getComputedStyle(deleteIcon).color, fill);
+      // When this fails, the icon reaches 3:1: update Chip/accessibility.md and knownGaps.json.
+      expect(ratio).to.be.below(WCAG_NON_TEXT_RATIO);
+    });
+
+    it('2.1.2 No Keyboard Trap: keyboard focus can enter and leave the chip', async () => {
+      const { user } = render(
+        <React.Fragment>
+          <button type="button">Before</button>
+          <Chip label="Middle" onClick={() => {}} onDelete={() => {}} />
+          <button type="button">After</button>
+        </React.Fragment>,
+      );
+
+      await user.tab();
+      await user.tab();
+      expect(screen.getByRole('button', { name: 'Middle' })).toHaveFocus();
+
+      await user.tab();
+      expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+
+      await user.tab({ shift: true });
+      await user.tab({ shift: true });
+      expect(screen.getByRole('button', { name: 'Before' })).toHaveFocus();
+    });
+
+    describe('2.4.3 Focus Order', () => {
+      it('makes clickable and deletable chips tab stops in DOM order', async () => {
+        const { user } = render(
+          <React.Fragment>
+            <Chip label="Clickable" onClick={() => {}} />
+            <Chip label="Deletable" onDelete={() => {}} />
+          </React.Fragment>,
+        );
+
+        await user.tab();
+        expect(screen.getByRole('button', { name: 'Clickable' })).toHaveFocus();
+        await user.tab();
+        expect(screen.getByRole('button', { name: 'Deletable' })).toHaveFocus();
+      });
+
+      it('removes a disabled clickable chip from the tab order', async () => {
+        const { user } = render(
+          <React.Fragment>
+            <Chip label="Disabled" onClick={() => {}} disabled />
+            <button type="button">After</button>
+          </React.Fragment>,
+        );
+
+        await user.tab();
+        expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+      });
+    });
+
+    it('2.5.2 Pointer Cancellation: activates on click, but not when released off the target', async () => {
+      const handleClick = spy();
+      const { user } = render(
+        <React.Fragment>
+          <Chip label="Filter" onClick={handleClick} />
+          <div data-testid="outside" />
+        </React.Fragment>,
+      );
+      const chip = screen.getByRole('button', { name: 'Filter' });
+
+      await user.pointer([
+        { keys: '[MouseLeft>]', target: chip },
+        { target: screen.getByTestId('outside') },
+        { keys: '[/MouseLeft]' },
+      ]);
+      expect(handleClick.callCount).to.equal(0);
+
+      await user.click(chip);
+      expect(handleClick.callCount).to.equal(1);
+    });
+
+    it('2.5.3 Label in Name: the accessible name includes the visible label', () => {
+      render(
+        <React.Fragment>
+          <Chip label="Design" onDelete={() => {}} />
+          <Chip icon={<CheckBox titleAccess="Selected" />} label="Filter" onClick={() => {}} />
+        </React.Fragment>,
+      );
+
+      expect(screen.getByRole('button', { name: 'Design' })).toBeVisible();
+      expect(screen.getByRole('button', { name: /^Selected\s*Filter$/ })).toBeVisible();
+    });
+
+    it('3.2.1 On Focus: moving keyboard focus to the chip does not activate or delete it', async () => {
+      const handleClick = spy();
+      const handleDelete = spy();
+      const { user } = render(
+        <Chip label="Design" onClick={handleClick} onDelete={handleDelete} />,
+      );
+
+      await user.tab();
+      expect(screen.getByRole('button')).toHaveFocus();
+      expect(handleClick.callCount).to.equal(0);
+      expect(handleDelete.callCount).to.equal(0);
+    });
+
+    describe('4.1.2 Name, Role, Value', () => {
+      it('gives a static chip no interactive role', () => {
+        render(<Chip label="Static" />);
+
+        expect(screen.queryByRole('button')).to.equal(null);
+      });
+
+      it('does not expose the disabled state of a disabled delete-only chip (documented gap)', async () => {
+        const { user } = render(<Chip label="Design" onDelete={() => {}} disabled />);
+        const chip = screen.getByRole('button');
+
+        // When this fails, the gap is fixed: update Chip/accessibility.md and knownGaps.json.
+        expect(chip).not.to.have.attribute('aria-disabled');
+        await user.tab();
+        expect(chip).toHaveFocus();
+      });
+
+      it('exposes the disabled state of a disabled clickable chip', () => {
+        render(<Chip label="Filter" onClick={() => {}} disabled />);
+
+        expect(screen.getByRole('button')).to.have.attribute('aria-disabled', 'true');
+      });
+    });
   });
 });

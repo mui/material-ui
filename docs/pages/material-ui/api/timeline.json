@@ -2,7 +2,6 @@
   "props": {
     "children": { "type": { "name": "node" } },
     "classes": { "type": { "name": "object" }, "additionalInfo": { "cssApi": true } },
-    "className": { "type": { "name": "string" } },
     "position": {
       "type": {
         "name": "enum",
@@ -58,6 +57,5 @@
   "forwardsRefTo": "HTMLUListElement",
   "filename": "/packages/mui-lab/src/Timeline/Timeline.tsx",
   "inheritance": null,
-  "demos": "<ul><li><a href=\"/material-ui/react-timeline/\">Timeline</a></li></ul>",
-  "cssComponent": false
+  "demos": "<ul><li><a href=\"/material-ui/react-timeline/\">Timeline</a></li></ul>"
 }

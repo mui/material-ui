@@ -12,11 +12,13 @@ import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
 import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
 import { useDefaultProps } from '../DefaultPropsProvider';
+import rootShouldForwardProp from '../styles/rootShouldForwardProp';
 import chipClasses, { getChipUtilityClass } from './chipClasses';
 import useSlot from '../utils/useSlot';
+import { getTransitionStyles } from '../transitions/utils';
 
 const useUtilityClasses = (ownerState) => {
-  const { classes, disabled, size, color, iconColor, onDelete, clickable, variant } = ownerState;
+  const { classes, disabled, size, color, onDelete, clickable, variant } = ownerState;
 
   const slots = {
     root: [
@@ -26,20 +28,12 @@ const useUtilityClasses = (ownerState) => {
       `size${capitalize(size)}`,
       `color${capitalize(color)}`,
       clickable && 'clickable',
-      clickable && `clickableColor${capitalize(color)}`,
       onDelete && 'deletable',
-      onDelete && `deletableColor${capitalize(color)}`,
-      `${variant}${capitalize(color)}`,
     ],
-    label: ['label', `label${capitalize(size)}`],
-    avatar: ['avatar', `avatar${capitalize(size)}`, `avatarColor${capitalize(color)}`],
-    icon: ['icon', `icon${capitalize(size)}`, `iconColor${capitalize(iconColor)}`],
-    deleteIcon: [
-      'deleteIcon',
-      `deleteIcon${capitalize(size)}`,
-      `deleteIconColor${capitalize(color)}`,
-      `deleteIcon${capitalize(variant)}Color${capitalize(color)}`,
-    ],
+    label: ['label'],
+    avatar: ['avatar'],
+    icon: ['icon'],
+    deleteIcon: ['deleteIcon'],
   };
 
   return composeClasses(slots, getChipUtilityClass, classes);
@@ -48,39 +42,32 @@ const useUtilityClasses = (ownerState) => {
 const ChipRoot = styled('div', {
   name: 'MuiChip',
   slot: 'Root',
+  shouldForwardProp: (prop) =>
+    rootShouldForwardProp(prop) &&
+    prop !== 'focusableWhenDisabled' &&
+    prop !== 'skipFocusWhenDisabled',
   overridesResolver: (props, styles) => {
     const { ownerState } = props;
-    const { color, iconColor, clickable, onDelete, size, variant } = ownerState;
+    const { color, clickable, onDelete, size, variant } = ownerState;
 
     return [
       { [`& .${chipClasses.avatar}`]: styles.avatar },
-      { [`& .${chipClasses.avatar}`]: styles[`avatar${capitalize(size)}`] },
-      { [`& .${chipClasses.avatar}`]: styles[`avatarColor${capitalize(color)}`] },
       { [`& .${chipClasses.icon}`]: styles.icon },
-      { [`& .${chipClasses.icon}`]: styles[`icon${capitalize(size)}`] },
-      { [`& .${chipClasses.icon}`]: styles[`iconColor${capitalize(iconColor)}`] },
       { [`& .${chipClasses.deleteIcon}`]: styles.deleteIcon },
-      { [`& .${chipClasses.deleteIcon}`]: styles[`deleteIcon${capitalize(size)}`] },
-      { [`& .${chipClasses.deleteIcon}`]: styles[`deleteIconColor${capitalize(color)}`] },
-      {
-        [`& .${chipClasses.deleteIcon}`]:
-          styles[`deleteIcon${capitalize(variant)}Color${capitalize(color)}`],
-      },
       styles.root,
       styles[`size${capitalize(size)}`],
       styles[`color${capitalize(color)}`],
       clickable && styles.clickable,
-      clickable && color !== 'default' && styles[`clickableColor${capitalize(color)}`],
       onDelete && styles.deletable,
-      onDelete && color !== 'default' && styles[`deletableColor${capitalize(color)}`],
       styles[variant],
-      styles[`${variant}${capitalize(color)}`],
     ];
   },
 })(
   memoTheme(({ theme }) => {
     const textColor =
       theme.palette.mode === 'light' ? theme.palette.grey[700] : theme.palette.grey[300];
+    const avatarColor =
+      theme.palette.mode === 'light' ? theme.palette.common.black : theme.palette.common.white;
     return {
       maxWidth: '100%',
       fontFamily: theme.typography.fontFamily,
@@ -94,7 +81,7 @@ const ChipRoot = styled('div', {
       backgroundColor: (theme.vars || theme).palette.action.selected,
       borderRadius: 32 / 2,
       whiteSpace: 'nowrap',
-      transition: theme.transitions.create(['background-color', 'box-shadow']),
+      ...getTransitionStyles(theme, ['background-color', 'box-shadow']),
       // reset cursor explicitly in case ButtonBase is used
       cursor: 'unset',
       // We disable the focus ring for mouse, touch and keyboard users.
@@ -113,23 +100,8 @@ const ChipRoot = styled('div', {
         marginRight: -6,
         width: 24,
         height: 24,
-        color: theme.vars ? theme.vars.palette.Chip.defaultAvatarColor : textColor,
+        color: theme.vars ? theme.vars.palette.Chip.defaultAvatarColor : avatarColor,
         fontSize: theme.typography.pxToRem(12),
-      },
-      [`& .${chipClasses.avatarColorPrimary}`]: {
-        color: (theme.vars || theme).palette.primary.contrastText,
-        backgroundColor: (theme.vars || theme).palette.primary.dark,
-      },
-      [`& .${chipClasses.avatarColorSecondary}`]: {
-        color: (theme.vars || theme).palette.secondary.contrastText,
-        backgroundColor: (theme.vars || theme).palette.secondary.dark,
-      },
-      [`& .${chipClasses.avatarSmall}`]: {
-        marginLeft: 4,
-        marginRight: -4,
-        width: 18,
-        height: 18,
-        fontSize: theme.typography.pxToRem(10),
       },
       [`& .${chipClasses.icon}`]: {
         marginLeft: 5,
@@ -147,9 +119,38 @@ const ChipRoot = styled('div', {
       },
       variants: [
         {
+          props: {
+            color: 'primary',
+          },
+          style: {
+            [`& .${chipClasses.avatar}`]: {
+              color: (theme.vars || theme).palette.primary.contrastText,
+              backgroundColor: (theme.vars || theme).palette.primary.dark,
+            },
+          },
+        },
+        {
+          props: {
+            color: 'secondary',
+          },
+          style: {
+            [`& .${chipClasses.avatar}`]: {
+              color: (theme.vars || theme).palette.secondary.contrastText,
+              backgroundColor: (theme.vars || theme).palette.secondary.dark,
+            },
+          },
+        },
+        {
           props: { size: 'small' },
           style: {
             height: 24,
+            [`& .${chipClasses.avatar}`]: {
+              marginLeft: 4,
+              marginRight: -4,
+              width: 18,
+              height: 18,
+              fontSize: theme.typography.pxToRem(10),
+            },
             [`& .${chipClasses.icon}`]: {
               fontSize: 18,
               marginLeft: 4,
@@ -197,7 +198,7 @@ const ChipRoot = styled('div', {
         },
         {
           props: { onDelete: true },
-          style: {
+          style: !theme.focusVisible && {
             [`&.${chipClasses.focusVisible}`]: {
               backgroundColor: theme.alpha(
                 (theme.vars || theme).palette.action.selected,
@@ -211,7 +212,7 @@ const ChipRoot = styled('div', {
           .map(([color]) => {
             return {
               props: { color, onDelete: true },
-              style: {
+              style: !theme.focusVisible && {
                 [`&.${chipClasses.focusVisible}`]: {
                   background: (theme.vars || theme).palette[color].dark,
                 },
@@ -230,12 +231,14 @@ const ChipRoot = styled('div', {
                 `${(theme.vars || theme).palette.action.selectedOpacity} + ${(theme.vars || theme).palette.action.hoverOpacity}`,
               ),
             },
-            [`&.${chipClasses.focusVisible}`]: {
-              backgroundColor: theme.alpha(
-                (theme.vars || theme).palette.action.selected,
-                `${(theme.vars || theme).palette.action.selectedOpacity} + ${(theme.vars || theme).palette.action.focusOpacity}`,
-              ),
-            },
+            ...(!theme.focusVisible && {
+              [`&.${chipClasses.focusVisible}`]: {
+                backgroundColor: theme.alpha(
+                  (theme.vars || theme).palette.action.selected,
+                  `${(theme.vars || theme).palette.action.selectedOpacity} + ${(theme.vars || theme).palette.action.focusOpacity}`,
+                ),
+              },
+            }),
             '&:active': {
               boxShadow: (theme.vars || theme).shadows[1],
             },
@@ -246,9 +249,14 @@ const ChipRoot = styled('div', {
           .map(([color]) => ({
             props: { color, clickable: true },
             style: {
-              [`&:hover, &.${chipClasses.focusVisible}`]: {
+              '&:hover': {
                 backgroundColor: (theme.vars || theme).palette[color].dark,
               },
+              ...(!theme.focusVisible && {
+                [`&.${chipClasses.focusVisible}`]: {
+                  backgroundColor: (theme.vars || theme).palette[color].dark,
+                },
+              }),
             },
           })),
         {
@@ -263,25 +271,32 @@ const ChipRoot = styled('div', {
             [`&.${chipClasses.clickable}:hover`]: {
               backgroundColor: (theme.vars || theme).palette.action.hover,
             },
-            [`&.${chipClasses.focusVisible}`]: {
-              backgroundColor: (theme.vars || theme).palette.action.focus,
-            },
+            ...(!theme.focusVisible && {
+              [`&.${chipClasses.focusVisible}`]: {
+                backgroundColor: (theme.vars || theme).palette.action.focus,
+              },
+            }),
             [`& .${chipClasses.avatar}`]: {
               marginLeft: 4,
-            },
-            [`& .${chipClasses.avatarSmall}`]: {
-              marginLeft: 2,
             },
             [`& .${chipClasses.icon}`]: {
               marginLeft: 4,
             },
-            [`& .${chipClasses.iconSmall}`]: {
-              marginLeft: 2,
-            },
             [`& .${chipClasses.deleteIcon}`]: {
               marginRight: 5,
             },
-            [`& .${chipClasses.deleteIconSmall}`]: {
+          },
+        },
+        {
+          props: { size: 'small', variant: 'outlined' },
+          style: {
+            [`& .${chipClasses.avatar}`]: {
+              marginLeft: 2,
+            },
+            [`& .${chipClasses.icon}`]: {
+              marginLeft: 2,
+            },
+            [`& .${chipClasses.deleteIcon}`]: {
               marginRight: 3,
             },
           },
@@ -299,12 +314,14 @@ const ChipRoot = styled('div', {
                   (theme.vars || theme).palette.action.hoverOpacity,
                 ),
               },
-              [`&.${chipClasses.focusVisible}`]: {
-                backgroundColor: theme.alpha(
-                  (theme.vars || theme).palette[color].main,
-                  (theme.vars || theme).palette.action.focusOpacity,
-                ),
-              },
+              ...(!theme.focusVisible && {
+                [`&.${chipClasses.focusVisible}`]: {
+                  backgroundColor: theme.alpha(
+                    (theme.vars || theme).palette[color].main,
+                    (theme.vars || theme).palette.action.focusOpacity,
+                  ),
+                },
+              }),
               [`& .${chipClasses.deleteIcon}`]: {
                 color: theme.alpha((theme.vars || theme).palette[color].main, 0.7),
                 '&:hover, &:active': {
@@ -321,12 +338,6 @@ const ChipRoot = styled('div', {
 const ChipLabel = styled('span', {
   name: 'MuiChip',
   slot: 'Label',
-  overridesResolver: (props, styles) => {
-    const { ownerState } = props;
-    const { size } = ownerState;
-
-    return [styles.label, styles[`label${capitalize(size)}`]];
-  },
 })({
   overflow: 'hidden',
   textOverflow: 'ellipsis',
@@ -389,6 +400,7 @@ const Chip = React.forwardRef(function Chip(inProps, ref) {
     slotProps = {},
     ...other
   } = props;
+  const { nativeButton, ...buttonBaseProps } = other;
 
   const chipRef = React.useRef(null);
   const handleRef = useForkRef(chipRef, ref);
@@ -415,7 +427,7 @@ const Chip = React.forwardRef(function Chip(inProps, ref) {
   const handleKeyUp = (event) => {
     // Ignore events from children of `Chip`.
     if (event.currentTarget === event.target) {
-      if (onDelete && isDeleteKeyboardEvent(event)) {
+      if (onDelete && !disabled && isDeleteKeyboardEvent(event)) {
         onDelete(event);
       }
     }
@@ -447,8 +459,10 @@ const Chip = React.forwardRef(function Chip(inProps, ref) {
     component === ButtonBase
       ? {
           component: ComponentProp || 'div',
+          internalNativeButton: false,
           focusVisibleClassName: classes.focusVisible,
           ...(onDelete && { disableRipple: true }),
+          ...(nativeButton !== undefined && { nativeButton }),
         }
       : {};
 
@@ -501,7 +515,7 @@ const Chip = React.forwardRef(function Chip(inProps, ref) {
     elementType: ChipRoot,
     externalForwardedProps: {
       ...externalForwardedProps,
-      ...other,
+      ...buttonBaseProps,
     },
     ownerState,
     // The `component` prop is preserved because `Chip` relies on it for internal logic. If `shouldForwardComponentProp` were `false`, `useSlot` would remove the `component` prop, potentially breaking the component's behavior.
@@ -565,7 +579,7 @@ Chip.propTypes /* remove-proptypes */ = {
    */
   classes: PropTypes.object,
   /**
-   * @ignore
+   * A CSS class name applied to the root element.
    */
   className: PropTypes.string,
   /**
@@ -574,7 +588,8 @@ Chip.propTypes /* remove-proptypes */ = {
    * If `false`, the chip will not appear clickable, even if onClick prop is defined.
    * This can be used, for example,
    * along with the component prop to indicate an anchor Chip is clickable.
-   * Note: this controls the UI and does not affect the onClick event.
+   * Note: this does not affect the onClick event. Without `onDelete`, `false` also
+   * removes the button role and keyboard access from the default root.
    */
   clickable: PropTypes.bool,
   /**
@@ -583,10 +598,11 @@ Chip.propTypes /* remove-proptypes */ = {
    * [palette customization guide](https://mui.com/material-ui/customization/palette/#custom-colors).
    * @default 'default'
    */
-  color: PropTypes /* @typescript-to-proptypes-ignore */.oneOfType([
-    PropTypes.oneOf(['default', 'primary', 'secondary', 'error', 'info', 'success', 'warning']),
-    PropTypes.string,
-  ]),
+  color: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([
+      PropTypes.oneOf(['default', 'primary', 'secondary', 'error', 'info', 'success', 'warning']),
+      PropTypes.string,
+    ]),
   /**
    * The component used for the root node.
    * Either a string to use a HTML element or a component.
@@ -610,30 +626,26 @@ Chip.propTypes /* remove-proptypes */ = {
    */
   label: PropTypes.node,
   /**
-   * @ignore
+   * If `true`, the component is expected to resolve to a native `<button>` element.
+   * When omitted, custom components inherit the default button semantics of the current wrapper.
+   * Set to `true` when a custom component resolves to a native `<button>`, or `false`
+   * when it resolves to a non-button host.
    */
+  nativeButton: PropTypes.bool,
   onClick: PropTypes.func,
   /**
    * Callback fired when the delete icon is clicked.
    * If set, the delete icon will be shown.
    */
   onDelete: PropTypes.func,
-  /**
-   * @ignore
-   */
   onKeyDown: PropTypes.func,
-  /**
-   * @ignore
-   */
   onKeyUp: PropTypes.func,
   /**
    * The size of the component.
    * @default 'medium'
    */
-  size: PropTypes /* @typescript-to-proptypes-ignore */.oneOfType([
-    PropTypes.oneOf(['medium', 'small']),
-    PropTypes.string,
-  ]),
+  size: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([PropTypes.oneOf(['medium', 'small']), PropTypes.string]),
   /**
    * If `true`, allows the disabled chip to escape focus.
    * If `false`, allows the disabled chip to receive focus.
@@ -672,10 +684,8 @@ Chip.propTypes /* remove-proptypes */ = {
    * The variant to use.
    * @default 'filled'
    */
-  variant: PropTypes /* @typescript-to-proptypes-ignore */.oneOfType([
-    PropTypes.oneOf(['filled', 'outlined']),
-    PropTypes.string,
-  ]),
+  variant: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([PropTypes.oneOf(['filled', 'outlined']), PropTypes.string]),
 };
 
 export default Chip;

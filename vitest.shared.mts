@@ -2,11 +2,13 @@ import 'dotenv/config';
 import { configDefaults, defineProject } from 'vitest/config';
 import * as fs from 'fs/promises';
 import * as path from 'path';
+import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
 import react from '@vitejs/plugin-react';
-import { Plugin, transformWithEsbuild } from 'vite';
+import type { Plugin } from 'vite';
+import { transformWithOxc } from 'vite';
 import { playwright } from '@vitest/browser-playwright';
-import { BrowserInstanceOption } from 'vitest/node';
+import type { BrowserInstanceOption } from 'vitest/node';
 
 function forceJsxForJsFiles(): Plugin {
   return {
@@ -21,8 +23,11 @@ function forceJsxForJsFiles(): Plugin {
         return null;
       }
 
-      const result = await transformWithEsbuild(code, id, {
-        loader: 'jsx',
+      const result = await transformWithOxc(code, id, {
+        lang: 'jsx',
+        jsx: {
+          runtime: 'automatic',
+        },
       });
 
       // @vitejs/plugin-react only adds the React import for .jsx files.
@@ -43,7 +48,40 @@ function getVitestEnvironment(fileName: string): 'browser' | 'node' {
   return 'node';
 }
 
-const MONOREPO_ROOT = path.resolve(__dirname, '.');
+const MONOREPO_ROOT = path.resolve(import.meta.dirname, '.');
+export const REACT_MAJOR = Number(
+  createRequire(import.meta.url)('react/package.json').version.split('.')[0],
+);
+
+export const alias = {
+  // React 17 has no `react-dom/client`.
+  ...(REACT_MAJOR < 18
+    ? { 'react-dom/client': path.resolve(MONOREPO_ROOT, './test/reactDomClient17.js') }
+    : {}),
+  '@mui/internal-api-docs-builder': path.resolve(
+    MONOREPO_ROOT,
+    './packages-internal/api-docs-builder/src',
+  ),
+  '@mui/internal-core-docs': path.resolve(MONOREPO_ROOT, './packages-internal/core-docs/src'),
+  '@mui/internal-scripts/typescript-to-proptypes': path.resolve(
+    MONOREPO_ROOT,
+    './packages-internal/scripts/typescript-to-proptypes/src',
+  ),
+  '@mui/internal-docs-utils': path.resolve(MONOREPO_ROOT, './packages-internal/docs-utils/src'),
+  '@mui/icons-material': path.resolve(MONOREPO_ROOT, './packages/mui-icons-material/lib'),
+  '@mui/lab': path.resolve(MONOREPO_ROOT, './packages/mui-lab/src'),
+  '@mui/material-nextjs': path.resolve(MONOREPO_ROOT, './packages/mui-material-nextjs/src'),
+  '@mui/material': path.resolve(MONOREPO_ROOT, './packages/mui-material/src'),
+  '@mui/private-theming': path.resolve(MONOREPO_ROOT, './packages/mui-private-theming/src'),
+  '@mui/styled-engine-sc': path.resolve(MONOREPO_ROOT, './packages/mui-styled-engine-sc/src'),
+  '@mui/styled-engine': path.resolve(MONOREPO_ROOT, './packages/mui-styled-engine/src'),
+  '@mui/styles': path.resolve(MONOREPO_ROOT, './packages/mui-styles/src'),
+  '@mui/stylis-plugin-rtl': path.resolve(MONOREPO_ROOT, './packages/mui-stylis-plugin-rtl/src'),
+  '@mui/system': path.resolve(MONOREPO_ROOT, './packages/mui-system/src'),
+  '@mui/types': path.resolve(MONOREPO_ROOT, './packages/mui-types/src'),
+  '@mui/utils': path.resolve(MONOREPO_ROOT, './packages/mui-utils/src'),
+  docs: path.resolve(MONOREPO_ROOT, './docs'),
+};
 
 export interface CreateOptions {
   jsdom?: boolean;
@@ -59,7 +97,9 @@ export default async function create(
   const pkgJson = path.resolve(file, '../package.json');
   const pkg = await fs.readFile(pkgJson, 'utf8').then((content) => JSON.parse(content));
 
-  const name = `${testEnv}:${pkg.name}`;
+  const packageName =
+    pkg.name ?? path.relative(MONOREPO_ROOT, path.dirname(pkgJson)).split(path.sep).join('/');
+  const name = `${testEnv}:${packageName}`;
 
   const ignore = await fs.readFile(path.resolve(MONOREPO_ROOT, './.gitignore'), 'utf8');
   const excludes = ignore
@@ -76,9 +116,12 @@ export default async function create(
     test: {
       name,
       exclude: ['**/node_modules/**', '**/build/**', '**/*.spec.*', '**/.next/**', ...excludes],
-      globals: true,
       disableConsoleIntercept: true,
-      setupFiles: [path.resolve(MONOREPO_ROOT, './test/setupVitest.ts')],
+      setupFiles: [
+        // Must load before `react-dom`, which `setupVitest.ts` pulls in.
+        path.resolve(MONOREPO_ROOT, './test/setupAnimationEvent.ts'),
+        path.resolve(MONOREPO_ROOT, './test/setupVitest.ts'),
+      ],
       server: {
         deps: {
           inline: ['@mui/internal-test-utils'],
@@ -115,48 +158,26 @@ export default async function create(
     resolve: {
       dedupe: ['react', 'react-dom'],
       extensions: ['.mjs', '.js', '.mts', '.ts', '.jsx', '.tsx', '.json'],
-      alias: {
-        '@mui/internal-docs-utils': path.resolve(
-          MONOREPO_ROOT,
-          './packages-internal/docs-utils/src',
-        ),
-        '@mui/material': path.resolve(MONOREPO_ROOT, './packages/mui-material/src'),
-        '@mui/system': path.resolve(MONOREPO_ROOT, './packages/mui-system/src'),
-        '@mui/types': path.resolve(MONOREPO_ROOT, './packages/mui-types/src'),
-        '@mui/utils': path.resolve(MONOREPO_ROOT, './packages/mui-utils/src'),
-        '@mui/styled-engine': path.resolve(MONOREPO_ROOT, './packages/mui-styled-engine/src'),
-        '@mui/styled-engine-sc': path.resolve(MONOREPO_ROOT, './packages/mui-styled-engine-sc/src'),
-        '@mui/styles': path.resolve(MONOREPO_ROOT, './packages/mui-styles/src'),
-        '@mui/stylis-plugin-rtl': path.resolve(
-          MONOREPO_ROOT,
-          './packages/mui-stylis-plugin-rtl/src',
-        ),
-        '@mui/icons-material': path.resolve(MONOREPO_ROOT, './packages/mui-icons-material/lib'),
-        '@mui/lab': path.resolve(MONOREPO_ROOT, './packages/mui-lab/src'),
-        '@mui/private-theming': path.resolve(MONOREPO_ROOT, './packages/mui-private-theming/src'),
-        '@mui/docs': path.resolve(MONOREPO_ROOT, './packages/mui-docs/src'),
-        '@mui/material-nextjs': path.resolve(MONOREPO_ROOT, './packages/mui-material-nextjs/src'),
-        docs: path.resolve(MONOREPO_ROOT, './docs'),
-      },
+      alias,
     },
     optimizeDeps: {
-      esbuildOptions: {
+      include: ['@mui/internal-test-utils/setupVitest'],
+      rolldownOptions: {
         plugins: [
           {
             name: 'js-as-jsx',
-            setup(build) {
-              build.onLoad({ filter: /\.js$/ }, async (args) => {
-                if (args.path.includes('/node_modules/')) {
+            load: {
+              filter: { id: /\.js$/ },
+              async handler(id) {
+                if (id.includes('/node_modules/')) {
                   return null;
                 }
 
-                const contents = await fs.readFile(args.path, 'utf8');
-
                 return {
-                  contents,
-                  loader: 'jsx',
+                  code: await fs.readFile(id, 'utf8'),
+                  moduleType: 'jsx',
                 };
-              });
+              },
             },
           },
         ],

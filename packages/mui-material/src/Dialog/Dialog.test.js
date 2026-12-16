@@ -1,5 +1,5 @@
+import { describe, it, expect } from 'vitest';
 import * as React from 'react';
-import { expect } from 'chai';
 import { spy } from 'sinon';
 import { act, createRenderer, fireEvent, screen, isJsdom } from '@mui/internal-test-utils';
 import Modal from '@mui/material/Modal';
@@ -74,7 +74,7 @@ describe('<Dialog />', () => {
           testWithElement: null,
         },
       },
-      skip: ['componentProp', 'componentsProp', 'themeVariants'],
+      skip: ['componentProp', 'themeVariants'],
     }),
   );
 
@@ -86,7 +86,6 @@ describe('<Dialog />', () => {
     );
 
     expect(document.querySelector(`.${classes.scrollBody} > .${classes.paper}`)).not.to.equal(null);
-    expect(classes.paperScrollBody).not.to.equal(null);
   });
 
   it('should work correctly when using css selectors for scroll="paper"', () => {
@@ -99,14 +98,13 @@ describe('<Dialog />', () => {
     expect(document.querySelector(`.${classes.scrollPaper} > .${classes.paper}`)).not.to.equal(
       null,
     );
-    expect(classes.paperScrollPaper).not.to.equal(null);
   });
 
-  it('should render with a TransitionComponent', () => {
+  it('should render with slots.transition', () => {
     const Transition = React.forwardRef(() => <div data-testid="Transition" tabIndex={-1} />);
 
     render(
-      <Dialog open TransitionComponent={Transition}>
+      <Dialog open slots={{ transition: Transition }}>
         foo
       </Dialog>,
     );
@@ -145,6 +143,85 @@ describe('<Dialog />', () => {
     clock.tick(100);
 
     expect(screen.queryByRole('dialog')).to.equal(null);
+  });
+
+  it('should focus the Paper element (role="dialog") on open', () => {
+    render(
+      <Dialog open transitionDuration={0}>
+        <p>Hello World</p>
+      </Dialog>,
+    );
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveFocus();
+    expect(dialog.tagName).to.equal('DIV');
+    expect(dialog).to.have.attribute('tabindex', '-1');
+    if (!isJsdom()) {
+      expect(dialog).toHaveComputedStyle({ outlineWidth: '0px' });
+    }
+  });
+
+  it('should focus the Paper element (role="alertdialog") on open', () => {
+    render(
+      <Dialog open transitionDuration={0} role="alertdialog">
+        <p>Hello World</p>
+      </Dialog>,
+    );
+
+    const dialog = screen.getByRole('alertdialog');
+    expect(dialog).toHaveFocus();
+    expect(dialog).to.have.attribute('tabindex', '-1');
+  });
+
+  it('should focus a custom PaperComponent on open', () => {
+    render(
+      <Dialog open transitionDuration={0} PaperComponent="span">
+        <p>Hello World</p>
+      </Dialog>,
+    );
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveFocus();
+    expect(dialog.tagName).to.equal('SPAN');
+    expect(dialog).to.have.attribute('tabindex', '-1');
+  });
+
+  it('should respect slotProps.paper.tabIndex while still focusing the Paper', () => {
+    render(
+      <Dialog open transitionDuration={0} slotProps={{ paper: { tabIndex: 0 } }}>
+        <p>Hello World</p>
+      </Dialog>,
+    );
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveFocus();
+    expect(dialog).to.have.attribute('tabindex', '0');
+  });
+
+  // https://github.com/mui/material-ui/issues/33004
+  it('should keep focus on an autoFocus input when the focus trap effect re-runs', () => {
+    function Test() {
+      const [open, setOpen] = React.useState(false);
+      return (
+        <React.Fragment>
+          <button type="button" onClick={() => setOpen(true)}>
+            Open
+          </button>
+          <Dialog open={open}>
+            <input autoFocus data-testid="auto-focus" />
+          </Dialog>
+        </React.Fragment>
+      );
+    }
+    render(<Test />);
+
+    const opener = screen.getByRole('button', { name: 'Open' });
+    act(() => {
+      opener.focus();
+    });
+    fireEvent.click(opener);
+
+    expect(screen.getByTestId('auto-focus')).toHaveFocus();
   });
 
   it('should not close until the IME is cancelled', () => {
@@ -201,10 +278,10 @@ describe('<Dialog />', () => {
   });
 
   describe('backdrop', () => {
-    it('does have `role` `presentation`', () => {
+    it('does have `role` `none`', () => {
       render(<Dialog open>foo</Dialog>);
 
-      expect(findBackdrop()).to.have.attribute('role', 'presentation');
+      expect(findBackdrop()).to.have.attribute('role', 'none');
     });
 
     it('calls onClose when clicked', () => {
@@ -235,7 +312,11 @@ describe('<Dialog />', () => {
   describe('prop: classes', () => {
     it('should add the class on the Paper element', () => {
       render(
-        <Dialog open classes={{ paper: 'my-paperclass' }} PaperProps={{ 'data-testid': 'paper' }}>
+        <Dialog
+          open
+          classes={{ paper: 'my-paperclass' }}
+          slotProps={{ paper: { 'data-testid': 'paper' } }}
+        >
           foo
         </Dialog>,
       );
@@ -247,7 +328,7 @@ describe('<Dialog />', () => {
   describe('prop: maxWidth', () => {
     it('should use the right className', () => {
       render(
-        <Dialog open maxWidth="xs" PaperProps={{ 'data-testid': 'paper' }}>
+        <Dialog open maxWidth="xs" slotProps={{ paper: { 'data-testid': 'paper' } }}>
           foo
         </Dialog>,
       );
@@ -257,16 +338,16 @@ describe('<Dialog />', () => {
 
     it('should use the right className when maxWidth={false}', () => {
       render(
-        <Dialog open maxWidth={false} PaperProps={{ 'data-testid': 'paper' }}>
+        <Dialog open maxWidth={false} slotProps={{ paper: { 'data-testid': 'paper' } }}>
           foo
         </Dialog>,
       );
       expect(screen.getByTestId('paper')).to.have.class(classes.paperWidthFalse);
     });
 
-    it('should apply the correct max-width styles when maxWidth={false}', () => {
+    it.skipIf(isJsdom())('should apply the correct max-width styles when maxWidth={false}', () => {
       render(
-        <Dialog open maxWidth={false} PaperProps={{ 'data-testid': 'paper' }}>
+        <Dialog open maxWidth={false} slotProps={{ paper: { 'data-testid': 'paper' } }}>
           foo
         </Dialog>,
       );
@@ -280,7 +361,7 @@ describe('<Dialog />', () => {
   describe('prop: fullWidth', () => {
     it('should set `fullWidth` class if specified', () => {
       render(
-        <Dialog open fullWidth PaperProps={{ 'data-testid': 'paper' }}>
+        <Dialog open fullWidth slotProps={{ paper: { 'data-testid': 'paper' } }}>
           foo
         </Dialog>,
       );
@@ -290,7 +371,7 @@ describe('<Dialog />', () => {
 
     it('should not set `fullWidth` class if not specified', () => {
       render(
-        <Dialog open PaperProps={{ 'data-testid': 'paper' }}>
+        <Dialog open slotProps={{ paper: { 'data-testid': 'paper' } }}>
           foo
         </Dialog>,
       );
@@ -302,7 +383,7 @@ describe('<Dialog />', () => {
   describe('prop: fullScreen', () => {
     it('can render fullScreen if true', () => {
       render(
-        <Dialog open fullScreen PaperProps={{ 'data-testid': 'paper' }}>
+        <Dialog open fullScreen slotProps={{ paper: { 'data-testid': 'paper' } }}>
           foo
         </Dialog>,
       );
@@ -312,7 +393,7 @@ describe('<Dialog />', () => {
 
     it('does not render fullScreen by default', () => {
       render(
-        <Dialog open PaperProps={{ 'data-testid': 'paper' }}>
+        <Dialog open slotProps={{ paper: { 'data-testid': 'paper' } }}>
           foo
         </Dialog>,
       );
@@ -328,7 +409,7 @@ describe('<Dialog />', () => {
         <Dialog
           open
           fullScreen
-          PaperProps={{ 'data-testid': 'paper', sx: { height: ITEM_HEIGHT } }}
+          slotProps={{ paper: { 'data-testid': 'paper', sx: { height: ITEM_HEIGHT } } }}
         >
           {Array.from(Array(ITEM_COUNT).keys()).map((item) => (
             <div key={item} style={{ flexShrink: 0, height: ITEM_HEIGHT }}>
@@ -347,10 +428,13 @@ describe('<Dialog />', () => {
     });
   });
 
-  describe('prop: PaperProps.className', () => {
+  describe('prop: slotProps.paper.className', () => {
     it('should merge the className', () => {
       render(
-        <Dialog open PaperProps={{ className: 'custom-paper-class', 'data-testid': 'paper' }}>
+        <Dialog
+          open
+          slotProps={{ paper: { className: 'custom-paper-class', 'data-testid': 'paper' } }}
+        >
           foo
         </Dialog>,
       );
@@ -375,6 +459,18 @@ describe('<Dialog />', () => {
       expect(label).to.have.text('Choose either one');
     });
 
+    it('should be described by another element', () => {
+      render(
+        <Dialog open aria-describedby="dialog-description">
+          <h1>Choose either one</h1>
+          <div id="dialog-description">Actually no</div>
+        </Dialog>,
+      );
+
+      const dialog = screen.getByRole('dialog');
+      expect(dialog).to.have.attr('aria-describedby', 'dialog-description');
+    });
+
     it('should add the aria-modal="true" by default', function test() {
       render(<Dialog open />);
 
@@ -387,6 +483,12 @@ describe('<Dialog />', () => {
 
       const dialog = screen.getByRole('dialog');
       expect(dialog).to.have.attr('aria-modal', 'false');
+    });
+
+    it('should override the role if provided', function test() {
+      render(<Dialog role="alertdialog" open />);
+
+      expect(screen.getByRole('alertdialog')).not.to.equal(null);
     });
   });
 
@@ -427,6 +529,32 @@ describe('<Dialog />', () => {
       expect(container).toHaveComputedStyle({
         transitionDuration: '0.001s',
       });
+    });
+
+    it('opens on the next task when reduced motion is always', () => {
+      const handleEntered = spy();
+      const theme = createTheme({
+        motion: {
+          reducedMotion: 'always',
+        },
+      });
+
+      render(
+        <ThemeProvider theme={theme}>
+          <Dialog
+            open
+            transitionDuration={250}
+            slotProps={{ transition: { onEntered: handleEntered } }}
+          >
+            content
+          </Dialog>
+        </ThemeProvider>,
+      );
+
+      expect(handleEntered.callCount).to.equal(0);
+      clock.tick(0);
+      expect(handleEntered.callCount).to.equal(1);
+      expect(screen.getByRole('dialog')).not.to.equal(null);
     });
   });
 });

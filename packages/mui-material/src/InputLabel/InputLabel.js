@@ -3,8 +3,7 @@ import * as React from 'react';
 import PropTypes from 'prop-types';
 import composeClasses from '@mui/utils/composeClasses';
 import clsx from 'clsx';
-import formControlState from '../FormControl/formControlState';
-import useFormControl from '../FormControl/useFormControl';
+import { useFormControlState } from '../FormControl/useFormControl';
 import FormLabel, { formLabelClasses } from '../FormLabel';
 import capitalize from '../utils/capitalize';
 import rootShouldForwardProp from '../styles/rootShouldForwardProp';
@@ -12,6 +11,7 @@ import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import { getInputLabelUtilityClasses } from './inputLabelClasses';
+import { getTransitionStyles } from '../transitions/utils';
 
 const useUtilityClasses = (ownerState) => {
   const { classes, formControl, size, shrink, disableAnimation, variant, required } = ownerState;
@@ -76,7 +76,7 @@ const InputLabelRoot = styled(FormLabel, {
           size: 'small',
         },
         style: {
-          // Compensation for the `Input.inputSizeSmall` style.
+          // Compensation for the `Input` small size style.
           transform: 'translate(0, 17px) scale(1)',
         },
       },
@@ -91,7 +91,7 @@ const InputLabelRoot = styled(FormLabel, {
       {
         props: ({ ownerState }) => !ownerState.disableAnimation,
         style: {
-          transition: theme.transitions.create(['color', 'transform', 'max-width'], {
+          ...getTransitionStyles(theme, ['color', 'transform', 'max-width'], {
             duration: theme.transitions.duration.shorter,
             easing: theme.transitions.easing.easeOut,
           }),
@@ -184,18 +184,15 @@ const InputLabel = React.forwardRef(function InputLabel(inProps, ref) {
     ...other
   } = props;
 
-  const muiFormControl = useFormControl();
+  const [fcs, muiFormControl] = useFormControlState({
+    props,
+    states: ['size', 'variant', 'required', 'focused'],
+  });
 
   let shrink = shrinkProp;
   if (typeof shrink === 'undefined' && muiFormControl) {
     shrink = muiFormControl.filled || muiFormControl.focused || muiFormControl.adornedStart;
   }
-
-  const fcs = formControlState({
-    props,
-    muiFormControl,
-    states: ['size', 'variant', 'required', 'focused'],
-  });
 
   const ownerState = {
     ...props,
@@ -236,7 +233,7 @@ InputLabel.propTypes /* remove-proptypes */ = {
    */
   classes: PropTypes.object,
   /**
-   * @ignore
+   * A CSS class name applied to the root element.
    */
   className: PropTypes.string,
   /**
@@ -244,10 +241,11 @@ InputLabel.propTypes /* remove-proptypes */ = {
    * It supports both default and custom theme colors, which can be added as shown in the
    * [palette customization guide](https://mui.com/material-ui/customization/palette/#custom-colors).
    */
-  color: PropTypes /* @typescript-to-proptypes-ignore */.oneOfType([
-    PropTypes.oneOf(['error', 'info', 'primary', 'secondary', 'success', 'warning']),
-    PropTypes.string,
-  ]),
+  color: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([
+      PropTypes.oneOf(['error', 'info', 'primary', 'secondary', 'success', 'warning']),
+      PropTypes.string,
+    ]),
   /**
    * If `true`, the transition animation is disabled.
    * @default false
@@ -282,10 +280,8 @@ InputLabel.propTypes /* remove-proptypes */ = {
    * The size of the component.
    * @default 'medium'
    */
-  size: PropTypes /* @typescript-to-proptypes-ignore */.oneOfType([
-    PropTypes.oneOf(['medium', 'small']),
-    PropTypes.string,
-  ]),
+  size: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([PropTypes.oneOf(['medium', 'small']), PropTypes.string]),
   /**
    * The system prop that allows defining system overrides as well as additional CSS styles.
    */

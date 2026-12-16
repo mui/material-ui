@@ -5,6 +5,7 @@ import clsx from 'clsx';
 import composeClasses from '@mui/utils/composeClasses';
 import { emphasize } from '@mui/system/colorManipulator';
 import { styled } from '../zero-styled';
+import { applyChildrenFocusVisible } from '../styles/focusVisible';
 import memoTheme from '../utils/memoTheme';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import Paper from '../Paper';
@@ -30,6 +31,8 @@ const SnackbarContentRoot = styled(Paper, {
     const emphasis = theme.palette.mode === 'light' ? 0.8 : 0.98;
 
     return {
+      ...(theme.focusVisible &&
+        applyChildrenFocusVisible(`0 0 0 4px ${(theme.vars || theme).palette.background.default}`)),
       ...theme.typography.body2,
       color: theme.vars
         ? theme.vars.palette.SnackbarContent.color
@@ -109,7 +112,7 @@ SnackbarContent.propTypes /* remove-proptypes */ = {
    */
   classes: PropTypes.object,
   /**
-   * @ignore
+   * A CSS class name applied to the root element.
    */
   className: PropTypes.string,
   /**
@@ -129,6 +132,12 @@ SnackbarContent.propTypes /* remove-proptypes */ = {
     PropTypes.func,
     PropTypes.object,
   ]),
+  /**
+   * The variant to use.
+   * If it's not set, the component uses the default variant of Paper.
+   */
+  variant: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([PropTypes.oneOf(['elevation', 'outlined']), PropTypes.string]),
 };
 
 export default SnackbarContent;

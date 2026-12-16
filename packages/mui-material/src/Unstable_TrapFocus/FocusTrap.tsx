@@ -7,8 +7,10 @@ import ownerDocument from '@mui/utils/ownerDocument';
 import getReactElementRef from '@mui/utils/getReactElementRef';
 import exactProp from '@mui/utils/exactProp';
 import elementAcceptingRef from '@mui/utils/elementAcceptingRef';
+import contains from '../utils/contains';
 import getActiveElement from '../utils/getActiveElement';
-import { FocusTrapProps } from './FocusTrap.types';
+import { getFocusTarget } from '../utils/focusable';
+import type { FocusTrapProps } from './FocusTrap.types';
 
 // Inspired by https://github.com/focus-trap/tabbable
 const candidatesSelector = [
@@ -138,6 +140,8 @@ function FocusTrap(props: FocusTrapProps): React.JSX.Element {
   const sentinelStart = React.useRef<HTMLDivElement>(null);
   const sentinelEnd = React.useRef<HTMLDivElement>(null);
   const nodeToRestore = React.useRef<EventTarget>(null);
+  // The element inside the trap that had focus when the cleanup restored focus.
+  const nodeBeforeRestore = React.useRef<HTMLElement>(null);
   const reactFocusEventTarget = React.useRef<EventTarget>(null);
   // This variable is useful when disableAutoFocus is true.
   // It waits for the active element to move into the component to activate.
@@ -153,20 +157,34 @@ function FocusTrap(props: FocusTrapProps): React.JSX.Element {
       return;
     }
 
-    activated.current = !disableAutoFocus;
+    // A child (e.g. MenuList) may have already moved focus inside.
+    activated.current =
+      !disableAutoFocus ||
+      contains(rootRef.current, getActiveElement(ownerDocument(rootRef.current)));
   }, [disableAutoFocus, open]);
 
   React.useEffect(() => {
+    // Reset on every mount — React 18 Strict Mode double-mounts leave this
+    // stuck at `true` after the cleanup of the previous mount set it.
+    ignoreNextEnforceFocus.current = false;
+    const previousNode = nodeBeforeRestore.current;
+    nodeBeforeRestore.current = null;
+
     // We might render an empty child.
     if (!open || !rootRef.current) {
       return;
     }
 
-    const doc = ownerDocument(rootRef.current);
+    const root = rootRef.current;
+    const doc = ownerDocument(root);
     const activeElement = getActiveElement(doc);
 
-    if (!rootRef.current.contains(activeElement)) {
-      if (!rootRef.current.hasAttribute('tabIndex')) {
+    // Prefer the explicitly marked focusable element. Fall back to the root
+    // element for generic FocusTrap usage.
+    const focusTarget = getFocusTarget(root) ?? root;
+
+    if (!contains(root, activeElement)) {
+      if (!focusTarget.hasAttribute('tabIndex')) {
         if (process.env.NODE_ENV !== 'production') {
           console.error(
             [
@@ -176,26 +194,31 @@ function FocusTrap(props: FocusTrapProps): React.JSX.Element {
             ].join('\n'),
           );
         }
-        rootRef.current.setAttribute('tabIndex', '-1');
+        focusTarget.setAttribute('tabIndex', '-1');
       }
 
-      if (activated.current) {
-        rootRef.current.focus();
+      // When the effect re-runs (Strict Mode, `<Activity>`), give focus back to the
+      // element that the cleanup moved it from.
+      if (previousNode && contains(root, previousNode)) {
+        previousNode.focus();
+      }
+
+      // `focus()` does nothing if that element became disabled or hidden.
+      if (activated.current && !contains(root, getActiveElement(doc))) {
+        focusTarget.focus();
       }
     }
 
     return () => {
       // restoreLastFocus()
-      if (!disableRestoreFocus) {
-        // In IE11 it is possible for document.activeElement to be null resulting
-        // in nodeToRestore.current being null.
-        // Not all elements in IE11 have a focus method.
-        // Once IE11 support is dropped the focus() call can be unconditional.
-        if (nodeToRestore.current && (nodeToRestore.current as HTMLElement).focus) {
-          ignoreNextEnforceFocus.current = true;
-          (nodeToRestore.current as HTMLElement).focus();
+      if (!disableRestoreFocus && nodeToRestore.current) {
+        // Use `root` from the closure: React can detach refs before this cleanup.
+        const focusedNode = getActiveElement(doc);
+        if (contains(root, focusedNode)) {
+          nodeBeforeRestore.current = focusedNode as HTMLElement;
         }
-
+        ignoreNextEnforceFocus.current = true;
+        (nodeToRestore.current as HTMLElement).focus();
         nodeToRestore.current = null;
       }
     };
@@ -219,17 +242,61 @@ function FocusTrap(props: FocusTrapProps): React.JSX.Element {
         return;
       }
 
+      const rootElement = rootRef.current;
       const activeElement = getActiveElement(doc);
 
-      // Make sure the next tab starts from the right place.
-      // activeElement refers to the origin.
-      if (activeElement === rootRef.current && nativeEvent.shiftKey) {
-        // We need to ignore the next contain as
-        // it will try to move the focus back to the rootRef element.
-        ignoreNextEnforceFocus.current = true;
-        if (sentinelEnd.current) {
-          sentinelEnd.current.focus();
+      if (rootElement === null) {
+        return;
+      }
+
+      const focusTarget = getFocusTarget(rootElement);
+      const isFocusStart = activeElement === rootElement || activeElement === focusTarget;
+
+      // Marked focus targets can be non-tabbable, but should start tabbing
+      // from the first/last tabbable child.
+      if (isFocusStart) {
+        const tabbable = getTabbable(rootElement);
+
+        if (tabbable.length === 0) {
+          return;
         }
+
+        nativeEvent.preventDefault();
+        if (nativeEvent.shiftKey) {
+          tabbable[tabbable.length - 1].focus();
+        } else {
+          tabbable[0].focus();
+        }
+        return;
+      }
+
+      if (contains(rootElement, activeElement)) {
+        const tabbable = getTabbable(rootElement);
+        const currentIndex = tabbable.indexOf(activeElement as HTMLElement);
+
+        if (currentIndex === -1) {
+          // Leave shadow-root descendants to native tab handling.
+          return;
+        }
+
+        const hasPositiveTabIndex = tabbable.some((node) => getTabIndex(node) > 0);
+
+        // Positive tabIndex needs the computed order; regular tabIndex=0 can
+        // use native tab handling.
+        if (!hasPositiveTabIndex) {
+          return;
+        }
+
+        nativeEvent.preventDefault();
+
+        let nextIndex = 0;
+        if (nativeEvent.shiftKey) {
+          nextIndex = currentIndex <= 0 ? tabbable.length - 1 : currentIndex - 1;
+        } else {
+          nextIndex = currentIndex === tabbable.length - 1 ? 0 : currentIndex + 1;
+        }
+
+        tabbable[nextIndex].focus();
       }
     };
 
@@ -250,7 +317,7 @@ function FocusTrap(props: FocusTrapProps): React.JSX.Element {
       }
 
       // The focus is already inside
-      if (rootElement.contains(activeEl)) {
+      if (contains(rootElement, activeEl)) {
         return;
       }
 

@@ -1,4 +1,5 @@
-import { expect } from 'chai';
+import * as React from 'react';
+import { describe, it, expect } from 'vitest';
 import { spy } from 'sinon';
 import {
   createRenderer,
@@ -7,16 +8,17 @@ import {
   screen,
   flushEffects,
   isJsdom,
+  reactMajor,
 } from '@mui/internal-test-utils';
 import Icon from '@mui/material/Icon';
 import SpeedDial, { speedDialClasses as classes } from '@mui/material/SpeedDial';
-import SpeedDialAction from '@mui/material/SpeedDialAction';
+import SpeedDialAction, { speedDialActionClasses } from '@mui/material/SpeedDialAction';
 import { tooltipClasses } from '@mui/material/Tooltip';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import describeConformance from '../../test/describeConformance';
 
 describe('<SpeedDial />', () => {
-  const { clock, render } = createRenderer({ clock: 'fake' });
+  const { clock, render, renderToString } = createRenderer({ clock: 'fake' });
 
   const icon = <Icon>font_icon</Icon>;
   function FakeAction() {
@@ -38,7 +40,6 @@ describe('<SpeedDial />', () => {
     slots: { transition: { testWithElement: null }, root: { expectedClassName: classes.root } },
     skip: [
       'componentProp', // react-transition-group issue
-      'componentsProp',
     ],
   }));
 
@@ -65,9 +66,9 @@ describe('<SpeedDial />', () => {
   it('should render with a null child', () => {
     render(
       <SpeedDial {...defaultProps}>
-        <SpeedDialAction icon={icon} tooltipTitle="One" />
+        <SpeedDialAction icon={icon} slotProps={{ tooltip: { title: 'One' } }} />
         {null}
-        <SpeedDialAction icon={icon} tooltipTitle="Three" />
+        <SpeedDialAction icon={icon} slotProps={{ tooltip: { title: 'Three' } }} />
       </SpeedDial>,
     );
 
@@ -75,13 +76,91 @@ describe('<SpeedDial />', () => {
     expect(screen.getAllByRole('menuitem')).to.have.lengthOf(2);
   });
 
+  it('should preserve object refs passed to action fab slots', () => {
+    const actionRef = React.createRef();
+
+    render(
+      <SpeedDial {...defaultProps}>
+        <SpeedDialAction
+          icon={icon}
+          slotProps={{ fab: { ref: actionRef }, tooltip: { title: 'Action' } }}
+        />
+      </SpeedDial>,
+    );
+
+    expect(actionRef.current).to.equal(screen.getByRole('menuitem'));
+  });
+
+  it('should apply function-form action fab slot props with the ownerState of the action', () => {
+    const actionRef = React.createRef();
+
+    render(
+      <SpeedDial {...defaultProps}>
+        <SpeedDialAction
+          icon={icon}
+          slotProps={{
+            fab: (ownerState) => ({
+              ref: actionRef,
+              'data-open': ownerState.open,
+              'data-tooltip-placement': ownerState.tooltipPlacement,
+            }),
+            tooltip: { title: 'Action' },
+          }}
+        />
+      </SpeedDial>,
+    );
+
+    const action = screen.getByRole('menuitem');
+    expect(action).to.have.attribute('data-open', 'true');
+    expect(action).to.have.attribute('data-tooltip-placement', 'left');
+    expect(actionRef.current).to.equal(action);
+  });
+
+  it('should navigate with arrow keys to actions with function-form fab slot props', async () => {
+    clock.restore();
+    const actionRefs = [React.createRef(), React.createRef()];
+
+    const { user } = render(
+      <SpeedDial {...defaultProps}>
+        {actionRefs.map((actionRef, index) => (
+          <SpeedDialAction
+            key={index}
+            icon={icon}
+            slotProps={{ fab: () => ({ ref: actionRef }), tooltip: { title: `action${index}` } }}
+          />
+        ))}
+      </SpeedDial>,
+    );
+
+    const fab = screen.getByRole('button');
+    await act(async () => {
+      fab.focus();
+    });
+
+    await user.keyboard('{ArrowUp}');
+    expect(actionRefs[0].current).toHaveFocus();
+
+    await user.keyboard('{ArrowUp}');
+    expect(actionRefs[1].current).toHaveFocus();
+
+    await flushEffects();
+  });
+
   it('should pass the open prop to its children', () => {
     const actionClasses = { fabClosed: 'is-closed' };
 
     render(
       <SpeedDial {...defaultProps}>
-        <SpeedDialAction classes={actionClasses} icon={icon} tooltipTitle="SpeedDialAction1" />
-        <SpeedDialAction classes={actionClasses} icon={icon} tooltipTitle="SpeedDialAction2" />
+        <SpeedDialAction
+          classes={actionClasses}
+          icon={icon}
+          slotProps={{ tooltip: { title: 'SpeedDialAction1' } }}
+        />
+        <SpeedDialAction
+          classes={actionClasses}
+          icon={icon}
+          slotProps={{ tooltip: { title: 'SpeedDialAction2' } }}
+        />
       </SpeedDial>,
     );
 
@@ -93,8 +172,8 @@ describe('<SpeedDial />', () => {
   it('should reset the state of the tooltip when the speed dial is closed while it is open', () => {
     render(
       <SpeedDial icon={icon} ariaLabel="mySpeedDial">
-        <SpeedDialAction icon={icon} tooltipTitle="SpeedDialAction1" />
-        <SpeedDialAction icon={icon} tooltipTitle="SpeedDialAction2" />
+        <SpeedDialAction icon={icon} slotProps={{ tooltip: { title: 'SpeedDialAction1' } }} />
+        <SpeedDialAction icon={icon} slotProps={{ tooltip: { title: 'SpeedDialAction2' } }} />
       </SpeedDial>,
     );
 
@@ -156,12 +235,12 @@ describe('<SpeedDial />', () => {
       it(`should place actions in the correct position when direction=${direction}`, () => {
         render(
           <SpeedDial {...defaultProps} direction={direction.toLowerCase()}>
-            <SpeedDialAction icon={icon} tooltipTitle="action1" />
-            <SpeedDialAction icon={icon} tooltipTitle="action2" />
+            <SpeedDialAction icon={icon} slotProps={{ tooltip: { title: 'action1' } }} />
+            <SpeedDialAction icon={icon} slotProps={{ tooltip: { title: 'action2' } }} />
           </SpeedDial>,
         );
 
-        expect(screen.getByRole('presentation')).to.have.class(classes[className]);
+        expect(screen.getByRole('none')).to.have.class(classes[className]);
       });
     });
 
@@ -174,8 +253,8 @@ describe('<SpeedDial />', () => {
       it(`should place the tooltip in the correct position when direction=${direction}`, () => {
         render(
           <SpeedDial {...defaultProps} open direction={direction.toLowerCase()}>
-            <SpeedDialAction icon={icon} tooltipTitle="action1" />
-            <SpeedDialAction icon={icon} tooltipTitle="action2" />
+            <SpeedDialAction icon={icon} slotProps={{ tooltip: { title: 'action1' } }} />
+            <SpeedDialAction icon={icon} slotProps={{ tooltip: { title: 'action2' } }} />
           </SpeedDial>,
         );
 
@@ -183,6 +262,21 @@ describe('<SpeedDial />', () => {
         fireEvent.mouseOver(actions[0]);
         clock.runAll();
         expect(screen.getByRole('tooltip').firstChild).to.have.class(tooltipClasses[className]);
+      });
+
+      it(`should place the persistent tooltip in the correct position when direction=${direction}`, () => {
+        const { container } = render(
+          <SpeedDial {...defaultProps} direction={direction}>
+            <SpeedDialAction
+              icon={icon}
+              slotProps={{ tooltip: { open: true, title: 'action1' } }}
+            />
+          </SpeedDial>,
+        );
+
+        expect(container.querySelector(`.${speedDialActionClasses.staticTooltip}`)).to.have.class(
+          speedDialActionClasses[className],
+        );
       });
     });
   });
@@ -193,8 +287,8 @@ describe('<SpeedDial />', () => {
 
       render(
         <SpeedDial ariaLabel="mySpeedDial" onOpen={handleOpen}>
-          <SpeedDialAction tooltipTitle="action1" />
-          <SpeedDialAction tooltipTitle="action2" />
+          <SpeedDialAction slotProps={{ tooltip: { title: 'action1' } }} />
+          <SpeedDialAction slotProps={{ tooltip: { title: 'action2' } }} />
         </SpeedDial>,
       );
 
@@ -222,8 +316,8 @@ describe('<SpeedDial />', () => {
 
         render(
           <SpeedDial ariaLabel="mySpeedDial" onOpen={handleOpen}>
-            <SpeedDialAction tooltipTitle="action1" />
-            <SpeedDialAction tooltipTitle="action2" />
+            <SpeedDialAction slotProps={{ tooltip: { title: 'action1' } }} />
+            <SpeedDialAction slotProps={{ tooltip: { title: 'action2' } }} />
           </SpeedDial>,
         );
 
@@ -287,18 +381,20 @@ describe('<SpeedDial />', () => {
           }}
           open
           direction={direction}
-          TransitionComponent={NoTransition}
+          slots={{ transition: NoTransition }}
         >
           {Array.from({ length: actionCount }, (_, index) => (
             <SpeedDialAction
               key={index}
-              FabProps={{
-                ref: (element) => {
-                  actionButtons[index] = element;
+              slotProps={{
+                fab: {
+                  ref: (element) => {
+                    actionButtons[index] = element;
+                  },
                 },
+                tooltip: { title: `action${index}` },
               }}
               icon={icon}
-              tooltipTitle={`action${index}`}
             />
           ))}
         </SpeedDial>,
@@ -450,6 +546,30 @@ describe('<SpeedDial />', () => {
   });
 
   describe('dial focus with slotProps.fab', () => {
+    it('runs cleanup for a ref returned by a fab slot callback', () => {
+      const registeredButtons = new Set();
+      const buttonRef = (button) => {
+        if (button) {
+          registeredButtons.add(button);
+          return () => {
+            registeredButtons.delete(button);
+          };
+        }
+        return undefined;
+      };
+      const { unmount } = render(
+        <SpeedDial ariaLabel="actions" open>
+          <SpeedDialAction slotProps={{ fab: () => ({ ref: buttonRef }) }} />
+        </SpeedDial>,
+      );
+
+      expect(registeredButtons.has(screen.getByRole('menuitem'))).to.equal(true);
+
+      unmount();
+
+      expect(registeredButtons.size).to.equal(0);
+    });
+
     let actionButtons;
     let fabButton;
 
@@ -476,7 +596,7 @@ describe('<SpeedDial />', () => {
           }}
           open
           direction={direction}
-          TransitionComponent={NoTransition}
+          slots={{ transition: NoTransition }}
         >
           {Array.from({ length: actionCount }, (_, index) => (
             <SpeedDialAction
@@ -487,9 +607,9 @@ describe('<SpeedDial />', () => {
                     actionButtons[index] = element;
                   },
                 },
+                tooltip: { title: `action${index}` },
               }}
               icon={icon}
-              tooltipTitle={`action${index}`}
             />
           ))}
         </SpeedDial>,
@@ -672,5 +792,157 @@ describe('<SpeedDial />', () => {
       const child = screen.getByTestId('speedDial').firstChild;
       expect(child).toHaveComputedStyle({ transitionDuration: '0.001s' });
     });
+
+    it('enters on the next task when reduced motion is always', () => {
+      const handleEntered = spy();
+      const theme = createTheme({
+        motion: {
+          reducedMotion: 'always',
+        },
+      });
+
+      render(
+        <ThemeProvider theme={theme}>
+          <SpeedDial
+            data-testid="speedDial"
+            {...defaultProps}
+            hidden={false}
+            transitionDuration={250}
+            slotProps={{ transition: { onEntered: handleEntered } }}
+          />
+        </ThemeProvider>,
+      );
+
+      expect(handleEntered.callCount).to.equal(0);
+      clock.tick(0);
+      expect(handleEntered.callCount).to.equal(1);
+      expect(screen.getByTestId('speedDial')).not.to.equal(null);
+    });
+
+    it.skipIf(isJsdom())('disables actions CSS transition when reduced motion is always', () => {
+      const theme = createTheme({
+        motion: {
+          reducedMotion: 'always',
+        },
+      });
+
+      render(
+        <ThemeProvider theme={theme}>
+          <SpeedDial data-testid="speedDial" {...defaultProps} open={false}>
+            <SpeedDialAction icon={icon} slotProps={{ tooltip: { title: 'action1' } }} />
+          </SpeedDial>
+        </ThemeProvider>,
+      );
+
+      expect(screen.getByRole('menu')).toHaveComputedStyle({
+        transitionDuration: '0s',
+        transitionDelay: '0s',
+      });
+    });
+  });
+
+  describe('prop: id', () => {
+    const actions = [
+      <SpeedDialAction key="1" icon={icon} slotProps={{ tooltip: { title: 'One', open: true } }} />,
+      <SpeedDialAction key="2" icon={icon} slotProps={{ tooltip: { title: 'Two', open: true } }} />,
+    ];
+
+    function TwoSpeedDials(props) {
+      return (
+        <React.Fragment>
+          <SpeedDial {...defaultProps} ariaLabel="Same label" {...props}>
+            {actions}
+          </SpeedDial>
+          <SpeedDial {...defaultProps} ariaLabel="Same label" {...props}>
+            {actions}
+          </SpeedDial>
+        </React.Fragment>
+      );
+    }
+
+    function getIds(container) {
+      return Array.from(container.querySelectorAll('[id]')).map((element) => element.id);
+    }
+
+    it('does not produce duplicate ids for speed dials with the same ariaLabel', () => {
+      const { container } = render(<TwoSpeedDials />);
+
+      const ids = getIds(container);
+      expect(ids.length).to.be.greaterThan(0);
+      expect(new Set(ids).size).to.equal(ids.length);
+    });
+
+    it('resolves aria-controls and aria-labelledby inside its own menu', () => {
+      const { container } = render(<TwoSpeedDials />);
+
+      const fabs = screen.getAllByRole('button', { expanded: true });
+      const menus = screen.getAllByRole('menu');
+      expect(fabs).to.have.lengthOf(2);
+      expect(menus).to.have.lengthOf(2);
+
+      fabs.forEach((fab, index) => {
+        const controlsId = fab.getAttribute('aria-controls');
+        expect(container.querySelectorAll(`[id="${controlsId}"]`)).to.have.lengthOf(1);
+        expect(menus[index]).to.have.attribute('id', controlsId);
+
+        const items = menus[index].querySelectorAll('[aria-labelledby]');
+        expect(items).to.have.lengthOf(2);
+        items.forEach((item) => {
+          const labelId = item.getAttribute('aria-labelledby');
+          expect(container.querySelectorAll(`[id="${labelId}"]`)).to.have.lengthOf(1);
+          expect(menus[index].querySelectorAll(`[id="${labelId}"]`)).to.have.lengthOf(1);
+        });
+      });
+    });
+
+    it('uses the id prop as the base of the generated ids', () => {
+      const { container } = render(
+        <SpeedDial {...defaultProps} id="custom">
+          {actions}
+        </SpeedDial>,
+      );
+
+      expect(container.firstChild).to.have.attribute('id', 'custom');
+      expect(screen.getByRole('button', { expanded: true })).to.have.attribute(
+        'aria-controls',
+        'custom-actions',
+      );
+      expect(screen.getByRole('menu')).to.have.attribute('id', 'custom-actions');
+      expect(container.querySelector('#custom-action-0')).not.to.equal(null);
+      expect(container.querySelector('#custom-action-1')).not.to.equal(null);
+      expect(container.querySelector('#custom-action-0-label')).not.to.equal(null);
+      expect(container.querySelector('#custom-action-1-label')).not.to.equal(null);
+    });
+
+    it('does not derive the ids from ariaLabel', () => {
+      const { container } = render(
+        <SpeedDial {...defaultProps} ariaLabel="derivedFromLabel">
+          {actions}
+        </SpeedDial>,
+      );
+
+      getIds(container).forEach((id) => {
+        expect(id).not.to.contain('derivedFromLabel');
+      });
+      expect(screen.getByRole('menu').id).not.to.contain('derivedFromLabel');
+    });
+
+    // React 17 has no `React.useId`, so the server cannot render the client ids.
+    it.skipIf(reactMajor < 18)(
+      'generates the same ids after server-side rendering and hydration',
+      () => {
+        function App() {
+          return <TwoSpeedDials />;
+        }
+
+        const { container, hydrate } = renderToString(<App />);
+        const serverIds = getIds(container);
+        expect(serverIds.length).to.be.greaterThan(0);
+
+        hydrate();
+
+        expect(getIds(container)).to.deep.equal(serverIds);
+      },
+    );
   });
 });

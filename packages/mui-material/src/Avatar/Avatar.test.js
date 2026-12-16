@@ -1,5 +1,5 @@
-import { expect } from 'chai';
-import { createRenderer, fireEvent } from '@mui/internal-test-utils';
+import { describe, it, expect } from 'vitest';
+import { act, createRenderer, fireEvent } from '@mui/internal-test-utils';
 import { spy } from 'sinon';
 import Avatar, { avatarClasses as classes } from '@mui/material/Avatar';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
@@ -27,7 +27,20 @@ describe('<Avatar />', () => {
         expectedClassName: classes.fallback,
       },
     },
-    skip: ['componentsProp'],
+  }));
+
+  // img slot only renders when src is provided
+  describeConformance(<Avatar src="/fake.png" />, () => ({
+    classes,
+    render,
+    refInstanceof: window.HTMLDivElement,
+    muiName: 'MuiAvatar',
+    slots: {
+      img: {
+        expectedClassName: classes.img,
+      },
+    },
+    only: ['slotsProp', 'slotPropsProp'],
   }));
 
   describe('image avatar', () => {
@@ -53,15 +66,6 @@ describe('<Avatar />', () => {
       expect(img).to.have.attribute('src', '/fake.png');
     });
 
-    it('should be able to add more props to the image', () => {
-      // TODO: remove this test in v7
-      const onError = spy();
-      const { container } = render(<Avatar src="/fake.png" imgProps={{ onError }} />);
-      const img = container.querySelector('img');
-      fireEvent.error(img);
-      expect(onError.callCount).to.equal(1);
-    });
-
     it('should be able to add more props to the img slot', () => {
       const onError = spy();
       const { container } = render(<Avatar src="/fake.png" slotProps={{ img: { onError } }} />);
@@ -83,6 +87,25 @@ describe('<Avatar />', () => {
 
       globalThis.Image = originalImage;
     });
+
+    it('should fall back to the first code point of alt', () => {
+      const originalImage = globalThis.Image;
+      const image = {};
+      globalThis.Image = function Image() {
+        return image;
+      };
+
+      try {
+        const { container } = render(<Avatar src="/fake.png" alt="𠮷田 花子" />);
+        act(() => {
+          image.onerror();
+        });
+
+        expect(container.firstChild).to.have.text('𠮷');
+      } finally {
+        globalThis.Image = originalImage;
+      }
+    });
   });
 
   describe('image avatar with unrendered children', () => {
@@ -92,23 +115,6 @@ describe('<Avatar />', () => {
       const imgs = container.querySelectorAll('img');
       expect(imgs.length).to.equal(1);
       expect(avatar).to.have.text('');
-    });
-
-    it('should be able to add more props to the image', () => {
-      // TODO: remove this test in v7
-      const onError = spy();
-      const { container } = render(<Avatar src="/fake.png" imgProps={{ onError }} />);
-      const img = container.querySelector('img');
-      fireEvent.error(img);
-      expect(onError.callCount).to.equal(1);
-    });
-
-    it('should be able to add more props to the img slot', () => {
-      const onError = spy();
-      const { container } = render(<Avatar src="/fake.png" slotProps={{ img: { onError } }} />);
-      const img = container.querySelector('img');
-      fireEvent.error(img);
-      expect(onError.callCount).to.equal(1);
     });
   });
 
@@ -290,5 +296,31 @@ describe('<Avatar />', () => {
         </ThemeProvider>,
       ),
     ).not.to.throw();
+  });
+
+  describe('WCAG 2.2 conformance', () => {
+    describe('1.3.1 Info and Relationships', () => {
+      it('renders a generic root with no ARIA role', () => {
+        const { container } = render(<Avatar alt="Remy Sharp" src="/fake.png" />);
+        expect(container.firstChild).to.have.tagName('div');
+        expect(container.firstChild).not.to.have.attribute('role');
+      });
+
+      it('hides the Person fallback from assistive technology', () => {
+        const { container } = render(<Avatar />);
+        const fallback = container.querySelector('svg');
+        expect(fallback).to.have.attribute('data-testid', 'avatar-fallback-icon');
+        expect(fallback).to.have.attribute('aria-hidden', 'true');
+      });
+
+      it('hides a decorative SvgIcon child from assistive technology', () => {
+        const { container } = render(
+          <Avatar>
+            <CancelIcon />
+          </Avatar>,
+        );
+        expect(container.querySelector('svg')).to.have.attribute('aria-hidden', 'true');
+      });
+    });
   });
 });

@@ -4,16 +4,17 @@ import Chip from '@mui/material/Chip';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import Divider from '@mui/material/Divider';
-import Head from 'docs/src/modules/components/Head';
-import { BrandingCssVarsProvider } from '@mui/docs/branding';
+import { AppLayoutHead as Head } from '@mui/internal-core-docs/AppLayout';
+import { BrandingCssVarsProvider } from '@mui/internal-core-docs/branding';
 import AppHeader from 'docs/src/layouts/AppHeader';
 import Section from 'docs/src/layouts/Section';
 import AppFooter from 'docs/src/layouts/AppFooter';
 import GitHubIcon from '@mui/icons-material/GitHub';
-import { Link } from '@mui/docs/Link';
+import { Link } from '@mui/internal-core-docs/Link';
 import FormControl from '@mui/material/FormControl';
 import InputLabel from '@mui/material/InputLabel';
-import Select, { SelectChangeEvent } from '@mui/material/Select';
+import type { SelectChangeEvent } from '@mui/material/Select';
+import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 import Checkbox from '@mui/material/Checkbox';
 import Card from '@mui/material/Card';
@@ -22,7 +23,7 @@ import CardContent from '@mui/material/CardContent';
 import CardMedia from '@mui/material/CardMedia';
 import Typography from '@mui/material/Typography';
 
-const label = { inputProps: { 'aria-label': 'Checkbox demo' } };
+const label = { slotProps: { input: { 'aria-label': 'Checkbox demo' } } };
 
 export default function BrandingThemeTest() {
   const [age, setAge] = React.useState('');
@@ -36,25 +37,25 @@ export default function BrandingThemeTest() {
       <AppHeader gitHubRepository="https://github.com/mui/material-ui" />
       <main id="main-content">
         <Section>
-          <Stack direction="row" spacing={2} useFlexGap sx={{ width: 'fit-content', mb: 4 }}>
+          <Stack direction="row" spacing={2} sx={{ width: 'fit-content', mb: 4 }}>
             <Link href="/">Link with no role</Link>
             <Link href="/" role="menuitem">
               Link role menuitem
             </Link>
           </Stack>
-          <Stack direction="row" spacing={2} useFlexGap sx={{ width: 'fit-content' }}>
+          <Stack direction="row" spacing={2} sx={{ width: 'fit-content' }}>
             <Chip size="small" variant="outlined" color="primary" label="Hiring" />
             <Chip size="small" variant="outlined" color="info" label="Hiring" />
             <Chip size="small" variant="outlined" color="error" label="Hiring" />
             <Chip size="small" variant="outlined" color="warning" label="Hiring" />
             <Chip size="small" variant="outlined" color="success" label="Hiring" />
           </Stack>
-          <Stack direction="row" spacing={2} useFlexGap sx={{ width: 'fit-content', mt: 8 }}>
+          <Stack direction="row" spacing={2} sx={{ width: 'fit-content', mt: 8 }}>
             <Button variant="contained">This button</Button>
             <Button variant="outlined">This button</Button>
             <Button variant="text">This button</Button>
           </Stack>
-          <Stack direction="row" spacing={2} useFlexGap sx={{ width: 'fit-content', mt: 8 }}>
+          <Stack direction="row" spacing={2} sx={{ width: 'fit-content', mt: 8 }}>
             <Button variant="contained" size="small" color="primary">
               Contained primary
             </Button>
@@ -80,7 +81,7 @@ export default function BrandingThemeTest() {
               <GitHubIcon fontSize="small" />
             </IconButton>
           </Stack>
-          <Stack direction="row" spacing={2} useFlexGap sx={{ width: 'fit-content', mt: 8 }}>
+          <Stack direction="row" spacing={2} sx={{ width: 'fit-content', mt: 8 }}>
             <Button variant="contained" size="small" color="primary" disabled>
               Contained primary
             </Button>
@@ -106,7 +107,7 @@ export default function BrandingThemeTest() {
               <GitHubIcon fontSize="small" />
             </IconButton>
           </Stack>
-          <Stack direction="column" spacing={2} useFlexGap sx={{ width: 'fit-content', mt: 8 }}>
+          <Stack direction="column" spacing={2} sx={{ width: 'fit-content', mt: 8 }}>
             <Button variant="contained" size="large" color="primary">
               Large
             </Button>
@@ -117,7 +118,7 @@ export default function BrandingThemeTest() {
               Small
             </Button>
           </Stack>
-          <Stack direction="row" spacing={2} useFlexGap sx={{ width: 'fit-content', mt: 8 }}>
+          <Stack direction="row" spacing={2} sx={{ width: 'fit-content', mt: 8 }}>
             <FormControl sx={{ width: 120 }}>
               <InputLabel id="demo-simple-select-label">Age</InputLabel>
               <Select
@@ -147,13 +148,13 @@ export default function BrandingThemeTest() {
               </Select>
             </FormControl>
           </Stack>
-          <Stack direction="row" spacing={2} useFlexGap sx={{ width: 'fit-content', mt: 8 }}>
+          <Stack direction="row" spacing={2} sx={{ width: 'fit-content', mt: 8 }}>
             <Checkbox {...label} defaultChecked />
             <Checkbox {...label} />
             <Checkbox {...label} disabled />
             <Checkbox {...label} disabled checked />
           </Stack>
-          <Stack direction="row" spacing={2} useFlexGap sx={{ width: 'fit-content', mt: 8 }}>
+          <Stack direction="row" spacing={2} sx={{ width: 'fit-content', mt: 8 }}>
             <Card sx={{ maxWidth: 345 }}>
               <CardMedia
                 sx={{ height: 140 }}

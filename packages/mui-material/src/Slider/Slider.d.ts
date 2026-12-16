@@ -2,7 +2,7 @@ import * as React from 'react';
 import { SxProps } from '@mui/system';
 import { OverridableStringUnion } from '@mui/types';
 import { Mark } from './useSlider.types';
-import { SlotComponentProps } from '../utils/types';
+import { CreateSlotsAndSlotProps, SlotComponentProps, SlotProps } from '../utils/types';
 import { Theme } from '../styles';
 import { OverrideProps, OverridableComponent } from '../OverridableComponent';
 import SliderValueLabelComponent from './SliderValueLabel';
@@ -12,21 +12,125 @@ export interface SliderPropsColorOverrides {}
 
 export interface SliderPropsSizeOverrides {}
 
-export interface SliderComponentsPropsOverrides {}
+export interface SliderSlots {
+  /**
+   * The component that renders the root.
+   * @default 'span'
+   */
+  root: React.ElementType;
+  /**
+   * The component that renders the track.
+   * @default 'span'
+   */
+  track: React.ElementType;
+  /**
+   * The component that renders the rail.
+   * @default 'span'
+   */
+  rail: React.ElementType;
+  /**
+   * The component that renders the thumb.
+   * @default 'span'
+   */
+  thumb: React.ElementType;
+  /**
+   * The component that renders the mark.
+   * @default 'span'
+   */
+  mark: React.ElementType;
+  /**
+   * The component that renders the mark label.
+   * @default 'span'
+   */
+  markLabel: React.ElementType;
+  /**
+   * The component that renders the value label.
+   * @default SliderValueLabel
+   */
+  valueLabel: React.ElementType;
+  /**
+   * The component that renders the input.
+   * @default 'input'
+   */
+  input: React.ElementType;
+}
+
+export interface SliderRootSlotPropsOverrides {}
+export interface SliderTrackSlotPropsOverrides {}
+export interface SliderRailSlotPropsOverrides {}
+export interface SliderThumbSlotPropsOverrides {}
+export interface SliderMarkSlotPropsOverrides {}
+export interface SliderMarkLabelSlotPropsOverrides {}
+export interface SliderValueLabelSlotPropsOverrides {}
+export interface SliderInputSlotPropsOverrides {}
+
+export type SliderSlotsAndSlotProps = CreateSlotsAndSlotProps<
+  SliderSlots,
+  {
+    /**
+     * Props forwarded to the root slot.
+     * By default, the available props are based on the span element.
+     */
+    root: SlotProps<'span', SliderRootSlotPropsOverrides, SliderOwnerState>;
+    /**
+     * Props forwarded to the track slot.
+     * By default, the available props are based on the span element.
+     */
+    track: SlotProps<'span', SliderTrackSlotPropsOverrides, SliderOwnerState>;
+    /**
+     * Props forwarded to the rail slot.
+     * By default, the available props are based on the span element.
+     */
+    rail: SlotProps<'span', SliderRailSlotPropsOverrides, SliderOwnerState>;
+    /**
+     * Props forwarded to the thumb slot.
+     * By default, the available props are based on the span element.
+     */
+    thumb: SlotProps<'span', SliderThumbSlotPropsOverrides, SliderOwnerState>;
+    /**
+     * Props forwarded to the mark slot.
+     * By default, the available props are based on the span element.
+     */
+    mark: SlotProps<'span', SliderMarkSlotPropsOverrides, SliderOwnerState>;
+    /**
+     * Props forwarded to the mark label slot.
+     * By default, the available props are based on the span element.
+     */
+    markLabel: SlotProps<'span', SliderMarkLabelSlotPropsOverrides, SliderOwnerState>;
+    /**
+     * Props forwarded to the value label slot.
+     * By default, the available props are based on the [SliderValueLabel](https://mui.com/material-ui/api/slider/) component.
+     */
+    valueLabel: SlotComponentProps<
+      typeof SliderValueLabelComponent,
+      SliderValueLabelSlotPropsOverrides,
+      SliderOwnerState
+    >;
+    /**
+     * Props forwarded to the input slot.
+     * By default, the available props are based on the input element.
+     */
+    input: SlotProps<'input', SliderInputSlotPropsOverrides, SliderOwnerState>;
+  }
+>;
 
 export interface SliderOwnerState extends SliderProps {
   dragging: boolean;
+  draggingRange: boolean;
   marked: boolean;
   focusedThumbIndex: number;
+  trackDraggable: boolean;
 }
 
-export interface SliderOwnProps<Value extends number | number[]> {
+export interface SliderOwnProps<Value extends number | readonly number[]> {
   /**
    * The label of the slider.
    */
   'aria-label'?: string | undefined;
   /**
    * The id of the element containing a label for the slider.
+   * When `getAriaLabel` is also provided, each thumb's accessible name combines both,
+   * for example "Price Minimum".
    */
   'aria-labelledby'?: string | undefined;
   /**
@@ -44,65 +148,6 @@ export interface SliderOwnProps<Value extends number | number[]> {
         'primary' | 'secondary' | 'error' | 'info' | 'success' | 'warning',
         SliderPropsColorOverrides
       >
-    | undefined;
-  /**
-   * The components used for each slot inside.
-   *
-   * @deprecated use the `slots` prop instead. This prop will be removed in a future major release. See [Migrating from deprecated APIs](https://mui.com/material-ui/migration/migrating-from-deprecated-apis/) for more details.
-   *
-   * @default {}
-   */
-  components?:
-    | {
-        Root?: React.ElementType | undefined;
-        Track?: React.ElementType | undefined;
-        Rail?: React.ElementType | undefined;
-        Thumb?: React.ElementType | undefined;
-        Mark?: React.ElementType | undefined;
-        MarkLabel?: React.ElementType | undefined;
-        ValueLabel?: React.ElementType | undefined;
-        Input?: React.ElementType | undefined;
-      }
-    | undefined;
-  /**
-   * The extra props for the slot components.
-   * You can override the existing props or add new ones.
-   *
-   * @deprecated use the `slotProps` prop instead. This prop will be removed in a future major release. See [Migrating from deprecated APIs](https://mui.com/material-ui/migration/migrating-from-deprecated-apis/) for more details.
-   *
-   * @default {}
-   */
-  componentsProps?:
-    | {
-        root?:
-          | SlotComponentProps<'span', SliderComponentsPropsOverrides, SliderOwnerState>
-          | undefined;
-        track?:
-          | SlotComponentProps<'span', SliderComponentsPropsOverrides, SliderOwnerState>
-          | undefined;
-        rail?:
-          | SlotComponentProps<'span', SliderComponentsPropsOverrides, SliderOwnerState>
-          | undefined;
-        thumb?:
-          | SlotComponentProps<'span', SliderComponentsPropsOverrides, SliderOwnerState>
-          | undefined;
-        mark?:
-          | SlotComponentProps<'span', SliderComponentsPropsOverrides, SliderOwnerState>
-          | undefined;
-        markLabel?:
-          | SlotComponentProps<'span', SliderComponentsPropsOverrides, SliderOwnerState>
-          | undefined;
-        valueLabel?:
-          | SlotComponentProps<
-              typeof SliderValueLabelComponent,
-              SliderComponentsPropsOverrides,
-              SliderOwnerState
-            >
-          | undefined;
-        input?:
-          | SlotComponentProps<'input', SliderComponentsPropsOverrides, SliderOwnerState>
-          | undefined;
-      }
     | undefined;
   /**
    * Override or extend the styles applied to the component.
@@ -127,8 +172,14 @@ export interface SliderOwnProps<Value extends number | number[]> {
    */
   disableSwap?: boolean | undefined;
   /**
+   * If `true`, dragging the normal track of a two-thumb slider moves both thumbs together.
+   * @default false
+   */
+  draggableTrack?: boolean | undefined;
+  /**
    * Accepts a function which returns a string value that provides a user-friendly name for the thumb labels of the slider.
    * This is important for screen reader users.
+   * When `aria-labelledby` is also provided, the name is appended to the slider's label.
    * @param {number} index The thumb label's index to format.
    * @returns {string}
    */
@@ -171,11 +222,11 @@ export interface SliderOwnProps<Value extends number | number[]> {
    * You can pull out the new value by accessing `event.target.value` (any).
    * **Warning**: This is a generic event not a change event.
    * @param {Value} value The new value.
-   * @param {number} activeThumb Index of the currently moved thumb.
+   * @param {number} activeThumb Index of the currently moved thumb, or -1 when dragging the whole range.
    */
   onChange?: ((event: Event, value: Value, activeThumb: number) => void) | undefined;
   /**
-   * Callback function that is fired when the `mouseup` is triggered.
+   * Callback function that is fired when the pointer or touch interaction ends.
    *
    * @param {React.SyntheticEvent | Event} event The event source of the callback. **Warning**: This is a generic event not a change event.
    * @param {Value} value The new value.
@@ -205,59 +256,6 @@ export interface SliderOwnProps<Value extends number | number[]> {
    * @default 'medium'
    */
   size?: OverridableStringUnion<'small' | 'medium', SliderPropsSizeOverrides> | undefined;
-  /**
-   * The props used for each slot inside the Slider.
-   * @default {}
-   */
-  slotProps?:
-    | {
-        root?:
-          | SlotComponentProps<'span', SliderComponentsPropsOverrides, SliderOwnerState>
-          | undefined;
-        track?:
-          | SlotComponentProps<'span', SliderComponentsPropsOverrides, SliderOwnerState>
-          | undefined;
-        rail?:
-          | SlotComponentProps<'span', SliderComponentsPropsOverrides, SliderOwnerState>
-          | undefined;
-        thumb?:
-          | SlotComponentProps<'span', SliderComponentsPropsOverrides, SliderOwnerState>
-          | undefined;
-        mark?:
-          | SlotComponentProps<'span', SliderComponentsPropsOverrides, SliderOwnerState>
-          | undefined;
-        markLabel?:
-          | SlotComponentProps<'span', SliderComponentsPropsOverrides, SliderOwnerState>
-          | undefined;
-        valueLabel?:
-          | SlotComponentProps<
-              typeof SliderValueLabelComponent,
-              SliderComponentsPropsOverrides,
-              SliderOwnerState
-            >
-          | undefined;
-        input?:
-          | SlotComponentProps<'input', SliderComponentsPropsOverrides, SliderOwnerState>
-          | undefined;
-      }
-    | undefined;
-  /**
-   * The components used for each slot inside the Slider.
-   * Either a string to use a HTML element or a component.
-   * @default {}
-   */
-  slots?:
-    | {
-        root?: React.ElementType | undefined;
-        track?: React.ElementType | undefined;
-        rail?: React.ElementType | undefined;
-        thumb?: React.ElementType | undefined;
-        mark?: React.ElementType | undefined;
-        markLabel?: React.ElementType | undefined;
-        valueLabel?: React.ElementType | undefined;
-        input?: React.ElementType | undefined;
-      }
-    | undefined;
   /**
    * The granularity with which the slider can step through values. (A "discrete" slider.)
    * The `min` prop serves as the origin for the valid values.
@@ -317,18 +315,19 @@ export interface SliderOwnProps<Value extends number | number[]> {
 export interface SliderTypeMap<
   RootComponent extends React.ElementType = 'span',
   AdditionalProps = {},
-  Value extends number | number[] = number | number[],
+  Value extends number | readonly number[] = number | number[],
 > {
-  props: AdditionalProps & SliderOwnProps<Value>;
+  props: AdditionalProps & SliderOwnProps<Value> & SliderSlotsAndSlotProps;
   defaultComponent: RootComponent;
 }
 
-export type SliderComponent<Value extends number | number[]> = OverridableComponent<
+export type SliderComponent<Value extends number | readonly number[]> = OverridableComponent<
   SliderTypeMap<'span', {}, Value>
 >;
 
 export type SliderType = SliderComponent<number> &
   SliderComponent<number[]> &
+  SliderComponent<readonly number[]> &
   SliderComponent<number | number[]>;
 
 export interface SliderValueLabelProps extends React.HTMLAttributes<HTMLSpanElement> {
@@ -338,12 +337,12 @@ export interface SliderValueLabelProps extends React.HTMLAttributes<HTMLSpanElem
   value: React.ReactNode;
 }
 
-type SliderRootProps = NonNullable<SliderTypeMap['props']['componentsProps']>['root'];
-type SliderMarkProps = NonNullable<SliderTypeMap['props']['componentsProps']>['mark'];
-type SliderMarkLabelProps = NonNullable<SliderTypeMap['props']['componentsProps']>['markLabel'];
-type SliderRailProps = NonNullable<SliderTypeMap['props']['componentsProps']>['rail'];
-type SliderTrackProps = NonNullable<SliderTypeMap['props']['componentsProps']>['track'];
-type SliderThumbProps = NonNullable<SliderTypeMap['props']['componentsProps']>['thumb'];
+type SliderRootProps = NonNullable<SliderTypeMap['props']['slotProps']>['root'];
+type SliderMarkProps = NonNullable<SliderTypeMap['props']['slotProps']>['mark'];
+type SliderMarkLabelProps = NonNullable<SliderTypeMap['props']['slotProps']>['markLabel'];
+type SliderRailProps = NonNullable<SliderTypeMap['props']['slotProps']>['rail'];
+type SliderTrackProps = NonNullable<SliderTypeMap['props']['slotProps']>['track'];
+type SliderThumbProps = NonNullable<SliderTypeMap['props']['slotProps']>['thumb'];
 
 export declare const SliderRoot: React.FC<SliderRootProps>;
 export declare const SliderMark: React.FC<SliderMarkProps>;
@@ -368,7 +367,8 @@ declare const Slider: SliderType;
 export type SliderProps<
   RootComponent extends React.ElementType = SliderTypeMap['defaultComponent'],
   AdditionalProps = {},
-> = OverrideProps<SliderTypeMap<RootComponent, AdditionalProps>, RootComponent> & {
+  Value extends number | readonly number[] = number | number[],
+> = OverrideProps<SliderTypeMap<RootComponent, AdditionalProps, Value>, RootComponent> & {
   component?: React.ElementType | undefined;
 };
 

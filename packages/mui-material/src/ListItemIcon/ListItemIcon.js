@@ -29,7 +29,7 @@ const ListItemIconRoot = styled('div', {
   },
 })(
   memoTheme(({ theme }) => ({
-    minWidth: 56,
+    minWidth: theme.spacing(4.5),
     color: (theme.vars || theme).palette.action.active,
     flexShrink: 0,
     display: 'inline-flex',
@@ -84,9 +84,6 @@ ListItemIcon.propTypes /* remove-proptypes */ = {
    * Override or extend the styles applied to the component.
    */
   classes: PropTypes.object,
-  /**
-   * @ignore
-   */
   className: PropTypes.string,
   /**
    * The system prop that allows defining system overrides as well as additional CSS styles.

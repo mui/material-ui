@@ -1,4 +1,9 @@
 import type { Localization } from './utils/LocaleTextApi';
+import buildFormatNumber from './utils/buildFormatNumber';
+
+// Chromium has no ckb number data. ar-IQ formats positive numbers the same way.
+// ckb is the fallback for Intl polyfills.
+const formatNumber = buildFormatNumber(['ar-IQ', 'ckb']);
 
 export const kuCKB: Localization = {
   components: {
@@ -24,7 +29,7 @@ export const kuCKB: Localization = {
         },
         labelRowsPerPage: 'ژمارەی ڕیزەکان لە هەر پەڕەیەک:',
         labelDisplayedRows: ({ from, to, count }) =>
-          `${from}–${to} لە ${count !== -1 ? count : ` زیاترە لە${to}`}`,
+          `${formatNumber(from)}–${formatNumber(to)} لە ${count !== -1 ? formatNumber(count) : ` زیاترە لە${formatNumber(to)}`}`,
       },
     },
     MuiRating: {

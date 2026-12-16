@@ -1,4 +1,9 @@
 import type { Localization } from './utils/LocaleTextApi';
+import buildFormatNumber from './utils/buildFormatNumber';
+
+// Chromium has no ps-AF number data. fa-IR formats positive numbers the same way.
+// ps-AF is the fallback for Intl polyfills.
+const formatNumber = buildFormatNumber(['fa-IR', 'ps-AF']);
 
 export const psAF: Localization = {
   components: {
@@ -24,7 +29,7 @@ export const psAF: Localization = {
         },
         labelRowsPerPage: 'په پاڼه کی د کرښو شمیر',
         labelDisplayedRows: ({ from, to, count }) =>
-          `${count !== -1 ? count : `${to} زیات له`} ${to}- ${from} د`,
+          `${count !== -1 ? formatNumber(count) : `${formatNumber(to)} زیات له`} ${formatNumber(to)}- ${formatNumber(from)} د`,
       },
     },
     MuiRating: {
@@ -37,7 +42,7 @@ export const psAF: Localization = {
       defaultProps: {
         clearText: 'پاک کول',
         closeText: 'تړل',
-        loadingText: '... لوډ کیږی',
+        loadingText: '… لوډ کیږی',
         noOptionsText: 'بی پایلی',
         openText: 'خلاصول',
       },

@@ -1,9 +1,7 @@
 {
   "componentDescription": "",
   "propDescriptions": {
-    "ariaLabel": {
-      "description": "The aria-label of the button element. Also used to provide the <code>id</code> for the <code>SpeedDial</code> element and its children."
-    },
+    "ariaLabel": { "description": "The aria-label of the button element." },
     "children": {
       "description": "SpeedDialActions to display when the SpeedDial is <code>open</code>."
     },
@@ -17,6 +15,9 @@
     "hidden": { "description": "If <code>true</code>, the SpeedDial is hidden." },
     "icon": {
       "description": "The icon to display in the SpeedDial Fab. The <code>SpeedDialIcon</code> component provides a default Icon with animation."
+    },
+    "id": {
+      "description": "This prop is used to help implement the accessibility logic. If you don&#39;t provide this prop. It falls back to a randomly generated id."
     },
     "onClose": {
       "description": "Callback fired when the component requests to be closed.",
@@ -47,14 +48,8 @@
     "sx": {
       "description": "The system prop that allows defining system overrides as well as additional CSS styles."
     },
-    "TransitionComponent": {
-      "description": "The component used for the transition. <a href=\"https://mui.com/material-ui/transitions/#transitioncomponent-prop\">Follow this guide</a> to learn more about the requirements for this component."
-    },
     "transitionDuration": {
       "description": "The duration for the transition, in milliseconds. You may specify a single timeout for all transitions, or individually with an object."
-    },
-    "TransitionProps": {
-      "description": "Props applied to the transition element. By default, the element is based on this <a href=\"https://reactcommunity.org/react-transition-group/transition/\"><code>Transition</code></a> component."
     }
   },
   "classDescriptions": {
@@ -83,6 +78,6 @@
   },
   "slotDescriptions": {
     "root": "The component that renders the root slot.",
-    "transition": "The component that renders the transition. <a href=\"https://mui.com/material-ui/transitions/#transitioncomponent-prop\">Follow this guide</a> to learn more about the requirements for this component."
+    "transition": "The component that renders the transition. <a href=\"/material-ui/transitions/#transition-slots\">Follow this guide</a> to learn more about the requirements for this component."
   }
 }

@@ -1,4 +1,9 @@
 import type { Localization } from './utils/LocaleTextApi';
+import buildFormatNumber from './utils/buildFormatNumber';
+
+// Chromium has no ne-NP number data. hi-IN with Devanagari digits formats numbers the same way.
+// ne-NP is the fallback for Intl polyfills.
+const formatNumber = buildFormatNumber(['hi-IN', 'ne-NP'], { numberingSystem: 'deva' });
 
 // Nepali-नेपाली
 export const neNP: Localization = {
@@ -25,7 +30,7 @@ export const neNP: Localization = {
         },
         labelRowsPerPage: 'प्रति पृष्ठ पङ्क्तिहरू:',
         labelDisplayedRows: ({ from, to, count }) =>
-          `${from}–${to} को ${count !== -1 ? count : `धेरै ${to}`}`,
+          `${formatNumber(from)}–${formatNumber(to)} को ${count !== -1 ? formatNumber(count) : `धेरै ${formatNumber(to)}`}`,
       },
     },
     MuiRating: {

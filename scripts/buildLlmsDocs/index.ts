@@ -38,11 +38,11 @@
  *
  * ```bash
  * # Process all Material UI components
- * pnpm tsx scripts/buildLlmsDocs/index.ts --projectSettings ./packages/api-docs-builder-core/materialUi/projectSettings.ts
+ * pnpm tsx scripts/buildLlmsDocs/index.ts --projectSettings ./packages-internal/api-docs-builder-core/materialUi/projectSettings.ts
  *
  * # Process specific components with non-component docs
  * pnpm tsx scripts/buildLlmsDocs/index.ts \
- *   --projectSettings ./packages/api-docs-builder-core/materialUi/projectSettings.ts \
+ *   --projectSettings ./packages-internal/api-docs-builder-core/materialUi/projectSettings.ts \
  *   --nonComponentFolders system material/customization \
  *   --grep "Button|borders"
  * ```
@@ -58,14 +58,15 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { pathToFileURL } from 'node:url';
-import yargs, { ArgumentsCamelCase } from 'yargs';
+import type { ArgumentsCamelCase } from 'yargs';
+import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
 import { kebabCase } from 'es-toolkit/string';
 import { processMarkdownFile, processApiFile } from '@mui/internal-scripts/generate-llms-txt';
-import { ComponentInfo, ProjectSettings } from '@mui-internal/api-docs-builder';
+import type { ComponentInfo, ProjectSettings } from '@mui/internal-api-docs-builder';
+import { findComponents } from '@mui/internal-api-docs-builder';
 import { getHeaders } from '@mui/internal-markdown';
-import findComponents from '@mui-internal/api-docs-builder/utils/findComponents';
-import findPagesMarkdown from '@mui-internal/api-docs-builder/utils/findPagesMarkdown';
+import { errorCodesToMarkdown } from '@mui/internal-code-infra/error-codes';
 
 // Determine the host based on environment variables
 let ORIGIN: string | undefined = 'https://mui.com';
@@ -106,6 +107,7 @@ type CommandOptions = {
   grep?: string;
   outputDir?: string;
   projectSettings?: string;
+  includeExtraFiles?: boolean;
 };
 
 /**
@@ -230,51 +232,64 @@ function findNonComponentMarkdownFiles(
   const pathnameRegex = /pathname:\s*['"`]([^'"`]+)['"`]/g;
   const matches = Array.from(pagesContent.matchAll(pathnameRegex));
 
-  // Get all markdown files using the existing findPagesMarkdown utility
-  const allMarkdownFiles = findPagesMarkdown();
-
+  const workspaceRoot = process.cwd();
   const files: Array<{ markdownPath: string; outputPath: string }> = [];
+
+  const ignoredPaths = [
+    '/material-ui/experimental-api/',
+    '/material-ui/migration/migrating-to-pigment-css',
+    '/material-ui/about-the-lab',
+    // Its component lists are React components, which can't be rendered to markdown. The index
+    // lists every component page already.
+    '/material-ui/all-components',
+  ];
 
   for (const match of matches) {
     const pathname = match[1];
-    const parsedPathname = pathname
-      .replace('/material-ui/', '/material/')
-      .replace('/react-', '/components/');
-    // Apply grep filter if specified
-    if (grep) {
-      const fileName = path.basename(parsedPathname);
-      if (!grep.test(fileName) && !grep.test(parsedPathname)) {
-        continue;
-      }
-    }
-
-    const ignoredPaths = [
-      '/material-ui/experimental-api/',
-      '/material-ui/migration/migrating-to-pigment-css',
-      '/material-ui/about-the-lab',
-    ];
 
     // Filter out external links and special patterns
     if (
-      pathname.startsWith('/material-ui/') &&
-      !ignoredPaths.some((ignored) => pathname.startsWith(ignored))
+      !pathname.startsWith('/material-ui/') ||
+      ignoredPaths.some((ignored) => pathname.startsWith(ignored))
     ) {
-      // Match by filename basename to avoid pathname collisions when multiple files
-      // exist in the same directory (e.g., upgrade-to-v7.md and upgrade-to-native-color.md)
-      const lastSegment = parsedPathname.split('/').filter(Boolean).pop();
-      const page = allMarkdownFiles.find((p) => {
-        const fileBasename = path.basename(p.filename).replace(/\.mdx?$/, '');
-        // p.pathname already has the parent path (from findPagesMarkdown which strips the filename)
-        return fileBasename === lastSegment && p.pathname === parsedPathname;
-      });
-
-      if (page) {
-        files.push({
-          markdownPath: page.filename,
-          outputPath: `${pathname.startsWith('/') ? pathname.slice(1) : pathname}.md`,
-        });
-      }
+      continue;
     }
+
+    // Use the markdown file that the page renders, as imported by its file in docs/pages.
+    // Its location in docs/data doesn't always follow the pathname, for example
+    // /material-ui/migration/v5-style-changes renders migration/migration-v4/v5-style-changes.md.
+    // Pathnames without a page file (groups) or without a markdown import (API and template
+    // pages) aren't markdown pages.
+    const pageFile = [`${pathname}.js`, `${pathname}/index.js`]
+      .map((file) => path.join(workspaceRoot, 'docs/pages', file))
+      .find((file) => fs.existsSync(file));
+    if (!pageFile) {
+      continue;
+    }
+    const markdownImport = fs
+      .readFileSync(pageFile, 'utf-8')
+      .match(/['"](docs\/data\/[^'"?]+\.md)\?muiMarkdown['"]/)?.[1];
+    if (!markdownImport) {
+      continue;
+    }
+
+    // Apply grep filter if specified
+    if (grep && !grep.test(pathname) && !grep.test(markdownImport)) {
+      continue;
+    }
+
+    const markdownPath = path.join(workspaceRoot, markdownImport);
+    if (!fs.existsSync(markdownPath)) {
+      throw new Error(
+        `MUI: The page ${pathname} imports ${markdownImport}, which doesn't exist.\n` +
+          'The page would be missing from the llms docs.\n' +
+          `Fix the import in ${path.relative(workspaceRoot, pageFile)}.`,
+      );
+    }
+    files.push({
+      markdownPath,
+      outputPath: `${pathname.slice(1)}.md`,
+    });
   }
 
   return files;
@@ -283,17 +298,22 @@ function findNonComponentMarkdownFiles(
 /**
  * Process a single component
  */
-function processComponent(component: ComponentDocInfo): string | null {
+async function processComponent(
+  component: ComponentDocInfo,
+  options: { includeExtraFiles?: boolean } = {},
+): Promise<string> {
   // Processing component: ${component.name}
 
-  // Skip if no markdown file found
   if (!component.markdownPath) {
-    console.error(`Warning: No markdown file found for component: ${component.name}`);
-    return null;
+    throw new Error(
+      `MUI: No markdown file found for the ${component.name} component.\n` +
+        'The component would be missing from the llms docs.\n' +
+        'Make sure a demo page in docs/data lists it in its `components` frontmatter.',
+    );
   }
 
   // Process the markdown file with demo replacement
-  let processedMarkdown = processMarkdownFile(component.markdownPath);
+  let processedMarkdown = await processMarkdownFile(component.markdownPath, options);
 
   // Read the frontmatter to get all components listed in this markdown file
   const markdownContent = fs.readFileSync(component.markdownPath, 'utf-8');
@@ -331,13 +351,26 @@ function toTitleCase(kebabCaseStr: string): string {
 }
 
 /**
- * Generate llms.txt content for a specific directory
+ * Wrap inline HTML tags (e.g. `<button>`) in backticks so they render as code
+ * in markdown instead of being interpreted as HTML.
+ */
+function inlineCodeHtmlTags(text: string): string {
+  return text.replace(/<\/?[a-zA-Z][^>]*>/g, '`$&`');
+}
+
+/**
+ * Generate llms.txt content for a specific directory.
+ *
+ * When `relative` is true, links are emitted as relative paths (e.g.
+ * `./react-button.md`) instead of absolute URLs, so the file can be shipped
+ * inside the package and browsed offline. This is used to generate `index.md`.
  */
 function generateLlmsTxt(
   generatedFiles: GeneratedFile[],
   projectName: string,
   baseDir: string,
   origin?: string,
+  relative = false,
 ): string {
   // Group files by category
   const groupedByCategory: Record<string, GeneratedFile[]> = {};
@@ -394,14 +427,25 @@ function generateLlmsTxt(
     // Non-component files are already in the order they were discovered
 
     for (const file of files) {
-      // Calculate relative path from the baseDir to the file
-      const relativePath = file.outputPath.startsWith(`${baseDir}/`)
-        ? `/${baseDir}/${file.outputPath.substring(baseDir.length + 1)}`
-        : `/${file.outputPath}`;
-      const url = origin ? new URL(relativePath, origin).href : relativePath;
+      // Path of the file relative to baseDir, e.g. `react-button.md` or
+      // `customization/color.md`.
+      const pathWithinBaseDir = file.outputPath.startsWith(`${baseDir}/`)
+        ? file.outputPath.substring(baseDir.length + 1)
+        : file.outputPath;
+      let url;
+      if (relative) {
+        // Relative link to a sibling file, so the index can be browsed from
+        // within the shipped `docs/` folder.
+        url = `./${pathWithinBaseDir}`;
+      } else {
+        const absolutePath = file.outputPath.startsWith(`${baseDir}/`)
+          ? `/${baseDir}/${pathWithinBaseDir}`
+          : `/${pathWithinBaseDir}`;
+        url = origin ? new URL(absolutePath, origin).href : absolutePath;
+      }
       content += `- [${file.title}](${url})`;
       if (file.description) {
-        content += `: ${file.description}`;
+        content += `: ${inlineCodeHtmlTags(file.description)}`;
       }
       content += '\n';
     }
@@ -412,11 +456,26 @@ function generateLlmsTxt(
 }
 
 /**
+ * Deletes the markdown and txt files a previous run wrote anywhere under `dir`.
+ * Files of any other type are kept, and emptied directories stay behind.
+ */
+function removeGeneratedFiles(dir: string): void {
+  for (const entry of fs.globSync(['**/*.md', '**/*.txt'], { cwd: dir })) {
+    fs.rmSync(path.join(dir, entry));
+  }
+}
+
+/**
  * Main build function
  */
 async function buildLlmsDocs(argv: ArgumentsCamelCase<CommandOptions>): Promise<void> {
   const grep = argv.grep ? new RegExp(argv.grep) : null;
   const outputDir = argv.outputDir || path.join(process.cwd(), 'docs/public');
+  const demoOptions = { includeExtraFiles: argv.includeExtraFiles ?? false };
+
+  if (!grep) {
+    removeGeneratedFiles(path.join(outputDir, 'material-ui'));
+  }
 
   // Load project settings from the specified path
   if (!argv.projectSettings) {
@@ -449,11 +508,8 @@ async function buildLlmsDocs(argv: ArgumentsCamelCase<CommandOptions>): Promise<
   // Process each component
   let processedCount = 0;
   for (const component of components) {
-    const processedMarkdown = processComponent(component);
-
-    if (!processedMarkdown) {
-      continue;
-    }
+    // eslint-disable-next-line no-await-in-loop
+    const processedMarkdown = await processComponent(component, demoOptions);
 
     // Use the component's demo pathname to create the output structure
     // e.g., /material-ui/react-accordion/ -> material-ui/react-accordion.md
@@ -500,7 +556,8 @@ async function buildLlmsDocs(argv: ArgumentsCamelCase<CommandOptions>): Promise<
     // Processing non-component file: ${path.relative(process.cwd(), file.markdownPath)}
 
     // Process the markdown file with demo replacement
-    const processedMarkdown = processMarkdownFile(file.markdownPath);
+    // eslint-disable-next-line no-await-in-loop
+    const processedMarkdown = await processMarkdownFile(file.markdownPath, demoOptions);
 
     const outputPath = path.join(outputDir, file.outputPath);
 
@@ -544,6 +601,22 @@ async function buildLlmsDocs(argv: ArgumentsCamelCase<CommandOptions>): Promise<
     });
   }
 
+  // The error code map covers every package, but only Material UI bundles its docs.
+  const errorCodesPath = path.join(process.cwd(), 'docs/data/errors/error-codes.json');
+  const errorCodes = JSON.parse(fs.readFileSync(errorCodesPath, 'utf-8'));
+  const errorsOutputPath = 'material-ui/errors.md';
+  const errorsFilePath = path.join(outputDir, errorsOutputPath);
+  fs.mkdirSync(path.dirname(errorsFilePath), { recursive: true });
+  fs.writeFileSync(errorsFilePath, errorCodesToMarkdown(errorCodes), 'utf-8');
+  processedCount += 1;
+  generatedFiles.push({
+    outputPath: errorsOutputPath,
+    title: 'Error codes',
+    description: 'The full message of each error code that production builds throw.',
+    originalMarkdownPath: errorCodesPath,
+    category: 'troubleshooting',
+  });
+
   // Generate llms.txt files
   if (generatedFiles.length > 0) {
     const groupedByFirstDir: Record<string, GeneratedFile[]> = {};
@@ -580,6 +653,17 @@ async function buildLlmsDocs(argv: ArgumentsCamelCase<CommandOptions>): Promise<
       fs.writeFileSync(llmsPath, llmsContent, 'utf-8');
       // ✓ Generated: ${dirName}/llms.txt
       processedCount += 1;
+
+      // Generate an `index.md` with relative links so the generated docs can be
+      // shipped inside the package and browsed offline (llms.txt uses absolute
+      // website URLs and is a .txt, so it isn't shipped).
+      const indexContent = generateLlmsTxt(files, projectName, dirName, undefined, true)
+        .replace(/Ui/g, 'UI')
+        .replace(/Api/g, 'API');
+      const indexPath = path.join(outputDir, dirName, 'index.md');
+      fs.writeFileSync(indexPath, indexContent, 'utf-8');
+      // ✓ Generated: ${dirName}/index.md
+      processedCount += 1;
     }
   }
 
@@ -611,6 +695,12 @@ yargs()
             'Path to the project settings module that exports ProjectSettings interface.',
           type: 'string',
           demandOption: true,
+        })
+        .option('includeExtraFiles', {
+          description:
+            "Include each demo's extra files (helpers) alongside its entry file, each labelled with a filename comment. Disabled by default.",
+          type: 'boolean',
+          default: false,
         });
     },
     handler: buildLlmsDocs,

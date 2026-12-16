@@ -31,6 +31,7 @@ interface ApiClass {
   className: string;
   description: string;
   isGlobal: boolean;
+  isStyleOverridesKey?: false;
 }
 
 interface ApiInheritance {
@@ -51,7 +52,6 @@ interface ApiJson {
   filename?: string;
   inheritance?: ApiInheritance;
   demos?: string;
-  cssComponent?: boolean;
   deprecated?: boolean;
   deprecationInfo?: string;
 }
@@ -225,8 +225,10 @@ function generateClassesTable(classes: ApiClass[], origin?: string): string {
   table += '|--------------|-----------|-------------|\n';
 
   for (const cls of classes) {
-    const globalClass = cls.isGlobal ? `\`.${cls.className}\`` : '-';
-    const ruleName = cls.isGlobal ? '-' : cls.key;
+    // Show the class name when the theme `styleOverrides` do not accept the key.
+    const hasRuleName = !cls.isGlobal && cls.isStyleOverridesKey !== false;
+    const globalClass = hasRuleName ? '-' : `\`.${cls.className}\``;
+    const ruleName = hasRuleName ? cls.key : '-';
     const description = htmlToMarkdown(cls.description, origin);
     table += `| ${globalClass} | ${ruleName} | ${description} |\n`;
   }
@@ -321,11 +323,6 @@ export function processApiJson(apiJson: ApiJson | string, options: ProcessApiOpt
   const classesTable = generateClassesTable(api.classes || [], origin);
   if (classesTable) {
     markdown += `${classesTable}\n`;
-  }
-
-  // Add CSS component note
-  if (api.cssComponent) {
-    markdown += `> **Note**: As a CSS utility, the \`${api.name}\` component also supports all system properties. You can use them as props directly on the component.\n\n`;
   }
 
   // Add source code section

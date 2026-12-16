@@ -11,6 +11,7 @@ import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
 import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
 import { useDefaultProps } from '../DefaultPropsProvider';
+import { getTransitionStyles } from '../transitions/utils';
 
 const useUtilityClasses = (ownerState) => {
   const { color, variant, classes, size } = ownerState;
@@ -52,7 +53,7 @@ const FabRoot = styled(ButtonBase, {
   memoTheme(({ theme }) => ({
     ...theme.typography.button,
     minHeight: 36,
-    transition: theme.transitions.create(['background-color', 'box-shadow', 'border-color'], {
+    ...getTransitionStyles(theme, ['background-color', 'box-shadow', 'border-color'], {
       duration: theme.transitions.duration.short,
     }),
     borderRadius: '50%',
@@ -78,7 +79,10 @@ const FabRoot = styled(ButtonBase, {
       textDecoration: 'none',
     },
     [`&.${fabClasses.focusVisible}`]: {
-      boxShadow: (theme.vars || theme).shadows[6],
+      ...theme.focusVisible,
+      boxShadow: theme.focusVisible?.boxShadow
+        ? `${(theme.vars || theme).shadows[6]}, ${theme.focusVisible.boxShadow}`
+        : (theme.vars || theme).shadows[6],
     },
     variants: [
       {
@@ -190,17 +194,21 @@ const Fab = React.forwardRef(function Fab(inProps, ref) {
 
   const classes = useUtilityClasses(ownerState);
 
+  // Don't forward the 'root' class to the ButtonBase, as it will get duplicated with the one passed to the className prop.
+  const { root, ...forwardedClasses } = classes;
+
   return (
     <FabRoot
       className={clsx(classes.root, className)}
       component={component}
+      internalNativeButton
       disabled={disabled}
       focusRipple={!disableFocusRipple}
       focusVisibleClassName={clsx(classes.focusVisible, focusVisibleClassName)}
       ownerState={ownerState}
       ref={ref}
       {...other}
-      classes={classes}
+      classes={forwardedClasses}
     >
       {children}
     </FabRoot>
@@ -221,7 +229,7 @@ Fab.propTypes /* remove-proptypes */ = {
    */
   classes: PropTypes.object,
   /**
-   * @ignore
+   * A CSS class name applied to the root element.
    */
   className: PropTypes.string,
   /**
@@ -230,19 +238,20 @@ Fab.propTypes /* remove-proptypes */ = {
    * [palette customization guide](https://mui.com/material-ui/customization/palette/#custom-colors).
    * @default 'default'
    */
-  color: PropTypes /* @typescript-to-proptypes-ignore */.oneOfType([
-    PropTypes.oneOf([
-      'default',
-      'error',
-      'info',
-      'inherit',
-      'primary',
-      'secondary',
-      'success',
-      'warning',
+  color: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([
+      PropTypes.oneOf([
+        'default',
+        'error',
+        'info',
+        'inherit',
+        'primary',
+        'secondary',
+        'success',
+        'warning',
+      ]),
+      PropTypes.string,
     ]),
-    PropTypes.string,
-  ]),
   /**
    * The component used for the root node.
    * Either a string to use a HTML element or a component.
@@ -276,10 +285,8 @@ Fab.propTypes /* remove-proptypes */ = {
    * `small` is equivalent to the dense button styling.
    * @default 'large'
    */
-  size: PropTypes /* @typescript-to-proptypes-ignore */.oneOfType([
-    PropTypes.oneOf(['small', 'medium', 'large']),
-    PropTypes.string,
-  ]),
+  size: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([PropTypes.oneOf(['small', 'medium', 'large']), PropTypes.string]),
   /**
    * The system prop that allows defining system overrides as well as additional CSS styles.
    */
@@ -292,10 +299,8 @@ Fab.propTypes /* remove-proptypes */ = {
    * The variant to use.
    * @default 'circular'
    */
-  variant: PropTypes /* @typescript-to-proptypes-ignore */.oneOfType([
-    PropTypes.oneOf(['circular', 'extended']),
-    PropTypes.string,
-  ]),
+  variant: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([PropTypes.oneOf(['circular', 'extended']), PropTypes.string]),
 };
 
 export default Fab;

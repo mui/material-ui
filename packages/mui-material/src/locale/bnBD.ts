@@ -1,4 +1,8 @@
 import type { Localization } from './utils/LocaleTextApi';
+import buildFormatNumber from './utils/buildFormatNumber';
+
+// WebKit uses Latin digits for bn-BD by default.
+const formatNumber = buildFormatNumber('bn-BD', { numberingSystem: 'beng' });
 
 export const bnBD: Localization = {
   components: {
@@ -24,7 +28,7 @@ export const bnBD: Localization = {
         },
         labelRowsPerPage: 'প্রতি পৃষ্ঠায় সারি:',
         labelDisplayedRows: ({ from, to, count }) =>
-          `${from}–${to} / ${count !== -1 ? count : `${to} থেকে বেশি`}`,
+          `${formatNumber(from)}–${formatNumber(to)} / ${count !== -1 ? formatNumber(count) : `${formatNumber(to)} থেকে বেশি`}`,
       },
     },
     MuiRating: {

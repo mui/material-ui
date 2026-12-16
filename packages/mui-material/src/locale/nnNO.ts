@@ -1,4 +1,9 @@
 import type { Localization } from './utils/LocaleTextApi';
+import buildFormatNumber from './utils/buildFormatNumber';
+
+// Chromium has no nn-NO number data. nb-NO formats numbers the same way.
+// nn-NO is the fallback for Intl polyfills.
+const formatNumber = buildFormatNumber(['nb-NO', 'nn-NO']);
 
 export const nnNO: Localization = {
   components: {
@@ -24,7 +29,7 @@ export const nnNO: Localization = {
         },
         labelRowsPerPage: 'Rader per side:',
         labelDisplayedRows: ({ from, to, count }) =>
-          `${from}–${to} av ${count !== -1 ? count : `fleire enn ${to}`}`,
+          `${formatNumber(from)}–${formatNumber(to)} av ${count !== -1 ? formatNumber(count) : `fleire enn ${formatNumber(to)}`}`,
       },
     },
     MuiRating: {

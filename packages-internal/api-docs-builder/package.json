@@ -1,0 +1,50 @@
+{
+  "name": "@mui/internal-api-docs-builder",
+  "version": "2.0.0",
+  "author": "MUI Team",
+  "description": "Generates the API docs for MUI packages. This is an internal package not meant for general use.",
+  "license": "MIT",
+  "scripts": {
+    "test": "pnpm --workspace-root test:unit --project \"*:@mui/internal-api-docs-builder\"",
+    "typescript": "tsc -p tsconfig.json",
+    "build": "code-infra build-new"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mui/material-ui.git",
+    "directory": "packages-internal/api-docs-builder"
+  },
+  "dependencies": {
+    "@babel/core": "^8.1.5",
+    "@babel/preset-typescript": "^8.1.5",
+    "@babel/traverse": "^8.1.5",
+    "@mui/internal-docs-utils": "workspace:^",
+    "@mui/internal-markdown": "workspace:^",
+    "@typescript/typescript6": "^6.0.2",
+    "doctrine": "^3.0.0",
+    "es-toolkit": "^1.53.2",
+    "fast-glob": "^3.3.3",
+    "prettier": "^3.10.2",
+    "react-docgen": "^8.0.4",
+    "recast": "^0.24.3",
+    "remark": "^15.0.1",
+    "unist-util-visit": "^5.2.0"
+  },
+  "devDependencies": {
+    "@types/doctrine": "0.0.9",
+    "@types/mdast": "4.0.4",
+    "@types/node": "22.20.8",
+    "@types/sinon": "22.0.2",
+    "sinon": "22.1.0"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "access": "public",
+    "directory": "build"
+  },
+  "engines": {
+    "node": ">=22.24.0"
+  }
+}

@@ -1,4 +1,9 @@
 import type { Localization } from './utils/LocaleTextApi';
+import buildFormatNumber from './utils/buildFormatNumber';
+
+// Chromium has no be-BY number data. pl-PL formats numbers the same way.
+// be-BY is the fallback for Intl polyfills.
+const formatNumber = buildFormatNumber(['pl-PL', 'be-BY']);
 
 export const beBY: Localization = {
   components: {
@@ -24,7 +29,7 @@ export const beBY: Localization = {
         },
         labelRowsPerPage: 'Радкоў на старонцы:',
         labelDisplayedRows: ({ from, to, count }) =>
-          `${from}–${to} з ${count !== -1 ? count : `больш чым ${to}`}`,
+          `${formatNumber(from)}–${formatNumber(to)} з ${count !== -1 ? formatNumber(count) : `больш чым ${formatNumber(to)}`}`,
       },
     },
     MuiRating: {

@@ -1,4 +1,9 @@
 import type { Localization } from './utils/LocaleTextApi';
+import buildFormatNumber from './utils/buildFormatNumber';
+
+// Chromium has no kk-KZ number data. ru-RU formats numbers the same way.
+// kk-KZ is the fallback for Intl polyfills.
+const formatNumber = buildFormatNumber(['ru-RU', 'kk-KZ']);
 
 export const kkKZ: Localization = {
   components: {
@@ -24,7 +29,7 @@ export const kkKZ: Localization = {
         },
         labelRowsPerPage: 'Беттегі қатарлар:',
         labelDisplayedRows: ({ from, to, count }) =>
-          `${count !== -1 ? count : `+${to}`} қатардың ішінен ${from}–${to}`,
+          `${count !== -1 ? formatNumber(count) : `+${formatNumber(to)}`} қатардың ішінен ${formatNumber(from)}–${formatNumber(to)}`,
       },
     },
     MuiRating: {

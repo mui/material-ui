@@ -1,6 +1,7 @@
-import { expect } from 'chai';
+import { describe, beforeAll, it, expect } from 'vitest';
 import { createRenderer, screen, isJsdom } from '@mui/internal-test-utils';
 import SvgIcon, { svgIconClasses as classes } from '@mui/material/SvgIcon';
+import { createTheme, ThemeProvider } from '@mui/material/styles';
 import describeConformance from '../../test/describeConformance';
 
 describe('<SvgIcon />', () => {
@@ -33,7 +34,7 @@ describe('<SvgIcon />', () => {
           {props.children}
         </svg>
       ),
-      skip: ['themeVariants', 'componentsProp'],
+      skip: ['themeVariants'],
     }),
   );
 
@@ -42,6 +43,21 @@ describe('<SvgIcon />', () => {
 
     expect(screen.queryByTestId('test-path')).not.to.equal(null);
     expect(container.firstChild).to.have.attribute('aria-hidden', 'true');
+  });
+
+  it.skipIf(isJsdom())('disables the fill transition when reduced motion is always', () => {
+    const theme = createTheme({
+      motion: {
+        reducedMotion: 'always',
+      },
+    });
+    const { container } = render(
+      <ThemeProvider theme={theme}>
+        <SvgIcon>{path}</SvgIcon>
+      </ThemeProvider>,
+    );
+
+    expect(window.getComputedStyle(container.firstChild).transitionProperty).to.equal('none');
   });
 
   it('renders children of provided svg and merge the props', () => {
@@ -152,18 +168,18 @@ describe('<SvgIcon />', () => {
       </SvgIcon>,
     );
 
-    expect(container.firstChild).toHaveComputedStyle({ fill: 'currentColor' });
+    expect(container.firstChild).toHaveComputedStyle({ fill: 'currentcolor' });
   });
 
   it.skipIf(!isJsdom())('should not add `fill` if svg is a direct child', function test() {
     const { container } = render(
-      <SvgIcon>
+      <SvgIcon sx={{ color: 'rgb(255, 0, 0)' }}>
         <svg>
           <path />
         </svg>
       </SvgIcon>,
     );
 
-    expect(container.firstChild).not.toHaveComputedStyle({ fill: 'currentColor' });
+    expect(container.firstChild).toHaveComputedStyle({ fill: 'rgb(0, 0, 0)' });
   });
 });

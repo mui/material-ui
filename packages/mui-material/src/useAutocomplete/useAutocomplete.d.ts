@@ -32,17 +32,42 @@ export type AutocompleteValueOrFreeSoloValueMapping<Value, FreeSolo> = FreeSolo 
   ? Value | string
   : Value;
 
+/** Allowed IDs; strings are reserved for free-solo input, including when freeSolo is boolean. */
+export type AutocompleteMappedValue<FreeSolo = false> = true extends FreeSolo
+  ? number | boolean
+  : string | number | boolean;
+
+/**
+ * Prevents this occurrence of T from contributing inference, including before TypeScript 5.4.
+ */
+type NoInfer<T> = [T][T extends unknown ? 0 : never];
+
+/**
+ * undefined marks an absent mapper; otherwise selections use MappedValue.
+ * Distributing includes both modes when wrappers erase generics. NoInfer keeps selected
+ * values and callbacks from widening the type inferred from getOptionValue.
+ * @internal
+ */
+export type AutocompleteResolvedValue<Value, MappedValue> = MappedValue extends undefined
+  ? Value
+  : NoInfer<MappedValue>;
+
 export type AutocompleteValue<Value, Multiple, DisableClearable, FreeSolo> = Multiple extends true
   ? Array<Value | AutocompleteFreeSoloValueMapping<FreeSolo>>
   : DisableClearable extends true
     ? NonNullable<Value | AutocompleteFreeSoloValueMapping<FreeSolo>>
     : Value | null | AutocompleteFreeSoloValueMapping<FreeSolo>;
 
+/**
+ * Value retains the original option type for compatibility with module augmentation.
+ * MappedValue is inferred from getOptionValue; its default keeps selections as options.
+ */
 export interface UseAutocompleteProps<
   Value,
   Multiple extends boolean | undefined,
   DisableClearable extends boolean | undefined,
   FreeSolo extends boolean | undefined,
+  MappedValue extends AutocompleteMappedValue | undefined = undefined,
 > {
   /**
    * @internal The prefix of the state class name, temporary for Joy UI
@@ -55,8 +80,7 @@ export interface UseAutocompleteProps<
    * TODO v6: Normalize the logic and remove this param.
    */
   unstable_isActiveElementInListbox?:
-    | ((listbox: React.RefObject<HTMLElement | null>) => boolean)
-    | undefined;
+    ((listbox: React.RefObject<HTMLElement | null>) => boolean) | undefined;
   /**
    * If `true`, the portion of the selected suggestion that the user hasn't typed,
    * known as the completion string, appears inline after the input cursor in the textbox.
@@ -70,12 +94,11 @@ export interface UseAutocompleteProps<
    */
   autoHighlight?: boolean | undefined;
   /**
-   * If `true`, the selected option becomes the value of the input
-   * when the Autocomplete loses focus unless the user chooses
-   * a different option or changes the character string in the input.
+   * If `true`, the value is updated when the input loses focus under one of these conditions:
    *
-   * When using the `freeSolo` mode, the typed value will be the input value
-   * if the Autocomplete loses focus without highlighting an option.
+   * - An option highlighted via keyboard navigation or `autoHighlight` is selected.
+   *   Hover and touch highlights are ignored.
+   * - Otherwise, in `freeSolo` mode, the typed text becomes the value.
    * @default false
    */
   autoSelect?: boolean | undefined;
@@ -110,7 +133,14 @@ export interface UseAutocompleteProps<
    * The default value. Use when the component is not controlled.
    * @default props.multiple ? [] : null
    */
-  defaultValue?: AutocompleteValue<Value, Multiple, DisableClearable, FreeSolo> | undefined;
+  defaultValue?:
+    | AutocompleteValue<
+        AutocompleteResolvedValue<Value, MappedValue>,
+        Multiple,
+        DisableClearable,
+        FreeSolo
+      >
+    | undefined;
   /**
    * If `true`, the input can't be cleared.
    * @default false
@@ -171,8 +201,19 @@ export interface UseAutocompleteProps<
    * @returns {string | number}
    */
   getOptionKey?:
-    | ((option: Value | AutocompleteFreeSoloValueMapping<FreeSolo>) => string | number)
-    | undefined;
+    ((option: Value | AutocompleteFreeSoloValueMapping<FreeSolo>) => string | number) | undefined;
+  /**
+   * Used to determine the selected value for a given option.
+   *
+   * When provided, the `value`, `defaultValue`, and `onChange` value use the returned type instead
+   * of the option type. The returned value must be a unique, non-null primitive.
+   * When `freeSolo` is enabled, it must not return a string because strings are reserved for
+   * free-solo values.
+   *
+   * @param {Value} option The option to get the value for.
+   * @returns {MappedValue}
+   */
+  getOptionValue?: ((option: Value) => Exclude<MappedValue, undefined>) | undefined;
   /**
    * Used to determine the string value for a given option.
    * It's used to fill the input (and the list box options if `renderOption` is not provided).
@@ -184,8 +225,7 @@ export interface UseAutocompleteProps<
    * @default (option) => option.label ?? option
    */
   getOptionLabel?:
-    | ((option: AutocompleteValueOrFreeSoloValueMapping<Value, FreeSolo>) => string)
-    | undefined;
+    ((option: AutocompleteValueOrFreeSoloValueMapping<Value, FreeSolo>) => string) | undefined;
   /**
    * If provided, the options will be grouped under the returned string.
    * The groupBy value is also used as the text for group headings when `renderGroup` is not provided.
@@ -217,15 +257,23 @@ export interface UseAutocompleteProps<
   inputValue?: string | undefined;
   /**
    * Used to determine if the option represents the given value.
-   * Uses strict equality by default.
+   * Uses strict equality against the option by default, or against the value returned by
+   * `getOptionValue` when that prop is provided.
    * ⚠️ Both arguments need to be handled, an option can only match with one value.
    *
    * @param {Value} option The option to test.
-   * @param {Value|string} value The value to test against.
+   * @param {Value|MappedValue|string} value The selected value to test against. When `getOptionValue` is
+   * provided, this is the value returned by `getOptionValue` (or a free-solo string).
    * @returns {boolean}
    */
   isOptionEqualToValue?:
-    | ((option: Value, value: AutocompleteValueOrFreeSoloValueMapping<Value, FreeSolo>) => boolean)
+    | ((
+        option: Value,
+        value: AutocompleteValueOrFreeSoloValueMapping<
+          AutocompleteResolvedValue<Value, MappedValue>,
+          FreeSolo
+        >,
+      ) => boolean)
     | undefined;
   /**
    * If `true`, `value` must be an array and the menu will support multiple selections.
@@ -236,14 +284,20 @@ export interface UseAutocompleteProps<
    * Callback fired when the value changes.
    *
    * @param {React.SyntheticEvent} event The event source of the callback.
-   * @param {Value|Value[]} value The new value of the component.
+   * @param {Value|MappedValue|Array<Value|MappedValue>} value The new selected value of the component. When `getOptionValue` is
+   * provided, this contains the value(s) returned by `getOptionValue`.
    * @param {string} reason One of "createOption", "selectOption", "removeOption", "blur" or "clear".
    * @param {string} [details]
    */
   onChange?:
     | ((
         event: React.SyntheticEvent,
-        value: AutocompleteValue<Value, Multiple, DisableClearable, FreeSolo>,
+        value: AutocompleteValue<
+          AutocompleteResolvedValue<Value, MappedValue>,
+          Multiple,
+          DisableClearable,
+          FreeSolo
+        >,
         reason: AutocompleteChangeReason,
         details?: AutocompleteChangeDetails<Value>,
       ) => void)
@@ -253,7 +307,7 @@ export interface UseAutocompleteProps<
    * Use in controlled mode (see open).
    *
    * @param {React.SyntheticEvent} event The event source of the callback.
-   * @param {string} reason Can be: `"toggleInput"`, `"escape"`, `"selectOption"`, `"removeOption"`, `"blur"`.
+   * @param {string} reason Can be: `"toggleInput"`, `"escape"`, `"selectOption"`, `"removeOption"`, `"createOption"`, `"blur"`.
    */
   onClose?: ((event: React.SyntheticEvent, reason: AutocompleteCloseReason) => void) | undefined;
   /**
@@ -273,12 +327,18 @@ export interface UseAutocompleteProps<
   /**
    * Callback fired when the input value changes.
    *
-   * @param {React.SyntheticEvent} event The event source of the callback.
+   * @param {React.SyntheticEvent | null} event The event source of the callback, or `null` when the input value is reset programmatically.
    * @param {string} value The new value of the text input.
-   * @param {string} reason Can be: `"input"` (user input), `"reset"` (programmatic change), `"clear"`, `"blur"`, `"selectOption"`, `"removeOption"`
+   * @param {string} reason Can be: `"input"` (user input), `"reset"` (programmatic change), `"clear"`, `"blur"`, `"selectOption"`, `"removeOption"`, `"createOption"`
    */
   onInputChange?:
-    | ((event: React.SyntheticEvent, value: string, reason: AutocompleteInputChangeReason) => void)
+    | {
+        bivarianceHack(
+          event: React.SyntheticEvent | null,
+          value: string,
+          reason: AutocompleteInputChangeReason,
+        ): void;
+      }['bivarianceHack']
     | undefined;
   /**
    * Callback fired when the popup requests to be opened.
@@ -306,6 +366,12 @@ export interface UseAutocompleteProps<
    */
   readOnly?: boolean | undefined;
   /**
+   * If `true`, clears an option highlighted by mouse movement when the mouse leaves the listbox.
+   * This behavior will be enabled by default in the next major version.
+   * @default false
+   */
+  resetHighlightOnMouseLeave?: boolean | undefined;
+  /**
    * If `true`, the input's text is selected on focus.
    * It helps the user clear the selected value.
    * @default !props.freeSolo
@@ -314,10 +380,18 @@ export interface UseAutocompleteProps<
   /**
    * The value of the autocomplete.
    *
-   * The value must have reference equality with the option in order to be selected.
+   * Without `getOptionValue`, the value must have reference equality with the option in order to
+   * be selected. When `getOptionValue` is provided, its returned value is used instead.
    * You can customize the equality behavior with the `isOptionEqualToValue` prop.
    */
-  value?: AutocompleteValue<Value, Multiple, DisableClearable, FreeSolo> | undefined;
+  value?:
+    | AutocompleteValue<
+        AutocompleteResolvedValue<Value, MappedValue>,
+        Multiple,
+        DisableClearable,
+        FreeSolo
+      >
+    | undefined;
 }
 
 export interface UseAutocompleteParameters<
@@ -325,33 +399,20 @@ export interface UseAutocompleteParameters<
   Multiple extends boolean | undefined,
   DisableClearable extends boolean | undefined,
   FreeSolo extends boolean | undefined,
-> extends UseAutocompleteProps<Value, Multiple, DisableClearable, FreeSolo> {}
+  MappedValue extends AutocompleteMappedValue | undefined = undefined,
+> extends UseAutocompleteProps<Value, Multiple, DisableClearable, FreeSolo, MappedValue> {}
 
 export type AutocompleteHighlightChangeReason = 'keyboard' | 'mouse' | 'touch';
 
 export type AutocompleteChangeReason =
-  | 'createOption'
-  | 'selectOption'
-  | 'removeOption'
-  | 'clear'
-  | 'blur';
+  'createOption' | 'selectOption' | 'removeOption' | 'clear' | 'blur';
 export interface AutocompleteChangeDetails<Value = string> {
   option: Value;
 }
 export type AutocompleteCloseReason =
-  | 'createOption'
-  | 'toggleInput'
-  | 'escape'
-  | 'selectOption'
-  | 'removeOption'
-  | 'blur';
+  'createOption' | 'toggleInput' | 'escape' | 'selectOption' | 'removeOption' | 'blur';
 export type AutocompleteInputChangeReason =
-  | 'input'
-  | 'reset'
-  | 'clear'
-  | 'blur'
-  | 'selectOption'
-  | 'removeOption';
+  'input' | 'reset' | 'clear' | 'blur' | 'selectOption' | 'removeOption' | 'createOption';
 
 export type AutocompleteGetItemProps<Multiple extends boolean | undefined> = Multiple extends true
   ? (args: { index: number }) => {
@@ -373,6 +434,35 @@ export type AutocompleteGetTagProps = ({ index }: { index: number }) => {
   onDelete: (event: any) => void;
 };
 
+// With getOptionValue and groupBy: selections use mapped values; groupedOptions contains option groups.
+export function useAutocomplete<
+  Value,
+  Multiple extends boolean | undefined = false,
+  DisableClearable extends boolean | undefined = false,
+  FreeSolo extends boolean | undefined = false,
+  MappedValue extends AutocompleteMappedValue<FreeSolo> = AutocompleteMappedValue<FreeSolo>,
+>(
+  props: PartiallyRequired<
+    UseAutocompleteProps<Value, Multiple, DisableClearable, FreeSolo, MappedValue>,
+    'groupBy' | 'getOptionValue'
+  >,
+): UseAutocompleteReturnValue<Value, Multiple, DisableClearable, FreeSolo, true, MappedValue>;
+
+// With getOptionValue, without groupBy: selections use mapped values; groupedOptions contains options.
+export function useAutocomplete<
+  Value,
+  Multiple extends boolean | undefined = false,
+  DisableClearable extends boolean | undefined = false,
+  FreeSolo extends boolean | undefined = false,
+  MappedValue extends AutocompleteMappedValue<FreeSolo> = AutocompleteMappedValue<FreeSolo>,
+>(
+  props: PartiallyRequired<
+    Omit<UseAutocompleteProps<Value, Multiple, DisableClearable, FreeSolo, MappedValue>, 'groupBy'>,
+    'getOptionValue'
+  >,
+): UseAutocompleteReturnValue<Value, Multiple, DisableClearable, FreeSolo, false, MappedValue>;
+
+// Without getOptionValue, with groupBy: selections use original options; groupedOptions contains option groups.
 export function useAutocomplete<
   Value,
   Multiple extends boolean | undefined = false,
@@ -384,6 +474,8 @@ export function useAutocomplete<
     'groupBy'
   >,
 ): UseAutocompleteReturnValue<Value, Multiple, DisableClearable, FreeSolo, true>;
+
+// Without getOptionValue or groupBy: selections use original options; groupedOptions contains options.
 export function useAutocomplete<
   Value,
   Multiple extends boolean | undefined = false,
@@ -398,12 +490,17 @@ export interface UseAutocompleteRenderedOption<Value> {
   index: number;
 }
 
+/**
+ * Value retains its original meaning of option type for compatibility.
+ * MappedValue changes selections and resolver inputs; groupedOptions still contains options.
+ */
 export interface UseAutocompleteReturnValue<
   Value,
   Multiple extends boolean | undefined = false,
   DisableClearable extends boolean | undefined = false,
   FreeSolo extends boolean | undefined = false,
   HasGroupBy extends boolean = false,
+  MappedValue extends AutocompleteMappedValue | undefined = undefined,
 > {
   /**
    * Resolver for the root slot's props.
@@ -438,16 +535,22 @@ export interface UseAutocompleteReturnValue<
    */
   getPopupIndicatorProps: () => React.HTMLAttributes<HTMLButtonElement>;
   /**
-   * @deprecated Use `getItemProps` instead
-   *
-   * A tag props getter.
-   */
-  getTagProps: AutocompleteGetTagProps;
-  /**
    * Resolver for the listbox component's props.
+   * @param externalProps props for the listbox component
    * @returns props that should be spread on the listbox component
    */
-  getListboxProps: () => React.HTMLAttributes<HTMLUListElement>;
+  getListboxProps: (externalProps?: any) => React.HTMLAttributes<HTMLUListElement>;
+  /**
+   * Returns `{ option }` for a resolved selection, or `null` for an unmatched mapped value.
+   * Wrapping the option distinguishes matched `null`/`undefined` options from lookup misses.
+   * Free-solo strings are returned as `{ option: string }`.
+   */
+  getOptionFromValue: (
+    value: AutocompleteValueOrFreeSoloValueMapping<
+      AutocompleteResolvedValue<Value, MappedValue>,
+      FreeSolo
+    >,
+  ) => { option: AutocompleteValueOrFreeSoloValueMapping<Value, FreeSolo> } | null;
   /**
    * Resolver for the rendered option element's props.
    * @param renderedOption option rendered on the Autocomplete
@@ -467,7 +570,12 @@ export interface UseAutocompleteReturnValue<
   /**
    * The value of the autocomplete.
    */
-  value: AutocompleteValue<Value, Multiple, DisableClearable, FreeSolo>;
+  value: AutocompleteValue<
+    AutocompleteResolvedValue<Value, MappedValue>,
+    Multiple,
+    DisableClearable,
+    FreeSolo
+  >;
   /**
    * If `true`, the component input has some values.
    */
@@ -497,12 +605,6 @@ export interface UseAutocompleteReturnValue<
    * Index of the focused item for the component.
    */
   focusedItem: number;
-  /**
-   * @deprecated Use `focusedItem` instead
-   *
-   * Index of the focused tag for the component.
-   */
-  focusedTag: number;
   /**
    * The options to render.
    * - If `groupBy` is provided, the options are grouped and represented as `AutocompleteGroupedOption<Value>[]`.

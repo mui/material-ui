@@ -1,4 +1,4 @@
-import { expect } from 'chai';
+import { describe, it, expect } from 'vitest';
 import style from './style';
 
 describe('style', () => {
@@ -74,6 +74,24 @@ describe('style', () => {
 
     expect(output).to.deep.equal({
       boxShadow: '0px 1px 3px 0px rgba(0, 0, 0, 0.2)',
+    });
+  });
+
+  it('should use a theme value of 0', () => {
+    const zIndex = style({
+      prop: 'zIndex',
+      themeKey: 'zIndex',
+    });
+
+    const output = zIndex({
+      theme: {
+        zIndex: { base: 0 },
+      },
+      zIndex: 'base',
+    });
+
+    expect(output).to.deep.equal({
+      zIndex: 0,
     });
   });
 

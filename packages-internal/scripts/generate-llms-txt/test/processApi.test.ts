@@ -1,4 +1,4 @@
-import { expect } from 'chai';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
@@ -210,6 +210,29 @@ describe('processApi', () => {
       expect(result).to.include('| - | root | Styles applied to the root element. |');
     });
 
+    it('should not show a rule name for a class that styleOverrides do not accept', () => {
+      const apiJson = {
+        name: 'Component',
+        imports: ["import Component from '@mui/material/Component';"],
+        props: {},
+        classes: [
+          {
+            key: 'highlighted',
+            className: 'MuiComponent-highlighted',
+            description: 'Styles applied to the root element if highlighted.',
+            isGlobal: false,
+            isStyleOverridesKey: false as const,
+          },
+        ],
+      };
+
+      const result = processApiJson(apiJson);
+
+      expect(result).to.include(
+        '| `.MuiComponent-highlighted` | - | Styles applied to the root element if highlighted. |',
+      );
+    });
+
     it('should handle inheritance', () => {
       const apiJson = {
         name: 'Accordion',
@@ -327,21 +350,6 @@ describe('processApi', () => {
 
       expect(result).to.include('## Theme default props');
       expect(result).to.include('You can use `MuiButton` to change the default props');
-    });
-
-    it('should handle CSS component', () => {
-      const apiJson = {
-        name: 'Box',
-        imports: ["import Box from '@mui/material/Box';"],
-        props: {},
-        cssComponent: true,
-      };
-
-      const result = processApiJson(apiJson);
-
-      expect(result).to.include(
-        'As a CSS utility, the `Box` component also supports all system properties',
-      );
     });
 
     it('should handle source code section', () => {

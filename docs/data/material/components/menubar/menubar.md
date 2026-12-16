@@ -8,7 +8,7 @@ components: Box, Button, Divider, List, ListItemButton, ListItemIcon, ListItemTe
 
 <p class="description">A React component for building accessible application menus.</p>
 
-{{"component": "@mui/docs/ComponentLinkHeader"}}
+{{"component": "@mui/internal-core-docs/ComponentLinkHeader"}}
 
 The menu bar is a visually persistent menu similar to those found in desktop applications that provides a consistent set of frequently used commands.
 
@@ -47,37 +47,37 @@ yarn add @base-ui/react
 
 The basic menubar component displays a row of menu triggers with dropdowns containing menu items.
 
-{{"demo": "BasicMenubar.js"}}
+{{"component": "file://./demos/basic/index.ts"}}
 
 ## Shortcut hints
 
 Display keyboard shortcuts alongside menu items using the `hint` prop.
 
-{{"demo": "ShortcutHintsMenubar.js"}}
+{{"component": "file://./demos/shortcut-hints/index.ts"}}
 
 ## Checkbox items
 
 For toggle options that can be independently enabled or disabled.
 
-{{"demo": "CheckboxItemsMenubar.js"}}
+{{"component": "file://./demos/checkbox-items/index.ts"}}
 
 ## Radio group items
 
 For mutually exclusive options where only one can be selected at a time.
 
-{{"demo": "RadioGroupItemsMenubar.js"}}
+{{"component": "file://./demos/radio-group-items/index.ts"}}
 
 ## Icon menu items
 
 Add icons to menu items using the `icon` prop for faster visual recognition.
 
-{{"demo": "IconItemsMenubar.js"}}
+{{"component": "file://./demos/icon-items/index.ts"}}
 
 ## Group labels
 
 Organize menu items into logical sections with labeled groups.
 
-{{"demo": "GroupLabelMenubar.js"}}
+{{"component": "file://./demos/group-label/index.ts"}}
 
 ## Base UI API
 

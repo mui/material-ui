@@ -7,7 +7,7 @@ export interface SwipeableDrawerSwipeAreaSlotPropsOverrides {}
 export interface SwipeableDrawerSlots {
   /**
    * The component used for the swipeArea slot.
-   * @default div
+   * @default 'div'
    */
   swipeArea?: React.ElementType | undefined;
 }
@@ -78,25 +78,20 @@ export interface SwipeableDrawerProps
   /**
    * Callback fired when the component requests to be closed.
    *
-   * @param {React.SyntheticEvent<{}>} event The event source of the callback.
+   * @param {React.SyntheticEvent<{}> | Event} event The event source of the callback.
    */
-  onClose: React.ReactEventHandler<{}>;
+  onClose: { bivarianceHack(event: React.SyntheticEvent<{}> | Event): void }['bivarianceHack'];
   /**
    * Callback fired when the component requests to be opened.
    *
-   * @param {React.SyntheticEvent<{}>} event The event source of the callback.
+   * @param {React.SyntheticEvent<{}> | Event} event The event source of the callback.
    */
-  onOpen: React.ReactEventHandler<{}>;
+  onOpen: { bivarianceHack(event: React.SyntheticEvent<{}> | Event): void }['bivarianceHack'];
   /**
    * If `true`, the component is shown.
    * @default false
    */
   open?: boolean | undefined;
-  /**
-   * The element is used to intercept the touch events on the edge.
-   * @deprecated use the `slotProps.swipeArea` prop instead. This prop will be removed in a future major release. See [Migrating from deprecated APIs](https://mui.com/material-ui/migration/migrating-from-deprecated-apis/) for more details.
-   */
-  SwipeAreaProps?: object | undefined;
   /**
    * The width of the left most (or right most) area in `px` that
    * the drawer can be swiped open from.
