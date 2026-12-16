@@ -96,13 +96,21 @@ The ids are then `Actions-actions` for the actions container and `Actions-action
 Icons from `@mui/icons-material` no longer render a `data-testid` with the icon name, for example `data-testid="DeleteIcon"`.
 In v7 to v9 it was rendered in development builds only, so tests saw a different DOM than production.
 
-Query icons by their accessible name, or pass your own `data-testid`:
+Icons are hidden from assistive technology by default, so they have no accessible name to query.
+Query the element the icon belongs to instead, for example the button by its accessible name, or pass your own `data-testid` to the icon:
 
 ```diff
 -screen.getByTestId('DeleteIcon');
-+render(<DeleteIcon data-testid="delete-row" />);
-+screen.getByTestId('delete-row');
++screen.getByRole('button', { name: 'Delete' });
 ```
+
+```diff
+-<DeleteIcon />
++<DeleteIcon data-testid="delete-row" />
+```
+
+If the icon conveys meaning on its own, give it an accessible name with `titleAccess`.
+It then renders with `role="img"`, and you can query it with `getByRole('img', { name: 'Delete' })`.
 
 To restore the previous behavior while you migrate, enable the deprecated `legacyTestId` prop in the theme.
 It renders the icon name in every environment, including production:
