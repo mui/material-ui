@@ -715,6 +715,28 @@ describe.skipIf(isJsdom())('Menu2 modal state', () => {
     expect(menu.parentElement!.previousElementSibling).to.equal(null);
   });
 
+  it('stays non-modal when the parent delays opening the menu on hover', async () => {
+    const initialOverflow = document.body.style.overflow;
+    const onOpenChange = vi.fn();
+    const { user, rerender } = render(
+      <TestMenu open={false} openOnHover onOpenChange={onOpenChange} />,
+    );
+
+    await user.hover(screen.getByRole('button', { name: 'Options' }));
+    await waitFor(() => {
+      expect(onOpenChange).toHaveBeenCalledWith(
+        true,
+        expect.objectContaining({ reason: 'trigger-hover' }),
+      );
+    });
+    expect(screen.queryByRole('menu')).to.equal(null);
+
+    rerender(<TestMenu open openOnHover onOpenChange={onOpenChange} />);
+    const menu = await screen.findByRole('menu');
+    expect(document.body.style.overflow).to.equal(initialOverflow);
+    expect(menu.parentElement!.previousElementSibling).to.equal(null);
+  });
+
   it.each(['after', 'during'])(
     'restores modality when a controlled menu reopens %s its hover exit',
     async (when) => {

@@ -45,11 +45,11 @@ function Menu2(inProps: Menu2Props) {
   const openRef = React.useRef(open);
   useEnhancedEffect(() => {
     openRef.current = open;
-    // A controlled menu can reopen through its prop without an open event.
-    if (open === false && hoverOpen) {
+    // Reset on close. The parent can apply a hover request in a later render.
+    if (open === false) {
       setHoverOpen(false);
     }
-  }, [open, hoverOpen]);
+  }, [open]);
   const handleOpenChange = useEventCallback<NonNullable<Menu2Props['onOpenChange']>>(
     (nextOpen, eventDetails) => {
       onOpenChange?.(nextOpen, eventDetails);
