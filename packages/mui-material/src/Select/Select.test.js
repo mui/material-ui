@@ -2601,9 +2601,9 @@ describe('<Select />', () => {
             </ErrorBoundary>,
           );
         }).toErrorDev([
-          'MUI: The `value` prop must be an array',
+          'The `value` prop must be an array',
           // React 18 Strict Effects run mount effects twice
-          reactMajor === 18 && 'MUI: The `value` prop must be an array',
+          reactMajor === 18 && 'The `value` prop must be an array',
           reactMajor < 19 &&
             /The above error occurred in the <ForwardRef\(SelectInput.*\)> component/,
         ]);
@@ -2611,7 +2611,7 @@ describe('<Select />', () => {
           current: { errors },
         } = errorRef;
         expect(errors).to.have.length(1);
-        expect(errors[0].toString()).to.include('MUI: The `value` prop must be an array');
+        expect(errors[0].toString()).to.include('The `value` prop must be an array');
       });
     });
 
