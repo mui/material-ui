@@ -637,7 +637,7 @@ export const A11Y_RULES: A11yRule[] = [
     assertions: 'all',
     skipAssertions: ['color-contrast'],
   },
-    {
+  {
     test: `docs/data/material/components/image-list/{${IMAGE_LIST_A11Y_DEMOS.join(',')}}`,
     enabled: true,
     assertions: 'all',

@@ -211,7 +211,7 @@ describe('<ImageList />', () => {
       });
     });
   });
-  
+
   describe('WCAG 2.2 conformance', () => {
     function renderList(props) {
       return render(
