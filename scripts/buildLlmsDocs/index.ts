@@ -207,7 +207,7 @@ function extractMarkdownInfo(markdownPath: string): { title: string; description
     }
 
     return { title, description };
-  } catch (error) {
+  } catch {
     return {
       title: path.basename(markdownPath, '.md'),
       description: '',
@@ -597,6 +597,28 @@ async function buildLlmsDocs(argv: ArgumentsCamelCase<CommandOptions>): Promise<
       orderIndex,
     });
   }
+
+  // The error code map covers every package, but only Material UI bundles its docs.
+  const errorCodesPath = path.join(process.cwd(), 'docs/data/errors/error-codes.json');
+  const errorCodes = JSON.parse(fs.readFileSync(errorCodesPath, 'utf-8'));
+  const errorsOutputPath = 'material-ui/errors.md';
+  const errorsFilePath = path.join(outputDir, errorsOutputPath);
+  fs.mkdirSync(path.dirname(errorsFilePath), { recursive: true });
+  fs.writeFileSync(
+    errorsFilePath,
+    errorCodesToMarkdown(errorCodes, {
+      formatError: (code, message) => `MUI error #${code}: ${message}`,
+    }),
+    'utf-8',
+  );
+  processedCount += 1;
+  generatedFiles.push({
+    outputPath: errorsOutputPath,
+    title: 'Error codes',
+    description: 'The full message of each error code that production builds throw.',
+    originalMarkdownPath: errorCodesPath,
+    category: 'troubleshooting',
+  });
 
   // Generate llms.txt files
   if (generatedFiles.length > 0) {

@@ -417,7 +417,7 @@ const attachTranslations = (
         settings,
         externalProps.has(propName),
       );
-    } catch (error) {
+    } catch {
       // Reported by attachPropsTable.
       prop = null;
     }

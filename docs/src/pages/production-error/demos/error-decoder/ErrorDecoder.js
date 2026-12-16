@@ -86,28 +86,9 @@ export default function ErrorDecoder() {
       return div.innerHTML;
     });
 
-    return renderMarkdown(readableMessage);
-  }, [args, code, data.errorCodes]);
-
-  if (data.state === 'loading') {
-    return <Typography>Loading error codes</Typography>;
-  }
-
-  if (data.state === 'rejected') {
-    return (
-      <Typography color="error">
-        Seems like we&apos;re having some issues loading the original message. Try
-        reloading the page. If the error persists please report this issue on our{' '}
-        <Link
-          href="https://github.com/mui/material-ui/issues/new?template=1.bug.md"
-          target="_blank"
-        >
-          issue tracker
-        </Link>
-        .
-      </Typography>
-    );
-  }
+    // Matches the development message, which starts with the same prefix.
+    return renderMarkdown(`MUI error #${code}: ${readableMessage}`);
+  }, [args, code]);
 
   if (errorMessage === undefined) {
     return (

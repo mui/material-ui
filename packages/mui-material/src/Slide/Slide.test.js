@@ -213,7 +213,7 @@ describe('<Slide />', () => {
               };
               return r;
             });
-          } catch (error) {
+          } catch {
             // The test may render this element more than once.
           }
         }

@@ -75,13 +75,13 @@ describe('extendTheme', () => {
 
   it('should throw error if the default color scheme is invalid', () => {
     expect(() =>
-      extendTheme({ colorSchemes: { dark: false }, defaultColorScheme: 'dark' }),
-    ).to.throw('MUI: The `colorSchemes.dark` option is either missing or invalid.');
+      createThemeWithVars({ colorSchemes: { dark: false }, defaultColorScheme: 'dark' }),
+    ).to.throw('The `colorSchemes.dark` option is either missing or invalid.');
   });
 
   it('should throw error if the default color scheme is missing', () => {
-    expect(() => extendTheme({ defaultColorScheme: 'paper' })).to.throw(
-      'MUI: The `colorSchemes.paper` option is either missing or invalid.',
+    expect(() => createThemeWithVars({ defaultColorScheme: 'paper' })).to.throw(
+      'The `colorSchemes.paper` option is either missing or invalid.',
     );
   });
 

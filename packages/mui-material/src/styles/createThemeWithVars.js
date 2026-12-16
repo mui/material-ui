@@ -88,7 +88,7 @@ function getSpacingVal(spacingInput) {
 const silent = (fn) => {
   try {
     return fn();
-  } catch (error) {
+  } catch {
     // ignore error
   }
   return undefined;
@@ -173,7 +173,8 @@ export default function createThemeWithVars(options = {}, ...args) {
 
   if (!defaultScheme) {
     throw /* minify-error */ new Error(
-      `MUI: The \`colorSchemes.${defaultColorScheme}\` option is either missing or invalid.`,
+      `The \`colorSchemes.${defaultColorScheme}\` option is either missing or invalid. ` +
+        'Ensure the default color scheme is defined in colorSchemes with a valid palette configuration.',
     );
   }
 

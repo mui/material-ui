@@ -124,7 +124,7 @@ describe('responsiveFontSizes', () => {
       expect(() => {
         responsiveFontSizes(theme);
       }).toThrowMinified(
-        'MUI: Unsupported non-unitless line height with grid alignment.\n' +
+        'Unsupported non-unitless line height with grid alignment.\n' +
           'Use unitless line heights instead.',
       );
     });
