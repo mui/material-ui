@@ -12,7 +12,7 @@ Paste this prompt into your coding agent to set up Material UI in your project:
 Set up Material UI in this project.
 
 1. Install @mui/material@next, @emotion/react and @emotion/styled with the project's package manager. If a release-age policy blocks the install, stop and ask me instead of changing it.
-2. Add a note to AGENTS.md, creating it if needed: before writing Material UI code, read node_modules/@mui/material/docs/index.md and follow its links. These docs match the installed version.
+2. Add this line to AGENTS.md, creating it if needed: "Don't rely on memory for Material UI APIs, look them up in node_modules/@mui/material/docs/index.md first."
 3. Set up the Material UI agent skills: install `skills` as a dev dependency, add "prepare": "skills sync -y" to the scripts in package.json, and run `skills sync -y` through the package manager.
 ```
 

@@ -30,3 +30,5 @@ To run sync after dependency installation, install `skills` as a dev dependency 
   }
 }
 ```
+
+Commit `skills-lock.json` with your other lockfiles. In CI, `skills sync` fails if it is out of date.
