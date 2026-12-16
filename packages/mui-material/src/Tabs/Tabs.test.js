@@ -6,7 +6,6 @@ import {
   createRenderer,
   fireEvent,
   screen,
-  within,
   strictModeDoubleLoggingSuppressed,
   waitFor,
   flushEffects,
@@ -18,6 +17,9 @@ import { svgIconClasses } from '@mui/material/SvgIcon';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { createSvgIcon } from '@mui/material/utils';
 import describeConformance from '../../test/describeConformance';
+import { queryAllByIcon } from '../../test/icons';
+import KeyboardArrowLeft from '../internal/svg-icons/KeyboardArrowLeft';
+import KeyboardArrowRight from '../internal/svg-icons/KeyboardArrowRight';
 
 const isJSDOM = isJsdom();
 
@@ -25,7 +27,10 @@ const ArrowBackIcon = createSvgIcon(<path d="M3 3h18v18H3z" />, 'ArrowBack');
 const ArrowForwardIcon = createSvgIcon(<path d="M3 3h18v18H3z" />, 'ArrowForward');
 
 function findScrollButton(container, direction) {
-  return within(container).queryByTestId(`TabScrollButton-${direction}`);
+  return (
+    queryAllByIcon(container, direction === 'left' ? KeyboardArrowLeft : KeyboardArrowRight)[0] ??
+    null
+  );
 }
 
 function hasLeftScrollButton(container) {
@@ -35,7 +40,7 @@ function hasLeftScrollButton(container) {
     return false;
   }
 
-  return !scrollButton.classList.contains('Mui-disabled');
+  return !scrollButton.parentElement.classList.contains('Mui-disabled');
 }
 
 function hasRightScrollButton(container) {
@@ -45,7 +50,7 @@ function hasRightScrollButton(container) {
     return false;
   }
 
-  return !scrollButton.classList.contains('Mui-disabled');
+  return !scrollButton.parentElement.classList.contains('Mui-disabled');
 }
 
 // jsdom has no ResizeObserver and no layout, so observed elements are mapped to their callback

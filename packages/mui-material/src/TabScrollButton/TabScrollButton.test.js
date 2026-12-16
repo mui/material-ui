@@ -1,11 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { createRenderer, screen } from '@mui/internal-test-utils';
+import { createRenderer } from '@mui/internal-test-utils';
 import TabScrollButton, { tabScrollButtonClasses as classes } from '@mui/material/TabScrollButton';
 import { createSvgIcon } from '@mui/material/utils';
 import describeConformance from '../../test/describeConformance';
+import { queryAllByIcon } from '../../test/icons';
+import KeyboardArrowLeft from '../internal/svg-icons/KeyboardArrowLeft';
+import KeyboardArrowRight from '../internal/svg-icons/KeyboardArrowRight';
 
-const ArrowBackIcon = createSvgIcon(<path d="M3 3h18v18H3z" />, 'ArrowBack');
-const ArrowForwardIcon = createSvgIcon(<path d="M3 3h18v18H3z" />, 'ArrowForward');
+const ArrowBackIcon = createSvgIcon(<path d="M3 3h9v18H3z" />, 'ArrowBack');
+const ArrowForwardIcon = createSvgIcon(<path d="M12 3h9v18h-9z" />, 'ArrowForward');
 
 describe('<TabScrollButton />', () => {
   const defaultProps = {
@@ -40,31 +43,15 @@ describe('<TabScrollButton />', () => {
 
   describe('prop: direction', () => {
     it('should render with the left icon', () => {
-      render(
-        <TabScrollButton
-          {...defaultProps}
-          {...defaultProps}
-          direction="left"
-          disabled
-          slotProps={{ startScrollButtonIcon: { 'data-testid': 'start-icon' } }}
-        />,
-      );
+      render(<TabScrollButton {...defaultProps} {...defaultProps} direction="left" disabled />);
 
-      expect(screen.getAllByTestId('start-icon').length).to.equal(1);
+      expect(queryAllByIcon(document.body, KeyboardArrowLeft)).to.have.length(1);
     });
 
     it('should render with the right icon', () => {
-      render(
-        <TabScrollButton
-          {...defaultProps}
-          {...defaultProps}
-          direction="right"
-          disabled
-          slotProps={{ endScrollButtonIcon: { 'data-testid': 'end-icon' } }}
-        />,
-      );
+      render(<TabScrollButton {...defaultProps} {...defaultProps} direction="right" disabled />);
 
-      expect(screen.getAllByTestId('end-icon').length).to.equal(1);
+      expect(queryAllByIcon(document.body, KeyboardArrowRight)).to.have.length(1);
     });
   });
 
@@ -77,11 +64,10 @@ describe('<TabScrollButton />', () => {
         slots={{
           StartScrollButtonIcon: ArrowBackIcon,
         }}
-        slotProps={{ startScrollButtonIcon: { 'data-testid': 'start-icon' } }}
       />,
     );
 
-    expect(screen.getAllByTestId('start-icon')).to.have.lengthOf(1);
+    expect(queryAllByIcon(document.body, ArrowBackIcon)).to.have.length(1);
   });
 
   it('should render with the custom end icon', () => {
@@ -93,10 +79,9 @@ describe('<TabScrollButton />', () => {
         slots={{
           EndScrollButtonIcon: ArrowForwardIcon,
         }}
-        slotProps={{ endScrollButtonIcon: { 'data-testid': 'end-icon' } }}
       />,
     );
 
-    expect(screen.getAllByTestId('end-icon')).to.have.lengthOf(1);
+    expect(queryAllByIcon(document.body, ArrowForwardIcon)).to.have.length(1);
   });
 });

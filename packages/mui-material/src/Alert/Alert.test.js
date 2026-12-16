@@ -7,6 +7,11 @@ import { iconButtonClasses } from '@mui/material/IconButton';
 import { svgIconClasses } from '@mui/material/SvgIcon';
 import AlarmIcon from '@mui/icons-material/Alarm';
 import describeConformance from '../../test/describeConformance';
+import { queryAllByIcon } from '../../test/icons';
+import SuccessOutlinedIcon from '../internal/svg-icons/SuccessOutlined';
+import InfoOutlinedIcon from '../internal/svg-icons/InfoOutlined';
+import ErrorOutlineIcon from '../internal/svg-icons/ErrorOutline';
+import ReportProblemOutlinedIcon from '../internal/svg-icons/ReportProblemOutlined';
 import capitalize from '../utils/capitalize';
 
 describe('<Alert />', () => {
@@ -216,7 +221,7 @@ describe('<Alert />', () => {
           MuiAlert: {
             defaultProps: {
               iconMapping: {
-                warning: <AlarmIcon fontSize="inherit" data-testid="alarm-icon" />,
+                warning: <AlarmIcon fontSize="inherit" />,
               },
             },
           },
@@ -232,13 +237,13 @@ describe('<Alert />', () => {
         </ThemeProvider>,
       );
 
-      expect(screen.queryByTestId('alert-success-icon')).not.to.equal(null);
-      expect(screen.queryByTestId('alert-info-icon')).not.to.equal(null);
+      expect(queryAllByIcon(document.body, SuccessOutlinedIcon)).to.have.length(1);
+      expect(queryAllByIcon(document.body, InfoOutlinedIcon)).to.have.length(1);
       // overridden icon in theme
-      expect(screen.queryByTestId('alarm-icon')).not.to.equal(null);
-      expect(screen.queryByTestId('alert-error-icon')).not.to.equal(null);
+      expect(queryAllByIcon(document.body, AlarmIcon)).to.have.length(1);
+      expect(queryAllByIcon(document.body, ErrorOutlineIcon)).to.have.length(1);
       // default warning icon
-      expect(screen.queryByTestId('alert-warning-icon')).to.equal(null);
+      expect(queryAllByIcon(document.body, ReportProblemOutlinedIcon)).to.have.length(0);
     });
   });
 

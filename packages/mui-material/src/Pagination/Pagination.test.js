@@ -4,20 +4,13 @@ import { spy } from 'sinon';
 import { act, createRenderer, screen } from '@mui/internal-test-utils';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import Pagination, { paginationClasses as classes } from '@mui/material/Pagination';
-import PaginationItem, { paginationItemClasses } from '@mui/material/PaginationItem';
+import { paginationItemClasses } from '@mui/material/PaginationItem';
 import describeConformance from '../../test/describeConformance';
-
-const renderItemWithTestIds = (item) => (
-  <PaginationItem
-    {...item}
-    slotProps={{
-      previous: { 'data-testid': 'previous-icon' },
-      next: { 'data-testid': 'next-icon' },
-      first: { 'data-testid': 'first-icon' },
-      last: { 'data-testid': 'last-icon' },
-    }}
-  />
-);
+import { queryAllByIcon } from '../../test/icons';
+import FirstPageIcon from '../internal/svg-icons/FirstPage';
+import LastPageIcon from '../internal/svg-icons/LastPage';
+import NavigateBeforeIcon from '../internal/svg-icons/NavigateBefore';
+import NavigateNextIcon from '../internal/svg-icons/NavigateNext';
 
 describe('<Pagination />', () => {
   const { render } = createRenderer();
@@ -79,24 +72,18 @@ describe('<Pagination />', () => {
           direction: 'rtl',
         })}
       >
-        <Pagination
-          count={5}
-          page={3}
-          showFirstButton
-          showLastButton
-          renderItem={renderItemWithTestIds}
-        />
+        <Pagination count={5} page={3} showFirstButton showLastButton />
       </ThemeProvider>,
     );
 
     const buttons = screen.getAllByRole('button');
 
-    expect(buttons[0].querySelector('[data-testid="last-icon"]')).not.to.equal(null);
-    expect(buttons[1].querySelector('[data-testid="next-icon"]')).not.to.equal(null);
+    expect(queryAllByIcon(buttons[0], LastPageIcon)).to.have.length(1);
+    expect(queryAllByIcon(buttons[1], NavigateNextIcon)).to.have.length(1);
     expect(buttons[2].textContent).to.equal('1');
     expect(buttons[6].textContent).to.equal('5');
-    expect(buttons[7].querySelector('[data-testid="previous-icon"]')).not.to.equal(null);
-    expect(buttons[8].querySelector('[data-testid="first-icon"]')).not.to.equal(null);
+    expect(queryAllByIcon(buttons[7], NavigateBeforeIcon)).to.have.length(1);
+    expect(queryAllByIcon(buttons[8], FirstPageIcon)).to.have.length(1);
   });
 
   it('renders correct amount of buttons on correct order when boundaryCount is zero', () => {
@@ -106,22 +93,16 @@ describe('<Pagination />', () => {
           direction: 'rtl',
         })}
       >
-        <Pagination
-          count={11}
-          defaultPage={6}
-          siblingCount={1}
-          boundaryCount={0}
-          renderItem={renderItemWithTestIds}
-        />
+        <Pagination count={11} defaultPage={6} siblingCount={1} boundaryCount={0} />
       </ThemeProvider>,
     );
 
     const buttons = screen.getAllByRole('button');
-    expect(buttons[4].querySelector('[data-testid="previous-icon"]')).not.to.equal(null);
+    expect(queryAllByIcon(buttons[4], NavigateBeforeIcon)).to.have.length(1);
     expect(buttons[1].textContent).to.equal('5');
     expect(buttons[2].textContent).to.equal('6');
     expect(buttons[3].textContent).to.equal('7');
-    expect(buttons[0].querySelector('[data-testid="next-icon"]')).not.to.equal(null);
+    expect(queryAllByIcon(buttons[0], NavigateNextIcon)).to.have.length(1);
   });
 
   it('hides the next button when hideNextButton is true', () => {

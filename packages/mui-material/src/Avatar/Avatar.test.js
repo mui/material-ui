@@ -5,6 +5,8 @@ import Avatar, { avatarClasses as classes } from '@mui/material/Avatar';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import CancelIcon from '../internal/svg-icons/Cancel';
 import describeConformance from '../../test/describeConformance';
+import { getByIcon } from '../../test/icons';
+import PersonIcon from '../internal/svg-icons/Person';
 
 describe('<Avatar />', () => {
   const { render } = createRenderer();
@@ -165,14 +167,14 @@ describe('<Avatar />', () => {
     it('should render a div containing an svg icon', () => {
       const container = render(
         <Avatar>
-          <CancelIcon data-testid="CancelIcon" />
+          <CancelIcon />
         </Avatar>,
       ).container;
       const avatar = container.firstChild;
 
       expect(avatar).to.have.tagName('div');
       const cancelIcon = avatar.firstChild;
-      expect(cancelIcon).to.have.attribute('data-testid', 'CancelIcon');
+      expect(cancelIcon).to.equal(getByIcon(avatar, CancelIcon));
     });
 
     it('should merge user classes & spread custom props to the root node', () => {
@@ -263,14 +265,14 @@ describe('<Avatar />', () => {
       const container = render(<Avatar>{''}</Avatar>).container;
       const avatar = container.firstChild;
 
-      expect(avatar.firstChild).to.have.attribute('data-testid', 'avatar-fallback-icon');
+      expect(avatar.firstChild).to.equal(getByIcon(avatar, PersonIcon));
     });
 
     it('should fallback if children is false', () => {
       const container = render(<Avatar>{false}</Avatar>).container;
       const avatar = container.firstChild;
 
-      expect(avatar.firstChild).to.have.attribute('data-testid', 'avatar-fallback-icon');
+      expect(avatar.firstChild).to.equal(getByIcon(avatar, PersonIcon));
     });
   });
 
@@ -309,7 +311,7 @@ describe('<Avatar />', () => {
       it('hides the Person fallback from assistive technology', () => {
         const { container } = render(<Avatar />);
         const fallback = container.querySelector('svg');
-        expect(fallback).to.have.attribute('data-testid', 'avatar-fallback-icon');
+        expect(fallback).to.equal(getByIcon(container, PersonIcon));
         expect(fallback).to.have.attribute('aria-hidden', 'true');
       });
 

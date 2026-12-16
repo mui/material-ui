@@ -24,15 +24,20 @@ import IconButton, { iconButtonClasses } from '@mui/material/IconButton';
 import { svgIconClasses } from '@mui/material/SvgIcon';
 import { createSvgIcon } from '@mui/material/utils';
 import describeConformance from '../../test/describeConformance';
+import { getByIcon, queryAllByIcon } from '../../test/icons';
+import FirstPageIcon from '../internal/svg-icons/FirstPage';
+import LastPageIcon from '../internal/svg-icons/LastPage';
+import KeyboardArrowLeft from '../internal/svg-icons/KeyboardArrowLeft';
+import KeyboardArrowRight from '../internal/svg-icons/KeyboardArrowRight';
 
-const ArrowBackIcon = createSvgIcon(<path d="M3 3h18v18H3z" />, 'ArrowBack');
-const ArrowForwardIcon = createSvgIcon(<path d="M3 3h18v18H3z" />, 'ArrowForward');
+const ArrowBackIcon = createSvgIcon(<path d="M3 3h9v18H3z" />, 'ArrowBack');
+const ArrowForwardIcon = createSvgIcon(<path d="M12 3h9v18h-9z" />, 'ArrowForward');
 const KeyboardDoubleArrowLeftRoundedIcon = createSvgIcon(
-  <path d="M3 3h18v18H3z" />,
+  <path d="M3 3h18v9H3z" />,
   'KeyboardDoubleArrowLeftRounded',
 );
 const KeyboardDoubleArrowRightRoundedIcon = createSvgIcon(
-  <path d="M3 3h18v18H3z" />,
+  <path d="M3 12h18v9H3z" />,
   'KeyboardDoubleArrowRightRounded',
 );
 
@@ -775,18 +780,12 @@ describe('<TablePagination />', () => {
                     actions: {
                       firstButtonIcon: {
                         fontSize: 'small',
-                        'data-testid': 'first-page-icon',
                       },
                       lastButtonIcon: {
                         fontSize: 'large',
-                        'data-testid': 'last-page-icon',
                       },
                       previousButtonIcon: {
                         fontSize: 'inherit',
-                        'data-testid': 'previous-page-icon',
-                      },
-                      nextButtonIcon: {
-                        'data-testid': 'next-page-icon',
                       },
                     },
                   }}
@@ -796,12 +795,14 @@ describe('<TablePagination />', () => {
           </table>,
         );
 
-        expect(screen.getByTestId('first-page-icon')).to.have.class(svgIconClasses.fontSizeSmall);
-        expect(screen.getByTestId('last-page-icon')).to.have.class(svgIconClasses.fontSizeLarge);
-        expect(screen.getByTestId('previous-page-icon')).to.have.class(
+        expect(getByIcon(document.body, FirstPageIcon)).to.have.class(svgIconClasses.fontSizeSmall);
+        expect(getByIcon(document.body, LastPageIcon)).to.have.class(svgIconClasses.fontSizeLarge);
+        expect(getByIcon(document.body, KeyboardArrowLeft)).to.have.class(
           svgIconClasses.fontSizeInherit,
         );
-        expect(screen.getByTestId('next-page-icon')).to.have.class(svgIconClasses.fontSizeMedium);
+        expect(getByIcon(document.body, KeyboardArrowRight)).to.have.class(
+          svgIconClasses.fontSizeMedium,
+        );
       });
     });
 
@@ -947,24 +948,16 @@ describe('<TablePagination />', () => {
                     nextButtonIcon: ArrowForwardIcon,
                   },
                 }}
-                slotProps={{
-                  actions: {
-                    firstButtonIcon: { 'data-testid': 'first-button-icon' },
-                    lastButtonIcon: { 'data-testid': 'last-button-icon' },
-                    previousButtonIcon: { 'data-testid': 'previous-button-icon' },
-                    nextButtonIcon: { 'data-testid': 'next-button-icon' },
-                  },
-                }}
               />
             </TableRow>
           </TableFooter>
         </table>,
       );
 
-      expect(screen.getByTestId('first-button-icon')).not.to.equal(null);
-      expect(screen.getByTestId('last-button-icon')).not.to.equal(null);
-      expect(screen.getByTestId('previous-button-icon')).not.to.equal(null);
-      expect(screen.getByTestId('next-button-icon')).not.to.equal(null);
+      expect(queryAllByIcon(document.body, KeyboardDoubleArrowLeftRoundedIcon)).to.have.length(1);
+      expect(queryAllByIcon(document.body, KeyboardDoubleArrowRightRoundedIcon)).to.have.length(1);
+      expect(queryAllByIcon(document.body, ArrowBackIcon)).to.have.length(1);
+      expect(queryAllByIcon(document.body, ArrowForwardIcon)).to.have.length(1);
     });
   });
 

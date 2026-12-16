@@ -62,14 +62,8 @@ function RadioButtonIcon(props) {
         fontSize={fontSize}
         className={classes.background}
         ownerState={ownerState}
-        data-testid="radio-background-icon"
       />
-      <RadioButtonIconDot
-        fontSize={fontSize}
-        className={classes.dot}
-        ownerState={ownerState}
-        data-testid="radio-dot-icon"
-      />
+      <RadioButtonIconDot fontSize={fontSize} className={classes.dot} ownerState={ownerState} />
     </RadioButtonIconRoot>
   );
 }

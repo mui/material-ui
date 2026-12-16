@@ -6,6 +6,9 @@ import Step from '@mui/material/Step';
 import { stepIconClasses as iconClasses } from '@mui/material/StepIcon';
 import StepLabel, { stepLabelClasses as classes } from '@mui/material/StepLabel';
 import describeConformance from '../../test/describeConformance';
+import { getByIcon, queryAllByIcon } from '../../test/icons';
+import CheckCircleIcon from '../internal/svg-icons/CheckCircle';
+import WarningIcon from '../internal/svg-icons/Warning';
 
 describe('<StepLabel />', () => {
   const { render } = createRenderer();
@@ -34,16 +37,14 @@ describe('<StepLabel />', () => {
       const { container } = render(
         <Stepper alternativeLabel>
           <Step active completed>
-            <StepLabel slotProps={{ stepIcon: { error: true, 'data-testid': 'step-icon' } }}>
-              Step One
-            </StepLabel>
+            <StepLabel slotProps={{ stepIcon: { error: true } }}>Step One</StepLabel>
           </Step>
         </Stepper>,
       );
 
       const icon = container.querySelector(`.${iconClasses.root}`);
       // Should render WarningIcon instead of CheckCircleIcon because of { error: true } props
-      expect(icon).to.have.attribute('data-testid').equal('step-icon');
+      expect(icon).to.equal(getByIcon(container, WarningIcon));
     });
   });
 
@@ -63,7 +64,7 @@ describe('<StepLabel />', () => {
 
       screen.getByTestId('custom-icon');
       expect(icon).not.to.equal(null);
-      expect(icon).not.to.have.attribute('data-testid').equal('step-icon');
+      expect(queryAllByIcon(container, CheckCircleIcon)).to.have.length(0);
       expect(label).to.have.class(classes.active);
       expect(label).to.have.class(classes.completed);
     });

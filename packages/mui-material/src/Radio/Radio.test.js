@@ -15,6 +15,9 @@ import ButtonBase from '@mui/material/ButtonBase';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import switchBaseClasses from '../internal/switchBaseClasses';
 import describeConformance from '../../test/describeConformance';
+import { queryAllByIcon } from '../../test/icons';
+import RadioButtonUncheckedIcon from '../internal/svg-icons/RadioButtonUnchecked';
+import RadioButtonCheckedIcon from '../internal/svg-icons/RadioButtonChecked';
 import * as ripple from '../../test/ripple';
 
 describe('<Radio />', () => {
@@ -54,14 +57,14 @@ describe('<Radio />', () => {
   describe('prop: unchecked', () => {
     it('should render an unchecked icon', () => {
       render(<Radio />);
-      expect(screen.getAllByTestId('radio-background-icon').length).to.equal(1);
+      expect(queryAllByIcon(document.body, RadioButtonUncheckedIcon)).to.have.length(1);
     });
   });
 
   describe('prop: checked', () => {
     it('should render a checked icon', () => {
       render(<Radio checked />);
-      expect(screen.getAllByTestId('radio-dot-icon').length).to.equal(1);
+      expect(queryAllByIcon(document.body, RadioButtonCheckedIcon)).to.have.length(1);
     });
   });
 

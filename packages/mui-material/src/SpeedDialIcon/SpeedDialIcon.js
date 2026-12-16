@@ -106,11 +106,7 @@ const SpeedDialIcon = React.forwardRef(function SpeedDialIcon(inProps, ref) {
       {...other}
     >
       {openIconProp ? formatIcon(openIconProp, classes.openIcon) : null}
-      {iconProp ? (
-        formatIcon(iconProp, classes.icon)
-      ) : (
-        <AddIcon className={classes.icon} data-testid="speed-dial-icon" />
-      )}
+      {iconProp ? formatIcon(iconProp, classes.icon) : <AddIcon className={classes.icon} />}
     </SpeedDialIconRoot>
   );
 });

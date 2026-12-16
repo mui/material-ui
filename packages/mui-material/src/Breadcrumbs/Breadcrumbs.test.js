@@ -11,6 +11,8 @@ import Typography from '@mui/material/Typography';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import FirstPageIcon from '../internal/svg-icons/FirstPage';
 import describeConformance from '../../test/describeConformance';
+import { queryAllByIcon } from '../../test/icons';
+import MoreHorizIcon from '../internal/svg-icons/MoreHoriz';
 
 describe('<Breadcrumbs />', () => {
   const { render } = createRenderer();
@@ -56,9 +58,7 @@ describe('<Breadcrumbs />', () => {
 
     expect(listitems).to.have.length(3);
     expect(screen.getByRole('list')).to.have.text('first//ninth');
-    expect(
-      screen.getByRole('button').querySelector('[data-testid="breadcrumb-collapsed-icon"]'),
-    ).not.to.equal(null);
+    expect(queryAllByIcon(screen.getByRole('button'), MoreHorizIcon)).to.have.length(1);
   });
 
   it('should expand when `BreadcrumbCollapsed` is clicked', () => {
@@ -118,7 +118,7 @@ describe('<Breadcrumbs />', () => {
         </Breadcrumbs>,
       );
 
-      screen.getByTestId('breadcrumb-collapsed-icon');
+      expect(queryAllByIcon(document.body, FirstPageIcon)).to.have.length(1);
     });
 
     it('should apply slotProps to collapsed icon', () => {
