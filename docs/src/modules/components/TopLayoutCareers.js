@@ -34,14 +34,17 @@ const StyledAppContainer = styled(AppContainer)(({ theme }) => ({
 // Written by docs/scripts/syncCareers.mts.
 const ASHBY_ID_COMMENT = /<!--\s*ashby-id:\s*(\S+?)\s*-->/;
 
-function getAshbyId(rendered) {
+function getAshbyId({ rendered, location }) {
   for (const chunk of rendered) {
     const match = typeof chunk === 'string' ? chunk.match(ASHBY_ID_COMMENT) : null;
     if (match) {
       return match[1];
     }
   }
-  return null;
+  throw new Error(
+    `docs-infra: Missing Ashby job ID in the role page: ${location}\n` +
+      'The page would have no way to apply. Add an `<!-- ashby-id: <job ID> -->` comment below the title.',
+  );
 }
 
 function HowToApply({ ashbyId }) {
@@ -81,11 +84,9 @@ HowToApply.propTypes = {
 };
 
 export default function TopLayoutCareers(props) {
-  const { docs } = props;
+  const { docs, showHowToApply = true } = props;
   const { description, rendered, title } = docs.en;
   const t = useTranslate();
-  // Other pages, such as /company/contact/, share this layout without being a role.
-  const ashbyId = getAshbyId(rendered);
 
   return (
     <BrandingCssVarsProvider>
@@ -111,7 +112,7 @@ export default function TopLayoutCareers(props) {
           {rendered.map((chunk, index) => {
             return <MarkdownElement key={index} renderedMarkdown={chunk} />;
           })}
-          {ashbyId ? <HowToApply ashbyId={ashbyId} /> : null}
+          {showHowToApply ? <HowToApply ashbyId={getAshbyId(docs.en)} /> : null}
         </StyledAppContainer>
         <Divider />
         <AppFooter />
@@ -122,4 +123,8 @@ export default function TopLayoutCareers(props) {
 
 TopLayoutCareers.propTypes = {
   docs: PropTypes.object.isRequired,
+  /**
+   * Set to `false` on pages that aren't a role.
+   */
+  showHowToApply: PropTypes.bool,
 };

@@ -31,7 +31,7 @@ vi.mock('next/router', () => ({
 }));
 
 describe('TopLayoutCareers', () => {
-  const { render } = createRenderer();
+  const { render, renderToString } = createRenderer();
   const docs = {
     en: {
       title: 'Role',
@@ -43,19 +43,19 @@ describe('TopLayoutCareers', () => {
     },
   };
 
-  function renderPage(page) {
-    render(
+  function withTranslations(page) {
+    return (
       <UserLanguageProvider
         defaultUserLanguage="en"
         translations={{ en: { backToOpenRoles: 'Back to open roles' } }}
       >
         {page}
-      </UserLanguageProvider>,
+      </UserLanguageProvider>
     );
   }
 
   it('ends role pages with the application link and the note encouraging everyone to apply', () => {
-    renderPage(<TopLayoutCareers docs={docs} />);
+    render(withTranslations(<TopLayoutCareers docs={docs} />));
 
     const main = screen.getByRole('main');
     expect(main.textContent).to.match(
@@ -71,8 +71,22 @@ describe('TopLayoutCareers', () => {
     );
   });
 
+  it('fails to prerender a role page without an Ashby ID', () => {
+    const docsWithoutId = {
+      en: {
+        ...docs.en,
+        location: '/docs/data/careers/role.md',
+        rendered: ['<h1>Role</h1><p>Join us.</p>'],
+      },
+    };
+
+    expect(() =>
+      renderToString(withTranslations(<TopLayoutCareers docs={docsWithoutId} />)),
+    ).to.throw('Missing Ashby job ID in the role page: /docs/data/careers/role.md');
+  });
+
   it('leaves the application section out of the contact page', () => {
-    renderPage(<ContactPage />);
+    render(withTranslations(<ContactPage />));
 
     expect(screen.getByRole('heading', { name: 'Contact us' })).not.to.equal(null);
     expect(screen.queryByRole('heading', { name: 'How to apply' })).to.equal(null);
