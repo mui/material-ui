@@ -185,7 +185,8 @@ const APPLY_NOTE_SENTENCES = [
     "We'd love for you to share the unique skills, passion, and experience you could bring to MUI.",
   ].map(normalizeNoteText),
 ];
-const APPLY_NOTE_LINK = /^https?:\/\/(?:www\.)?hbr\.org\//;
+const APPLY_NOTE_LINK =
+  /^https?:\/\/(?:www\.)?hbr\.org\/2014\/08\/why-women-dont-apply-for-jobs-unless-theyre-100-qualified\/?(?:[?#]|$)/;
 
 function hasRoleSpecificLink(node: MdastNode): boolean {
   return (
@@ -211,18 +212,28 @@ function isLineEnd(node: MdastNode | undefined): boolean {
 }
 
 /**
- * Splits a paragraph that already has one sentence per line. Each sentence keeps its line end.
+ * Splits a paragraph that already has one sentence per line, except next to inline formatting. Each
+ * sentence keeps its line end.
  */
 function splitSentences(paragraph: MdastNode): MdastNode[][] {
   const sentences: MdastNode[][] = [[]];
-  for (const child of paragraph.children ?? []) {
-    const nodes =
-      child.type === 'text'
-        ? (child.value ?? '')
-            .split(/(\n)/)
-            .filter(Boolean)
-            .map((value) => ({ ...child, value }))
-        : [child];
+  const children = paragraph.children ?? [];
+  for (const [index, child] of children.entries()) {
+    let nodes = [child];
+    if (child.type === 'text') {
+      let value = child.value ?? '';
+      const previous = children[index - 1];
+      if (previous && /[.!?]$/.test(mdastToString(previous as never))) {
+        value = value.replace(/^[ \t]+(?=[A-Z0-9"\u201C(]|$)/, '\n');
+      }
+      if (index < children.length - 1) {
+        value = value.replace(/([.!?])[ \t]+$/, '$1\n');
+      }
+      nodes = value
+        .split(/(\n)/)
+        .filter(Boolean)
+        .map((part) => ({ ...child, value: part }));
+    }
     for (const node of nodes) {
       sentences[sentences.length - 1].push(node);
       if (isLineEnd(node)) {
@@ -234,31 +245,37 @@ function splitSentences(paragraph: MdastNode): MdastNode[][] {
 }
 
 /**
- * Removes the note's sentences from a paragraph and keeps everything else. Returns no node when
- * nothing else is left.
+ * Removes the note's sentences from the paragraphs and keeps everything else.
  */
-function removeApplyNote(node: MdastNode): MdastNode[] {
-  if (node.type !== 'paragraph') {
-    return [node];
-  }
-  const sentences = splitSentences(node);
-  const kept = sentences.filter((sentence, index) => {
-    const next = sentences[index + 1];
-    // The question can also introduce role-specific instructions.
-    const introducesInstructions =
-      getSentenceText(sentence) === APPLY_NOTE_QUESTION &&
-      next !== undefined &&
-      !isApplyNoteSentence(next);
-    return introducesInstructions || !isApplyNoteSentence(sentence);
+function removeApplyNote(blocks: MdastNode[]): MdastNode[] {
+  return blocks.flatMap((block, blockIndex) => {
+    if (block.type !== 'paragraph') {
+      return [block];
+    }
+    const sentences = splitSentences(block);
+    const nextBlock = blocks[blockIndex + 1];
+    let following: MdastNode[] = [];
+    if (nextBlock?.type === 'paragraph') {
+      following = splitSentences(nextBlock)[0] ?? [];
+    } else if (nextBlock && nextBlock.type !== 'heading') {
+      following = [nextBlock];
+    }
+    const kept = sentences.filter((sentence, index) => {
+      // The question can also introduce role-specific instructions.
+      const introducesInstructions =
+        getSentenceText(sentence) === APPLY_NOTE_QUESTION &&
+        !isApplyNoteSentence(sentences[index + 1] ?? following);
+      return introducesInstructions || !isApplyNoteSentence(sentence);
+    });
+    if (kept.length === sentences.length) {
+      return [block];
+    }
+    const children = kept.flat();
+    if (isLineEnd(children[children.length - 1])) {
+      children.pop();
+    }
+    return children.length > 0 ? [{ ...block, children }] : [];
   });
-  if (kept.length === sentences.length) {
-    return [node];
-  }
-  const children = kept.flat();
-  if (isLineEnd(children[children.length - 1])) {
-    children.pop();
-  }
-  return children.length > 0 ? [{ ...node, children }] : [];
 }
 
 /**
@@ -357,7 +374,7 @@ function remarkNormalizeAshbyJob({ applyUrl, links = {} }: HtmlToMarkdownOptions
       return;
     }
 
-    tree.children = tree.children.flatMap(removeApplyNote);
+    tree.children = removeApplyNote(tree.children);
 
     const targetApplyUrl = applyUrl;
     let existingApplyLinkBlockIndex = -1;

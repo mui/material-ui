@@ -116,6 +116,31 @@ describe('syncCareers', () => {
         '<p><a href="mailto:recruiting@example.com">Apply anyway!</a></p>',
         '[Apply anyway!](mailto:recruiting@example.com)',
       ],
+      [
+        'a link to another article on the same site as the note',
+        '<p><a href="https://hbr.org/2025/02/role-specific-reading">Apply anyway!</a></p>',
+        '[Apply anyway!](https://hbr.org/2025/02/role-specific-reading)',
+      ],
+      [
+        'instructions after a note with inline formatting',
+        "<p>Don't meet every requirement? <strong>Apply anyway!</strong> Email recruiting for help with the certification waiver.</p>",
+        'Email recruiting for help with the certification waiver.',
+      ],
+      [
+        'instructions after a fully formatted note',
+        "<p><strong>Don't meet every requirement?</strong> <strong>Apply anyway!</strong> Email <em>recruiting</em> for help.</p>",
+        'Email *recruiting* for help.',
+      ],
+      [
+        'the question when the next paragraph has instructions',
+        "<p>Don't meet every requirement?</p><p>Email recruiting for help with the certification waiver.</p>",
+        "Don't meet every requirement?\n\nEmail recruiting for help with the certification waiver.",
+      ],
+      [
+        'the question when the next list has instructions',
+        "<p>Don't meet every requirement?</p><ul><li><p>Email recruiting.</p></li></ul>",
+        "Don't meet every requirement?\n\n- Email recruiting.",
+      ],
     ])('keeps %s', (_, html, expected) => {
       const applyUrl = 'https://jobs.ashbyhq.com/MUI/5678/application?utm_source=ZNRrPGBkqO';
 
