@@ -6,13 +6,13 @@ describe('formatMuiErrorMessage', () => {
   describe('in development', () => {
     it('fills the message template with the runtime values', () => {
       expect(formatMuiErrorMessage(3, 'red', 'blue', 'Unsupported %s color, use %s.')).toBe(
-        'Unsupported red color, use blue.',
+        'MUI error #3: Unsupported red color, use blue.',
       );
     });
 
     it('returns a message without runtime values unchanged', () => {
       expect(formatMuiErrorMessage(1, 'Expected valid input target.')).toBe(
-        'Expected valid input target.',
+        'MUI error #1: Expected valid input target.',
       );
     });
   });
