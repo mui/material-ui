@@ -3,21 +3,23 @@ import synonyms from '../data/material/components/material-icons/demos/search-ic
 
 // The script runs `fetch` on import, so assert on its source instead.
 const source = Object.values(
-  import.meta.glob('./updateIconSynonyms.ts', { query: '?raw', import: 'default', eager: true }),
+  import.meta.glob('./updateIconSynonyms.mts', { query: '?raw', import: 'default', eager: true }),
 )[0];
 
 const SYNONYMS_PATH = 'docs/data/material/components/material-icons/demos/search-icons/synonyms';
 
 describe('updateIconSynonyms', () => {
   it('reads the relocated synonyms file', () => {
-    const [, specifier] = source.match(/import synonyms from '([^']+)'/);
+    const [, specifier] = source.match(/require\('([^']+)'\)/);
 
-    expect(specifier).to.equal(SYNONYMS_PATH);
+    expect(`docs/scripts/${specifier}`.replace('scripts/../', '')).to.equal(SYNONYMS_PATH);
     expect(Object.keys(synonyms).length).to.be.greaterThan(0);
   });
 
   it('writes to the relocated synonyms file', () => {
-    const [, relative] = source.match(/SYNONYMS_FILE = path\.join\(\s*__dirname,\s*'([^']+)'/);
+    const [, relative] = source.match(
+      /SYNONYMS_FILE = path\.join\(\s*import\.meta\.dirname,\s*'([^']+)'/,
+    );
 
     expect(`docs/scripts/${relative}`.replace('scripts/../', '')).to.equal(`${SYNONYMS_PATH}.ts`);
   });

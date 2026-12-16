@@ -1,15 +1,13 @@
 /* eslint-disable no-console */
 import path from 'path';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import fetch from 'cross-fetch';
-import synonyms from 'docs/data/material/components/material-icons/demos/search-icons/synonyms';
 // eslint-disable-next-line import/no-relative-packages
-import myDestRewriter from '../../packages/mui-icons-material/renameFilters/material-design-icons';
+import myDestRewriter from '../../packages/mui-icons-material/renameFilters/material-design-icons.mts';
 
-import getIconNames from './getIconNames';
-import { LEGACY_OUTLINE_ICONS } from './legacyOutlineIcons';
-
-const currentSynonyms: Record<string, string> = synonyms;
+import getIconNames from './getIconNames.mts';
+import { LEGACY_OUTLINE_ICONS } from './legacyOutlineIcons.mts';
 
 interface MaterialIcon {
   name: string;
@@ -18,11 +16,22 @@ interface MaterialIcon {
 
 // The search-icons demo owns the synonyms list since the demos migration.
 const SYNONYMS_FILE = path.join(
-  __dirname,
+  import.meta.dirname,
   '../data/material/components/material-icons/demos/search-icons/synonyms.ts',
 );
 
-const ICONS_INDEX_FILE = path.join(__dirname, '../../packages/mui-icons-material/lib/index.mjs');
+// A default import would return `{ default: synonyms }`, because tsx treats this `.ts` file as CommonJS.
+const require = createRequire(import.meta.url);
+const synonymsModule: {
+  default: Record<string, string>;
+} = require('../data/material/components/material-icons/demos/search-icons/synonyms');
+
+const currentSynonyms = synonymsModule.default;
+
+const ICONS_INDEX_FILE = path.join(
+  import.meta.dirname,
+  '../../packages/mui-icons-material/lib/index.mjs',
+);
 
 function not(a: string[], b: string) {
   return a.filter((value) => !b.includes(value));

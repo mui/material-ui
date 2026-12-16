@@ -12,7 +12,7 @@ import { hideBin } from 'yargs/helpers';
 const currentDirectory = path.dirname(fileURLToPath(new URL(import.meta.url)));
 
 export const RENAME_FILTER_DEFAULT = './renameFilters/default.mjs';
-export const RENAME_FILTER_MUI = './renameFilters/material-design-icons.ts';
+export const RENAME_FILTER_MUI = './renameFilters/material-design-icons.mts';
 
 /**
  * Converts directory separators to slashes, so the path can be used in fast-glob.

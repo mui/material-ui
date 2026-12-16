@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import getIconNames from './getIconNames';
+import getIconNames from './getIconNames.mts';
 
 describe('getIconNames', () => {
   it('reads icons that are re-exported one by one', () => {
