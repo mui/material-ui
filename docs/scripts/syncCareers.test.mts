@@ -60,7 +60,17 @@ describe('syncCareers', () => {
   describe('How to apply section', () => {
     it.each([
       [
-        'at the end',
+        'as the last section',
+        '<h2>Overview</h2><p>Join us.</p><h2>How to apply</h2><p>Apply below.</p><p>Good luck.</p>',
+        '## Overview\n\nJoin us.',
+      ],
+      [
+        'as a last section with only a heading',
+        '<h2>Overview</h2><p>Join us.</p><h2>How to apply</h2>',
+        '## Overview\n\nJoin us.',
+      ],
+      [
+        'as the last section with a subsection',
         '<h2>Overview</h2><p>Join us.</p><h2>How to apply</h2><p><a href="https://jobs.ashbyhq.com/MUI/1/application">Apply</a></p><h3>Tips</h3><ul><li><p>Be yourself.</p></li></ul>',
         '## Overview\n\nJoin us.',
       ],
@@ -76,6 +86,31 @@ describe('syncCareers', () => {
       ],
     ])('is dropped %s', (_, html, expected) => {
       expect(htmlToMarkdown(html)).to.equal(expected);
+    });
+
+    it('is dropped from the end of the generated role file', () => {
+      expect(
+        buildRoleMarkdown({
+          title: 'Operations Engineer',
+          description: 'Help us.',
+          descriptionHtml:
+            '<h2>Overview</h2><p>Join us.</p><h2>How to apply</h2><p><a href="https://jobs.ashbyhq.com/MUI/1/application">Apply</a></p>',
+          ashbyId: 'engineer-42',
+        }),
+      ).to.equal(
+        [
+          '# Operations Engineer',
+          '',
+          '<!-- ashby-id: engineer-42 -->',
+          '',
+          '<p class="description">Help us.</p>',
+          '',
+          '## Overview',
+          '',
+          'Join us.',
+          '',
+        ].join('\n'),
+      );
     });
 
     it('keeps text that only mentions how to apply', () => {
