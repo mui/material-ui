@@ -88,7 +88,7 @@ function getSpacingVal(spacingInput) {
 const silent = (fn) => {
   try {
     return fn();
-  } catch (error) {
+  } catch {
     // ignore error
   }
   return undefined;

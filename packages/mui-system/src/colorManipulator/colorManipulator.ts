@@ -127,7 +127,7 @@ export const colorChannel = (color: string): string => {
 export const private_safeColorChannel = (color: string, warning?: string): string => {
   try {
     return colorChannel(color);
-  } catch (error) {
+  } catch {
     if (warning && process.env.NODE_ENV !== 'production') {
       console.warn(warning);
     }
@@ -264,7 +264,7 @@ export function alpha(color: string, value: number): string {
 export function private_safeAlpha(color: string, value: number, warning?: string): string {
   try {
     return alpha(color, value);
-  } catch (error) {
+  } catch {
     if (warning && process.env.NODE_ENV !== 'production') {
       console.warn(warning);
     }
@@ -294,7 +294,7 @@ export function darken(color: string, coefficient: number): string {
 export function private_safeDarken(color: string, coefficient: number, warning?: string): string {
   try {
     return darken(color, coefficient);
-  } catch (error) {
+  } catch {
     if (warning && process.env.NODE_ENV !== 'production') {
       console.warn(warning);
     }
@@ -329,7 +329,7 @@ export function lighten(color: string, coefficient: number): string {
 export function private_safeLighten(color: string, coefficient: number, warning?: string): string {
   try {
     return lighten(color, coefficient);
-  } catch (error) {
+  } catch {
     if (warning && process.env.NODE_ENV !== 'production') {
       console.warn(warning);
     }
@@ -354,7 +354,7 @@ export function private_safeEmphasize(
 ): string {
   try {
     return emphasize(color, coefficient);
-  } catch (error) {
+  } catch {
     if (warning && process.env.NODE_ENV !== 'production') {
       console.warn(warning);
     }

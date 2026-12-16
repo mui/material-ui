@@ -208,7 +208,7 @@ function extractMarkdownInfo(markdownPath: string): { title: string; description
     }
 
     return { title, description };
-  } catch (error) {
+  } catch {
     return {
       title: path.basename(markdownPath, '.md'),
       description: '',
