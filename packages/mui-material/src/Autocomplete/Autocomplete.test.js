@@ -25,8 +25,8 @@ import Popper from '@mui/material/Popper';
 import Tooltip from '@mui/material/Tooltip';
 import describeConformance from '../../test/describeConformance';
 
-function getChipDeleteIcons() {
-  return Array.from(document.querySelectorAll(`.${chipClasses.deleteIcon}`));
+function getChipDeleteIcon(chip) {
+  return chip.querySelector(`.${chipClasses.deleteIcon}`);
 }
 
 function checkHighlightIs(listbox, expected) {
@@ -1149,7 +1149,7 @@ describe('<Autocomplete />', () => {
           multiple
         />,
       );
-      fireEvent.click(getChipDeleteIcons()[1]);
+      fireEvent.click(getChipDeleteIcon(screen.getByRole('button', { name: 'two' })));
       expect(handleChange.callCount).to.equal(1);
       expect(handleChange.args[0][1]).to.deep.equal([options[0]]);
     });
@@ -4391,7 +4391,7 @@ describe('<Autocomplete />', () => {
 
             expect(screen.getByRole('button', { name: 'Any' })).to.have.text('Any');
             if (method === 'delete icon') {
-              await user.click(getChipDeleteIcons()[0]);
+              await user.click(getChipDeleteIcon(screen.getByRole('button', { name: 'Any' })));
             } else {
               await user.click(screen.getByRole('combobox'));
               await user.keyboard('{Backspace}');
@@ -4461,7 +4461,7 @@ describe('<Autocomplete />', () => {
           await user.type(textbox, 'Other');
           await user.click(screen.getByRole('option', { name: 'Other' }));
           expect(screen.getByRole('button', { name: 'Any' })).to.have.text('Any');
-          await user.click(getChipDeleteIcons()[0]);
+          await user.click(getChipDeleteIcon(screen.getByRole('button', { name: 'Any' })));
 
           expect(handleChange.lastCall.args.slice(1)).to.deep.equal([
             [1],
@@ -4589,7 +4589,7 @@ describe('<Autocomplete />', () => {
         const staleChip = screen.getByRole('button', { name: '' });
 
         expect(staleChip).to.have.attribute('data-item-index', '1');
-        await user.click(getChipDeleteIcons()[1]);
+        await user.click(getChipDeleteIcon(staleChip));
 
         expect(handleChange.callCount).to.equal(1);
         expect(handleChange.firstCall.args.slice(1)).to.deep.equal([
@@ -4840,7 +4840,7 @@ describe('<Autocomplete />', () => {
       const handleChange = spy();
       const { user } = render(<Test multiple value={['foo', 'bar']} onChange={handleChange} />);
 
-      await user.click(getChipDeleteIcons()[0]);
+      await user.click(getChipDeleteIcon(screen.getByRole('button', { name: 'Foo' })));
 
       expect(handleChange.callCount).to.equal(1);
       expect(handleChange.args[0][1]).to.deep.equal(['bar']);
@@ -4891,7 +4891,7 @@ describe('<Autocomplete />', () => {
         />,
       );
 
-      await user.click(getChipDeleteIcons()[0]);
+      await user.click(getChipDeleteIcon(screen.getByRole('button', { name: 'foo' })));
 
       expect(handleChange.callCount).to.equal(1);
       expect(handleChange.args[0][1]).to.equal(null);
