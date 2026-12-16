@@ -249,3 +249,20 @@ With the updated type, TypeScript can still infer a readonly array after a `!Arr
    }
  }
 ```
+
+### memoize removed
+
+The undocumented `memoize()` utility exported from `@mui/system/memoize` has been removed because Material UI no longer uses it.
+If you imported it, use a memoization library or define your own helper:
+
+```js
+function memoize(fn) {
+  const cache = new Map();
+  return (arg) => {
+    if (!cache.has(arg)) {
+      cache.set(arg, fn(arg));
+    }
+    return cache.get(arg);
+  };
+}
+```
