@@ -122,9 +122,26 @@ const standaloneBoxShadows = new Set([
 ]);
 
 function toInsetBoxShadow(boxShadow: string) {
-  return standaloneBoxShadows.has(boxShadow.trim().toLowerCase()) || /\binset\b/.test(boxShadow)
-    ? boxShadow
-    : `inset ${boxShadow}`;
+  if (standaloneBoxShadows.has(boxShadow.trim().toLowerCase())) {
+    return boxShadow;
+  }
+
+  // Commas inside functions such as rgba() and var() belong to the same shadow.
+  const layers: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i <= boxShadow.length; i += 1) {
+    if (boxShadow[i] === '(') {
+      depth += 1;
+    } else if (boxShadow[i] === ')') {
+      depth -= 1;
+    } else if (i === boxShadow.length || (depth === 0 && boxShadow[i] === ',')) {
+      const layer = boxShadow.slice(start, i).trim();
+      layers.push(/(?:^|\s)inset(?:\s|$)/i.test(layer) ? layer : `inset ${layer}`);
+      start = i + 1;
+    }
+  }
+  return layers.join(', ');
 }
 
 function getInsetOutlineOffset(
