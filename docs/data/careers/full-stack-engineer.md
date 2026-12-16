@@ -1,5 +1,7 @@
 # Full-stack Engineer — Toolpad (future role)
 
+<!-- ashby-id: 4f76b45b-a18e-4bdb-8a34-8bb5a3c9c2ef -->
+
 <p class="description">You will join the Toolpad team, to explore the role of MUI in the low code space and help bring the early prototype to a usable product.</p>
 
 ## Details of the role
@@ -105,7 +107,3 @@ If that goes well, you'll be invited to up to four additional conversations, tho
 - A possible follow-up chat if we missed addressing anything relevant in the previous conversations.
 
 All these conversations will be 1:1 and over video chat. Please ask as many questions as you wish throughout the whole process, it's a two-way discussion. If you happen to need additional conversations as well, feel free to ask; we'll be happy to schedule them. Lastly, please note that we're unable to offer individual feedback during the initial screening process, as we're a small team and don't have the bandwidth to do so.
-
-## How to apply
-
-[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/4f76b45b-a18e-4bdb-8a34-8bb5a3c9c2ef/application?utm_source=ZNRrPGBkqO)

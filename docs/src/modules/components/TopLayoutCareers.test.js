@@ -33,7 +33,14 @@ vi.mock('next/router', () => ({
 describe('TopLayoutCareers', () => {
   const { render } = createRenderer();
   const docs = {
-    en: { title: 'Role', description: 'A role.', rendered: ['<h2>How to apply</h2>'] },
+    en: {
+      title: 'Role',
+      description: 'A role.',
+      rendered: [
+        '<svg></svg>',
+        '<h1>Role</h1><!-- ashby-id: 4bfd5851-6252-489d-a7b1-06a704c285a7 --><p>Join us.</p>',
+      ],
+    },
   };
 
   function renderPage(page) {
@@ -47,12 +54,16 @@ describe('TopLayoutCareers', () => {
     );
   }
 
-  it('ends role pages with the note encouraging everyone to apply', () => {
+  it('ends role pages with the application link and the note encouraging everyone to apply', () => {
     renderPage(<TopLayoutCareers docs={docs} />);
 
     const main = screen.getByRole('main');
     expect(main.textContent).to.match(
-      /How to applyDon't meet every requirement\? Apply anyway!.*could bring to MUI\.$/,
+      /Join us\.How to applyApply now for this position 📮Don't meet every requirement\? Apply anyway!.*could bring to MUI\.$/,
+    );
+    expect(screen.getByRole('link', { name: /Apply now for this position/ })).to.have.attribute(
+      'href',
+      'https://jobs.ashbyhq.com/MUI/4bfd5851-6252-489d-a7b1-06a704c285a7/application?utm_source=ZNRrPGBkqO',
     );
     expect(screen.getByRole('link', { name: 'unless they meet 100%' })).to.have.attribute(
       'href',
@@ -60,10 +71,11 @@ describe('TopLayoutCareers', () => {
     );
   });
 
-  it('leaves the note out of the contact page', () => {
+  it('leaves the application section out of the contact page', () => {
     renderPage(<ContactPage />);
 
     expect(screen.getByRole('heading', { name: 'Contact us' })).not.to.equal(null);
+    expect(screen.queryByRole('heading', { name: 'How to apply' })).to.equal(null);
     expect(screen.queryByText(/Apply anyway!/)).to.equal(null);
   });
 });

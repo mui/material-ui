@@ -1,5 +1,7 @@
 # React Engineer — X
 
+<!-- ashby-id: 77584e4c-9379-45f3-a294-6e50bf250383 -->
+
 <p class="description">You will strengthen the MUI X product by building ambitious and complex new features, working on strategic problems, and helping to drive adoption.</p>
 
 ## Details of the role
@@ -120,7 +122,3 @@ We're looking for someone with strong front-end skills. More important than spec
 ## Benefits and compensation
 
 We offer competitive compensation commensurate with your experience level and location and are prepared to pay top market rates for someone who can clearly exceed the role's expectations. You can find the other perks and benefits on the [careers](https://mui.com/careers/#perks-and-benefits) page.
-
-## How to apply
-
-[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/77584e4c-9379-45f3-a294-6e50bf250383/application?utm_source=ZNRrPGBkqO)

@@ -1,5 +1,7 @@
 # React Tech Lead — xGrid
 
+<!-- ashby-id: dffc8ead-fab1-4a07-8b44-a932e2838e0e -->
+
 <p class="description">You will lead the development of the MUI X Data Grid, positioning the component as the next industry standard.</p>
 
 ## Details of the role
@@ -125,7 +127,3 @@ We're looking for someone with strong front-end skills. More important than spec
 
 We offer competitive compensation commensurate with your experience level and location and are prepared to pay top market rates for someone who can clearly exceed the role's expectations.
 You can find the other perks and benefits on the [careers](https://mui.com/careers/#perks-and-benefits) page.
-
-## How to apply
-
-[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/dffc8ead-fab1-4a07-8b44-a932e2838e0e/application?utm_source=ZNRrPGBkqO)

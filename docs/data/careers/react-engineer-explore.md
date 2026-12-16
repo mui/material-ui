@@ -1,5 +1,7 @@
 # React Engineer — eXplore
 
+<!-- ashby-id: f7b1b8cd-b8b7-4565-92de-34c5f49581c6 -->
+
 <p class="description">You will work with the team behind the Date Pickers and Tree View components to expand on our advanced component suite.</p>
 
 ## Details of the role
@@ -121,7 +123,3 @@ We're looking for someone with strong front-end skills. More important than spec
 ## Benefits and compensation
 
 We offer competitive compensation commensurate with your experience level and location and are prepared to pay top market rates for someone who can clearly exceed the role's expectations. You can find the other perks and benefits on the [careers](https://mui.com/careers/#perks-and-benefits) page.
-
-## How to apply
-
-[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/f7b1b8cd-b8b7-4565-92de-34c5f49581c6/application?utm_source=ZNRrPGBkqO)

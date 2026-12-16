@@ -1,5 +1,7 @@
 # Product Engineer — Store
 
+<!-- ashby-id: e641bac3-5538-4ec8-8d73-eaa1a03704d6 -->
+
 <p class="description">You will lead the technical, product, and operational development of the store.</p>
 
 ## Details of the role
@@ -83,7 +85,3 @@ You are a [manager of one](https://signalvnoise.com/posts/1430-hire-managers-of-
 
 We offer competitive compensation commensurate with your experience level and location and are prepared to pay top market rates for someone who can clearly exceed the role's expectations.
 You can find the other perks and benefits on the [careers](https://mui.com/careers/#perks-and-benefits) page.
-
-## How to apply
-
-[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/e641bac3-5538-4ec8-8d73-eaa1a03704d6/application?utm_source=ZNRrPGBkqO)

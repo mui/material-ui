@@ -1,5 +1,7 @@
 # React Community Engineer — X (future role)
 
+<!-- ashby-id: e362a14c-6674-4ac9-8eee-bcf44a8767c8 -->
+
 <p class="description">You will work with the advanced components team to provide guidance to the community and help resolve user issues.</p>
 
 ## Details of the role
@@ -119,7 +121,3 @@ We're looking for someone with strong front-end skills. More important than spec
 
 We offer competitive compensation commensurate with your experience level and location and are prepared to pay top market rates for someone who can clearly exceed the role's expectations.
 You can find the other perks and benefits on the [careers](https://mui.com/careers/#perks-and-benefits) page.
-
-## How to apply
-
-[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/e362a14c-6674-4ac9-8eee-bcf44a8767c8/application?utm_source=ZNRrPGBkqO)

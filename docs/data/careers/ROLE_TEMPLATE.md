@@ -1,5 +1,7 @@
 # XXXXXX — YYYY
 
+<!-- ashby-id: __ID__ -->
+
 <p class="description">XXXXXX.</p>
 
 ## Details of the role
@@ -71,7 +73,3 @@ We offer competitive compensation commensurate with your experience level and lo
 You can find the other perks and benefits on the [careers](https://mui.com/careers/#perks-and-benefits) page.
 
 <!-- ## Interview process -->
-
-## How to apply
-
-[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/__ID__/application?utm_source=ZNRrPGBkqO)

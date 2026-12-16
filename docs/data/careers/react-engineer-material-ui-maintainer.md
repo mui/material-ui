@@ -1,5 +1,7 @@
 # React Engineer — Material UI Maintainer
 
+<!-- ashby-id: f28a1482-22fb-4cf8-9263-092ec0f81657 -->
+
 <p class="description">You will provide guidance to the community and solve their struggle, working on one of the most popular React UI library.</p>
 
 ## Details of the role
@@ -114,7 +116,3 @@ We're looking for someone with strong front-end skills. More important than spec
 
 We offer competitive compensation commensurate with your experience level and location and are prepared to pay top market rates for someone who can clearly exceed the role's expectations.
 You can find the other perks and benefits on the [careers](https://mui.com/careers/#perks-and-benefits) page.
-
-## How to apply
-
-[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/f28a1482-22fb-4cf8-9263-092ec0f81657/application?utm_source=ZNRrPGBkqO)

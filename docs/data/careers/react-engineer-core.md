@@ -1,5 +1,7 @@
 # React Engineer — Core (future role)
 
+<!-- ashby-id: e6d7cc26-3003-442f-bafb-464373fb2624 -->
+
 <p class="description">You will strengthen the core components team by collaborating with the community to land contributions.</p>
 
 ## Details of the role
@@ -145,7 +147,3 @@ Details matter to you.
 
 We offer competitive compensation commensurate with your experience level and location and are prepared to pay top market rates for someone who can clearly exceed the role's expectations.
 You can find the other perks and benefits on the [careers](https://mui.com/careers/#perks-and-benefits) page.
-
-## How to apply
-
-[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/e6d7cc26-3003-442f-bafb-464373fb2624/application?utm_source=ZNRrPGBkqO)

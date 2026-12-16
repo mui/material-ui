@@ -1,5 +1,7 @@
 # Technical Recruiter
 
+<!-- ashby-id: 0738df5d-6827-45d4-a480-a8b04b7e01bf -->
+
 <p class="description">MUI is hiring an experienced Tech Recruiter to join our People team and help scale by hiring top engineering and product talent.</p>
 
 ## Details of the role
@@ -72,7 +74,3 @@ Our interview process is thorough – we aim to ensure each person that joins th
 - Team Interview
 - References
 - Cultural fit interview
-
-## How to apply
-
-[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/0738df5d-6827-45d4-a480-a8b04b7e01bf/application?utm_source=ZNRrPGBkqO)

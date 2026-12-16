@@ -1,5 +1,7 @@
 # Frontend Engineer — Code-infra
 
+<!-- ashby-id: a2e74037-a44a-471b-9ac5-c1a0408034e7 -->
+
 <p class="description">You will drive the development and maintenance of the infrastructure that powers all MUI products.</p>
 
 ## Details of the role
@@ -124,7 +126,3 @@ We're looking for someone with strong technical skills and experience in infrast
 
 We offer competitive compensation commensurate with your experience level and location and are prepared to pay top market rates for someone who can clearly exceed the role's expectations.
 You can find the other perks and benefits on the [careers](https://mui.com/careers/#perks-and-benefits) page.
-
-## How to apply
-
-[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/a2e74037-a44a-471b-9ac5-c1a0408034e7/application?utm_source=ZNRrPGBkqO)

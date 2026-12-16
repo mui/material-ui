@@ -1,5 +1,7 @@
 # Developer Advocate / Content Engineer
 
+<!-- ashby-id: 28287eeb-88d2-465f-96d7-e7fd99fabd7d -->
+
 <p class="description">You will strategize and implement educational initiatives from end to end to help developers build better UIs, faster.</p>
 
 ## Details of the role
@@ -107,7 +109,3 @@ For the right candidate:
 
 We offer competitive compensation commensurate with your experience level and location and are prepared to pay top market rates for someone who can clearly exceed the role's expectations.
 You can find the other perks and benefits on the [careers](https://mui.com/careers/#perks-and-benefits) page.
-
-## How to apply
-
-[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/28287eeb-88d2-465f-96d7-e7fd99fabd7d/application?utm_source=ZNRrPGBkqO)

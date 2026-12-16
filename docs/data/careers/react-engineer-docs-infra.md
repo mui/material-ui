@@ -1,5 +1,7 @@
 # React Engineer — Docs-infra
 
+<!-- ashby-id: 673f3178-56f4-47fd-bd2b-6dcba57758aa -->
+
 <p class="description">You will drive the development and maintenance of the documentation platform that powers all MUI products.</p>
 
 ## Details of the role
@@ -92,7 +94,3 @@ You will also play a fundamental role in defining the Docs-infra roadmap and pri
 
 We offer competitive compensation commensurate with your experience level and location and are prepared to pay top market rates for someone who can clearly exceed the role's expectations.
 You can find the other perks and benefits on the [careers](https://mui.com/careers/#perks-and-benefits) page.
-
-## How to apply
-
-[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/673f3178-56f4-47fd-bd2b-6dcba57758aa/application?utm_source=ZNRrPGBkqO)

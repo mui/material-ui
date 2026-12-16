@@ -1,5 +1,7 @@
 # Accessibility Engineer (future role)
 
+<!-- ashby-id: ebc6db2a-fda9-431e-b45a-692377ef74aa -->
+
 <p class="description">You will become our go-to accessibility expert to ensure all products meet or exceed WCAG 2.2 Level AA guidelines.</p>
 
 ## Details of the role
@@ -99,7 +101,3 @@ Depending on the day, you'll:
 
 We offer competitive compensation commensurate with your experience level and location and are prepared to pay top market rates for someone who can clearly exceed the role's expectations.
 You can find the other perks and benefits on the [careers](https://mui.com/careers/#perks-and-benefits) page.
-
-## How to apply
-
-[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/ebc6db2a-fda9-431e-b45a-692377ef74aa/application?utm_source=ZNRrPGBkqO)

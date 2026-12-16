@@ -1,5 +1,7 @@
 # React Tech Lead — Core (future role)
 
+<!-- ashby-id: 73e07586-d3aa-43b3-bfef-8eec52884e2a -->
+
 <p class="description">You will lead the development of the core libraries, helping to position them as the industry standard for design system teams.</p>
 
 ## Details of the role
@@ -121,7 +123,3 @@ We're looking for someone with strong front-end skills. More important than spec
 
 We offer competitive compensation commensurate with your experience level and location and are prepared to pay top market rates for someone who can clearly exceed the role's expectations.
 You can find the other perks and benefits on the [careers](https://mui.com/careers/#perks-and-benefits) page.
-
-## How to apply
-
-[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/73e07586-d3aa-43b3-bfef-8eec52884e2a/application?utm_source=ZNRrPGBkqO)

@@ -1,5 +1,7 @@
 # Senior Designer
 
+<!-- ashby-id: 4ea9d324-3350-48d5-bfab-706ebfc23ed2 -->
+
 <p class="description">You will be responsible for pushing MUI's component design bar higher.</p>
 
 ## Details of the role
@@ -122,7 +124,3 @@ Here's a brief overview of how this role's process will be carried through:
 
 We like to encourage candidates to also see all of these conversations as opportunities for you to interview us as well.
 It's highly encouraged to bring whatever questions you see fit to make sure we are also a great role for you.
-
-## How to apply
-
-[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/4ea9d324-3350-48d5-bfab-706ebfc23ed2/application?utm_source=ZNRrPGBkqO)

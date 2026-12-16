@@ -99,7 +99,3 @@ All these conversations will be 1:1 and over video chat.
 Please ask as many questions as you wish throughout the whole process, it's a two-way discussion.
 If you happen to need additional conversations as well, feel free to ask; we'll be happy to schedule them.
 Lastly, please note that we're unable to offer individual feedback during the initial screening process, as we're a small team and don't have the bandwidth to do so.
-
-## How to apply
-
-[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/__ID__/application?utm_source=ZNRrPGBkqO).

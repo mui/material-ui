@@ -1,5 +1,7 @@
 # People Operations Manager
 
+<!-- ashby-id: b46968b7-dde3-4b91-9785-a05aa0a816d8 -->
+
 <p class="description">Build the HR function from the ground up at a high-growth tech company.</p>
 
 ## Details of the role
@@ -87,7 +89,3 @@ This role is perfect for you if you are curious, enjoy taking risks, and learnin
 
 We offer competitive compensation commensurate with your experience level and location and are prepared to pay top market rates for someone who can clearly exceed the role's expectations.
 You can find the other perks and benefits on the [careers](https://mui.com/careers/#perks-and-benefits) page.
-
-## How to apply
-
-[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/b46968b7-dde3-4b91-9785-a05aa0a816d8/application?utm_source=ZNRrPGBkqO)

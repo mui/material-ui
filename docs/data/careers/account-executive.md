@@ -1,5 +1,7 @@
 # Account Executive
 
+<!-- ashby-id: a0078669-159a-416e-9412-e0ea65e1664d -->
+
 <p class="description">You will be a key player in driving revenue growth and building strong customer relationships.</p>
 
 ## Details of the role
@@ -102,7 +104,3 @@ You'll be a hands-on sales contributor, closing deals and building relationships
 
 We offer competitive compensation commensurate with your experience level and location and are prepared to pay top market rates for someone who can clearly exceed the role's expectations.
 You can find the other perks and benefits on the [careers](https://mui.com/careers/#perks-and-benefits) page.
-
-## How to apply
-
-[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/a0078669-159a-416e-9412-e0ea65e1664d/application?utm_source=ZNRrPGBkqO)

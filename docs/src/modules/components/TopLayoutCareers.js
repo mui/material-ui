@@ -31,9 +31,37 @@ const StyledAppContainer = styled(AppContainer)(({ theme }) => ({
   },
 }));
 
-function ApplyNote() {
+// Written by docs/scripts/syncCareers.mts.
+const ASHBY_ID_COMMENT = /<!-- ashby-id: ([0-9a-f-]+) -->/i;
+
+function getAshbyId(rendered) {
+  for (const chunk of rendered) {
+    const match = typeof chunk === 'string' ? chunk.match(ASHBY_ID_COMMENT) : null;
+    if (match) {
+      return match[1];
+    }
+  }
+  return null;
+}
+
+function HowToApply({ ashbyId }) {
   return (
     <MarkdownElement>
+      <h2 id="how-to-apply">
+        <a href="#how-to-apply" className="title-link-to-anchor">
+          How to apply
+          <span className="anchor-icon">
+            <svg>
+              <use xlinkHref="#anchor-link-icon" />
+            </svg>
+          </span>
+        </a>
+      </h2>
+      <p>
+        <a href={`https://jobs.ashbyhq.com/MUI/${ashbyId}/application?utm_source=ZNRrPGBkqO`}>
+          Apply now for this position 📮
+        </a>
+      </p>
       <p>
         Don&apos;t meet every requirement? Apply anyway! Research shows that certain folks are less
         likely to apply for a role than others{' '}
@@ -48,10 +76,16 @@ function ApplyNote() {
   );
 }
 
+HowToApply.propTypes = {
+  ashbyId: PropTypes.string.isRequired,
+};
+
 export default function TopLayoutCareers(props) {
-  const { docs, showApplyNote = true } = props;
+  const { docs } = props;
   const { description, rendered, title } = docs.en;
   const t = useTranslate();
+  // Other pages, such as /company/contact/, share this layout without being a role.
+  const ashbyId = getAshbyId(rendered);
 
   return (
     <BrandingCssVarsProvider>
@@ -77,7 +111,7 @@ export default function TopLayoutCareers(props) {
           {rendered.map((chunk, index) => {
             return <MarkdownElement key={index} renderedMarkdown={chunk} />;
           })}
-          {showApplyNote ? <ApplyNote /> : null}
+          {ashbyId ? <HowToApply ashbyId={ashbyId} /> : null}
         </StyledAppContainer>
         <Divider />
         <AppFooter />
@@ -88,5 +122,4 @@ export default function TopLayoutCareers(props) {
 
 TopLayoutCareers.propTypes = {
   docs: PropTypes.object.isRequired,
-  showApplyNote: PropTypes.bool,
 };

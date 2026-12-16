@@ -1,5 +1,7 @@
 # Operations Engineer
 
+<!-- ashby-id: 4bfd5851-6252-489d-a7b1-06a704c285a7 -->
+
 <p class="description">Help us reach operational excellence using engineering skills.</p>
 
 ## Details of the role
@@ -92,7 +94,3 @@ Depending on the day, you'll:
 
 We offer competitive compensation commensurate with your experience level and location and are prepared to pay top market rates for someone who can clearly exceed the role's expectations.
 You can find the other perks and benefits on the [careers](https://mui.com/careers/#perks-and-benefits) page.
-
-## How to apply
-
-[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/4bfd5851-6252-489d-a7b1-06a704c285a7/application?utm_source=ZNRrPGBkqO)

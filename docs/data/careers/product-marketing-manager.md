@@ -1,5 +1,7 @@
 # Product Marketing Manager
 
+<!-- ashby-id: 7e1d14d3-03e9-46f8-9453-ffe1c7a3b8d8 -->
+
 <p class="description">Establish MUI product positioning and messaging.</p>
 
 ## Details of the role
@@ -96,7 +98,3 @@ This is a highly cross-functional, hands-on role for someone who thrives in ambi
 
 We offer competitive compensation commensurate with your experience level and location and are prepared to pay top market rates for someone who can clearly exceed the role's expectations.
 You can find the other perks and benefits on the [careers](https://mui.com/careers/#perks-and-benefits) page.
-
-## How to apply
-
-[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/7e1d14d3-03e9-46f8-9453-ffe1c7a3b8d8/application?utm_source=ZNRrPGBkqO)

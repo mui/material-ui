@@ -1,5 +1,7 @@
 # Staff UI Engineer — Base UI
 
+<!-- ashby-id: 3094f65a-0144-4bd2-ba5b-6b9c61040858 -->
+
 <p class="description">Research, build, document, and ship high-quality, unstyled UI components with a focus on a11y.</p>
 
 ## Details of the role
@@ -77,7 +79,3 @@ Depending on the day, you'll:
 
 We offer competitive compensation commensurate with your experience level and location and are prepared to pay top market rates for someone who can clearly exceed the role's expectations.
 You can find the other perks and benefits on the [careers](https://mui.com/careers/#perks-and-benefits) page.
-
-## How to apply
-
-[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/3094f65a-0144-4bd2-ba5b-6b9c61040858/application?utm_source=ZNRrPGBkqO)
