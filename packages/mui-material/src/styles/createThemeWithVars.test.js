@@ -70,12 +70,12 @@ describe('createThemeWithVars', () => {
   it('should throw error if the default color scheme is invalid', () => {
     expect(() =>
       createThemeWithVars({ colorSchemes: { dark: false }, defaultColorScheme: 'dark' }),
-    ).to.throw('MUI: The `colorSchemes.dark` option is either missing or invalid.');
+    ).to.throw('The `colorSchemes.dark` option is either missing or invalid.');
   });
 
   it('should throw error if the default color scheme is missing', () => {
     expect(() => createThemeWithVars({ defaultColorScheme: 'paper' })).to.throw(
-      'MUI: The `colorSchemes.paper` option is either missing or invalid.',
+      'The `colorSchemes.paper` option is either missing or invalid.',
     );
   });
 

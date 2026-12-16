@@ -437,7 +437,7 @@ const InputBase = React.forwardRef(function InputBase(inProps, ref) {
       const element = event.target || inputRef.current;
       if (element == null) {
         throw /* minify-error */ new Error(
-          'MUI: Expected valid input target. ' +
+          'Expected valid input target. ' +
             'Did you use a custom `inputComponent` and forget to forward refs? ' +
             'See https://mui.com/r/input-component-ref-interface for more info.',
         );
