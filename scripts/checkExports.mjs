@@ -35,7 +35,6 @@ const PACKAGES = {
       'DefaultPropsProvider',
       'InitColorSchemeScript',
       'cssContainerQueries',
-      'memoize',
       'merge',
       'propsToClassKey',
     ],
