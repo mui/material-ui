@@ -31,8 +31,62 @@ const StyledAppContainer = styled(AppContainer)(({ theme }) => ({
   },
 }));
 
+const ASHBY_ID_COMMENT = /<!--\s*ashby-id:\s*(\S+?)\s*-->/;
+
+// From docs/pages/careers/ROLE_TEMPLATE.md.
+const PLACEHOLDER_ASHBY_ID = '__ID__';
+
+function getAshbyId({ rendered, location }) {
+  for (const chunk of rendered) {
+    const match = typeof chunk === 'string' ? chunk.match(ASHBY_ID_COMMENT) : null;
+    if (match && match[1] !== PLACEHOLDER_ASHBY_ID) {
+      return match[1];
+    }
+  }
+  throw new Error(
+    `docs-infra: Missing Ashby job ID in the role page: ${location}\n` +
+      'The page would have no way to apply. Add an `<!-- ashby-id: <job ID> -->` comment with the real job ID below the title.',
+  );
+}
+
+function HowToApply({ ashbyId }) {
+  return (
+    <MarkdownElement>
+      <h2 id="how-to-apply">
+        <a href="#how-to-apply" className="title-link-to-anchor">
+          How to apply
+          <span className="anchor-icon">
+            <svg>
+              <use xlinkHref="#anchor-link-icon" />
+            </svg>
+          </span>
+        </a>
+      </h2>
+      <p>
+        <a href={`https://jobs.ashbyhq.com/MUI/${ashbyId}/application?utm_source=ZNRrPGBkqO`}>
+          Apply now for this position 📮
+        </a>
+      </p>
+      <p>
+        Don&apos;t meet every requirement? Apply anyway! Research shows that certain folks are less
+        likely to apply for a role than others{' '}
+        <a href="https://hbr.org/2014/08/why-women-dont-apply-for-jobs-unless-theyre-100-qualified">
+          unless they meet 100%
+        </a>{' '}
+        of the outlined qualifications. If this role excites you, we want to hear from you.
+        We&apos;d love for you to share the unique skills, passion, and experience you could bring
+        to MUI.
+      </p>
+    </MarkdownElement>
+  );
+}
+
+HowToApply.propTypes = {
+  ashbyId: PropTypes.string.isRequired,
+};
+
 export default function TopLayoutCareers(props) {
-  const { docs } = props;
+  const { docs, showHowToApply = true } = props;
   const { description, rendered, title } = docs.en;
   const t = useTranslate();
 
@@ -60,6 +114,7 @@ export default function TopLayoutCareers(props) {
           {rendered.map((chunk, index) => {
             return <MarkdownElement key={index} renderedMarkdown={chunk} />;
           })}
+          {showHowToApply ? <HowToApply ashbyId={getAshbyId(docs.en)} /> : null}
         </StyledAppContainer>
         <Divider />
         <AppFooter />
@@ -70,4 +125,8 @@ export default function TopLayoutCareers(props) {
 
 TopLayoutCareers.propTypes = {
   docs: PropTypes.object.isRequired,
+  /**
+   * Set to `false` on pages that aren't a role.
+   */
+  showHowToApply: PropTypes.bool,
 };
