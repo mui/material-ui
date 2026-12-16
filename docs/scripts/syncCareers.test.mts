@@ -20,7 +20,7 @@ import type { AshbyJob, ExistingRoleFile, OpenRolesData } from './syncCareers.mt
 
 describe('syncCareers', () => {
   describe('htmlToMarkdown', () => {
-    it('converts Ashby ProseMirror HTML to clean Markdown and inserts How to apply', () => {
+    it('converts Ashby ProseMirror HTML to clean Markdown, inserts How to apply, and drops the apply note', () => {
       const html = [
         '<h2>Details of the role</h2>',
         '<ul style="min-height:1.5em">',
@@ -51,9 +51,6 @@ describe('syncCareers', () => {
           '## How to apply',
           '',
           `[Apply now for this position 📮](${applyUrl})`,
-          '',
-          "Don't meet every requirement?",
-          'Apply anyway!',
         ].join('\n'),
       );
     });

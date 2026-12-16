@@ -169,6 +169,15 @@ function applyMuiNonBreakingSpaces(text: string): string {
     .replace(BRAND_NAME_PATTERN, (match) => match.replace(' ', '\u00A0'));
 }
 
+function isApplyNote(node: MdastNode): boolean {
+  return (
+    node.type === 'paragraph' &&
+    mdastToString(node as never)
+      .trim()
+      .startsWith("Don't meet every requirement?")
+  );
+}
+
 /**
  * Rehype plugin that removes empty spacer blocks (`<p></p>`, `<div>&nbsp;</div>`, empty headings)
  * emitted by Ashby's ProseMirror/Tiptap editor, strips leading/trailing `<hr>` dividers, and
@@ -232,7 +241,8 @@ function rehypeCleanAshbyHtml() {
 /**
  * Remark plugin that normalizes non-breaking spaces in text nodes (applying MUI brand NBSPs),
  * puts each sentence of a paragraph on its own line, tightens list items (spread: false), and
- * inserts the `## How to apply` section.
+ * inserts the `## How to apply` section. Drops the "Apply anyway" note, which `TopLayoutCareers`
+ * renders on every role page.
  */
 function remarkNormalizeAshbyJob({ applyUrl, links = {} }: HtmlToMarkdownOptions = {}) {
   function visitMdast(node: MdastNode, inParagraph = false) {
@@ -263,6 +273,8 @@ function remarkNormalizeAshbyJob({ applyUrl, links = {} }: HtmlToMarkdownOptions
     if (!applyUrl || !Array.isArray(tree.children)) {
       return;
     }
+
+    tree.children = tree.children.filter((node) => !isApplyNote(node));
 
     const targetApplyUrl = applyUrl;
     let existingApplyLinkBlockIndex = -1;
@@ -340,21 +352,7 @@ function remarkNormalizeAshbyJob({ applyUrl, links = {} }: HtmlToMarkdownOptions
       return;
     }
 
-    const howToApplyNodes: MdastNode[] = [howToApplyHeading, applyParagraph];
-
-    const insertIndex = tree.children.findIndex(
-      (node) =>
-        node.type === 'paragraph' &&
-        mdastToString(node as never)
-          .trim()
-          .startsWith("Don't meet every requirement?"),
-    );
-
-    if (insertIndex !== -1) {
-      tree.children.splice(insertIndex, 0, ...howToApplyNodes);
-    } else {
-      tree.children.push(...howToApplyNodes);
-    }
+    tree.children.push(howToApplyHeading, applyParagraph);
   };
 }
 

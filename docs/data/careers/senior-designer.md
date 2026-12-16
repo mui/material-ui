@@ -111,16 +111,6 @@ If you get excited by thinking about design systems, high-level of craftsmanship
 We offer competitive compensation commensurate with your experience level and location and are prepared to pay top market rates for someone who can clearly exceed the role's expectations.
 You can find the other perks and benefits on the [careers](https://mui.com/careers/#perks-and-benefits) page.
 
-## How to apply
-
-[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/4ea9d324-3350-48d5-bfab-706ebfc23ed2/application?utm_source=ZNRrPGBkqO)
-
-Don't meet every requirement?
-Apply anyway!
-Research shows that certain folks are less likely to apply for a role than others [unless they meet 100%](https://hbr.org/2014/08/why-women-dont-apply-for-jobs-unless-theyre-100-qualified) of the outlined qualifications.
-If this role excites you, we want to hear from you.
-We'd love for you to share the unique skills, passion, and experience you could bring to MUI.
-
 ## Interview process
 
 Here's a brief overview of how this role's process will be carried through:
@@ -132,3 +122,7 @@ Here's a brief overview of how this role's process will be carried through:
 
 We like to encourage candidates to also see all of these conversations as opportunities for you to interview us as well.
 It's highly encouraged to bring whatever questions you see fit to make sure we are also a great role for you.
+
+## How to apply
+
+[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/4ea9d324-3350-48d5-bfab-706ebfc23ed2/application?utm_source=ZNRrPGBkqO)

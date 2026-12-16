@@ -31,8 +31,25 @@ const StyledAppContainer = styled(AppContainer)(({ theme }) => ({
   },
 }));
 
+function ApplyNote() {
+  return (
+    <MarkdownElement>
+      <p>
+        Don&apos;t meet every requirement? Apply anyway! Research shows that certain folks are less
+        likely to apply for a role than others{' '}
+        <a href="https://hbr.org/2014/08/why-women-dont-apply-for-jobs-unless-theyre-100-qualified">
+          unless they meet 100%
+        </a>{' '}
+        of the outlined qualifications. If this role excites you, we want to hear from you.
+        We&apos;d love for you to share the unique skills, passion, and experience you could bring
+        to MUI.
+      </p>
+    </MarkdownElement>
+  );
+}
+
 export default function TopLayoutCareers(props) {
-  const { docs } = props;
+  const { docs, showApplyNote = true } = props;
   const { description, rendered, title } = docs.en;
   const t = useTranslate();
 
@@ -60,6 +77,7 @@ export default function TopLayoutCareers(props) {
           {rendered.map((chunk, index) => {
             return <MarkdownElement key={index} renderedMarkdown={chunk} />;
           })}
+          {showApplyNote ? <ApplyNote /> : null}
         </StyledAppContainer>
         <Divider />
         <AppFooter />
@@ -70,4 +88,5 @@ export default function TopLayoutCareers(props) {
 
 TopLayoutCareers.propTypes = {
   docs: PropTypes.object.isRequired,
+  showApplyNote: PropTypes.bool,
 };
