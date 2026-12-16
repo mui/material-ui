@@ -15,7 +15,7 @@ export default function focusWithVisible(
 
   try {
     element.focus({ focusVisible: focusSource === 'keyboard' });
-  } catch {
+  } catch (error) {
     element.focus();
   }
 }

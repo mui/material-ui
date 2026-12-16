@@ -81,12 +81,7 @@ const TabPanel = React.forwardRef(function TabPanel(
 
   const context = useTabContext();
   if (context === null) {
-    throw /* minify-error */ new TypeError(
-      'No TabContext provided. ' +
-        'TabPanel must be used within a TabContext. ' +
-        'Wrap your TabPanel with <TabContext value={...}>. ' +
-        'See https://mui.com/material-ui/react-tabs/#experimental-api for more info.',
-    );
+    throw new TypeError('No TabContext provided');
   }
   const id = getPanelId(context, value as string);
   const tabId = getTabId(context, value as string);

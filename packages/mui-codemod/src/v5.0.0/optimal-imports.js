@@ -45,7 +45,7 @@ export default function transformer(fileInfo, api, options) {
       loader = require.resolve(`${importModule}/modern/${subpath}`, {
         paths: [dirname(fileInfo.path)],
       });
-    } catch {
+    } catch (error) {
       loader = require.resolve(`${importModule}/es/${subpath}`, {
         paths: [dirname(fileInfo.path)],
       });

@@ -34,7 +34,7 @@ describe('<ButtonBase />', () => {
       const EventConstructor = window.DragEvent || window.Event;
       // eslint-disable-next-line no-new
       new EventConstructor('');
-    } catch {
+    } catch (err) {
       canFireDragEvents = false;
     }
   });

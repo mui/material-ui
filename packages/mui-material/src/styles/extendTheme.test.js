@@ -75,12 +75,12 @@ describe('extendTheme', () => {
 
   it('should throw error if the default color scheme is invalid', () => {
     expect(() =>
-      createThemeWithVars({ colorSchemes: { dark: false }, defaultColorScheme: 'dark' }),
+      extendTheme({ colorSchemes: { dark: false }, defaultColorScheme: 'dark' }),
     ).to.throw('The `colorSchemes.dark` option is either missing or invalid.');
   });
 
   it('should throw error if the default color scheme is missing', () => {
-    expect(() => createThemeWithVars({ defaultColorScheme: 'paper' })).to.throw(
+    expect(() => extendTheme({ defaultColorScheme: 'paper' })).to.throw(
       'The `colorSchemes.paper` option is either missing or invalid.',
     );
   });

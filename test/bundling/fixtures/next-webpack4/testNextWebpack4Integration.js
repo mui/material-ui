@@ -30,7 +30,7 @@ async function attemptGoto(page, url) {
       // eslint-disable-next-line no-await-in-loop
       await page.goto(url);
       didNavigate = true;
-    } catch {
+    } catch (error) {
       // eslint-disable-next-line no-await-in-loop
       await sleep(retryTimeoutMS);
     }
