@@ -71,12 +71,15 @@ describe('TopLayoutCareers', () => {
     );
   });
 
-  it('fails to prerender a role page without an Ashby ID', () => {
+  it.each([
+    ['no Ashby ID', ''],
+    ['the Ashby ID placeholder from the template', '<!-- ashby-id: __ID__ -->'],
+  ])('fails to prerender a role page with %s', (_, comment) => {
     const docsWithoutId = {
       en: {
         ...docs.en,
         location: '/docs/data/careers/role.md',
-        rendered: ['<h1>Role</h1><p>Join us.</p>'],
+        rendered: [`<h1>Role</h1>${comment}<p>Join us.</p>`],
       },
     };
 

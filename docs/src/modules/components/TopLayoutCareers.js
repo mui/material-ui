@@ -34,16 +34,19 @@ const StyledAppContainer = styled(AppContainer)(({ theme }) => ({
 // Written by docs/scripts/syncCareers.mts.
 const ASHBY_ID_COMMENT = /<!--\s*ashby-id:\s*(\S+?)\s*-->/;
 
+// From docs/data/careers/ROLE_TEMPLATE.md.
+const PLACEHOLDER_ASHBY_ID = '__ID__';
+
 function getAshbyId({ rendered, location }) {
   for (const chunk of rendered) {
     const match = typeof chunk === 'string' ? chunk.match(ASHBY_ID_COMMENT) : null;
-    if (match) {
+    if (match && match[1] !== PLACEHOLDER_ASHBY_ID) {
       return match[1];
     }
   }
   throw new Error(
     `docs-infra: Missing Ashby job ID in the role page: ${location}\n` +
-      'The page would have no way to apply. Add an `<!-- ashby-id: <job ID> -->` comment below the title.',
+      'The page would have no way to apply. Add an `<!-- ashby-id: <job ID> -->` comment with the real job ID below the title.',
   );
 }
 
