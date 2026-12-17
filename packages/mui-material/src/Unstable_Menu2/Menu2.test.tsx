@@ -1457,36 +1457,27 @@ describe('<Menu2 />', () => {
     expect(submenuTrigger).to.have.attribute('aria-disabled', 'true');
   });
 
-  // A menu popup scrolls, so an outset ring gets clipped. The item takes an
-  // inset ring. `Mui-focusVisible` goes on by
-  // hand: ButtonBase sets it from `:focus-visible`, a browser heuristic on the
-  // input modality that no test event moves.
-  it.skipIf(isJsdom())('insets the focus ring under theme.focusVisible', async () => {
-    render(
-      <ThemeProvider theme={createTheme({ focusVisible: true })}>
-        <Menu2 defaultOpen modal={false}>
-          <Menu2Popup anchor={document.body}>
-            <Menu2Item>Alpha</Menu2Item>
-          </Menu2Popup>
-        </Menu2>
-      </ThemeProvider>,
-    );
+  // Synthetic key events don't reliably activate :focus-visible after pointer input.
+  async function pressNativeKey(key: string) {
+    // The Vitest browser matcher types conflict with the Chai matchers in our test utils.
+    const { userEvent: browserUser } = await import('vitest/browser' as string);
+    await act(async () => browserUser.keyboard(key));
+  }
 
-    const item = await screen.findByRole('menuitem', { name: 'Alpha' });
-    item.classList.add(buttonBaseClasses.focusVisible);
-
-    const ring = window.getComputedStyle(item);
-    expect(ring.outlineStyle).to.equal('solid');
-    expect(ring.outlineWidth).to.equal('2px');
-    // A negative offset draws the ring inside the item.
-    expect(ring.outlineOffset).to.equal('-2px');
-  });
+  async function expectVisibleFocus(item: HTMLElement) {
+    await waitFor(() => {
+      expect(item).toHaveFocus();
+      expect(item).to.have.class(buttonBaseClasses.focusVisible);
+    });
+  }
 
   // Base UI keeps disabled items focusable, so the disabled opacity must not fade the focus indicator.
   it.skipIf(isJsdom())('shows the focus indicator of a disabled item at full opacity', async () => {
     render(
-      <Menu2 defaultOpen modal={false}>
-        <Menu2Popup anchor={document.body}>
+      <Menu2 modal={false}>
+        <Menu2Trigger render={<Button disableRipple>Options</Button>} />
+        <Menu2Popup>
+          <Menu2Item>Profile</Menu2Item>
           <Menu2Item disabled startAdornment={<span />} endAdornment="Ctrl+A">
             Alpha
           </Menu2Item>
@@ -1497,12 +1488,16 @@ describe('<Menu2 />', () => {
       </Menu2>,
     );
 
-    const item = await screen.findByRole('menuitem');
-    const checkboxItem = screen.getByRole('menuitemcheckbox');
+    await pressNativeKey('{Tab}');
+    await pressNativeKey('{ArrowDown}');
+    const firstItem = await screen.findByRole('menuitem', { name: 'Profile' });
+    await expectVisibleFocus(firstItem);
+
+    const item = screen.getByRole('menuitem', { name: /Alpha/ });
     expect(item).toHaveComputedStyle({ opacity: '0.38' });
 
-    item.classList.add(buttonBaseClasses.focusVisible);
-    checkboxItem.classList.add(buttonBaseClasses.focusVisible);
+    await pressNativeKey('{ArrowDown}');
+    await expectVisibleFocus(item);
     expect(item).toHaveComputedStyle({
       opacity: '1',
       color: 'rgba(0, 0, 0, 0.38)',
@@ -1515,14 +1510,18 @@ describe('<Menu2 />', () => {
     expect(item.querySelector(`.${menu2ItemClasses.endAdornment}`)!).toHaveComputedStyle({
       opacity: '0.38',
     });
+
+    await pressNativeKey('{ArrowDown}');
+    const checkboxItem = screen.getByRole('menuitemcheckbox');
+    await expectVisibleFocus(checkboxItem);
+    expect(checkboxItem).toHaveComputedStyle({ opacity: '1' });
     expect(
       checkboxItem.querySelector(`.${menu2CheckboxItemClasses.indicator}`)!,
     ).toHaveComputedStyle({ opacity: '0.38' });
   });
 
-  // `theme.focusVisible` swaps the item focus background for an outline ring.
-  it.skipIf(isJsdom())('drops the highlight background under theme.focusVisible', async () => {
-    const { user } = render(
+  it.skipIf(isJsdom())('shows only an inset ring under theme.focusVisible', async () => {
+    render(
       <ThemeProvider theme={createTheme({ focusVisible: true })}>
         <Menu2 modal={false}>
           <Menu2Trigger render={<Button disableRipple>Options</Button>} />
@@ -1534,25 +1533,23 @@ describe('<Menu2 />', () => {
       </ThemeProvider>,
     );
 
-    await user.tab();
+    await pressNativeKey('{Tab}');
     expect(screen.getByRole('button', { name: 'Options' })).toHaveFocus();
 
-    // ArrowDown opens the successor menu and highlights the first item.
-    await user.keyboard('{ArrowDown}');
+    await pressNativeKey('{ArrowDown}');
     const item = await screen.findByRole('menuitem', { name: 'Alpha' });
-    // Base UI highlights the item before it moves focus, so also wait for the ring class.
-    await waitFor(() => {
-      expect(item).to.have.class(menu2ItemClasses.highlighted);
-      expect(item).to.have.class(buttonBaseClasses.focusVisible);
-    });
+    await expectVisibleFocus(item);
+    expect(item).to.have.class(menu2ItemClasses.highlighted);
 
     const atRest = window.getComputedStyle(
       screen.getByRole('menuitem', { name: 'Beta' }),
     ).backgroundColor;
     const highlighted = window.getComputedStyle(item);
 
-    // The ring shows, and the 0.12 focus background does not.
+    // An inset ring stays visible at the edge of a scrolling popup.
+    expect(highlighted.outlineStyle).to.equal('solid');
     expect(highlighted.outlineWidth).to.equal('2px');
+    expect(highlighted.outlineOffset).to.equal('-2px');
     expect(highlighted.backgroundColor).to.equal(atRest);
   });
 });
