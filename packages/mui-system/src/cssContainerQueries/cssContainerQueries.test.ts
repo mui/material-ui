@@ -145,7 +145,7 @@ describe('cssContainerQueries', () => {
       const theme = createTheme();
       getContainerQuery(theme, 'cq0');
     }).to.throw(
-      'MUI: The provided shorthand (cq0) is invalid. The format should be `@<breakpoint | number>` or `@<breakpoint | number>/<container>`.\n' +
+      'The provided shorthand (cq0) is invalid. The format should be `@<breakpoint | number>` or `@<breakpoint | number>/<container>`.\n' +
         'For example, `@sm` or `@600` or `@40rem/sidebar`.',
     );
   });
