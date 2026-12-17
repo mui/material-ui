@@ -152,9 +152,11 @@ export default function DemoContent(props: DemoContentProps) {
   // Export dependency resolution reads the current language at click time.
   const useTypescriptRef = React.useRef(true);
 
+  const productDisplayName = csbContext?.productDisplayName;
+
   const exportConfig = React.useMemo(
-    () => buildExportConfig({ csbConfig, useTypescriptRef }),
-    [csbConfig],
+    () => buildExportConfig({ csbConfig, useTypescriptRef, productDisplayName }),
+    [csbConfig, productDisplayName],
   );
 
   const codeVariant = useCodeVariant();
