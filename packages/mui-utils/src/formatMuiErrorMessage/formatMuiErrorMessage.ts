@@ -15,10 +15,11 @@ export default function formatMuiErrorMessage(code: number, ...args: string[]): 
     // Without a template, return '' rather than throw while an error is being constructed.
     const template = args[args.length - 1] ?? '';
     let index = -1;
-    return template.replace(/%s/g, () => {
+    const message = template.replace(/%s/g, () => {
       index += 1;
       return `${args[index]}`;
     });
+    return `MUI error #${code}: ${message}`;
   }
   const url = new URL(`https://mui.com/production-error/?code=${code}`);
   args.forEach((arg) => url.searchParams.append('args[]', arg));

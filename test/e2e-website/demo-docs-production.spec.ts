@@ -299,6 +299,27 @@ export default function BasicButtons() {
       await expect(await editor(demo)).not.toHaveValue(/BasicButtons\.propTypes/);
     });
 
+    test('keeps a typed character in the JavaScript source', async ({ page }) => {
+      // Its TypeScript has an interface, so the JavaScript has fewer lines.
+      await page.goto('/material-ui/react-tabs/#BasicTabs.js');
+
+      const demo = getDemo(page, 'BasicTabs');
+      const textarea = await editor(demo);
+      await expect(textarea).not.toHaveValue(/interface TabPanelProps/);
+      const source = await textarea.inputValue();
+      const caret = source.indexOf('Item One');
+
+      await textarea.focus();
+      await textarea.evaluate(
+        (node: HTMLTextAreaElement, at) => node.setSelectionRange(at, at),
+        caret,
+      );
+      await page.keyboard.type('x');
+
+      await expect(demo.getByRole('tab', { name: 'xItem One' })).toBeVisible();
+      await expect(textarea).toHaveValue(`${source.slice(0, caret)}x${source.slice(caret)}`);
+    });
+
     test('switches source languages, resets edits, and persists the preference', async ({
       page,
     }) => {
@@ -594,9 +615,8 @@ export default function BasicButtons() {
       await page.keyboard.press('End');
       await expect(more).toBeFocused();
 
-      // The MUI Chat action is the toolbar's first control.
       await page.keyboard.press('Home');
-      await expect(demo.getByRole('button', { name: 'Edit in Chat' })).toBeFocused();
+      await expect(expand).toBeFocused();
     });
 
     test('resets focus to the demo start', async ({ page }) => {
