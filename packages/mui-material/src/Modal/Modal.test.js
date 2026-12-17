@@ -598,6 +598,11 @@ describe('<Modal />', () => {
           );
         }
         const { container } = render(<TestCase />);
+        // React 18 flushes the portal mount before the effect that closes the modal, so the
+        // transition mounts open and fades out. React 19 mounts it after the modal closed.
+        act(() => {
+          clock.runToLast();
+        });
         expect(document.querySelector('#modal-body')).to.equal(null);
         expect(container).not.to.have.attribute('aria-hidden');
         expect(document.body.style.overflow).to.equal('');
