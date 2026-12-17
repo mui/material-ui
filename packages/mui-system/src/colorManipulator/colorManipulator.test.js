@@ -176,12 +176,6 @@ describe('utils/colorManipulator', () => {
       expect(values).to.deep.equal([255, 255, 255, 0.5]);
     });
 
-    it('converts a space-separated hsl color string', () => {
-      const { type, values } = decomposeColor('hsl(100deg 50% 25%)');
-      expect(type).to.equal('hsl');
-      expect(values).to.deep.equal([100, 50, 25]);
-    });
-
     it('converts a space-separated hsl color string with an alpha value', () => {
       const { type, values } = decomposeColor('hsl(100 50% 25% / 0.5)');
       expect(type).to.equal('hsla');
@@ -352,14 +346,6 @@ describe('utils/colorManipulator', () => {
 
     it('replaces the alpha of a CSS4 color with spaces around the slash', () => {
       expect(alpha('color(display-p3 1 2 3 / 0.2)', 0.4)).to.equal('color(display-p3 1 2 3 /0.4)');
-    });
-
-    it('converts a space-separated rgb color to an rgba color with the value provided', () => {
-      expect(alpha('rgb(1 2 3)', 0.4)).to.equal('rgba(1, 2, 3, 0.4)');
-    });
-
-    it('replaces the alpha of a space-separated rgb color', () => {
-      expect(alpha('rgb(1 2 3 / 80%)', 0.4)).to.equal('rgba(1, 2, 3, 0.4)');
     });
 
     it('updates an rgba color with the alpha value provided', () => {

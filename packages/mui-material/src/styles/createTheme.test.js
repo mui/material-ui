@@ -1261,6 +1261,9 @@ describe('createTheme', () => {
       );
       // Fallbacks that `colorChannel()` can't parse are dropped.
       expect(theme.alpha('var(--x, currentColor)', 0.5)).to.equal('rgba(var(--xChannel) / 0.5)');
+      expect(theme.alpha('var(--x, rgb(from red r g b))', 0.5)).to.equal(
+        'rgba(var(--xChannel) / 0.5)',
+      );
       expect(theme.alpha('var(--mui-palette-text-primary, var(--foo))', 0.5)).to.equal(
         'rgba(var(--mui-palette-text-primaryChannel) / 0.5)',
       );

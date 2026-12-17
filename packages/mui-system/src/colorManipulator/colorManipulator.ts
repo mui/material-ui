@@ -114,7 +114,7 @@ export function decomposeColor(color: string): ColorObject {
   }
   values = values.map((value: string, index: number) =>
     // The alpha can be a percentage, e.g. `rgb(0 0 0 / 50%)`
-    index === 3 && value.trim().endsWith('%') ? parseFloat(value) / 100 : parseFloat(value),
+    index === 3 && value.includes('%') ? parseFloat(value) / 100 : parseFloat(value),
   );
 
   return { type, values, colorSpace } as unknown as ColorObject;
