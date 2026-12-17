@@ -69,6 +69,7 @@ export default defineConfig(
     baseDirectory: dirname,
     materialUi: true,
     consistentTypeImports: true,
+    todoConditions: true,
   }),
   // eslint-plugin-mdx loads `.remarkrc.mjs` itself, but ESLint doesn't know
   // that file is a config dependency, so `--cache` doesn't invalidate when
