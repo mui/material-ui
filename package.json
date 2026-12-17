@@ -93,7 +93,6 @@
     "@mui/material": "workspace:^",
     "@mui/utils": "workspace:^",
     "@next/eslint-plugin-next": "16.5.0",
-    "@octokit/rest": "22.0.1",
     "@pigment-css/react": "0.0.31",
     "@playwright/test": "1.65.2",
     "@pnpm/find-workspace-dir": "1000.1.5",
@@ -107,7 +106,6 @@
     "@vitejs/plugin-react": "^6.3.0",
     "@vitest/browser-playwright": "^5.0.5",
     "@vitest/coverage-v8": "^5.0.5",
-    "@vitest/eslint-plugin": "1.6.28",
     "axe-core": "4.14.1",
     "babel-plugin-module-resolver": "5.0.3",
     "chalk": "6.0.1",
@@ -139,7 +137,6 @@
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.0.5",
-    "vitest-fail-on-console": "0.10.1",
     "yargs": "18.2.0"
   },
   "config": {
