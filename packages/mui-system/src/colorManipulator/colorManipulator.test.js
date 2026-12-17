@@ -307,7 +307,7 @@ describe('utils/colorManipulator', () => {
     it('throw on invalid colors', () => {
       expect(() => {
         getLuminance('black');
-      }).toThrowMinified('MUI: Unsupported `black` color');
+      }).toThrowMinified('Unsupported `black` color');
     });
   });
 
@@ -377,7 +377,7 @@ describe('utils/colorManipulator', () => {
     it('throw on invalid colors', () => {
       expect(() => {
         alpha('white', 0.4);
-      }).toThrowMinified('MUI: Unsupported `white` color');
+      }).toThrowMinified('Unsupported `white` color');
     });
 
     it('warns if the color contains space at the end', () => {

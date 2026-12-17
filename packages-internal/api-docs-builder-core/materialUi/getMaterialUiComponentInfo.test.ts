@@ -28,7 +28,7 @@ describe('getMaterialUiComponentInfo', () => {
       fs.readdirSync(path.join(process.cwd(), 'docs/data'));
       existed = true;
       // eslint-disable-next-line no-empty
-    } catch (error) {}
+    } catch {}
     if (existed) {
       const demos = componentInfo.getDemos();
       expect(demos).to.not.have.lengthOf(0);
