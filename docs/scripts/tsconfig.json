@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.json",
-  "include": ["*.ts", "syncCareers.mts", "updateIconSynonyms.mts"],
+  "include": ["*.ts", "*.mts"],
   "compilerOptions": {
     "allowImportingTsExtensions": true,
     "allowJs": true,

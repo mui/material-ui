@@ -137,13 +137,15 @@ export default async function parseTest(componentFilename: string): Promise<Pars
 
   let descriptor: ReturnType<typeof findConformanceDescriptor> = null;
 
-  for await (const testFilename of testFilenames) {
-    if (descriptor === null) {
-      const babelParseResult = await parseTestFile(testFilename);
-      if (babelParseResult === null) {
-        throw new Error(`Could not parse ${testFilename}.`);
-      }
-      descriptor = findConformanceDescriptor(babelParseResult);
+  for (const testFilename of testFilenames) {
+    // eslint-disable-next-line no-await-in-loop -- stop parsing at the first file with a conformance descriptor
+    const babelParseResult = await parseTestFile(testFilename);
+    if (babelParseResult === null) {
+      throw new Error(`Could not parse ${testFilename}.`);
+    }
+    descriptor = findConformanceDescriptor(babelParseResult);
+    if (descriptor !== null) {
+      break;
     }
   }
 

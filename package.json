@@ -21,7 +21,6 @@
     "docs:api:build": "tsx ./scripts/buildApiDocs/index.ts",
     "docs:llms:build": "tsx ./scripts/buildLlmsDocs/index.ts --projectSettings ./packages-internal/api-docs-builder-core/materialUi/projectSettings.ts",
     "docs:build": "pnpm docs:llms:build && pnpm --filter docs build",
-    "docs:build-color-preview": "tsx ./scripts/buildColorTypes.ts",
     "docs:deploy": "pnpm --filter docs run deploy",
     "docs:dev": "pnpm --filter docs dev",
     "docs:icons": "pnpm --filter docs icons",

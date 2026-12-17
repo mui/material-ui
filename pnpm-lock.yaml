@@ -416,9 +416,6 @@ importers:
 
   docs:
     dependencies:
-      '@babel/runtime':
-        specifier: ^8.1.5
-        version: 8.1.5
       '@base-ui/react':
         specifier: catalog:docs
         version: 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -744,9 +741,6 @@ importers:
       '@babel/core':
         specifier: ^8.1.5
         version: 8.1.5
-      '@babel/preset-typescript':
-        specifier: ^8.1.5
-        version: 8.1.5(@babel/core@8.1.5)
       '@babel/traverse':
         specifier: ^8.1.5
         version: 8.1.5
