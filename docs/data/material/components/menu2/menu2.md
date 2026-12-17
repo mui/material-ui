@@ -442,7 +442,6 @@ Root attributes can also go on the component or on the render element.
 
 The popup `portal`, `positioner`, `backdrop`, and `list` slots and the item `indicator` slots take `render` in their slot props.
 It changes the slot element and keeps the slot styles, and `slots.<slot>` takes precedence over it.
-For `aria-owns`, the menu reads the portal `id` from `slotProps.portal.id` or a render element, not from a render function.
 
 With `render` or `slots.root`, forward the supplied props, ref, and children to the root element.
 Otherwise, the behavior, the label associations, the indicators, and the item ripple break.

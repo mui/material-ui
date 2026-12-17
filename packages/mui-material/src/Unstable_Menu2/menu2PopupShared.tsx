@@ -266,16 +266,11 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
   }, [finalFocus]);
   const rootStyle =
     style === undefined && rootSlotStyle === undefined ? undefined : { ...style, ...rootSlotStyle };
-  // The default styled component renders BaseMenu.Portal itself, so its native
-  // host and the popup share the event path. A replacement slot supplies the host.
-  let portalRender = portalSlotRender;
-  if (slots?.portal) {
-    portalRender = getMenu2RootRender(slots.portal, ownerState, { sx: portalSlotSx });
-  } else if (typeof portalSlotRender === 'function') {
-    // Base UI reads the host id from its render element for aria-owns. A callback
-    // can put the element that receives that id inside another element.
-    portalRender = <Menu2RenderRoot internalRender={portalSlotRender} internalRenderState={{}} />;
-  }
+  // The default styled portal renders BaseMenu.Portal itself and passes `render` as is,
+  // so a native host and the popup share the event path. A replacement slot supplies the host.
+  const portalRender = slots?.portal
+    ? getMenu2RootRender(slots.portal, ownerState, { sx: portalSlotSx })
+    : portalSlotRender;
   const positionerRender = getMenu2SlotRender(
     PositionerSlot,
     ownerState,

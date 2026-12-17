@@ -545,11 +545,7 @@ describe('Menu2 popup contract', () => {
                   ref: portalRef,
                   render:
                     customization === 'slotProps.portal.render'
-                      ? (props) => (
-                          <div>
-                            <CustomPortal {...props} />
-                          </div>
-                        )
+                      ? (props) => <CustomPortal {...props} />
                       : undefined,
                 },
               }}
@@ -571,15 +567,24 @@ describe('Menu2 popup contract', () => {
         },
       );
 
-      it('links the hidden owner element to the id of a portal render element', async () => {
-        const { user } = render(
-          <TestMenu slotProps={{ portal: { render: <section id="custom-portal" /> } }} />,
-        );
+      it.each([
+        { type: 'element', portalRender: <section id="custom-portal" /> },
+        {
+          type: 'function',
+          portalRender: (props: React.HTMLAttributes<HTMLElement>) => (
+            <section {...props} id="custom-portal" />
+          ),
+        },
+      ])(
+        'links the hidden owner element to the id of a portal render $type',
+        async ({ portalRender }) => {
+          const { user } = render(<TestMenu slotProps={{ portal: { render: portalRender } }} />);
 
-        const popup = await openMenu(user);
-        expect(popup.parentElement!.parentElement).to.have.attribute('id', 'custom-portal');
-        expect(document.querySelector('[aria-owns="custom-portal"]')).not.to.equal(null);
-      });
+          const popup = await openMenu(user);
+          expect(popup.parentElement!.parentElement).to.have.attribute('id', 'custom-portal');
+          expect(document.querySelector('[aria-owns="custom-portal"]')).not.to.equal(null);
+        },
+      );
 
       it('passes the list props when the list renders another element', async () => {
         const listRef = React.createRef<HTMLDivElement>();
@@ -1047,12 +1052,19 @@ describe('Menu2 popup contract', () => {
     });
   });
 
-  it.each([
-    { menu: 'root menu', item: 'Rename', path: ['ancestor', 'root portal', 'item'] },
-    { menu: 'submenu', item: 'Email', path: ['ancestor', 'root portal', 'submenu portal', 'item'] },
-  ])(
-    'dispatches a $menu item click once in capture and bubble order',
-    async ({ menu, item, path }) => {
+  it.each(
+    ['default portal', 'portal render function'].flatMap((portal) => [
+      { portal, menu: 'root menu', item: 'Rename', path: ['ancestor', 'root portal', 'item'] },
+      {
+        portal,
+        menu: 'submenu',
+        item: 'Email',
+        path: ['ancestor', 'root portal', 'submenu portal', 'item'],
+      },
+    ]),
+  )(
+    'dispatches a $menu item click once in capture and bubble order with the $portal',
+    async ({ portal, menu, item, path }) => {
       const calls: string[] = [];
       function track(name: string) {
         return {
@@ -1060,17 +1072,24 @@ describe('Menu2 popup contract', () => {
           onClick: () => calls.push(`${name} bubble`),
         };
       }
+      const portalRender =
+        portal === 'portal render function'
+          ? (props: React.HTMLAttributes<HTMLElement>) => <section {...props} />
+          : undefined;
 
       const { user } = render(
         <div {...track('ancestor')}>
           <Menu2 defaultOpen modal={false}>
             <Menu2Trigger render={<button type="button">Options</button>} />
-            <Menu2Popup slotProps={{ portal: track('root portal') }} transitionDuration={0}>
+            <Menu2Popup
+              slotProps={{ portal: { ...track('root portal'), render: portalRender } }}
+              transitionDuration={0}
+            >
               <Menu2Item {...track('item')}>Rename</Menu2Item>
               <Menu2Submenu>
                 <Menu2SubmenuTrigger openOnHover={false}>Share</Menu2SubmenuTrigger>
                 <Menu2SubmenuPopup
-                  slotProps={{ portal: track('submenu portal') }}
+                  slotProps={{ portal: { ...track('submenu portal'), render: portalRender } }}
                   transitionDuration={0}
                 >
                   <Menu2Item {...track('item')}>Email</Menu2Item>
