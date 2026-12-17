@@ -1,6 +1,7 @@
 import { describe, beforeAll, it, expect } from 'vitest';
 import createPalette from './createPalette';
 import createTypography from './createTypography';
+import createTheme from './createTheme';
 
 describe('createTypography', () => {
   let palette;
@@ -74,13 +75,23 @@ describe('createTypography', () => {
     );
   });
 
-  // TODO v6: remove, see https://github.com/mui/material-ui/pull/38123
-  it('should apply font CSS properties to inherit variant', () => {
-    const typography = createTypography(palette, {});
-    const fontProperties = ['fontFamily', 'fontWeight', 'fontSize', 'lineHeight', 'letterSpacing'];
+  it('keeps `inherit` font values in sx instead of resolving them from the theme', () => {
+    const theme = createTheme();
 
-    fontProperties.forEach((prop) => {
-      expect(typography.inherit[prop]).to.equal('inherit');
+    expect(
+      theme.unstable_sx({
+        fontFamily: 'inherit',
+        fontWeight: 'inherit',
+        fontSize: 'inherit',
+        lineHeight: 'inherit',
+        letterSpacing: 'inherit',
+      }),
+    ).to.deep.equal({
+      fontFamily: 'inherit',
+      fontWeight: 'inherit',
+      fontSize: 'inherit',
+      lineHeight: 'inherit',
+      letterSpacing: 'inherit',
     });
   });
 

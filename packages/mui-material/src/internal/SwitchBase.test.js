@@ -251,6 +251,25 @@ describe('<SwitchBase />', () => {
       expect(handleChange.firstCall.args[0].target).to.have.property('checked', true);
     });
 
+    it('passes only the event to onChange', () => {
+      const handleChange = spy();
+
+      render(
+        <SwitchBase
+          icon="unchecked"
+          checkedIcon="checked"
+          type="checkbox"
+          onChange={handleChange}
+        />,
+      );
+
+      act(() => {
+        screen.getByRole('checkbox').click();
+      });
+
+      expect(handleChange.firstCall.args).to.have.length(1);
+    });
+
     it('should call onChange when controlled', () => {
       const defaultChecked = true;
       function ControlledSwichBase() {

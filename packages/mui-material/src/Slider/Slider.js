@@ -851,7 +851,6 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
           : thumbInputProps;
 
         return (
-          /* TODO v6: Change component structure. It will help in avoiding the complicated React.cloneElement API added in SliderValueLabel component. Should be: Thumb -> Input, ValueLabel. Follow Joy UI's Slider structure. */
           <ValueLabelComponent
             key={index}
             {...(!isHostComponent(ValueLabelComponent) && {

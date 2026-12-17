@@ -263,3 +263,138 @@ function memoize(fn) {
   };
 }
 ```
+
+### Checkbox, Radio and Switch onChange arguments
+
+The `onChange` callback of Checkbox, Radio, Switch and FormControlLabel no longer receives the checked state as a second argument.
+It was deprecated in v5.
+Read it from the event instead:
+
+```diff
+-const handleChange = (event: React.ChangeEvent<HTMLInputElement>, checked: boolean) => {
+-  setChecked(checked);
++const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
++  setChecked(event.target.checked);
+ };
+```
+
+### Badge combined anchor classes removed
+
+The classes that combined the anchor position with the overlap, such as `anchorOriginTopRightCircular` and `anchorOriginBottomLeftRectangular`, have been removed.
+Combine the `anchorOrigin*` class with the `overlap*` class instead.
+Theme style overrides for `anchorOrigin*` and `overlap*` keys now apply to the badge.
+
+```diff
+-.MuiBadge-anchorOriginTopRightCircular {
++.MuiBadge-anchorOriginTopRight.MuiBadge-overlapCircular {
+```
+
+```diff
+ const theme = createTheme({
+   components: {
+     MuiBadge: {
+       styleOverrides: {
+-        anchorOriginTopRightCircular: { top: 14 },
++        badge: {
++          [`&.${badgeClasses.anchorOriginTopRight}.${badgeClasses.overlapCircular}`]: { top: 14 },
++        },
+       },
+     },
+   },
+ });
+```
+
+### Chip skipFocusWhenDisabled renamed
+
+The `skipFocusWhenDisabled` prop of Chip has been replaced by `focusableWhenDisabled`, with the opposite meaning.
+It defaults to `true`, so disabled chips stay in the tab order as before.
+
+```diff
+-<Chip disabled skipFocusWhenDisabled label="Chip" />
++<Chip disabled focusableWhenDisabled={false} label="Chip" />
+```
+
+### Read-only state classes
+
+The `MuiInputBase-readOnly` class has been removed.
+Use the global `Mui-readOnly` state class, or `inputBaseClasses.readOnly`, instead:
+
+```diff
+-.MuiInputBase-readOnly {
++.MuiInputBase-root.Mui-readOnly {
+```
+
+The Rating component no longer applies the `readOnly` style override key.
+`createTheme` now warns about the `readOnly` and `open` style override keys of every component and drops them, as it already did for the other global states such as `disabled`.
+Target the state class from the slot instead:
+
+```diff
+ MuiRating: {
+   styleOverrides: {
+-    readOnly: { opacity: 0.8 },
++    root: { '&.Mui-readOnly': { opacity: 0.8 } },
+   },
+ },
+```
+
+### TablePagination select classes
+
+The `input` and `selectIcon` classes and style override keys of TablePagination have been removed.
+The select root now has the `MuiTablePagination-selectRoot` class.
+Use `selectRoot` instead of `input`, and style the icon through the Select classes:
+
+```diff
+-<TablePagination classes={{ input: 'my-input', selectIcon: 'my-icon' }} />
++<TablePagination
++  classes={{ selectRoot: 'my-input' }}
++  slotProps={{ select: { classes: { icon: 'my-icon' } } }}
++/>
+```
+
+### createStyles and experimental_sx removed
+
+The deprecated `createStyles()` export of `@mui/material/styles` has been removed.
+It returned its argument unchanged, so remove the call:
+
+```diff
+-import { createStyles } from '@mui/material/styles';
+-const styles = createStyles({ root: { color: 'red' } });
++const styles = { root: { color: 'red' } };
+```
+
+`experimental_sx()` has been removed from `@mui/material/styles` and `@mui/system`.
+It only threw an error since v5; use `theme.unstable_sx()` instead.
+
+### Typography inherit variant removed from the theme
+
+`theme.typography.inherit` has been removed, along with the `--mui-font-inherit` CSS variable and `theme.vars.font.inherit`.
+`<Typography variant="inherit">` is not affected, and `sx` keeps passing `inherit` through for font properties.
+If you read `theme.typography.inherit`, inline the values:
+
+```diff
+-...theme.typography.inherit,
++font: 'inherit',
+```
+
+### useMediaQuery theme generic removed
+
+`useMediaQuery` from `@mui/material` no longer accepts a theme type argument, because the callback always receives the Material UI theme.
+Augment the `Theme` interface to add your own keys, or use `@mui/system/useMediaQuery` with a custom theme:
+
+```diff
+-useMediaQuery<MyTheme>((theme) => theme.breakpoints.up('md'));
++useMediaQuery((theme) => theme.breakpoints.up('md'));
+```
+
+### Layout warnings in browser tests
+
+Popover, Popper, Slide and Tabs now run their layout checks, such as the warning about an invalid `anchorEl`, whenever the environment supports layout.
+Previously they skipped them when `NODE_ENV` was `test`, even in a real browser.
+Tests that run in a browser can now see these warnings; fix the layout or the anchor they point to.
+
+### Other removed APIs
+
+- `CardPropsColorOverrides`, which Card never used, has been removed.
+- The internal `unstable_isActiveElementInListbox` option of `useAutocomplete` has been removed.
+- `internal_processStyles` has been removed from `@mui/styled-engine-sc`. Use `internal_mutateStyles`.
+- `getStyleValue` from `@mui/system` is now the implementation that `sx` uses. Its fourth argument is the alternate theme key (for example `'fontFamily'`, which maps `'code'` to `typography.fontFamilyCode`), not the user value to fall back to.

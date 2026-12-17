@@ -185,8 +185,8 @@ export default function createStyled<Theme extends object = DefaultTheme>(
       slot: componentSlot,
       skipVariantsResolver: inputSkipVariantsResolver,
       skipSx: inputSkipSx,
-      // TODO v6: remove `lowercaseFirstLetter()` in the next major release
-      // For more details: https://github.com/mui/material-ui/pull/37908
+      // Slots are declared in PascalCase (`slot: 'Root'`) while theme keys are camelCase.
+      // See https://github.com/mui/material-ui/pull/37908
       overridesResolver = defaultOverridesResolver(lowercaseFirstLetter(componentSlot)),
       ...options
     } = inputOptions;
@@ -200,16 +200,13 @@ export default function createStyled<Theme extends object = DefaultTheme>(
     const skipVariantsResolver =
       inputSkipVariantsResolver !== undefined
         ? inputSkipVariantsResolver
-        : // TODO v6: remove `Root` in the next major release
-          // For more details: https://github.com/mui/material-ui/pull/37908
-          (componentSlot && componentSlot !== 'Root' && componentSlot !== 'root') || false;
+        : (componentSlot && componentSlot !== 'Root' && componentSlot !== 'root') || false;
 
     const skipSx = inputSkipSx || false;
 
     let shouldForwardPropOption: ((prop: PropertyKey) => boolean) | undefined = shouldForwardProp;
 
-    // TODO v6: remove `Root` in the next major release
-    // For more details: https://github.com/mui/material-ui/pull/37908
+    // Accept both cases, see `overridesResolver` above.
     if (componentSlot === 'Root' || componentSlot === 'root') {
       shouldForwardPropOption = rootShouldForwardProp;
     } else if (componentSlot) {
@@ -283,7 +280,7 @@ export default function createStyled<Theme extends object = DefaultTheme>(
 
           const resolvedStyleOverrides: any = {};
 
-          // TODO: v7 remove iteration and use `resolveStyleArg(styleOverrides[slot])` directly
+          // Resolve every slot: custom `overridesResolver`s read slots other than their own.
           // eslint-disable-next-line guard-for-in
           for (const slotKey in styleOverrides) {
             resolvedStyleOverrides[slotKey] = processStyle(
@@ -376,8 +373,6 @@ function generateStyledLabel(componentName: any, componentSlot: any) {
 
   if (process.env.NODE_ENV !== 'production') {
     if (componentName) {
-      // TODO v6: remove `lowercaseFirstLetter()` in the next major release
-      // For more details: https://github.com/mui/material-ui/pull/37908
       label = `${componentName}-${lowercaseFirstLetter(componentSlot || 'Root')}`;
     }
   }

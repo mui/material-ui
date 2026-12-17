@@ -13,9 +13,7 @@ const currentDirectory = fileURLToPath(new URL('.', import.meta.url));
 // This is just a list of new icons.
 // In the future we might change what icons we want to exclude (for example by popularity)
 const ignoredIconNames = new Set([
-  // TODO v6: Whatsapp duplicates with WhatsApp
-  // We don't need it https://fonts.google.com/icons?icon.set=Material+Icons&icon.query=whatsapp
-  // 'whatsapp'
+  'whatsapp', // Duplicates the custom WhatsApp icon
   '123',
   '6_ft_apart',
   'add_chart', // Leads to inconsistent casing with `Addchart`

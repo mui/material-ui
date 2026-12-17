@@ -69,7 +69,6 @@ const RatingRoot = styled('span', {
       { [`& .${ratingClasses.visuallyHidden}`]: styles.visuallyHidden },
       styles.root,
       styles[`size${capitalize(ownerState.size)}`],
-      ownerState.readOnly && styles.readOnly,
     ];
   },
 })(
@@ -85,6 +84,9 @@ const RatingRoot = styled('span', {
     WebkitTapHighlightColor: 'transparent',
     [`&.${ratingClasses.disabled}`]: {
       opacity: (theme.vars || theme).palette.action.disabledOpacity,
+      pointerEvents: 'none',
+    },
+    [`&.${ratingClasses.readOnly}`]: {
       pointerEvents: 'none',
     },
     // Legacy default, superseded when the curated ring is opted in.
@@ -107,13 +109,6 @@ const RatingRoot = styled('span', {
         },
         style: {
           fontSize: theme.typography.pxToRem(30),
-        },
-      },
-      {
-        // TODO v6: use the .Mui-readOnly global state class
-        props: ({ ownerState }) => ownerState.readOnly,
-        style: {
-          pointerEvents: 'none',
         },
       },
     ],

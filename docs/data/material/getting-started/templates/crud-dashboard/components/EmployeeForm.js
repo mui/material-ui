@@ -66,8 +66,8 @@ function EmployeeForm(props) {
   );
 
   const handleCheckboxFieldChange = React.useCallback(
-    (event, checked) => {
-      onFieldChange(event.target.name, checked);
+    (event) => {
+      onFieldChange(event.target.name, event.target.checked);
     },
     [onFieldChange],
   );

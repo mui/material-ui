@@ -127,15 +127,6 @@ export function internal_mutateStyles(
   // @mui/system passes sxOwner to styled() instead.
 }
 
-// Not needed anymore, but fixes https://github.com/mui/material-ui/issues/44112
-// TODO: Remove it in v7
-export function internal_processStyles(
-  tag: React.ElementType,
-  processor: (styles: any) => any,
-): void {
-  return internal_mutateStyles(tag, processor);
-}
-
 export function internal_serializeStyles<P>(styles: Interpolation<P>): object {
   return styles as object;
 }

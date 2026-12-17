@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import style from './style';
+import style, { getStyleValue } from './style';
 
 describe('style', () => {
   const bgcolor = style({
@@ -275,5 +275,19 @@ describe('style', () => {
         opacity: 0.5,
       });
     });
+  });
+});
+
+describe('getStyleValue', () => {
+  const typography = { fontFamily: 'Comic Sans', fontFamilyCode: 'Courier New' };
+
+  it('resolves a theme key and falls back to the user value', () => {
+    expect(getStyleValue({ small: 4 }, null, 'small')).to.equal(4);
+    expect(getStyleValue({ small: 4 }, null, 'large')).to.equal('large');
+  });
+
+  it('resolves the alternate theme key for the alternate prop', () => {
+    expect(getStyleValue(typography, null, 'code', 'fontFamily')).to.equal('Courier New');
+    expect(getStyleValue(typography, null, 'default', 'fontFamily')).to.equal('Comic Sans');
   });
 });

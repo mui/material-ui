@@ -93,8 +93,11 @@ export default function EmployeeForm(props: EmployeeFormProps) {
   );
 
   const handleCheckboxFieldChange = React.useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>, checked: boolean) => {
-      onFieldChange(event.target.name as keyof EmployeeFormState['values'], checked);
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      onFieldChange(
+        event.target.name as keyof EmployeeFormState['values'],
+        event.target.checked,
+      );
     },
     [onFieldChange],
   );

@@ -30,60 +30,20 @@
       "nodeName": "the badge <code>span</code> element",
       "conditions": "<code>anchorOrigin={{ 'bottom', 'left' }}</code>"
     },
-    "anchorOriginBottomLeftCircular": {
-      "description": "Styles applied to {{nodeName}} if {{conditions}}.",
-      "nodeName": "the badge <code>span</code> element",
-      "conditions": "<code>anchorOrigin={{ 'bottom', 'left' }} overlap=\"circular\"</code>"
-    },
-    "anchorOriginBottomLeftRectangular": {
-      "description": "Styles applied to {{nodeName}} if {{conditions}}.",
-      "nodeName": "the badge <code>span</code> element",
-      "conditions": "<code>anchorOrigin={{ 'bottom', 'left' }} overlap=\"rectangular\"</code>"
-    },
     "anchorOriginBottomRight": {
       "description": "Styles applied to {{nodeName}} if {{conditions}}.",
       "nodeName": "the badge <code>span</code> element",
       "conditions": "<code>anchorOrigin={{ 'bottom', 'right' }}</code>"
-    },
-    "anchorOriginBottomRightCircular": {
-      "description": "Styles applied to {{nodeName}} if {{conditions}}.",
-      "nodeName": "the badge <code>span</code> element",
-      "conditions": "<code>anchorOrigin={{ 'bottom', 'right' }} overlap=\"circular\"</code>"
-    },
-    "anchorOriginBottomRightRectangular": {
-      "description": "Styles applied to {{nodeName}} if {{conditions}}.",
-      "nodeName": "the badge <code>span</code> element",
-      "conditions": "<code>anchorOrigin={{ 'bottom', 'right' }} overlap=\"rectangular\"</code>"
     },
     "anchorOriginTopLeft": {
       "description": "Styles applied to {{nodeName}} if {{conditions}}.",
       "nodeName": "the badge <code>span</code> element",
       "conditions": "<code>anchorOrigin={{ 'top', 'left' }}</code>"
     },
-    "anchorOriginTopLeftCircular": {
-      "description": "Styles applied to {{nodeName}} if {{conditions}}.",
-      "nodeName": "the badge <code>span</code> element",
-      "conditions": "<code>anchorOrigin={{ 'top', 'left' }} overlap=\"circular\"</code>"
-    },
-    "anchorOriginTopLeftRectangular": {
-      "description": "Styles applied to {{nodeName}} if {{conditions}}.",
-      "nodeName": "the badge <code>span</code> element",
-      "conditions": "<code>anchorOrigin={{ 'top', 'left' }} overlap=\"rectangular\"</code>"
-    },
     "anchorOriginTopRight": {
       "description": "Styles applied to {{nodeName}} if {{conditions}}.",
       "nodeName": "the badge <code>span</code> element",
       "conditions": "<code>anchorOrigin={{ 'top', 'right' }}</code>"
-    },
-    "anchorOriginTopRightCircular": {
-      "description": "Styles applied to {{nodeName}} if {{conditions}}.",
-      "nodeName": "the badge <code>span</code> element",
-      "conditions": "<code>anchorOrigin={{ 'top', 'right' }} overlap=\"circular\"</code>"
-    },
-    "anchorOriginTopRightRectangular": {
-      "description": "Styles applied to {{nodeName}} if {{conditions}}.",
-      "nodeName": "the badge <code>span</code> element",
-      "conditions": "<code>anchorOrigin={{ 'top', 'right' }} overlap=\"rectangular\"</code>"
     },
     "colorError": {
       "description": "Styles applied to {{nodeName}} if {{conditions}}.",

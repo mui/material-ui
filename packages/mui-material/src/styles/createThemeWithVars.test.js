@@ -565,7 +565,6 @@ describe('createThemeWithVars', () => {
         'button',
         'caption',
         'overline',
-        'inherit',
       ]);
     });
 

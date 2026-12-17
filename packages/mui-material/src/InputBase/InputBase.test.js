@@ -181,6 +181,15 @@ describe('<InputBase />', () => {
       expect(input).to.have.class(classes.readOnly);
       expect(input).to.have.property('readOnly');
     });
+
+    it('applies the readOnly state class without the MuiInputBase-readOnly class', () => {
+      const { container } = render(<InputBase readOnly />);
+      const input = screen.getByRole('textbox');
+      expect(container.firstChild).to.have.class('Mui-readOnly');
+      expect(input).to.have.class('Mui-readOnly');
+      expect(container.firstChild).not.to.have.class('MuiInputBase-readOnly');
+      expect(input).not.to.have.class('MuiInputBase-readOnly');
+    });
   });
 
   it('should fire event callbacks', () => {

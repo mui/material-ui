@@ -131,15 +131,11 @@ describe('<Chip />', () => {
 
     it('does not leak disabled-focus props from slotProps.root to the DOM when not interactive', () => {
       const { container } = render(
-        <Chip
-          label="My Chip"
-          slotProps={{ root: { focusableWhenDisabled: true, skipFocusWhenDisabled: true } }}
-        />,
+        <Chip label="My Chip" slotProps={{ root: { focusableWhenDisabled: false } }} />,
       );
 
       expect(container.firstChild).to.have.tagName('DIV');
       expect(container.firstChild).not.to.have.attribute('focusablewhendisabled');
-      expect(container.firstChild).not.to.have.attribute('skipfocuswhendisabled');
     });
 
     it('does not forward focusableWhenDisabled to ButtonBase', () => {
@@ -269,13 +265,13 @@ describe('<Chip />', () => {
       expect(chip).to.have.class(classes.filled);
     });
 
-    it('should not be focused when a deletable chip is disabled and skipFocusWhenDisabled is true', () => {
+    it('should not be focused when a deletable chip is disabled and focusableWhenDisabled is false', () => {
       render(
         <Chip
           label="My Chip"
           disabled
           data-testid="chip"
-          skipFocusWhenDisabled
+          focusableWhenDisabled={false}
           onDelete={() => {}}
         />,
       );

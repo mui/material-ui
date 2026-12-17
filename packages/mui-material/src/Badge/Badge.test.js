@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import * as React from 'react';
 import { createRenderer, screen } from '@mui/internal-test-utils';
 import Badge, { badgeClasses as classes } from '@mui/material/Badge';
+import { createTheme, ThemeProvider } from '@mui/material/styles';
 import describeConformance from '../../test/describeConformance';
 
 function findBadgeRoot(container) {
@@ -64,7 +65,6 @@ describe('<Badge />', () => {
     const customClasses = {
       root: 'test-root',
       anchorOriginTopRight: 'test-anchorOriginTopRight',
-      anchorOriginTopRightCircular: 'test-anchorOriginTopRightCircular',
       badge: 'test-badge',
       colorSecondary: 'test-colorSecondary',
       dot: 'test-dot',
@@ -85,12 +85,39 @@ describe('<Badge />', () => {
 
     expect(findBadgeRoot(container)).to.have.class(customClasses.root);
     expect(findBadge(container)).to.have.class(customClasses.anchorOriginTopRight);
-    expect(findBadge(container)).to.have.class(customClasses.anchorOriginTopRightCircular);
     expect(findBadge(container)).to.have.class(customClasses.badge);
     expect(findBadge(container)).to.have.class(customClasses.colorSecondary);
     expect(findBadge(container)).to.have.class(customClasses.dot);
     expect(findBadge(container)).to.have.class(customClasses.invisible);
     expect(findBadge(container)).to.have.class(customClasses.overlapCircular);
+  });
+
+  it('applies the anchorOrigin and overlap style overrides from the theme', () => {
+    const theme = createTheme({
+      components: {
+        MuiBadge: {
+          styleOverrides: {
+            anchorOriginBottomLeft: { mixBlendMode: 'darken' },
+            overlapCircular: { textDecorationLine: 'underline' },
+          },
+        },
+      },
+    });
+
+    const { container } = render(
+      <ThemeProvider theme={theme}>
+        <Badge
+          {...defaultProps}
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+          overlap="circular"
+        />
+      </ThemeProvider>,
+    );
+
+    expect(findBadge(container)).toHaveComputedStyle({
+      mixBlendMode: 'darken',
+      textDecorationLine: 'underline',
+    });
   });
 
   it('renders children', () => {
@@ -226,42 +253,48 @@ describe('<Badge />', () => {
       const { container } = render(
         <Badge {...defaultProps} anchorOrigin={{ horizontal: 'left', vertical: 'top' }} />,
       );
-      expect(findBadge(container)).to.have.class(classes.anchorOriginTopLeftRectangular);
+      expect(findBadge(container)).to.have.class(classes.anchorOriginTopLeft);
+      expect(findBadge(container)).to.have.class(classes.overlapRectangular);
     });
 
     it('should apply style for top right rectangular', () => {
       const { container } = render(
         <Badge {...defaultProps} anchorOrigin={{ horizontal: 'right', vertical: 'top' }} />,
       );
-      expect(findBadge(container)).to.have.class(classes.anchorOriginTopRightRectangular);
+      expect(findBadge(container)).to.have.class(classes.anchorOriginTopRight);
+      expect(findBadge(container)).to.have.class(classes.overlapRectangular);
     });
 
     it('should apply style for bottom left rectangular', () => {
       const { container } = render(
         <Badge {...defaultProps} anchorOrigin={{ horizontal: 'left', vertical: 'bottom' }} />,
       );
-      expect(findBadge(container)).to.have.class(classes.anchorOriginBottomLeftRectangular);
+      expect(findBadge(container)).to.have.class(classes.anchorOriginBottomLeft);
+      expect(findBadge(container)).to.have.class(classes.overlapRectangular);
     });
 
     it('should apply style for bottom right rectangular', () => {
       const { container } = render(
         <Badge {...defaultProps} anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }} />,
       );
-      expect(findBadge(container)).to.have.class(classes.anchorOriginBottomRightRectangular);
+      expect(findBadge(container)).to.have.class(classes.anchorOriginBottomRight);
+      expect(findBadge(container)).to.have.class(classes.overlapRectangular);
     });
 
     it('should apply style for bottom right rectangular when only vertical is specified', () => {
       const { container } = render(
         <Badge {...defaultProps} anchorOrigin={{ vertical: 'bottom' }} />,
       );
-      expect(findBadge(container)).to.have.class(classes.anchorOriginBottomRightRectangular);
+      expect(findBadge(container)).to.have.class(classes.anchorOriginBottomRight);
+      expect(findBadge(container)).to.have.class(classes.overlapRectangular);
     });
 
     it('should apply style for top left rectangular when only horizontal is specified', () => {
       const { container } = render(
         <Badge {...defaultProps} anchorOrigin={{ horizontal: 'left' }} />,
       );
-      expect(findBadge(container)).to.have.class(classes.anchorOriginTopLeftRectangular);
+      expect(findBadge(container)).to.have.class(classes.anchorOriginTopLeft);
+      expect(findBadge(container)).to.have.class(classes.overlapRectangular);
     });
 
     it('should apply style for top left circular', () => {
@@ -272,7 +305,8 @@ describe('<Badge />', () => {
           overlap="circular"
         />,
       );
-      expect(findBadge(container)).to.have.class(classes.anchorOriginTopLeftCircular);
+      expect(findBadge(container)).to.have.class(classes.anchorOriginTopLeft);
+      expect(findBadge(container)).to.have.class(classes.overlapCircular);
     });
 
     it('should apply style for top right circular', () => {
@@ -283,7 +317,8 @@ describe('<Badge />', () => {
           overlap="circular"
         />,
       );
-      expect(findBadge(container)).to.have.class(classes.anchorOriginTopRightCircular);
+      expect(findBadge(container)).to.have.class(classes.anchorOriginTopRight);
+      expect(findBadge(container)).to.have.class(classes.overlapCircular);
     });
 
     it('should apply style for bottom left circular', () => {
@@ -294,7 +329,8 @@ describe('<Badge />', () => {
           overlap="circular"
         />,
       );
-      expect(findBadge(container)).to.have.class(classes.anchorOriginBottomLeftCircular);
+      expect(findBadge(container)).to.have.class(classes.anchorOriginBottomLeft);
+      expect(findBadge(container)).to.have.class(classes.overlapCircular);
     });
 
     it('should apply style for bottom right circular', () => {
@@ -305,7 +341,8 @@ describe('<Badge />', () => {
           overlap="circular"
         />,
       );
-      expect(findBadge(container)).to.have.class(classes.anchorOriginBottomRightCircular);
+      expect(findBadge(container)).to.have.class(classes.anchorOriginBottomRight);
+      expect(findBadge(container)).to.have.class(classes.overlapCircular);
     });
   });
 
@@ -383,6 +420,7 @@ describe('<Badge />', () => {
     expect(findBadge(container)).to.have.text('');
     expect(findBadge(container)).to.have.class(classes.colorSecondary);
     expect(findBadge(container)).to.have.class(classes.dot);
-    expect(findBadge(container)).to.have.class(classes.anchorOriginTopRightRectangular);
+    expect(findBadge(container)).to.have.class(classes.anchorOriginTopRight);
+    expect(findBadge(container)).to.have.class(classes.overlapRectangular);
   });
 });

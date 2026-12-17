@@ -42,10 +42,7 @@ const useUtilityClasses = (ownerState) => {
 const ChipRoot = styled('div', {
   name: 'MuiChip',
   slot: 'Root',
-  shouldForwardProp: (prop) =>
-    rootShouldForwardProp(prop) &&
-    prop !== 'focusableWhenDisabled' &&
-    prop !== 'skipFocusWhenDisabled',
+  shouldForwardProp: (prop) => rootShouldForwardProp(prop) && prop !== 'focusableWhenDisabled',
   overridesResolver: (props, styles) => {
     const { ownerState } = props;
     const { color, clickable, onDelete, size, variant } = ownerState;
@@ -386,6 +383,7 @@ const Chip = React.forwardRef(function Chip(inProps, ref) {
     component: ComponentProp,
     deleteIcon: deleteIconProp,
     disabled = false,
+    focusableWhenDisabled = true,
     icon: iconProp,
     label,
     onClick,
@@ -395,7 +393,6 @@ const Chip = React.forwardRef(function Chip(inProps, ref) {
     size = 'medium',
     variant = 'filled',
     tabIndex,
-    skipFocusWhenDisabled = false, // TODO v6: Rename to `focusableWhenDisabled`.
     slots = {},
     slotProps = {},
     ...other
@@ -520,7 +517,7 @@ const Chip = React.forwardRef(function Chip(inProps, ref) {
     className: clsx(classes.root, className),
     additionalProps: {
       disabled: clickable && disabled ? true : undefined,
-      tabIndex: skipFocusWhenDisabled && disabled ? -1 : tabIndex,
+      tabIndex: !focusableWhenDisabled && disabled ? -1 : tabIndex,
       ...moreProps,
     },
     getSlotProps: (handlers) => ({
@@ -614,6 +611,12 @@ Chip.propTypes /* remove-proptypes */ = {
    */
   disabled: PropTypes.bool,
   /**
+   * If `true`, the disabled chip stays in the tab order.
+   * If `false`, the disabled chip is removed from the tab order.
+   * @default true
+   */
+  focusableWhenDisabled: PropTypes.bool,
+  /**
    * Icon element.
    */
   icon: PropTypes.element,
@@ -642,12 +645,6 @@ Chip.propTypes /* remove-proptypes */ = {
    */
   size: PropTypes /* @typescript-to-proptypes-ignore */
     .oneOfType([PropTypes.oneOf(['medium', 'small']), PropTypes.string]),
-  /**
-   * If `true`, allows the disabled chip to escape focus.
-   * If `false`, allows the disabled chip to receive focus.
-   * @default false
-   */
-  skipFocusWhenDisabled: PropTypes.bool,
   /**
    * The props used for each slot inside.
    * @default {}

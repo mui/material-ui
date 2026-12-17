@@ -75,33 +75,9 @@
       "isGlobal": false
     },
     {
-      "key": "anchorOriginBottomLeftCircular",
-      "className": "MuiBadge-anchorOriginBottomLeftCircular",
-      "description": "Styles applied to the badge `span` element if `anchorOrigin={{ 'bottom', 'left' }} overlap=\"circular\"`.",
-      "isGlobal": false
-    },
-    {
-      "key": "anchorOriginBottomLeftRectangular",
-      "className": "MuiBadge-anchorOriginBottomLeftRectangular",
-      "description": "Styles applied to the badge `span` element if `anchorOrigin={{ 'bottom', 'left' }} overlap=\"rectangular\"`.",
-      "isGlobal": false
-    },
-    {
       "key": "anchorOriginBottomRight",
       "className": "MuiBadge-anchorOriginBottomRight",
       "description": "Styles applied to the badge `span` element if `anchorOrigin={{ 'bottom', 'right' }}`.",
-      "isGlobal": false
-    },
-    {
-      "key": "anchorOriginBottomRightCircular",
-      "className": "MuiBadge-anchorOriginBottomRightCircular",
-      "description": "Styles applied to the badge `span` element if `anchorOrigin={{ 'bottom', 'right' }} overlap=\"circular\"`.",
-      "isGlobal": false
-    },
-    {
-      "key": "anchorOriginBottomRightRectangular",
-      "className": "MuiBadge-anchorOriginBottomRightRectangular",
-      "description": "Styles applied to the badge `span` element if `anchorOrigin={{ 'bottom', 'right' }} overlap=\"rectangular\"`.",
       "isGlobal": false
     },
     {
@@ -111,33 +87,9 @@
       "isGlobal": false
     },
     {
-      "key": "anchorOriginTopLeftCircular",
-      "className": "MuiBadge-anchorOriginTopLeftCircular",
-      "description": "Styles applied to the badge `span` element if `anchorOrigin={{ 'top', 'left' }} overlap=\"circular\"`.",
-      "isGlobal": false
-    },
-    {
-      "key": "anchorOriginTopLeftRectangular",
-      "className": "MuiBadge-anchorOriginTopLeftRectangular",
-      "description": "Styles applied to the badge `span` element if `anchorOrigin={{ 'top', 'left' }} overlap=\"rectangular\"`.",
-      "isGlobal": false
-    },
-    {
       "key": "anchorOriginTopRight",
       "className": "MuiBadge-anchorOriginTopRight",
       "description": "Styles applied to the badge `span` element if `anchorOrigin={{ 'top', 'right' }}`.",
-      "isGlobal": false
-    },
-    {
-      "key": "anchorOriginTopRightCircular",
-      "className": "MuiBadge-anchorOriginTopRightCircular",
-      "description": "Styles applied to the badge `span` element if `anchorOrigin={{ 'top', 'right' }} overlap=\"circular\"`.",
-      "isGlobal": false
-    },
-    {
-      "key": "anchorOriginTopRightRectangular",
-      "className": "MuiBadge-anchorOriginTopRightRectangular",
-      "description": "Styles applied to the badge `span` element if `anchorOrigin={{ 'top', 'right' }} overlap=\"rectangular\"`.",
       "isGlobal": false
     },
     {

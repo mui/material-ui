@@ -524,6 +524,19 @@ describe('createTheme', () => {
       );
       expect(Object.keys(theme.components.MuiButton.styleOverrides.disabled).length).to.equal(0);
     });
+
+    it('should warn when trying to override the readOnly state the wrong way', () => {
+      let theme;
+
+      expect(() => {
+        theme = createTheme({
+          components: { MuiRating: { styleOverrides: { readOnly: { color: 'blue' } } } },
+        });
+      }).toErrorDev(
+        'MUI: The `MuiRating` component increases the CSS specificity of the `readOnly` internal state.',
+      );
+      expect(Object.keys(theme.components.MuiRating.styleOverrides.readOnly).length).to.equal(0);
+    });
   });
 
   describe('focusVisible', () => {

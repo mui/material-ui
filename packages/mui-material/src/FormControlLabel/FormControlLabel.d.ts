@@ -71,7 +71,7 @@ export interface FormControlLabelProps
    * @param {React.SyntheticEvent} event The event source of the callback.
    * You can pull out the new checked state by accessing `event.target.checked` (boolean).
    */
-  onChange?: ((event: React.SyntheticEvent, checked: boolean) => void) | undefined;
+  onChange?: ((event: React.SyntheticEvent) => void) | undefined;
   /**
    * If `true`, the label will indicate that the `input` is required.
    */

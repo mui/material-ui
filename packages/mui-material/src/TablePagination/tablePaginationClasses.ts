@@ -14,10 +14,6 @@ export interface TablePaginationClasses {
   selectRoot: string;
   /** Styles applied to the Select component `select` class. */
   select: string;
-  /** Styles applied to the Select component `icon` class. */
-  selectIcon: string;
-  /** Styles applied to the Select component `root` element. */
-  input: string;
   /** Styles applied to the MenuItem component. */
   menuItem: string;
   /** Styles applied to the displayed rows Typography element. */
@@ -41,8 +37,6 @@ const tablePaginationClasses: TablePaginationClasses = generateUtilityClasses(
     'selectLabel',
     'selectRoot',
     'select',
-    'selectIcon',
-    'input',
     'menuItem',
     'displayedRows',
     'actions',

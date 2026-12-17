@@ -27,9 +27,6 @@ const useUtilityClasses = (ownerState) => {
       variant,
       invisible && 'invisible',
       `anchorOrigin${capitalize(anchorOrigin.vertical)}${capitalize(anchorOrigin.horizontal)}`,
-      `anchorOrigin${capitalize(anchorOrigin.vertical)}${capitalize(
-        anchorOrigin.horizontal,
-      )}${capitalize(overlap)}`,
       `overlap${capitalize(overlap)}`,
       color !== 'default' && `color${capitalize(color)}`,
     ],
@@ -61,8 +58,9 @@ const BadgeBadge = styled('span', {
       styles[
         `anchorOrigin${capitalize(ownerState.anchorOrigin.vertical)}${capitalize(
           ownerState.anchorOrigin.horizontal,
-        )}${capitalize(ownerState.overlap)}`
+        )}`
       ],
+      styles[`overlap${capitalize(ownerState.overlap)}`],
       ownerState.color !== 'default' && styles[`color${capitalize(ownerState.color)}`],
       ownerState.invisible && styles.invisible,
     ];

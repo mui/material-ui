@@ -1017,6 +1017,40 @@ describe.skipIf(isSafari)('<Tabs />', () => {
     });
   });
 
+  describe('Suspense', () => {
+    clock.withFakeTimers();
+
+    // https://github.com/mui/material-ui/issues/33276
+    it('does not throw when a resize is handled after a Suspense fallback replaced the tabs', () => {
+      const pending = new Promise(() => {});
+
+      function Suspending() {
+        throw pending;
+      }
+
+      function App({ suspended }) {
+        return (
+          <React.Suspense fallback={<div data-testid="fallback" />}>
+            <Tabs value={0}>
+              <Tab />
+              <Tab />
+            </Tabs>
+            {suspended ? <Suspending /> : null}
+          </React.Suspense>
+        );
+      }
+
+      const { setProps } = render(<App suspended={false} />);
+      setProps({ suspended: true });
+      expect(screen.getByTestId('fallback')).toBeVisible();
+
+      expect(() => {
+        window.dispatchEvent(new window.Event('resize'));
+        clock.tick(166);
+      }).not.to.throw();
+    });
+  });
+
   describe('scroll into view behavior', () => {
     clock.withFakeTimers();
 

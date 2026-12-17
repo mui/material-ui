@@ -16,7 +16,6 @@ describe('prepareTypographyVars', () => {
       h4: '400 2.125rem/1.235 "Roboto", "Helvetica", "Arial", sans-serif',
       h5: '400 1.5rem/1.334 "Roboto", "Helvetica", "Arial", sans-serif',
       h6: '500 1.25rem/1.6 "Roboto", "Helvetica", "Arial", sans-serif',
-      inherit: 'inherit inherit/inherit inherit',
       overline: '400 0.75rem/2.66 "Roboto", "Helvetica", "Arial", sans-serif',
       subtitle1: '400 1rem/1.75 "Roboto", "Helvetica", "Arial", sans-serif',
       subtitle2: '500 0.875rem/1.57 "Roboto", "Helvetica", "Arial", sans-serif',
