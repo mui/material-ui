@@ -299,6 +299,27 @@ export default function BasicButtons() {
       await expect(await editor(demo)).not.toHaveValue(/BasicButtons\.propTypes/);
     });
 
+    test('keeps a typed character in the JavaScript source', async ({ page }) => {
+      // Its TypeScript has an interface, so the JavaScript has fewer lines.
+      await page.goto('/material-ui/react-tabs/#BasicTabs.js');
+
+      const demo = getDemo(page, 'BasicTabs');
+      const textarea = await editor(demo);
+      await expect(textarea).not.toHaveValue(/interface TabPanelProps/);
+      const source = await textarea.inputValue();
+      const caret = source.indexOf('Item One');
+
+      await textarea.focus();
+      await textarea.evaluate(
+        (node: HTMLTextAreaElement, at) => node.setSelectionRange(at, at),
+        caret,
+      );
+      await page.keyboard.type('x');
+
+      await expect(demo.getByRole('tab', { name: 'xItem One' })).toBeVisible();
+      await expect(textarea).toHaveValue(`${source.slice(0, caret)}x${source.slice(caret)}`);
+    });
+
     test('switches source languages, resets edits, and persists the preference', async ({
       page,
     }) => {
