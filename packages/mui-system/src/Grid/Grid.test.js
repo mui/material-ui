@@ -192,14 +192,14 @@ describe('System <Grid />', () => {
             },
           })}
         >
-          <Grid container direction={['column', 'row']} />
-          <Grid container direction="column" />
+          <Grid container direction={['row-reverse', 'row']} />
+          <Grid container direction="row-reverse" />
         </ThemeProvider>,
       );
 
-      expect(container.children[0]).to.have.class('MuiGrid-direction-mobile-column');
+      expect(container.children[0]).to.have.class('MuiGrid-direction-mobile-row-reverse');
       expect(container.children[0]).to.have.class('MuiGrid-direction-tablet-row');
-      expect(container.children[1]).to.have.class('MuiGrid-direction-mobile-column');
+      expect(container.children[1]).to.have.class('MuiGrid-direction-mobile-row-reverse');
     });
 
     it('should apply the custom breakpoint class', () => {
