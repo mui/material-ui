@@ -378,7 +378,7 @@ If you read `theme.typography.inherit`, inline the values:
 
 ### useMediaQuery theme generic removed
 
-`useMediaQuery` from `@mui/material` no longer accepts a theme type argument, because the callback always receives the Material UI theme.
+`useMediaQuery` from `@mui/material` no longer accepts a theme type argument, because the callback always receives the Material UI theme.
 Augment the `Theme` interface to add your own keys, or use `@mui/system/useMediaQuery` with a custom theme:
 
 ```diff
