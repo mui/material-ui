@@ -135,7 +135,7 @@ const SwitchBase = React.forwardRef(function SwitchBase(props, ref) {
   };
 
   const handleInputChange = (event) => {
-    // Workaround for https://github.com/react/react/issues/9023
+    // TODO [react/react#9023]: remove this workaround once https://github.com/react/react/issues/9023 is fixed.
     if (event.nativeEvent.defaultPrevented || readOnly) {
       return;
     }

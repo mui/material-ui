@@ -9,7 +9,7 @@ import elementAcceptingRef from '@mui/utils/elementAcceptingRef';
 import exactProp from '@mui/utils/exactProp';
 import getReactElementRef from '@mui/utils/getReactElementRef';
 
-// TODO: return `EventHandlerName extends `on${infer EventName}` ? Lowercase<EventName> : never` once generatePropTypes runs with TS 4.1
+// TODO [when: generatePropTypes runs with TypeScript 4.1]: return `EventHandlerName extends `on${infer EventName}` ? Lowercase<EventName> : never` once generatePropTypes runs with TS 4.1
 function mapEventPropToEvent(
   eventProp: ClickAwayMouseEventHandler | ClickAwayTouchEventHandler,
 ): 'click' | 'mousedown' | 'mouseup' | 'touchstart' | 'touchend' | 'pointerdown' | 'pointerup' {

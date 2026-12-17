@@ -475,7 +475,7 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
   };
 
   const handleFocus = (event) => {
-    // Workaround for https://github.com/react/react/issues/7769
+    // TODO [react/react#7769]: remove this workaround once https://github.com/react/react/issues/7769 is fixed.
     // The autoFocus of React might trigger the event before the componentDidMount.
     // We need to account for this eventuality.
     if (!childNode) {
@@ -485,7 +485,7 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
     openedByDisabledTriggerRef.current = false;
 
     if (isFocusVisible(event.target)) {
-      // Workaround for https://github.com/react/react/issues/9142.
+      // TODO [react/react#9142]: remove this workaround once https://github.com/react/react/issues/9142 is fixed.
       // React does not fire blur when a focused element becomes disabled.
       const handleNativeBlur = (blurEvent) => {
         if (blurEvent.target.disabled) {
@@ -601,7 +601,7 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
   if (process.env.NODE_ENV !== 'production') {
     childrenProps['data-mui-internal-clone-element'] = true;
 
-    // TODO: uncomment once we enable eslint-plugin-react-compiler // eslint-disable-next-line react-compiler/react-compiler
+    // TODO [when: eslint-plugin-react-compiler is enabled]: uncomment once we enable eslint-plugin-react-compiler // eslint-disable-next-line react-compiler/react-compiler
     // eslint-disable-next-line react-hooks/rules-of-hooks -- process.env never changes
     React.useEffect(() => {
       if (childNode && !childNode.getAttribute('data-mui-internal-clone-element')) {

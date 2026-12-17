@@ -151,7 +151,7 @@ export function BrandingCssThemeProvider({
     <ThemeProvider
       theme={theme}
       disableTransitionOnChange
-      // TODO: remove `forceThemeRerender` once custom theme on some demos rely on CSS variables instead of `theme.palette.mode`
+      // TODO [when: the demos rely on CSS variables]: remove `forceThemeRerender` once custom theme on some demos rely on CSS variables instead of `theme.palette.mode`
       forceThemeRerender={forceThemeRerender}
     >
       {children}

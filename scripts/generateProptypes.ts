@@ -53,7 +53,7 @@ const useExternalPropsFromInputBase = [
  * A map of components and their props that should be documented
  * but are not used directly in their implementation.
  *
- * TODO: In the future we want to remove them from the API docs in favor
+ * TODO [when: the API docs load them dynamically]: In the future we want to remove them from the API docs in favor
  * of dynamically loading them. At that point this list should be removed.
  * TODO: typecheck values
  */

@@ -32,7 +32,7 @@ export type {
   SlotProps,
   CreateSlotsAndSlotProps,
 } from './types';
-// TODO: remove this export once ClassNameGenerator is stable
+// TODO [when: ClassNameGenerator is stable]: remove this export once ClassNameGenerator is stable
 // eslint-disable-next-line @typescript-eslint/naming-convention
 export const unstable_ClassNameGenerator = {
   configure: (generator: Parameters<typeof ClassNameGenerator.configure>[0]) => {

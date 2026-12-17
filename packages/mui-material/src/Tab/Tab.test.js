@@ -27,7 +27,7 @@ describe('<Tab />', () => {
       // `ThemeProvider`), so we slot `Tabs` *inside* the wrapper around the `Tab`s. Otherwise
       // `Tabs` would clone the provider with `Tab`-internal props (`fullWidth`, `indicator`, …),
       // tripping the provider's `exactProp` check under React 18.
-      // TODO: React 19 dropped runtime propType/`exactProp` validation, so once we stop testing
+      // TODO [peer:react@>=19]: React 19 dropped runtime propType/`exactProp` validation, so once we stop testing
       // React 18 this can revert to rendering `node` directly: `<Tabs value={0}>{node}</Tabs>`.
       const isWrapped = node.type !== Tab;
       const tabs = <Tabs value={0}>{isWrapped ? node.props.children : node}</Tabs>;
