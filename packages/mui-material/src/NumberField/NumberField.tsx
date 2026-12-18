@@ -394,7 +394,8 @@ NumberField.propTypes /* remove-proptypes */ = {
   onFocus: PropTypes.func,
   /**
    * Callback fired when the numeric value changes.
-   * Call `eventDetails.cancel()` to reject the proposed change.
+   * Call `eventDetails.cancel()` to reject a step from the buttons, keyboard, mouse wheel, or scrub area.
+   * Cancelling a typed value leaves the text in the input.
    *
    * @param {number|null} value The new numeric value, or `null` when the input is empty.
    * @param {NumberFieldChangeEventDetails} eventDetails The native `event` and the `reason` for the change.
