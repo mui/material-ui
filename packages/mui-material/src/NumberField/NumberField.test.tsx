@@ -487,6 +487,36 @@ describe('<NumberField />', () => {
           'true',
         );
       });
+
+      it('shows Base UI validation errors and keeps the helper text linked inside Field.Root', () => {
+        render(
+          <BaseField.Root invalid>
+            <NumberField label="Amount" helperText="Whole euros" />
+            <BaseField.Description>Field description</BaseField.Description>
+          </BaseField.Root>,
+        );
+        const input = screen.getByRole('textbox', { name: 'Amount' });
+        const helperText = screen.getByText('Whole euros');
+        const description = screen.getByText('Field description');
+
+        expect(input.getAttribute('aria-describedby')?.split(' ')).to.have.members([
+          helperText.id,
+          description.id,
+        ]);
+        expect(input.closest('.MuiInputBase-root')).to.have.class('Mui-error');
+        expect(helperText).to.have.class('Mui-error');
+        expect(screen.getByText('Amount', { selector: 'label' })).to.have.class('Mui-error');
+      });
+
+      it('keeps the helper text as the only description outside Field.Root', () => {
+        render(<NumberField label="Amount" helperText="Whole euros" required />);
+        const input = screen.getByRole('textbox', { name: 'Amount' });
+        const helperText = screen.getByText('Whole euros');
+
+        expect(input).to.have.attribute('aria-describedby', helperText.id);
+        expect(input).to.have.attribute('aria-invalid', 'false');
+        expect(helperText).not.to.have.class('Mui-error');
+      });
     });
 
     // Observe the actual notch props through OutlinedInput's public slot so these
