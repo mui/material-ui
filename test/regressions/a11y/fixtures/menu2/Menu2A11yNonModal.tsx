@@ -6,14 +6,14 @@ import Menu2 from '@mui/material/Unstable_Menu2';
 import Menu2Item from '@mui/material/Unstable_Menu2Item';
 
 export default function Menu2A11yNonModal() {
-  const [container, setContainer] = React.useState<HTMLDivElement | null>(null);
+  const containerRef = React.useRef<HTMLDivElement>(null);
 
   return (
-    <div ref={setContainer} style={{ width: 700, height: 300 }}>
+    <div ref={containerRef} style={{ width: 700, height: 300 }}>
       <Button>Before</Button>
       <Menu2 defaultOpen modal={false}>
         <Menu2Trigger render={<Button>Document actions</Button>} />
-        <Menu2Popup container={container} transitionDuration={0} data-testid="non-modal-menu">
+        <Menu2Popup container={containerRef} transitionDuration={0} data-testid="non-modal-menu">
           <Menu2Item>Open document</Menu2Item>
         </Menu2Popup>
       </Menu2>

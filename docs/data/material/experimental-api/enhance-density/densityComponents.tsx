@@ -158,6 +158,9 @@ function DialogPreview({ dividers }: { dividers: boolean }) {
   );
 }
 
+// React 17 and 18 expect an empty string for the inert attribute.
+const inertValue = (parseInt(React.version, 10) >= 19 ? true : '') as boolean;
+
 function Menu2Preview({ inset }: { inset: boolean }) {
   const [stage, setStage] = React.useState<HTMLDivElement | null>(null);
   const [anchor, setAnchor] = React.useState<HTMLDivElement | null>(null);
@@ -176,7 +179,7 @@ function Menu2Preview({ inset }: { inset: boolean }) {
   return (
     <Box
       ref={setStage}
-      inert
+      inert={inertValue}
       sx={{
         position: 'relative',
         isolation: 'isolate',

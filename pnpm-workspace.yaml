@@ -31,7 +31,7 @@ catalogs:
   docs:
     # Match @emotion/cache: a newer stylis prefixer throws on its styles. Renovate skips this entry.
     stylis: '4.2.0'
-    '@base-ui/react': '^1.9.0'
+    '@base-ui/react': '^1.10.0'
     '@docsearch/react': '^5.2.0'
     '@emotion/cache': '^11.14.0'
     '@emotion/react': '^11.14.0'
@@ -40,9 +40,6 @@ catalogs:
     '@mui/internal-docs-infra': '0.13.1-canary.58'
 
 overrides:
-  # The preview depends on a utils tarball. Use the registry under blockExoticSubdeps
-  # and remove this override when Menu v2 moves to a release containing mui/base-ui#6198.
-  '@base-ui/react@1.9.0>@base-ui/utils': '0.5.0'
   # Bundled twice in the docs build
   'docs>react-is': '19.3.1'
   # Migrated from package.json "resolutions" (pnpm 11 ignores that field).

@@ -112,15 +112,7 @@ describe.skipIf(isJsdom())('Menu2 opening a Material Dialog', () => {
 
         return (
           <React.Fragment>
-            <Menu2
-              onOpenChange={(open, details) => {
-                // TODO: Remove this guard and assert trigger focus after the second Escape
-                // when the minimum Base UI version includes https://github.com/mui/base-ui/pull/6435.
-                if (!open && details.reason === 'focus-out' && dialogOpen) {
-                  details.cancel();
-                }
-              }}
-            >
+            <Menu2>
               <Menu2Trigger render={<button type="button">Options</button>} />
               <Menu2Popup>
                 <Menu2Item
@@ -175,6 +167,7 @@ describe.skipIf(isJsdom())('Menu2 opening a Material Dialog', () => {
       expect(item).toHaveFocus();
       await user.keyboard('{Escape}');
       await waitFor(() => expect(item.isConnected).to.equal(false));
+      await waitFor(() => expect(trigger).toHaveFocus());
     },
   );
 

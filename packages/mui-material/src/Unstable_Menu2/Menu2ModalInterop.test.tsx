@@ -45,13 +45,7 @@ describe.skipIf(isJsdom())('Menu2 inside a Material Dialog', () => {
       >
         <div style={{ display: 'flex', gap: 32, padding: 24 }}>
           <Menu2 modal={modal} onOpenChangeComplete={onOpenChangeComplete}>
-            <Menu2Trigger
-              // TODO: Remove the static id when the minimum Base UI version includes
-              // https://github.com/mui/base-ui/pull/6359. A generated id drops the hover listeners on React 17.
-              id="trigger"
-              {...triggerProps}
-              render={<button type="button">Options</button>}
-            />
+            <Menu2Trigger {...triggerProps} render={<button type="button">Options</button>} />
             <Menu2Popup {...menuProps}>
               {menuProps?.children ?? <Menu2Item>Profile</Menu2Item>}
             </Menu2Popup>
@@ -133,6 +127,25 @@ describe.skipIf(isJsdom())('Menu2 inside a Material Dialog', () => {
       expect(onDialogClose).toHaveBeenCalledTimes(1);
       await waitFor(() => expect(screen.queryByRole('dialog')).to.equal(null));
     });
+  });
+
+  it('mounts an initially open menu in its ancestor container inside the dialog', async () => {
+    const containerRef = React.createRef<HTMLDivElement>();
+    render(
+      <Dialog open transitionDuration={0}>
+        <div ref={containerRef}>
+          <Menu2 defaultOpen>
+            <Menu2Trigger render={<button type="button">Options</button>} />
+            <Menu2Popup container={containerRef} positionMethod="fixed">
+              <Menu2Item>Profile</Menu2Item>
+            </Menu2Popup>
+          </Menu2>
+        </div>
+      </Dialog>,
+    );
+
+    const menu = await screen.findByRole('menu');
+    expect(containerRef.current).to.contain(menu);
   });
 
   it('allows the first outside click to activate another dialog button when non-modal', async () => {
@@ -543,9 +556,6 @@ describe.skipIf(isJsdom())('Menu2 modal state', () => {
           onOpenChangeComplete={onOpenChangeComplete}
         >
           <Menu2Trigger
-            // TODO: Remove the static id when the minimum Base UI version includes
-            // https://github.com/mui/base-ui/pull/6359. A generated id drops the hover listeners on React 17.
-            id="trigger"
             openOnHover={openOnHover}
             delay={0}
             render={<button type="button">Options</button>}

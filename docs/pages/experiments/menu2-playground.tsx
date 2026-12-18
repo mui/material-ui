@@ -855,10 +855,6 @@ export default function MenuRfcExperiment() {
               Open More again, then select Settings to close both menus and return focus to the
               external button.
             </p>
-            <p>
-              Base UI 1.9.0 includes the tree fix that prevents opening More from closing the root
-              with reason <code>sibling-open</code>. No local dependency patch is needed.
-            </p>
             <ControlledAnchorDemo />
           </section>
 

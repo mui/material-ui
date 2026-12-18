@@ -94,19 +94,11 @@ By default, the item press closes the menu and focuses the trigger before the Di
 When the Dialog closes, it returns focus to the trigger.
 
 To return focus to the item instead, keep the menu open behind the Dialog.
-Set `closeOnClick={false}` on the item.
-With Base UI 1.9.0, moving focus into the Dialog can still close the menu in development Strict Mode.
-Cancel the `focus-out` request while the Dialog is open:
+Set `closeOnClick={false}` on the item:
 
 ```jsx
 <>
-  <Menu
-    onOpenChange={(open, details) => {
-      if (!open && details.reason === 'focus-out' && dialogOpen) {
-        details.cancel();
-      }
-    }}
-  >
+  <Menu>
     <MenuTrigger render={<Button>Options</Button>} />
     <MenuPopup>
       <MenuItem
@@ -147,20 +139,19 @@ In the first case, you can also remove `keepMounted` from `MenuPopup`.
 By default, Menu v2 positions popups with `position: absolute`.
 To prevent the Dialog paper from clipping the menu, set `positionMethod="fixed"` on `MenuPopup` and each `MenuSubmenuPopup`.
 
-With `defaultOpen` on `Menu` or `keepMounted` on `MenuPopup`, `container={ref.current}` can pass `null` on the first render.
-The popup waits for a container, but changing `ref.current` doesn't trigger a render.
-Use a callback ref to store the element in state:
+Pass the ref itself to `container`.
+With `defaultOpen` on `Menu` or `keepMounted` on `MenuPopup`, `ref.current` can still be `null` on the first render.
 
 ```jsx
 function AccountDialog({ open, onClose }) {
-  const [container, setContainer] = React.useState(null);
+  const containerRef = React.useRef(null);
 
   return (
     <Dialog open={open} onClose={onClose} aria-label="Account">
-      <div ref={setContainer}>
+      <div ref={containerRef}>
         <Menu defaultOpen>
           <MenuTrigger render={<Button>Options</Button>} />
-          <MenuPopup container={container} positionMethod="fixed">
+          <MenuPopup container={containerRef} positionMethod="fixed">
             <MenuItem>Profile</MenuItem>
           </MenuPopup>
         </Menu>
@@ -280,7 +271,6 @@ The popup inherits these CSS variables from the positioner:
 ## Open on hover
 
 Set `openOnHover` on `MenuTrigger` to open the menu when the pointer rests on the trigger.
-With React 17 and Base UI 1.9.0, give each hover trigger a stable, unique `id`.
 Use `delay` and `closeDelay` to change the timing.
 To open all menus on hover, set `openOnHover` in `MuiMenu2Trigger.defaultProps`.
 

@@ -65,7 +65,7 @@ The team chose [explicit root, trigger, and popup components](#api-shape-explici
 - **Composition:** build menus only from Menu2 parts. Compose other components through `render` on a part ([Introduction](/material-ui/react-menu2/#introduction)).
 - **Presentation:** retain `disableGutters` and `divider`. Omit the visual-only `selected` prop; checkbox and radio items express checked state ([Update the items](/material-ui/migration/upgrade-to-menu-v2/#6-update-the-items)).
 - **Density:** Menu2 has no dense mode ([Check the removed props](/material-ui/migration/upgrade-to-menu-v2/#9-check-the-removed-props)). `unstable_enhanceDensity` sizes the Menu2 items, indicators, group labels, and inset separators on its scale, with the item height and text start of the classic MenuItem.
-- **Dependency:** make `@base-ui/react` a direct dependency of `@mui/material` (`^1.9.0`). Review version updates rather than auto-merge them. Test the upstream states that the integration uses, including checked indicators, starting and ending transitions, and resolved placement. Version 1.9.0 includes the menu tree fix and the transition state fix for retained menus, so Menu2 needs no local patch.
+- **Dependency:** make `@base-ui/react` a direct dependency of `@mui/material` (`^1.10.0`). Review updates before merging them. Test checked indicators, transition states, popup placement, focus return, and event propagation through portals.
 - **Theme state:** keep `Mui-*` classes and `ownerState` as the Material customization contract. Internal animation and placement styles can use Base UI attributes. [Render and root slots](/material-ui/react-menu2/#render-and-root-slots) lists the state that each callback receives.
 - **API boundary:** explicitly pick the forwarded root, trigger, and positioner props. Review new upstream props and changes to exposed types; this is not complete type isolation. Keep Base UI's callback names and signatures: `onOpenChange(open, eventDetails)`, `onCheckedChange(checked, eventDetails)`, and `onValueChange(value, eventDetails)`.
 - **Tooling and tests:** use API generation and `describeConformance` for rendered parts. Root components have behavior tests; popup conformance tests target the menu surface. Test behavior differences and the integration boundary as well as the individual parts.
@@ -87,6 +87,7 @@ The [Customization](/material-ui/react-menu2/#customization) section of the Menu
 - **Open menus after a nested dialog:** with the default portal container, an open `Menu2Popup` inside a Dialog keeps `aria-hidden="true"` after a nested Dialog closes. The Material modal manager hides the menu portal while the nested Dialog is open. The portal is outside the parent Dialog, so it stays hidden. The same modal stack change fixes this ([Menu inside a dialog](/material-ui/react-menu2/#menu-inside-a-dialog)).
 - **Tooltips on disabled items:** disabled items get no pointer events, so a Tooltip on a disabled item opens on keyboard focus only. After [PR #48613](https://github.com/mui/material-ui/pull/48613) merges, Menu2 items will set `focusableWhenDisabled`, and hover will open the Tooltip ([Item](/material-ui/react-menu2/#item)).
 - **Trigger click on a modal menu:** the internal layer covers the trigger, so a second trigger click closes the menu with `outside-press`, not `trigger-press` as in Base UI ([Keep the menu open](/material-ui/react-menu2/#keep-the-menu-open)).
+- **Custom portal components:** with Base UI 1.10.0, a click on an item can call an ancestor `onClick` twice if the portal renders a custom React component. Use the default portal or a native element until [mui/base-ui#6504](https://github.com/mui/base-ui/pull/6504) is available.
 - **Popup owner state:** popup `slotProps` and theme callbacks get the requested `side` and `align`, not the values after a collision flip ([Render and root slots](/material-ui/react-menu2/#render-and-root-slots), [open question 1](#open-questions)).
 - **Column offsets:** inset group labels, inset separators, and the checkbox and radio indicators use fixed offsets for the default 36px column. They do not follow a changed `startAdornment` width; a shared CSS variable can follow in a separate PR ([Shared theme styles](/material-ui/react-menu2/#shared-theme-styles)).
 - **Base UI parts outside the API:** Menu2 does not expose the `Menu.Arrow` part, the filter parts (`Menu.FilterProvider` and `Menu.Input`), or the `onItemHighlighted` callback. It has no standalone list ([Static menu lists](/material-ui/migration/upgrade-to-menu-v2/#static-menu-lists)).
@@ -186,25 +187,25 @@ These need a maintainer decision before the API is stable.
 
 ### Bundle cost
 
-These measurements compare `3e83283e29` with the merge base `653f16ade0`, with the same installed dependencies and build tools. Both revisions use production ESM builds, Node.js 24.16.0, Vite 8.4.0, and gzip level 9. React, React DOM, `@emotion/react`, and `@emotion/styled` are external. The Menu2 measurements include Base UI 1.9.0. These are import bundles, not complete applications. Sizes use decimal kB.
+These measurements compare the Menu2 source at `2336997ca4` with the merge base `3d16fecbc5`. Both production ESM builds use the same installed dependencies, Node.js 24.16.0, Vite 8.4.1, and gzip level 9. React, React DOM, `@emotion/react`, and `@emotion/styled` are external. The Menu2 measurements include Base UI 1.10.0. These are import bundles, not complete applications. Sizes use decimal kB.
 
 Each menu case includes Button. The table uses component subpath imports, and the Menu2 imports use the `Unstable_` prefix. The classic case adds Menu and MenuItem, and the Menu2 case adds Menu2, Menu2Trigger, Menu2Popup, and Menu2Item. The submenu case also adds Menu2Submenu, Menu2SubmenuTrigger, and Menu2SubmenuPopup. The high-contrast case adds `enhanceHighContrast` from `@mui/material/styles` to the classic imports, and the density case adds `unstable_enhanceDensity`.
 
 | Imports                             | Minified kB | Gzip kB |
 | :---------------------------------- | ----------: | ------: |
-| Classic Menu, merge base            |     128.374 |  41.189 |
-| Classic Menu, this PR               |     128.752 |  41.294 |
-| Classic + high contrast, merge base |     137.613 |  43.081 |
-| Classic + high contrast, this PR    |     140.803 |  43.654 |
-| Classic + density, merge base       |     162.938 |  48.307 |
-| Classic + density, this PR          |     168.550 |  49.866 |
-| Menu2                               |     243.929 |  80.382 |
-| Menu2 with submenu                  |     253.173 |  83.004 |
-| Classic Menu and Menu2              |     273.467 |  89.628 |
-| Classic Menu and Menu2 with submenu |     282.688 |  92.219 |
+| Classic Menu, merge base            |     128.438 |  41.217 |
+| Classic Menu, this PR               |     128.816 |  41.325 |
+| Classic + high contrast, merge base |     137.682 |  43.120 |
+| Classic + high contrast, this PR    |     140.969 |  43.712 |
+| Classic + density, merge base       |     163.002 |  48.340 |
+| Classic + density, this PR          |     168.626 |  49.910 |
+| Menu2                               |     245.002 |  80.875 |
+| Menu2 with submenu                  |     254.001 |  83.413 |
+| Classic Menu and Menu2              |     274.607 |  90.250 |
+| Classic Menu and Menu2 with submenu |     283.598 |  92.778 |
 
-The classic subpath case grows by **105 B gzip**, and named barrel imports grow by **98 B gzip**. This growth comes from the `ModalManager` scroll lock that Menu2 shares with Modal. Button-only imports stay within 4 B gzip through either import path. With `enhanceHighContrast`, the classic case grows by **573 B gzip**, which includes the new Menu2 styles in the helper. With `unstable_enhanceDensity`, it grows by **1,559 B gzip**, which includes the new Menu2 styles and the Menu2 indicator icons in the helper. None of these classic-only cases retains Base UI or Floating UI modules. These are total PR costs for the measured imports, not a guarantee for every classic component.
+The classic subpath case grows by **108 B gzip**, and named barrel imports grow by **104 B gzip**. This growth comes from the `ModalManager` scroll lock that Menu2 shares with Modal. Button-only imports stay within 6 B gzip through either import path. With `enhanceHighContrast`, the classic case grows by **592 B gzip**, which includes the new Menu2 styles in the helper. With `unstable_enhanceDensity`, it grows by **1,570 B gzip**, which includes the new Menu2 styles and the Menu2 indicator icons in the helper. None of these classic-only cases retains Base UI or Floating UI modules. These are total PR costs for the measured imports, not a guarantee for every classic component.
 
-Menu2 is not a size reduction: it costs **39.088 kB gzip** more than the classic case. Adding Menu2 alongside classic Menu costs **48.334 kB gzip** in this fixture, and submenu support adds **2.622 kB gzip** to the Menu2 case. Application results depend on the components and dependencies already in use.
+Menu2 is not a size reduction: it costs **39.550 kB gzip** more than the classic case. Adding Menu2 alongside classic Menu costs **48.925 kB gzip** in this fixture, and submenu support adds **2.538 kB gzip** to the Menu2 case. Application results depend on the components and dependencies already in use.
 
 To repeat the comparison, run `pnpm -r --filter @mui/material... build`, then `pnpm exec node test/bundle-size/menu2.mjs`. The script also accepts a path to a baseline Material package build; use the same installed dependencies for that build. It checks the retained module graph and fails if classic imports include Base UI or Floating UI code, or if the selected Material build is not used. Two runs of each revision produced identical results. Repeat the check on the release revision.

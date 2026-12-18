@@ -195,14 +195,7 @@ describe.skipIf(isJsdom())('Menu2 backdrop slots', () => {
     const changed = vi.fn();
     const { baseElement, user, unmount } = render(
       <Menu2 onOpenChange={changed}>
-        <Menu2Trigger
-          // TODO: Remove the static id when the minimum Base UI version includes
-          // https://github.com/mui/base-ui/pull/6359. A generated id drops the hover listeners on React 17.
-          id="trigger"
-          openOnHover
-          delay={0}
-          render={<button type="button">Options</button>}
-        />
+        <Menu2Trigger openOnHover delay={0} render={<button type="button">Options</button>} />
         <Menu2Popup slotProps={{ backdrop: { sx: { backgroundColor: 'rgb(0, 0, 0)' } } }}>
           <Menu2Item>Profile</Menu2Item>
         </Menu2Popup>
