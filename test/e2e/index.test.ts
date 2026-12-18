@@ -298,6 +298,8 @@ describe('e2e', () => {
         await page.keyboard.press('ArrowDown');
         await page.keyboard.press('ArrowRight');
         await expect(page.getByRole('menuitem', { name: 'Nested' })).toBeFocused();
+        // Focus can reach the item before the submenu enters. An early Escape skips the exit transition.
+        await expect(popup).not.toHaveAttribute('data-starting-style', '');
         const openColor = await trigger.evaluate(
           (element) => getComputedStyle(element).backgroundColor,
         );
