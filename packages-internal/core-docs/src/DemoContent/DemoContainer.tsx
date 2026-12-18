@@ -522,10 +522,11 @@ export interface DemoContainerProps {
   /** Accessible label for the toolbar landmark. */
   toolbarLabel?: string;
   /**
-   * Set while the skeleton renders placeholder buttons: the toolbar is `inert`
-   * (no clicks, focus, or AT exposure) and `aria-busy` until the live one mounts.
+   * Set while the skeleton renders placeholder buttons; the toolbar is `aria-busy`
+   * until the live one mounts. `'inert'` also blocks clicks, focus, and AT exposure;
+   * `'interactive'` keeps it usable while the content waits for the reader.
    */
-  toolbarBusy?: boolean;
+  toolbarBusy?: 'inert' | 'interactive';
   /** Keydown handler for ARIA toolbar keyboard navigation. */
   onToolbarKeyDown?: React.KeyboardEventHandler<HTMLDivElement>;
   /** Focus handler used to maintain the toolbar's roving tab stop. */
@@ -543,13 +544,9 @@ export interface DemoContainerProps {
   code?: React.ReactNode;
   /** ID assigned to the source region for toolbar `aria-controls`. */
   codeId?: string;
-  /** Slot rendered after the code panel (AI hero, ads, etc.). */
+  /** Slot rendered after the code panel (ads). */
   afterCode?: React.ReactNode;
-  /**
-   * Optional render wrapper for the tabs + code region. Used by the live
-   * demo to inject a `<Tabs.Root>` provider connecting `DemoFileTabBar` and
-   * the code panel; the loading skeleton omits it.
-   */
+  /** Optional wrapper around the tabs and source. */
   renderTabsAndCode?: (children: React.ReactNode) => React.ReactNode;
 }
 
@@ -683,8 +680,8 @@ export function DemoContainer(props: DemoContainerProps) {
             bg={resolvedBg}
             role="toolbar"
             aria-label={toolbarLabel}
-            aria-busy={toolbarBusy || undefined}
-            inert={toolbarBusy ? inertValue : undefined}
+            aria-busy={toolbarBusy ? true : undefined}
+            inert={toolbarBusy === 'inert' ? inertValue : undefined}
             onKeyDown={onToolbarKeyDown}
             onFocus={onToolbarFocus}
           >
