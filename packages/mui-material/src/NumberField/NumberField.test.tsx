@@ -1,6 +1,13 @@
 import * as React from 'react';
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
-import { act, createRenderer, isJsdom, screen, waitFor } from '@mui/internal-test-utils';
+import {
+  act,
+  createRenderer,
+  isJsdom,
+  reactMajor,
+  screen,
+  waitFor,
+} from '@mui/internal-test-utils';
 import { Field as BaseField } from '@base-ui/react/field';
 import type { NumberField as BaseNumberField } from '@base-ui/react/number-field';
 import type { BaseUIEvent } from '@base-ui/react/types';
@@ -2834,6 +2841,34 @@ describe('<NumberField />', () => {
       expect(input).to.have.attribute('aria-describedby', 'quantity-help');
       for (const button of screen.getAllByRole('button')) {
         expect(button).to.have.attribute('aria-controls', input.id);
+      }
+    });
+
+    // A Server Component can pass a `render` element in a lazy wrapper.
+    it.skipIf(reactMajor < 19)('links the IDs on lazy render elements', () => {
+      function lazy(element: React.ReactElement) {
+        return {
+          $$typeof: Symbol.for('react.lazy'),
+          _payload: element,
+          _init: (payload: React.ReactElement) => payload,
+        } as unknown as React.ReactElement;
+      }
+      render(
+        <NumberField
+          label="Quantity"
+          helperText="Maximum 10"
+          slotProps={{
+            htmlInput: { render: lazy(<input id="quantity" />) },
+            formHelperText: { render: lazy(<p id="quantity-help" />) },
+          }}
+        />,
+      );
+
+      const input = screen.getByRole('textbox', { name: 'Quantity' });
+      expect(input).to.have.attribute('id', 'quantity');
+      expect(input).to.have.attribute('aria-describedby', 'quantity-help');
+      for (const button of screen.getAllByRole('button')) {
+        expect(button).to.have.attribute('aria-controls', 'quantity');
       }
     });
 
