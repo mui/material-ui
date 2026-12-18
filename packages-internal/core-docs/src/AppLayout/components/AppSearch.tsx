@@ -500,7 +500,7 @@ export function AppSearch(props: AppSearchProps) {
               // Redefine SvgIcon-root style as ReactDOMServer.renderToStaticMarkup doesn't
               // Generate the CSS.
               // eslint-disable-next-line unicorn/expiring-todo-comments
-              // TODO [>=6]: This hack should no longer be needed with static CSS rendering.
+              // TODO [>=10]: This hack should no longer be needed with static CSS rendering (added in v5, see https://github.com/mui/material-ui/pull/40957).
               userSelect: 'none',
               width: '1em',
               height: '1em',
