@@ -2290,6 +2290,56 @@ describe('<NumberField />', () => {
         expect(onValueCommitted).toHaveBeenCalledTimes(1);
         expect(onValueCommitted.mock.calls[0][0]).to.equal(4);
       });
+
+      it.each([
+        ['outlined', 'MuiOutlinedInput'],
+        ['filled', 'MuiFilledInput'],
+        ['standard', 'MuiInput'],
+      ] as const)(
+        'keeps editing and stepping with themed %s input handlers',
+        async (variant, variantName) => {
+          const calls: string[] = [];
+          const record = (name: string) => () => {
+            calls.push(name);
+          };
+          const onValueChange = vi.fn();
+          const theme = createTheme({
+            components: {
+              MuiInputBase: {
+                defaultProps: {
+                  slotProps: {
+                    input: { onChange: record('base change'), className: 'theme-base-input' },
+                  },
+                },
+              },
+              [variantName]: {
+                defaultProps: {
+                  slotProps: {
+                    input: { onKeyDown: record('variant keydown'), autoComplete: 'off' },
+                  },
+                },
+              },
+            },
+          });
+          const { user } = render(
+            <ThemeProvider theme={theme}>
+              <NumberField label="Amount" variant={variant} onValueChange={onValueChange} />
+            </ThemeProvider>,
+          );
+          const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'Amount' });
+
+          await user.click(input);
+          await user.keyboard('4');
+          expect(input).to.have.value('4');
+          await user.keyboard('{ArrowUp}');
+          expect(input).to.have.value('5');
+
+          expect(onValueChange.mock.calls.map(([value]) => value)).to.deep.equal([4, 5]);
+          expect(calls).to.deep.equal(['variant keydown', 'base change', 'variant keydown']);
+          expect(input).to.have.class('theme-base-input');
+          expect(input).to.have.attribute('autocomplete', 'off');
+        },
+      );
     });
   });
 
