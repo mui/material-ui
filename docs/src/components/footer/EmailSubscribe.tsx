@@ -50,7 +50,7 @@ export default function EmailSubscribe({ sx }: { sx?: SxProps<Theme> }) {
         }),
       });
       setForm((current) => ({ ...current, status: 'sent' }));
-    } catch (error) {
+    } catch {
       setForm((current) => ({ ...current, status: 'failure' }));
     }
   };

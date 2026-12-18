@@ -180,6 +180,28 @@ describe('System <Grid />', () => {
   });
 
   describe('Custom breakpoints', () => {
+    it('should apply the direction class of the smallest custom breakpoint', () => {
+      const { container } = render(
+        <ThemeProvider
+          theme={createTheme({
+            breakpoints: {
+              values: {
+                mobile: 0,
+                tablet: 640,
+              },
+            },
+          })}
+        >
+          <Grid container direction={['row-reverse', 'row']} />
+          <Grid container direction="row-reverse" />
+        </ThemeProvider>,
+      );
+
+      expect(container.children[0]).to.have.class('MuiGrid-direction-mobile-row-reverse');
+      expect(container.children[0]).to.have.class('MuiGrid-direction-tablet-row');
+      expect(container.children[1]).to.have.class('MuiGrid-direction-mobile-row-reverse');
+    });
+
     it('should apply the custom breakpoint class', () => {
       const { container } = render(
         <ThemeProvider

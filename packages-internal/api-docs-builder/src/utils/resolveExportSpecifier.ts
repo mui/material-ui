@@ -46,7 +46,7 @@ export function resolveExportSpecifier(symbol: ts.Symbol, project: TypeScriptPro
     let newResolvedSymbol;
     try {
       newResolvedSymbol = project.checker.getImmediateAliasedSymbol(resolvedSymbol);
-    } catch (err) {
+    } catch {
       newResolvedSymbol = null;
     }
 

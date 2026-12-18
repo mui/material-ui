@@ -129,7 +129,9 @@ async function settledItems(claims: Claim[]): Promise<AnnotateItem[]> {
     await new Promise(requestAnimationFrame);
     const current = resolveClaims(stage, demo, claims).items;
     const key = JSON.stringify(current.map((item) => item.source.value));
-    if (isComplete(current) && key === previous) {
+    // Two frames can show the same transition progress, for example in the Tooltip's Grow.
+    const animating = stage.getAnimations({ subtree: true }).length > 0;
+    if (isComplete(current) && key === previous && !animating) {
       return current;
     }
     previous = key;
