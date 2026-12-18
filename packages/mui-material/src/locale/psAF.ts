@@ -49,11 +49,9 @@ export const psAF: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'زیات کړئ' },
-          decrementButton: { 'aria-label': 'کم کړئ' },
-          htmlInput: { 'aria-roledescription': 'د شمېرې ډګر' },
-        },
+        incrementText: 'زیات کړئ',
+        decrementText: 'کم کړئ',
+        roleDescriptionText: 'د شمېرې ډګر',
       },
     },
     MuiAlert: {

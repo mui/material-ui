@@ -58,11 +58,9 @@ export const ukUA: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Збільшити' },
-          decrementButton: { 'aria-label': 'Зменшити' },
-          htmlInput: { 'aria-roledescription': 'Числове поле' },
-        },
+        incrementText: 'Збільшити',
+        decrementText: 'Зменшити',
+        roleDescriptionText: 'Числове поле',
       },
     },
     MuiAlert: {

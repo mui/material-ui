@@ -50,11 +50,9 @@ export const tlTL: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Dagdagan' },
-          decrementButton: { 'aria-label': 'Bawasan' },
-          htmlInput: { 'aria-roledescription': 'Patlang para sa numero' },
-        },
+        incrementText: 'Dagdagan',
+        decrementText: 'Bawasan',
+        roleDescriptionText: 'Patlang para sa numero',
       },
     },
     MuiAlert: {

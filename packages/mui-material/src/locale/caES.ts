@@ -47,11 +47,9 @@ export const caES: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Augmenta' },
-          decrementButton: { 'aria-label': 'Disminueix' },
-          htmlInput: { 'aria-roledescription': 'Camp numèric' },
-        },
+        incrementText: 'Augmenta',
+        decrementText: 'Disminueix',
+        roleDescriptionText: 'Camp numèric',
       },
     },
     MuiAlert: {

@@ -52,11 +52,9 @@ export const faIR: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'افزایش' },
-          decrementButton: { 'aria-label': 'کاهش' },
-          htmlInput: { 'aria-roledescription': 'فیلد عددی' },
-        },
+        incrementText: 'افزایش',
+        decrementText: 'کاهش',
+        roleDescriptionText: 'فیلد عددی',
       },
     },
     MuiAlert: {

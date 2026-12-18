@@ -47,11 +47,9 @@ export const hiIN: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'बढ़ाएँ' },
-          decrementButton: { 'aria-label': 'घटाएँ' },
-          htmlInput: { 'aria-roledescription': 'संख्या फ़ील्ड' },
-        },
+        incrementText: 'बढ़ाएँ',
+        decrementText: 'घटाएँ',
+        roleDescriptionText: 'संख्या फ़ील्ड',
       },
     },
     MuiAlert: {

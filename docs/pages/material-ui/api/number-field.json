@@ -18,6 +18,7 @@
       },
       "default": "'end'"
     },
+    "decrementText": { "type": { "name": "string" }, "default": "'Decrease'" },
     "defaultValue": { "type": { "name": "number" } },
     "disabled": { "type": { "name": "bool" }, "default": "false" },
     "endAdornment": { "type": { "name": "node" } },
@@ -27,6 +28,7 @@
     "fullWidth": { "type": { "name": "bool" }, "default": "false" },
     "helperText": { "type": { "name": "node" } },
     "id": { "type": { "name": "string" } },
+    "incrementText": { "type": { "name": "string" }, "default": "'Increase'" },
     "inputRef": {
       "type": { "name": "union", "description": "func<br>&#124;&nbsp;{ current?: object }" }
     },
@@ -68,6 +70,7 @@
     "readOnly": { "type": { "name": "bool" }, "default": "false" },
     "render": { "type": { "name": "union", "description": "element<br>&#124;&nbsp;func" } },
     "required": { "type": { "name": "bool" }, "default": "false" },
+    "roleDescriptionText": { "type": { "name": "string" }, "default": "'Number field'" },
     "scrubAreaPosition": {
       "type": {
         "name": "enum",

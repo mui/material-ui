@@ -47,11 +47,9 @@ export const jaJP: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': '増やす' },
-          decrementButton: { 'aria-label': '減らす' },
-          htmlInput: { 'aria-roledescription': '数値入力欄' },
-        },
+        incrementText: '増やす',
+        decrementText: '減らす',
+        roleDescriptionText: '数値入力欄',
       },
     },
     MuiAlert: {

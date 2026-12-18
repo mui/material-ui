@@ -44,11 +44,9 @@ export const bgBG: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Увеличаване' },
-          decrementButton: { 'aria-label': 'Намаляване' },
-          htmlInput: { 'aria-roledescription': 'Числово поле' },
-        },
+        incrementText: 'Увеличаване',
+        decrementText: 'Намаляване',
+        roleDescriptionText: 'Числово поле',
       },
     },
     MuiAlert: {

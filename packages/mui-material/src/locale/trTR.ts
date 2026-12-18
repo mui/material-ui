@@ -47,11 +47,9 @@ export const trTR: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Artır' },
-          decrementButton: { 'aria-label': 'Azalt' },
-          htmlInput: { 'aria-roledescription': 'Sayı alanı' },
-        },
+        incrementText: 'Artır',
+        decrementText: 'Azalt',
+        roleDescriptionText: 'Sayı alanı',
       },
     },
     MuiAlert: {

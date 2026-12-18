@@ -49,11 +49,9 @@ export const kmKH: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'បង្កើន' },
-          decrementButton: { 'aria-label': 'បន្ថយ' },
-          htmlInput: { 'aria-roledescription': 'ប្រអប់បញ្ចូលលេខ' },
-        },
+        incrementText: 'បង្កើន',
+        decrementText: 'បន្ថយ',
+        roleDescriptionText: 'ប្រអប់បញ្ចូលលេខ',
       },
     },
     MuiAlert: {

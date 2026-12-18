@@ -39,6 +39,48 @@ describe('locale', () => {
   });
 
   [
+    { name: 'before', order: 'theme first' },
+    { name: 'after', order: 'locale first' },
+  ].forEach(({ name, order }) => {
+    it(`keeps NumberField slot callbacks and translations when the theme comes ${name} the locale`, () => {
+      const themeOptions = {
+        components: {
+          MuiNumberField: {
+            defaultProps: {
+              slotProps: {
+                incrementButton: () => ({ className: 'themed-increment' }),
+              },
+            },
+          },
+        },
+      };
+      const theme =
+        order === 'theme first'
+          ? createTheme(themeOptions, locales.frFR)
+          : createTheme({}, locales.frFR, themeOptions);
+      render(
+        <ThemeProvider theme={theme}>
+          <NumberField label="Quantité" />
+        </ThemeProvider>,
+      );
+
+      expect(screen.getByRole('button', { name: 'Augmenter' })).to.have.class('themed-increment');
+    });
+  });
+
+  it('translates NumberField in every locale', () => {
+    // enUS is empty: the English text is the components' default.
+    Object.entries(locales)
+      .filter(([name]) => name !== 'enUS')
+      .forEach(([name, locale]) => {
+        expect(
+          Object.keys(locale.components?.MuiNumberField?.defaultProps ?? {}),
+          name,
+        ).to.have.members(['incrementText', 'decrementText', 'roleDescriptionText']);
+      });
+  });
+
+  [
     { count: 100, label: '1-10 कुल 100 में' },
     { count: -1, label: '1-10 कुल 10 से अधिक में' },
   ].forEach(({ count, label }) => {

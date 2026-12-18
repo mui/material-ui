@@ -51,11 +51,9 @@ export const msMS: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Tambah' },
-          decrementButton: { 'aria-label': 'Kurangkan' },
-          htmlInput: { 'aria-roledescription': 'Medan nombor' },
-        },
+        incrementText: 'Tambah',
+        decrementText: 'Kurangkan',
+        roleDescriptionText: 'Medan nombor',
       },
     },
     MuiAlert: {

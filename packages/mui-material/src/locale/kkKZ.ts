@@ -49,11 +49,9 @@ export const kkKZ: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Арттыру' },
-          decrementButton: { 'aria-label': 'Азайту' },
-          htmlInput: { 'aria-roledescription': 'Сандық өріс' },
-        },
+        incrementText: 'Арттыру',
+        decrementText: 'Азайту',
+        roleDescriptionText: 'Сандық өріс',
       },
     },
     MuiAlert: {

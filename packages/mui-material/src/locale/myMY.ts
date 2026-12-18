@@ -53,11 +53,9 @@ export const myMY: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'တိုးရန်' },
-          decrementButton: { 'aria-label': 'လျှော့ရန်' },
-          htmlInput: { 'aria-roledescription': 'ကိန်းဂဏန်းထည့်ရန် အကွက်' },
-        },
+        incrementText: 'တိုးရန်',
+        decrementText: 'လျှော့ရန်',
+        roleDescriptionText: 'ကိန်းဂဏန်းထည့်ရန် အကွက်',
       },
     },
     MuiAlert: {

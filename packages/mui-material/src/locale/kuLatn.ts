@@ -49,11 +49,9 @@ export const kuLatn: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Zêde bike' },
-          decrementButton: { 'aria-label': 'Kêm bike' },
-          htmlInput: { 'aria-roledescription': 'Qada hejmarê' },
-        },
+        incrementText: 'Zêde bike',
+        decrementText: 'Kêm bike',
+        roleDescriptionText: 'Qada hejmarê',
       },
     },
     MuiAlert: {

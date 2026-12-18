@@ -53,11 +53,9 @@ export const mkMK: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Зголеми' },
-          decrementButton: { 'aria-label': 'Намали' },
-          htmlInput: { 'aria-roledescription': 'Поле за број' },
-        },
+        incrementText: 'Зголеми',
+        decrementText: 'Намали',
+        roleDescriptionText: 'Поле за број',
       },
     },
     MuiAlert: {

@@ -55,11 +55,9 @@ export const csCZ: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Zvýšit' },
-          decrementButton: { 'aria-label': 'Snížit' },
-          htmlInput: { 'aria-roledescription': 'Číselné pole' },
-        },
+        incrementText: 'Zvýšit',
+        decrementText: 'Snížit',
+        roleDescriptionText: 'Číselné pole',
       },
     },
     MuiAlert: {

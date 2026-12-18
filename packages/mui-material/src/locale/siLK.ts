@@ -49,11 +49,9 @@ export const siLK: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'වැඩි කරන්න' },
-          decrementButton: { 'aria-label': 'අඩු කරන්න' },
-          htmlInput: { 'aria-roledescription': 'සංඛ්‍යා ක්ෂේත්‍රය' },
-        },
+        incrementText: 'වැඩි කරන්න',
+        decrementText: 'අඩු කරන්න',
+        roleDescriptionText: 'සංඛ්‍යා ක්ෂේත්‍රය',
       },
     },
     MuiAlert: {

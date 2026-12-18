@@ -47,11 +47,9 @@ export const nlNL: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Verhogen' },
-          decrementButton: { 'aria-label': 'Verlagen' },
-          htmlInput: { 'aria-roledescription': 'Getalveld' },
-        },
+        incrementText: 'Verhogen',
+        decrementText: 'Verlagen',
+        roleDescriptionText: 'Getalveld',
       },
     },
     MuiAlert: {

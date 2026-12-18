@@ -47,11 +47,9 @@ export const ptPT: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Aumentar' },
-          decrementButton: { 'aria-label': 'Diminuir' },
-          htmlInput: { 'aria-roledescription': 'Campo numérico' },
-        },
+        incrementText: 'Aumentar',
+        decrementText: 'Diminuir',
+        roleDescriptionText: 'Campo numérico',
       },
     },
     MuiAlert: {

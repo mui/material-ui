@@ -49,11 +49,9 @@ export const nnNO: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Auk' },
-          decrementButton: { 'aria-label': 'Reduser' },
-          htmlInput: { 'aria-roledescription': 'Talfelt' },
-        },
+        incrementText: 'Auk',
+        decrementText: 'Reduser',
+        roleDescriptionText: 'Talfelt',
       },
     },
     MuiAlert: {

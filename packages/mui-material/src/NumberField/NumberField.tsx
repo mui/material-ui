@@ -38,6 +38,7 @@ const NumberField = React.forwardRef(function NumberField(
     className,
     color = 'primary',
     controlsPosition = 'end',
+    decrementText = 'Decrease',
     defaultValue,
     disabled = false,
     endAdornment,
@@ -47,6 +48,7 @@ const NumberField = React.forwardRef(function NumberField(
     fullWidth = false,
     helperText,
     id: idProp,
+    incrementText = 'Increase',
     inputRef,
     label,
     locale,
@@ -62,6 +64,7 @@ const NumberField = React.forwardRef(function NumberField(
     readOnly = false,
     render,
     required = false,
+    roleDescriptionText = 'Number field',
     scrubAreaPosition = false,
     size: sizeProp,
     slots = {},
@@ -103,11 +106,13 @@ const NumberField = React.forwardRef(function NumberField(
     autoFocus,
     color,
     controlsPosition,
+    decrementText,
     disabled,
     endAdornment,
     error,
     fullWidth,
     id,
+    incrementText,
     placeholder,
     readOnly,
     render,
@@ -201,6 +206,7 @@ const NumberField = React.forwardRef(function NumberField(
               form={form}
               // Base UI replaces aria-describedby with its Field message IDs, so include the helper text.
               aria-describedby={helperTextId}
+              aria-roledescription={roleDescriptionText}
               {...(nativeInputId != null && { id: nativeInputId })}
               render={(inputBaseProps, inputBaseState) => (
                 <InputSlot
@@ -273,6 +279,12 @@ NumberField.propTypes /* remove-proptypes */ = {
    */
   controlsPosition: PropTypes.oneOf(['end', 'split', 'stacked', false]),
   /**
+   * Accessible name of the decrement button.
+   * For localization purposes, you can use the provided [translations](https://mui.com/material-ui/guides/localization/).
+   * @default 'Decrease'
+   */
+  decrementText: PropTypes.string,
+  /**
    * The initial numeric value for an uncontrolled field.
    * Omit this prop to start with an empty field.
    * Use `value` for a controlled field.
@@ -316,6 +328,12 @@ NumberField.propTypes /* remove-proptypes */ = {
    * If omitted, an ID is generated.
    */
   id: PropTypes.string,
+  /**
+   * Accessible name of the increment button.
+   * For localization purposes, you can use the provided [translations](https://mui.com/material-ui/guides/localization/).
+   * @default 'Increase'
+   */
+  incrementText: PropTypes.string,
   /**
    * A ref to the visible `<input>` element.
    */
@@ -419,6 +437,12 @@ NumberField.propTypes /* remove-proptypes */ = {
    * @default false
    */
   required: PropTypes.bool,
+  /**
+   * The role description announced for the input, set as its `aria-roledescription`.
+   * For localization purposes, you can use the provided [translations](https://mui.com/material-ui/guides/localization/).
+   * @default 'Number field'
+   */
+  roleDescriptionText: PropTypes.string,
   /**
    * The placement of the drag handle used to adjust the value.
    * Use `'start'` or `'end'` to show the handle, or `false` to hide it.

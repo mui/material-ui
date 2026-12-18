@@ -47,11 +47,9 @@ export const fiFI: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Suurenna' },
-          decrementButton: { 'aria-label': 'Pienennä' },
-          htmlInput: { 'aria-roledescription': 'Numerokenttä' },
-        },
+        incrementText: 'Suurenna',
+        decrementText: 'Pienennä',
+        roleDescriptionText: 'Numerokenttä',
       },
     },
     MuiAlert: {

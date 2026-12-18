@@ -47,11 +47,9 @@ export const amET: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'ጨምር' },
-          decrementButton: { 'aria-label': 'ቀንስ' },
-          htmlInput: { 'aria-roledescription': 'የቁጥር መስክ' },
-        },
+        incrementText: 'ጨምር',
+        decrementText: 'ቀንስ',
+        roleDescriptionText: 'የቁጥር መስክ',
       },
     },
     MuiAlert: {

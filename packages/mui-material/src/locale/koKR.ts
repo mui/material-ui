@@ -47,11 +47,9 @@ export const koKR: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': '늘리기' },
-          decrementButton: { 'aria-label': '줄이기' },
-          htmlInput: { 'aria-roledescription': '숫자 입력란' },
-        },
+        incrementText: '늘리기',
+        decrementText: '줄이기',
+        roleDescriptionText: '숫자 입력란',
       },
     },
     MuiAlert: {

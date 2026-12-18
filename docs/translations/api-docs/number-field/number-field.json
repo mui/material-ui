@@ -17,6 +17,9 @@
     "controlsPosition": {
       "description": "The arrangement of the control buttons. Use <code>&#39;end&#39;</code> for horizontal minus/plus buttons at the end, <code>&#39;split&#39;</code> for a minus button at the start and a plus button at the end, <code>&#39;stacked&#39;</code> for up/down chevrons at the end, or <code>false</code> for no control buttons."
     },
+    "decrementText": {
+      "description": "Accessible name of the decrement button. For localization purposes, you can use the provided <a href=\"https://mui.com/material-ui/guides/localization/\">translations</a>."
+    },
     "defaultValue": {
       "description": "The initial numeric value for an uncontrolled field. Omit this prop to start with an empty field. Use <code>value</code> for a controlled field."
     },
@@ -37,6 +40,9 @@
     "helperText": { "description": "The helper text content." },
     "id": {
       "description": "The <code>id</code> of the visible input, used to associate its label and helper text. If omitted, an ID is generated."
+    },
+    "incrementText": {
+      "description": "Accessible name of the increment button. For localization purposes, you can use the provided <a href=\"https://mui.com/material-ui/guides/localization/\">translations</a>."
     },
     "inputRef": { "description": "A ref to the visible <code>&lt;input&gt;</code> element." },
     "label": { "description": "The label content." },
@@ -95,6 +101,9 @@
     },
     "required": {
       "description": "If <code>true</code>, a value is required for form submission and the label is marked as required."
+    },
+    "roleDescriptionText": {
+      "description": "The role description announced for the input, set as its <code>aria-roledescription</code>. For localization purposes, you can use the provided <a href=\"https://mui.com/material-ui/guides/localization/\">translations</a>."
     },
     "scrubAreaPosition": {
       "description": "The placement of the drag handle used to adjust the value. Use <code>&#39;start&#39;</code> or <code>&#39;end&#39;</code> to show the handle, or <code>false</code> to hide it. Its position is independent of <code>controlsPosition</code>."
