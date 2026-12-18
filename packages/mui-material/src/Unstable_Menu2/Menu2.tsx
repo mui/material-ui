@@ -1,5 +1,6 @@
 'use client';
 import * as React from 'react';
+import * as ReactDOM from 'react-dom';
 import PropTypes from 'prop-types';
 import exactProp from '@mui/utils/exactProp';
 import useEventCallback from '@mui/utils/useEventCallback';
@@ -57,7 +58,14 @@ function Menu2(inProps: Menu2Props) {
         return;
       }
       if (nextOpen) {
-        setHoverOpen(eventDetails.reason === 'trigger-hover');
+        const nextHoverOpen = eventDetails.reason === 'trigger-hover';
+        if (modal && open === undefined && nextHoverOpen !== hoverOpen) {
+          // Base UI can mount an uncontrolled popup before React 18 applies this update.
+          // A temporary click blocker over the trigger would cause a mouseleave.
+          ReactDOM.flushSync(() => setHoverOpen(nextHoverOpen));
+        } else {
+          setHoverOpen(nextHoverOpen);
+        }
       }
       const trigger = eventDetails.trigger as HTMLElement | undefined;
       if (

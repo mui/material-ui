@@ -716,10 +716,20 @@ describe.skipIf(isJsdom())('Menu2 modal state', () => {
 
   it('does not lock the page or block outside clicks when opened on hover', async () => {
     const initialOverflow = document.body.style.overflow;
-    const { user } = render(<TestMenu openOnHover />);
+    // Even a temporary blocker can cause a mouseleave on the trigger before the next render.
+    let blockerOnMount: Element | null | undefined;
+    function checkPositioner(node: HTMLDivElement | null) {
+      if (node && blockerOnMount === undefined) {
+        blockerOnMount = node.previousElementSibling;
+      }
+    }
+    const { user } = render(
+      <TestMenu openOnHover popupProps={{ slotProps: { positioner: { ref: checkPositioner } } }} />,
+    );
 
     await user.hover(screen.getByRole('button', { name: 'Options' }));
     const menu = await screen.findByRole('menu');
+    expect(blockerOnMount).to.equal(null);
     expect(document.body.style.overflow).to.equal(initialOverflow);
     // Hover safe areas block body hit testing, so check the portal content instead.
     expect(menu.parentElement!.previousElementSibling).to.equal(null);
