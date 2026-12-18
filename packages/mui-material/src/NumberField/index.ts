@@ -1,3 +1,6 @@
+/// <reference lib="es2020.intl" preserve="true" />
+
+// Base UI's number field declarations use Intl.LocalesArgument.
 export { default } from './NumberField';
 
 export * from './NumberField.types';
