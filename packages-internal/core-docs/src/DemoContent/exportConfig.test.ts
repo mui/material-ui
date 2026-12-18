@@ -54,3 +54,15 @@ describe('demo sandbox dependencies', () => {
     expect(config.resolveDependencies!('@types/node')).to.deep.equal({ '@types/node': 'latest' });
   });
 });
+
+describe('demo sandbox metadata', () => {
+  it('names the product in the sandbox title', () => {
+    const config = buildExportConfig({
+      csbConfig: undefined,
+      useTypescriptRef: { current: true },
+      productDisplayName: 'MUI X',
+    });
+
+    expect(config.titleSuffix).to.equal(' demo — MUI X');
+  });
+});
