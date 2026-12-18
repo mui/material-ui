@@ -61,6 +61,12 @@ export default function NumberFieldControlsSlot(props: NumberFieldControlsSlotPr
   return (
     <ControlsSlot
       {...controlsProps}
+      // A disabled stepper ignores pointer events, so the press lands on the controls.
+      // Keep the focus in the input, as an enabled stepper does.
+      onMouseDown={(event: React.MouseEvent<HTMLDivElement>) => {
+        controlsProps.onMouseDown?.(event);
+        event.preventDefault();
+      }}
       position={position}
       {...getRenderElementProps(
         'component',
