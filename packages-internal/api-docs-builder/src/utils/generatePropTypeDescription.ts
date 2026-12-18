@@ -1,6 +1,7 @@
 import * as recast from 'recast';
 import { parse as docgenParse } from 'react-docgen';
 import type { PropTypeDescriptor } from 'react-docgen';
+import docgenBabelOptions from './docgenBabelOptions';
 import { escapeCell, escapeEntities, joinUnionTypes } from '../buildApi';
 
 function getDeprecatedInfo(type: PropTypeDescriptor | undefined) {
@@ -37,8 +38,7 @@ export function getChained(type: PropTypeDescriptor | undefined) {
         }
         export default Foo
       `,
-        // helps react-docgen pickup babel.config.js
-        { filename: './' },
+        { babelOptions: docgenBabelOptions },
       );
       const parsed = results[0];
       return {

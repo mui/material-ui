@@ -143,6 +143,8 @@ throw /* minify-error */ new Error(
 
 The minifier works with both `Error` and `TypeError` constructors.
 
+A package that uses the comment must map `#formatErrorMessage` to `@mui/utils/formatMuiErrorMessage` in the `imports` field of its `package.json`.
+
 #### After Adding/Updating Errors
 
 Run `pnpm extract-error-codes` to update `docs/data/errors/error-codes.json`.

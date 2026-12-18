@@ -9,7 +9,9 @@ packages:
 engineStrict: true
 updateNotifier: false
 autoDedupe: true
-blockExoticSubdeps: true
+# TODO: set back to true once @mui/internal-code-infra is a published version again.
+# Its pkg.pr.new build depends on other pkg.pr.new builds, which this setting rejects.
+blockExoticSubdeps: false
 minimumReleaseAge: 4320
 minimumReleaseAgeExclude:
   - '@mui/*'
