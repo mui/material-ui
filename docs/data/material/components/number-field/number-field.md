@@ -191,7 +191,9 @@ In this example, `borderRadius` rounds the outline and `enterKeyHint` changes th
 Set `value`, `defaultValue`, `disabled`, `readOnly`, and `required` on `NumberField` so they apply to the whole field.
 Use `inputRef` to focus the input programmatically. A `ref` on `NumberField` points to the root element.
 
-To handle an arrow key yourself, call `event.preventBaseUIHandler()` in `slotProps.htmlInput.onKeyDown` to skip the default step for that key.
+Event handlers in `slotProps.htmlInput`, `slotProps.incrementButton`, `slotProps.decrementButton`, and `slotProps.scrubArea` run before Base UI's.
+Call `event.preventBaseUIHandler()` to skip Base UI's handling of that event.
+For example, call it in `slotProps.htmlInput.onKeyDown` to handle an arrow key yourself.
 
 ## Customization
 
