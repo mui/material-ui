@@ -299,7 +299,7 @@ function ValueCallbacks(props: NumberFieldProps) {
 // @ts-expect-error inputRef must target the visible native input.
 <NumberField inputRef={React.createRef<HTMLDivElement>()} />;
 
-// Slot props expose the corresponding Material component API. Root/button handlers
+// Slot props expose the corresponding Material component API. Root handlers
 // need explicit event annotations with the current Material SlotProps types.
 <NumberField
   render={<section />}
@@ -338,6 +338,48 @@ function ValueCallbacks(props: NumberFieldProps) {
     },
   }}
 />;
+
+// Handlers merged with Base UI's can skip its handler for the event.
+<NumberField
+  slotProps={{
+    htmlInput: {
+      onBlur: (event) => {
+        expectType<BaseUIEvent<React.FocusEvent<HTMLInputElement>>, typeof event>(event);
+      },
+      onChange: (event) => {
+        expectType<BaseUIEvent<React.ChangeEvent<HTMLInputElement>>, typeof event>(event);
+      },
+      onPaste: (event) => {
+        expectType<BaseUIEvent<React.ClipboardEvent<HTMLInputElement>>, typeof event>(event);
+        event.preventBaseUIHandler();
+      },
+    },
+    incrementButton: {
+      size: 'large',
+      onClick: (event) => {
+        expectType<BaseUIEvent<React.MouseEvent<HTMLButtonElement>>, typeof event>(event);
+        event.preventBaseUIHandler();
+      },
+    },
+    decrementButton: (ownerState) => ({
+      disabled: ownerState.disabled,
+      onPointerDown: (event) => {
+        expectType<BaseUIEvent<React.PointerEvent<HTMLButtonElement>>, typeof event>(event);
+        event.preventBaseUIHandler();
+      },
+    }),
+    scrubArea: {
+      direction: 'vertical',
+      onPointerDown: (event) => {
+        expectType<BaseUIEvent<React.PointerEvent<HTMLSpanElement>>, typeof event>(event);
+        event.preventBaseUIHandler();
+      },
+    },
+  }}
+/>;
+
+// @ts-expect-error IconButton props stay typed on the steppers.
+<NumberField slotProps={{ incrementButton: { size: 'huge' } }} />;
 
 // Each render callback receives its Base UI button state.
 <NumberField

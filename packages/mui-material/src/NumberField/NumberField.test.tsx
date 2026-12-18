@@ -2305,6 +2305,31 @@ describe('<NumberField />', () => {
         await user.keyboard('{ArrowDown}');
         expect(input).to.have.value('4');
       });
+
+      it('lets the native paste handler cancel Base UI paste handling', async () => {
+        const onValueChange = vi.fn();
+        const { user } = render(
+          <NumberField
+            defaultValue={5}
+            onValueChange={onValueChange}
+            slotProps={{
+              htmlInput: {
+                onPaste: (event) => {
+                  event.preventBaseUIHandler();
+                },
+              },
+            }}
+          />,
+        );
+
+        await user.click(screen.getByRole('textbox'));
+        await user.paste('1');
+
+        // The paste falls through to the native edit.
+        expect(onValueChange.mock.calls.map(([, details]) => details.reason)).to.deep.equal([
+          'input-change',
+        ]);
+      });
     });
   });
 
@@ -3280,6 +3305,33 @@ describe('<NumberField />', () => {
             expect.objectContaining({ reason: 'scrub' }),
           );
         });
+      });
+
+      it('lets the scrub area pointer handler cancel scrubbing', async () => {
+        const onValueChange = vi.fn();
+        const { container, user } = render(
+          <NumberField
+            label="Amount"
+            defaultValue={5}
+            scrubAreaPosition="start"
+            onValueChange={onValueChange}
+            slotProps={{
+              scrubArea: {
+                onPointerDown: (event) => {
+                  event.preventBaseUIHandler();
+                },
+              },
+            }}
+          />,
+        );
+        const scrub = container.querySelector(`.${classes.scrubArea}`)!;
+
+        await user.pointer({ keys: '[MouseLeft>]', target: scrub });
+        movePointer(4, 0);
+        await user.pointer({ keys: '[/MouseLeft]', target: scrub });
+
+        expect(screen.getByRole('textbox', { name: 'Amount' })).to.have.value('5');
+        expect(onValueChange).not.toHaveBeenCalled();
       });
     });
   });
