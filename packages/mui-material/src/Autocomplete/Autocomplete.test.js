@@ -5220,6 +5220,28 @@ describe('<Autocomplete />', () => {
       expect(handleChange.callCount).to.equal(0);
     });
 
+    it('should not commit freeSolo text on blur after becoming read-only', async () => {
+      const handleChange = spy();
+      const { user, setProps } = render(
+        <Autocomplete
+          autoSelect
+          freeSolo
+          multiple
+          options={[]}
+          onChange={handleChange}
+          renderInput={(params) => <TextField {...params} />}
+        />,
+      );
+      const textbox = screen.getByRole('combobox');
+
+      await user.type(textbox, 'draft');
+      setProps({ readOnly: true });
+      await user.tab();
+
+      expect(handleChange.callCount).to.equal(0);
+      expect(textbox).to.have.value('draft');
+    });
+
     it('should make the input readonly', () => {
       render(
         <Autocomplete

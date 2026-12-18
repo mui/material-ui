@@ -1270,7 +1270,7 @@ function useAutocomplete(props) {
       highlightReasonRef.current !== 'touch'
     ) {
       selectNewValue(event, filteredOptions[highlightedIndexRef.current], 'blur');
-    } else if (autoSelect && freeSolo && inputValue !== '') {
+    } else if (autoSelect && freeSolo && !readOnly && inputValue !== '') {
       selectNewValue(event, inputValue, 'blur', 'freeSolo');
     } else if (clearOnBlur) {
       resetInputValue(event, value, 'blur');
