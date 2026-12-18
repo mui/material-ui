@@ -86,6 +86,16 @@ function VariantWrapper<Variant extends NumberFieldVariants>(props: NumberFieldP
 <NumberField slotProps={{ htmlInput: () => ({ name: 'price', inputMode: 'decimal' }) }} />;
 // @ts-expect-error NumberField formats numbers in a text input.
 <NumberField slotProps={{ htmlInput: { type: 'number' } }} />;
+// @ts-expect-error Set the bounds on NumberField, which owns them.
+<NumberField slotProps={{ htmlInput: { min: 0 } }} />;
+// @ts-expect-error The same applies to the step returned by a slot callback.
+<NumberField slotProps={{ htmlInput: () => ({ step: 2, inputMode: 'decimal' }) }} />;
+// @ts-expect-error Set readOnly on NumberField.
+<NumberField slotProps={{ htmlInput: { readOnly: true } }} />;
+// @ts-expect-error Set disabled on NumberField.
+<NumberField slotProps={{ input: { disabled: true } }} />;
+// @ts-expect-error Set required on NumberField.
+<NumberField slotProps={{ root: { required: true } }} />;
 <NumberField
   variant="filled"
   // @ts-expect-error NumberField is single-line across all variants.
@@ -467,7 +477,7 @@ function ValueCallbacks(props: NumberFieldProps) {
     },
     htmlInput: (ownerState) => {
       expectType<NumberFieldOwnerState, typeof ownerState>(ownerState);
-      return { readOnly: ownerState.readOnly };
+      return { 'aria-readonly': ownerState.readOnly };
     },
     inputLabel: (ownerState) => {
       expectType<NumberFieldOwnerState, typeof ownerState>(ownerState);
