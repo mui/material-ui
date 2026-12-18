@@ -380,6 +380,19 @@ describe('<MenuList />', () => {
       expect(tabElements[1]).to.have.attribute('tabIndex', '-1');
     });
 
+    it('does not intercept Ctrl+R when an item starts with R', () => {
+      render(
+        <MenuList autoFocusItem>
+          <MenuItem>Open</MenuItem>
+          <MenuItem>Rename</MenuItem>
+        </MenuList>,
+      );
+
+      const openItem = screen.getByRole('menuitem', { name: 'Open' });
+      expect(fireEvent.keyDown(openItem, { key: 'r', ctrlKey: true })).to.equal(true);
+      expect(openItem).toHaveFocus();
+    });
+
     it('should compose the onFocus and onKeyDown props', async () => {
       const onFocusSpy = spy();
       const onKeyDownSpy = spy();
