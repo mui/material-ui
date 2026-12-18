@@ -30,7 +30,6 @@ dist
 node_modules
 .nyc_output
 pnpm-lock.yaml
-eslint-suppressions.json
 .claude/worktrees
 .nx
 

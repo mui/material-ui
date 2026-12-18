@@ -563,6 +563,7 @@ const InputBase = React.forwardRef(function InputBase(inProps, ref) {
       className={clsx(
         classes.root,
         {
+          // eslint-disable-next-line unicorn/expiring-todo-comments
           // TODO [>=6]: remove this class as it duplicates with the global state class Mui-readOnly
           'MuiInputBase-readOnly': readOnly,
         },
@@ -601,6 +602,7 @@ const InputBase = React.forwardRef(function InputBase(inProps, ref) {
             className={clsx(
               classes.input,
               {
+                // eslint-disable-next-line unicorn/expiring-todo-comments
                 // TODO [>=6]: remove this class as it duplicates with the global state class Mui-readOnly
                 'MuiInputBase-readOnly': readOnly,
               },

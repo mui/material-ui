@@ -395,6 +395,7 @@ const Chip = React.forwardRef(function Chip(inProps, ref) {
     size = 'medium',
     variant = 'filled',
     tabIndex,
+    // eslint-disable-next-line unicorn/expiring-todo-comments
     skipFocusWhenDisabled = false, // TODO [>=6]: Rename to `focusableWhenDisabled`.
     slots = {},
     slotProps = {},

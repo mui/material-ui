@@ -499,6 +499,7 @@ export function AppSearch(props: AppSearchProps) {
               opacity: 0.6,
               // Redefine SvgIcon-root style as ReactDOMServer.renderToStaticMarkup doesn't
               // Generate the CSS.
+              // eslint-disable-next-line unicorn/expiring-todo-comments
               // TODO [>=6]: This hack should no longer be needed with static CSS rendering.
               userSelect: 'none',
               width: '1em',

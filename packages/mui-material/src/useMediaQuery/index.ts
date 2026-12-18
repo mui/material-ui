@@ -5,6 +5,7 @@ import type { Theme } from '../styles/createTheme';
 
 export type * from '@mui/system/useMediaQuery';
 
+// eslint-disable-next-line unicorn/expiring-todo-comments
 // TODO [>=7]: remove the generic. It's only used to prevent a breaking change in v6 from system's useMediaQuery in https://github.com/mui/material-ui/pull/44339.
 const useMediaQuery = unstable_createUseMediaQuery({ themeId: THEME_ID }) as <T = Theme>(
   queryInput: string | ((theme: T) => string),
