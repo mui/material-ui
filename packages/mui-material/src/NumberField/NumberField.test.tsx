@@ -638,15 +638,87 @@ describe('<NumberField />', () => {
           );
 
           Object.entries(callbacks).forEach(([slot, callback]) => {
+            const isStepper = slot === 'incrementButton' || slot === 'decrementButton';
             expect(callback, `slotProps.${slot}`).toHaveBeenCalled();
             expect(callback.mock.lastCall![0], `slotProps.${slot}`).to.include({
-              disabled: inheritedDisabled,
+              // A read-only field cannot be stepped, so its steppers are unavailable.
+              disabled: isStepper ? inheritedDisabled || readOnly : inheritedDisabled,
               required,
               readOnly,
             });
           });
         });
       });
+
+      it.each([
+        { name: 'at the minimum', props: { defaultValue: 0 }, increment: false, decrement: true },
+        { name: 'at the maximum', props: { defaultValue: 10 }, increment: true, decrement: false },
+        {
+          name: 'within the bounds',
+          props: { defaultValue: 5 },
+          increment: false,
+          decrement: false,
+        },
+        { name: 'empty', props: {}, increment: false, decrement: false },
+        {
+          name: 'read-only',
+          props: { defaultValue: 5, readOnly: true },
+          increment: true,
+          decrement: true,
+        },
+        {
+          name: 'disabled',
+          props: { defaultValue: 5, disabled: true },
+          increment: true,
+          decrement: true,
+        },
+      ])(
+        'gives stepper slot callbacks the button availability when $name',
+        ({ props, increment, decrement }) => {
+          const incrementCallback = vi.fn((_ownerState: NumberFieldOwnerState) => ({}));
+          const decrementCallback = vi.fn((_ownerState: NumberFieldOwnerState) => ({}));
+          const theme = createTheme({
+            components: {
+              MuiNumberField: {
+                styleOverrides: {
+                  incrementButton: ({ ownerState }) => ({
+                    '--theme-disabled': String(ownerState.disabled),
+                  }),
+                },
+              },
+            },
+          });
+          render(
+            <ThemeProvider theme={theme}>
+              <NumberField
+                label="Amount"
+                min={0}
+                max={10}
+                {...props}
+                slotProps={{
+                  incrementButton: incrementCallback,
+                  decrementButton: decrementCallback,
+                }}
+              />
+            </ThemeProvider>,
+          );
+          const incrementButton = screen.getByRole<HTMLButtonElement>('button', {
+            name: 'Increase',
+          });
+          const decrementButton = screen.getByRole<HTMLButtonElement>('button', {
+            name: 'Decrease',
+          });
+
+          expect(incrementCallback.mock.lastCall![0]).to.include({ disabled: increment });
+          expect(decrementCallback.mock.lastCall![0]).to.include({ disabled: decrement });
+          // The callbacks agree with the rendered buttons and the theme style overrides.
+          expect(incrementButton.disabled).to.equal(increment);
+          expect(decrementButton.disabled).to.equal(decrement);
+          expect(getComputedStyle(incrementButton).getPropertyValue('--theme-disabled')).to.equal(
+            String(increment),
+          );
+        },
+      );
 
       const cases = [
         {

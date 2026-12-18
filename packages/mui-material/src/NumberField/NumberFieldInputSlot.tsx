@@ -270,10 +270,25 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
     ownerState.controlsPosition === 'stacked'
       ? [KeyboardArrowDownIcon, KeyboardArrowUpIcon]
       : [RemoveIcon, AddIcon];
+  // Slot callbacks receive each button's availability, as theme style overrides and custom slots do.
+  // The bounds check mirrors Base UI's useNumberFieldStepperButton.
+  const fieldUnavailable = ownerState.disabled || ownerState.readOnly;
+  const decrementOwnerState = {
+    ...ownerState,
+    disabled:
+      fieldUnavailable ||
+      (baseState.value != null && baseState.value <= (ownerState.min ?? Number.MIN_SAFE_INTEGER)),
+  };
+  const incrementOwnerState = {
+    ...ownerState,
+    disabled:
+      fieldUnavailable ||
+      (baseState.value != null && baseState.value >= (ownerState.max ?? Number.MAX_SAFE_INTEGER)),
+  };
   const [DecrementButtonSlot, decrementButtonProps] = useSlot('decrementButton', {
     elementType: NumberFieldDecrementButton,
     externalForwardedProps,
-    ownerState,
+    ownerState: decrementOwnerState,
     className: classes.decrementButton,
     additionalProps: {
       children: <DecrementIcon fontSize="inherit" />,
@@ -282,7 +297,7 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
   const [IncrementButtonSlot, incrementButtonProps] = useSlot('incrementButton', {
     elementType: NumberFieldIncrementButton,
     externalForwardedProps,
-    ownerState,
+    ownerState: incrementOwnerState,
     className: classes.incrementButton,
     additionalProps: {
       children: <IncrementIcon fontSize="inherit" />,
