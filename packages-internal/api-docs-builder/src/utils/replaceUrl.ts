@@ -37,7 +37,7 @@ export const replaceComponentLinks = (url: string) => {
   } else {
     url = url.replace(/\/components\/(.*)/, '/material-ui/react-$1');
 
-    // TODO remove, fix the markdown files to match the URLs
+    // TODO: remove, fix the markdown files to match the URLs
     if (!url.match(/\/react-(tabs|breadcrumbs)/)) {
       url = url
         .replace(/(react-[-a-z]+)(x|ch)es([^a-z-])/, '$1$2$3')

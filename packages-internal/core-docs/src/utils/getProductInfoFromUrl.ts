@@ -64,7 +64,7 @@ export function getProductInfoFromUrl(asPath: string): MuiProductInfo {
     productId = firstFolder;
   }
 
-  // TODO remove, legacy
+  // TODO: remove, legacy
   if (firstFolder === 'versions' || firstFolder === 'production-error') {
     productId = 'docs';
   }

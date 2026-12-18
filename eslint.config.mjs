@@ -106,10 +106,10 @@ export default defineConfig(
       'react/jsx-filename-extension': 'off',
       // Modern browsers imply rel="noopener" for target="_blank", so no rel is required.
       // See https://github.com/mui/material-ui/pull/40447
-      // TODO move to mui/mui-public.
+      // TODO: move to mui/mui-public.
       'react/jsx-no-target-blank': 'off',
 
-      // TODO enable:
+      // TODO: enable:
       'react-hooks/refs': 'off',
       'react-hooks/globals': 'off',
       'react-hooks/immutability': 'off',

@@ -2,7 +2,7 @@ import { createEmotionCache as createCache } from '@mui/material-nextjs/v15-page
 import { prefixer } from 'stylis';
 
 export default function createEmotionCache() {
-  // TODO remove prepend: true once JSS is out
+  // TODO: remove prepend: true once JSS is out
   return createCache({
     key: 'css',
     prepend: true,
