@@ -889,6 +889,29 @@ describe('<NumberField />', () => {
         });
       });
 
+      it.skipIf(isJsdom())(
+        'keeps the focus in the input when a disabled stepper is pressed',
+        async () => {
+          const onBlur = vi.fn();
+          const onMouseDown = vi.fn();
+          const { user } = render(
+            <NumberField
+              label="Amount"
+              defaultValue={9}
+              max={10}
+              onBlur={onBlur}
+              slotProps={{ controls: { onMouseDown } }}
+            />,
+          );
+          const input = screen.getByRole('textbox', { name: 'Amount' });
+          const increment = screen.getByRole('button', { name: 'Increase' });
+
+          await user.click(increment);
+          expect(increment).to.have.property('disabled', true);
+          expect(document.activeElement).to.equal(input);
+        },
+      );
+
       [
         { disabledSlot: 'incrementButton', disabledName: 'Increase', activeName: 'Decrease' },
         { disabledSlot: 'decrementButton', disabledName: 'Decrease', activeName: 'Increase' },
