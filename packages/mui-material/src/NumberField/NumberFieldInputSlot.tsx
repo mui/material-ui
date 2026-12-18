@@ -205,7 +205,9 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
   const inputSlots = groupRender
     ? { root: undefined, ...materialInputProps.slots }
     : materialInputProps.slots;
-  const { slots: materialSlots } = useDefaultProps({
+  const { slots: materialSlots, slotProps: variantDefaultSlotProps } = useDefaultProps<
+    Pick<OutlinedInputProps, 'slots' | 'slotProps'>
+  >({
     props: { slots: inputSlots },
     // The selected variant can supply its root through theme defaults.
     // eslint-disable-next-line mui/material-ui-name-matches-component-name
@@ -228,6 +230,23 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
         },
       };
 
+  // InputBase spreads its themed `slotProps.input` over `inputProps`, which would replace
+  // Base UI's handlers. Merge those defaults into the native input props instead.
+  const { slotProps: inputBaseDefaultSlotProps } = useDefaultProps<
+    Pick<OutlinedInputProps, 'slotProps'>
+  >({
+    props: {},
+    // eslint-disable-next-line mui/material-ui-name-matches-component-name
+    name: 'MuiInputBase',
+  });
+  const inputBaseThemeInput = inputBaseDefaultSlotProps?.input;
+  const variantThemeInput = variantDefaultSlotProps?.input;
+  // InputBase spreads `slotProps.input` without resolving callbacks, so only objects apply.
+  const themeInputProps = {
+    ...(typeof inputBaseThemeInput === 'object' && inputBaseThemeInput),
+    ...(typeof variantThemeInput === 'object' && variantThemeInput),
+  };
+
   const [HtmlInputSlot, { render: htmlInputRender, ...htmlInputProps }] = useSlot('htmlInput', {
     elementType: 'input',
     externalForwardedProps,
@@ -237,8 +256,13 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
       // An unspecified Base UI validation state must not clear Material's aria-invalid.
       const { 'aria-invalid': ariaInvalid, ...restBaseProps } = baseProps;
 
-      // Run consumer handlers first so they can cancel Base UI's action. useSlot merges the refs.
-      return mergeProps(ariaInvalid === undefined ? restBaseProps : baseProps, externalHandlers);
+      // Consumer handlers run first so they can cancel Base UI's action, and theme handlers run last.
+      // Base UI's values override the theme's. useSlot merges the refs.
+      return mergeProps(
+        themeInputProps,
+        ariaInvalid === undefined ? restBaseProps : baseProps,
+        externalHandlers,
+      );
     },
   });
 
@@ -387,6 +411,8 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
     required: ownerState.required,
     ...(htmlInputRender && { render: htmlInputRender, renderState: baseState }),
   };
+  const { ownerState: htmlInputOwnerState, ...themedInputOverride } =
+    finalHtmlInputProps as typeof finalHtmlInputProps & { ownerState?: unknown };
 
   const input = (
     <InputSlot
@@ -405,7 +431,12 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
         ...inputSlots,
         ...(materialRootComponent && { root: NumberFieldInputRootSlot }),
       }}
-      slotProps={materialSlotProps}
+      slotProps={{
+        ...materialSlotProps,
+        // Takes precedence over the themed `slotProps.input`, which is already merged in.
+        // FilledInput supplies the input's ownerState here.
+        input: themedInputOverride,
+      }}
       // Use inputComponent so htmlInput.render keeps the variant's input styles.
       {...(htmlInputRender && { inputComponent: RenderElement })}
       startAdornment={startAdornment}
