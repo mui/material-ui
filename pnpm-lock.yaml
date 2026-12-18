@@ -1604,6 +1604,9 @@ importers:
       es-toolkit:
         specifier: 1.53.2
         version: 1.53.2
+      lz-string:
+        specifier: 1.5.0
+        version: 1.5.0
       prop-types:
         specifier: 15.8.1
         version: 15.8.1
