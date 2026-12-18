@@ -32,9 +32,11 @@ const NumberFieldControls = styled(InputAdornment, {
         height: 'auto',
         maxHeight: 'none',
         // Let the input set the field height, then divide it between the two buttons.
+        // The default buttons size themselves; this covers buttons replaced through `slots`.
         '& > *': {
+          flex: '1 1 0',
           height: 0,
-          minHeight: '50%',
+          minHeight: 0,
           '& > svg': { maxHeight: '100%' },
         },
       },

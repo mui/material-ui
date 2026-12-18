@@ -117,7 +117,10 @@ const buttonStyles = memoTheme(({ theme }) => {
         props: { controlsPosition: 'stacked' },
         style: {
           '--NumberField-buttonPadding': '4px',
+          // Split the input's height between the two buttons, whatever minimum height the theme sets.
           flex: '1 1 0',
+          height: 0,
+          minHeight: 0,
           padding: '0 var(--NumberField-buttonPadding)',
           fontSize: theme.typography.pxToRem(28),
         },
