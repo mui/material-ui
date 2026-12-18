@@ -568,6 +568,41 @@ describe('createCssVarsProvider', () => {
       expect(document.documentElement.getAttribute('data-foo-bar')).to.equal('dark');
     });
 
+    it('use custom attribute selector with a value', () => {
+      const { CssVarsProvider } = createCssVarsProvider({
+        theme: createCssVarsTheme({
+          colorSchemeSelector: 'html[data-custom-color-scheme="%s"]',
+          colorSchemes: { light: {}, dark: {} },
+        }),
+        defaultColorScheme: 'light',
+      });
+      render(<CssVarsProvider />);
+
+      expect(document.documentElement.getAttribute('data-custom-color-scheme')).to.equal('light');
+    });
+
+    it('handles a pathological color scheme selector in linear time', () => {
+      const colorSchemeNode = {
+        setAttribute: spy(),
+        removeAttribute: spy(),
+        classList: { add: spy(), remove: spy() },
+      };
+      const colorSchemeSelector = `[${'[\\'.repeat(50000)}%s`;
+      const { CssVarsProvider } = createCssVarsProvider({
+        theme: createCssVarsTheme({
+          colorSchemeSelector,
+          colorSchemes: { light: {} },
+        }),
+        defaultColorScheme: 'light',
+      });
+
+      const start = performance.now();
+      render(<CssVarsProvider colorSchemeNode={colorSchemeNode} />);
+
+      expect(performance.now() - start).to.be.below(1000);
+      expect(colorSchemeNode.setAttribute.args[0]).to.deep.equal([colorSchemeSelector, 'light']);
+    });
+
     it('does not crash if documentNode is null', () => {
       const { CssVarsProvider } = createCssVarsProvider({
         theme: createCssVarsTheme({
