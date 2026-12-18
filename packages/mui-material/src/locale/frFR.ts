@@ -47,11 +47,9 @@ export const frFR: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Augmenter' },
-          decrementButton: { 'aria-label': 'Diminuer' },
-          htmlInput: { 'aria-roledescription': 'Champ numérique' },
-        },
+        incrementText: 'Augmenter',
+        decrementText: 'Diminuer',
+        roleDescriptionText: 'Champ numérique',
       },
     },
     MuiAlert: {

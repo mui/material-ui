@@ -48,11 +48,9 @@ export const elGR: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Αύξηση' },
-          decrementButton: { 'aria-label': 'Μείωση' },
-          htmlInput: { 'aria-roledescription': 'Αριθμητικό πεδίο' },
-        },
+        incrementText: 'Αύξηση',
+        decrementText: 'Μείωση',
+        roleDescriptionText: 'Αριθμητικό πεδίο',
       },
     },
     MuiAlert: {

@@ -296,6 +296,12 @@ export interface BaseNumberFieldProps extends StandardProps<
    */
   controlsPosition?: ControlsPosition | undefined;
   /**
+   * Accessible name of the decrement button.
+   * For localization purposes, you can use the provided [translations](https://mui.com/material-ui/guides/localization/).
+   * @default 'Decrease'
+   */
+  decrementText?: string | undefined;
+  /**
    * The initial numeric value for an uncontrolled field.
    * Omit this prop to start with an empty field.
    * Use `value` for a controlled field.
@@ -339,6 +345,12 @@ export interface BaseNumberFieldProps extends StandardProps<
    * If omitted, an ID is generated.
    */
   id?: string | undefined;
+  /**
+   * Accessible name of the increment button.
+   * For localization purposes, you can use the provided [translations](https://mui.com/material-ui/guides/localization/).
+   * @default 'Increase'
+   */
+  incrementText?: string | undefined;
   /**
    * A ref to the visible `<input>` element.
    */
@@ -427,6 +439,12 @@ export interface BaseNumberFieldProps extends StandardProps<
    * @default false
    */
   required?: boolean | undefined;
+  /**
+   * The role description announced for the input, set as its `aria-roledescription`.
+   * For localization purposes, you can use the provided [translations](https://mui.com/material-ui/guides/localization/).
+   * @default 'Number field'
+   */
+  roleDescriptionText?: string | undefined;
   /**
    * The placement of the drag handle used to adjust the value.
    * Use `'start'` or `'end'` to show the handle, or `false` to hide it.

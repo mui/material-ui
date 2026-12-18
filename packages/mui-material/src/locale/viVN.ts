@@ -47,11 +47,9 @@ export const viVN: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Tăng' },
-          decrementButton: { 'aria-label': 'Giảm' },
-          htmlInput: { 'aria-roledescription': 'Trường nhập số' },
-        },
+        incrementText: 'Tăng',
+        decrementText: 'Giảm',
+        roleDescriptionText: 'Trường nhập số',
       },
     },
     MuiAlert: {

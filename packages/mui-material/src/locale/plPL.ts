@@ -58,11 +58,9 @@ export const plPL: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Zwiększ' },
-          decrementButton: { 'aria-label': 'Zmniejsz' },
-          htmlInput: { 'aria-roledescription': 'Pole liczbowe' },
-        },
+        incrementText: 'Zwiększ',
+        decrementText: 'Zmniejsz',
+        roleDescriptionText: 'Pole liczbowe',
       },
     },
     MuiAlert: {

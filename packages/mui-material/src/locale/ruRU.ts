@@ -58,11 +58,9 @@ export const ruRU: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Увеличить' },
-          decrementButton: { 'aria-label': 'Уменьшить' },
-          htmlInput: { 'aria-roledescription': 'Числовое поле' },
-        },
+        incrementText: 'Увеличить',
+        decrementText: 'Уменьшить',
+        roleDescriptionText: 'Числовое поле',
       },
     },
     MuiAlert: {

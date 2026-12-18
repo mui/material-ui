@@ -46,11 +46,9 @@ export const idID: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Naikkan' },
-          decrementButton: { 'aria-label': 'Turunkan' },
-          htmlInput: { 'aria-roledescription': 'Kolom angka' },
-        },
+        incrementText: 'Naikkan',
+        decrementText: 'Turunkan',
+        roleDescriptionText: 'Kolom angka',
       },
     },
     MuiAlert: {

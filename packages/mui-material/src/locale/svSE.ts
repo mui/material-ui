@@ -47,11 +47,9 @@ export const svSE: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Öka' },
-          decrementButton: { 'aria-label': 'Minska' },
-          htmlInput: { 'aria-roledescription': 'Talfält' },
-        },
+        incrementText: 'Öka',
+        decrementText: 'Minska',
+        roleDescriptionText: 'Talfält',
       },
     },
     MuiAlert: {

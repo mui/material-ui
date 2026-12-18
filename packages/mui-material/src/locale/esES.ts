@@ -47,11 +47,9 @@ export const esES: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Aumentar' },
-          decrementButton: { 'aria-label': 'Disminuir' },
-          htmlInput: { 'aria-roledescription': 'Campo numérico' },
-        },
+        incrementText: 'Aumentar',
+        decrementText: 'Disminuir',
+        roleDescriptionText: 'Campo numérico',
       },
     },
     MuiAlert: {

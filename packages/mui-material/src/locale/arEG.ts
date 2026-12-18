@@ -47,11 +47,9 @@ export const arEG: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'زيادة' },
-          decrementButton: { 'aria-label': 'تقليل' },
-          htmlInput: { 'aria-roledescription': 'حقل رقمي' },
-        },
+        incrementText: 'زيادة',
+        decrementText: 'تقليل',
+        roleDescriptionText: 'حقل رقمي',
       },
     },
     MuiAlert: {

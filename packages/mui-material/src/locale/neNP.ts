@@ -53,11 +53,9 @@ export const neNP: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'बढाउनुहोस्' },
-          decrementButton: { 'aria-label': 'घटाउनुहोस्' },
-          htmlInput: { 'aria-roledescription': 'सङ्ख्या प्रविष्टि क्षेत्र' },
-        },
+        incrementText: 'बढाउनुहोस्',
+        decrementText: 'घटाउनुहोस्',
+        roleDescriptionText: 'सङ्ख्या प्रविष्टि क्षेत्र',
       },
     },
     MuiAlert: {

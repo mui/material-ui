@@ -290,5 +290,6 @@ For a field without a visible label, provide an accessible name through `slotPro
 
 Keyboard users can tab to the text input and adjust its value with the [stepping shortcuts](#stepping).
 The stepper buttons are available to screen readers and are skipped in the default tab order.
+Use `incrementText` and `decrementText` to change their labels, and `roleDescriptionText` to change how screen readers describe the input. The [locale translations](/material-ui/guides/localization/) set all three.
 
 This component is built on top of Base UI's [NumberField](https://base-ui.com/react/components/number-field) component.

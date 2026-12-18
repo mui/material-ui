@@ -44,11 +44,9 @@ export const huHU: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Növelés' },
-          decrementButton: { 'aria-label': 'Csökkentés' },
-          htmlInput: { 'aria-roledescription': 'Számmező' },
-        },
+        incrementText: 'Növelés',
+        decrementText: 'Csökkentés',
+        roleDescriptionText: 'Számmező',
       },
     },
     MuiAlert: {

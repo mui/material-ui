@@ -49,11 +49,9 @@ export const isIS: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Hækka' },
-          decrementButton: { 'aria-label': 'Lækka' },
-          htmlInput: { 'aria-roledescription': 'Talnareitur' },
-        },
+        incrementText: 'Hækka',
+        decrementText: 'Lækka',
+        roleDescriptionText: 'Talnareitur',
       },
     },
     MuiAlert: {

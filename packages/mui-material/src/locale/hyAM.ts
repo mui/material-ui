@@ -44,11 +44,9 @@ export const hyAM: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Ավելացնել' },
-          decrementButton: { 'aria-label': 'Նվազեցնել' },
-          htmlInput: { 'aria-roledescription': 'Թվային դաշտ' },
-        },
+        incrementText: 'Ավելացնել',
+        decrementText: 'Նվազեցնել',
+        roleDescriptionText: 'Թվային դաշտ',
       },
     },
     MuiAlert: {

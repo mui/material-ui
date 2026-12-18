@@ -53,11 +53,9 @@ export const azAZ: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Artır' },
-          decrementButton: { 'aria-label': 'Azalt' },
-          htmlInput: { 'aria-roledescription': 'Ədəd sahəsi' },
-        },
+        incrementText: 'Artır',
+        decrementText: 'Azalt',
+        roleDescriptionText: 'Ədəd sahəsi',
       },
     },
     MuiAlert: {

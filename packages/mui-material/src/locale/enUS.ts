@@ -37,11 +37,9 @@ export const enUS: Localization = {
       openText: 'Open',
     }},
     MuiNumberField: { defaultProps: {
-      slotProps: {
-        incrementButton: { 'aria-label': 'Increase' },
-        decrementButton: { 'aria-label': 'Decrease' },
-        htmlInput: { 'aria-roledescription': 'Number field' },
-      },
+      incrementText: 'Increase',
+      decrementText: 'Decrease',
+      roleDescriptionText: 'Number field',
     }},
     MuiAlert: { defaultProps: {
       closeText: 'Close',

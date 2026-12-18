@@ -315,6 +315,7 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
   const incrementButton = (
     <BaseNumberField.Increment
       aria-controls={baseProps.id}
+      aria-label={ownerState.incrementText}
       disabled={incrementButtonDisabled}
       nativeButton={restIncrementButtonProps.nativeButton}
       render={(buttonBaseProps, buttonBaseState) => (
@@ -333,6 +334,7 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
   const decrementButton = (
     <BaseNumberField.Decrement
       aria-controls={baseProps.id}
+      aria-label={ownerState.decrementText}
       disabled={decrementButtonDisabled}
       nativeButton={restDecrementButtonProps.nativeButton}
       render={(buttonBaseProps, buttonBaseState) => (

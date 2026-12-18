@@ -1037,6 +1037,49 @@ describe('<NumberField />', () => {
 
   // Consumer button props must survive both useSlot and the Base UI render adapter.
   // Exercise each control's wiring without repeating the shared input variants.
+  describe('text props', () => {
+    it('labels the steppers and describes the input', () => {
+      render(
+        <NumberField
+          label="Amount"
+          incrementText="Add one"
+          decrementText="Remove one"
+          roleDescriptionText="Amount field"
+        />,
+      );
+
+      expect(screen.getByRole('button', { name: 'Add one' })).not.to.equal(null);
+      expect(screen.getByRole('button', { name: 'Remove one' })).not.to.equal(null);
+      expect(screen.getByRole('textbox', { name: 'Amount' })).to.have.attribute(
+        'aria-roledescription',
+        'Amount field',
+      );
+    });
+
+    it('lets slot props override the text props', () => {
+      render(
+        <NumberField
+          label="Amount"
+          incrementText="Add one"
+          decrementText="Remove one"
+          roleDescriptionText="Amount field"
+          slotProps={{
+            incrementButton: { 'aria-label': 'Slot increase' },
+            decrementButton: () => ({ 'aria-label': 'Slot decrease' }),
+            htmlInput: { 'aria-roledescription': 'Slot field' },
+          }}
+        />,
+      );
+
+      expect(screen.getByRole('button', { name: 'Slot increase' })).not.to.equal(null);
+      expect(screen.getByRole('button', { name: 'Slot decrease' })).not.to.equal(null);
+      expect(screen.getByRole('textbox', { name: 'Amount' })).to.have.attribute(
+        'aria-roledescription',
+        'Slot field',
+      );
+    });
+  });
+
   describe('button slot props', () => {
     const NativeButton = React.forwardRef<
       HTMLButtonElement,

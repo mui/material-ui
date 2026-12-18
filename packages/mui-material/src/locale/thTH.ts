@@ -47,11 +47,9 @@ export const thTH: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'เพิ่มค่า' },
-          decrementButton: { 'aria-label': 'ลดค่า' },
-          htmlInput: { 'aria-roledescription': 'ช่องป้อนตัวเลข' },
-        },
+        incrementText: 'เพิ่มค่า',
+        decrementText: 'ลดค่า',
+        roleDescriptionText: 'ช่องป้อนตัวเลข',
       },
     },
     MuiAlert: {

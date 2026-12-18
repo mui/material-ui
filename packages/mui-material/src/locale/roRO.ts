@@ -47,11 +47,9 @@ export const roRO: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Mărește' },
-          decrementButton: { 'aria-label': 'Micșorează' },
-          htmlInput: { 'aria-roledescription': 'Câmp numeric' },
-        },
+        incrementText: 'Mărește',
+        decrementText: 'Micșorează',
+        roleDescriptionText: 'Câmp numeric',
       },
     },
     MuiAlert: {

@@ -48,11 +48,9 @@ export const bnBD: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'বাড়ান' },
-          decrementButton: { 'aria-label': 'কমান' },
-          htmlInput: { 'aria-roledescription': 'সংখ্যা লেখার ঘর' },
-        },
+        incrementText: 'বাড়ান',
+        decrementText: 'কমান',
+        roleDescriptionText: 'সংখ্যা লেখার ঘর',
       },
     },
     MuiAlert: {

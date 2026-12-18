@@ -60,11 +60,9 @@ export const beBY: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Павялічыць' },
-          decrementButton: { 'aria-label': 'Паменшыць' },
-          htmlInput: { 'aria-roledescription': 'Лікавае поле' },
-        },
+        incrementText: 'Павялічыць',
+        decrementText: 'Паменшыць',
+        roleDescriptionText: 'Лікавае поле',
       },
     },
     MuiAlert: {

@@ -47,11 +47,9 @@ export const daDK: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Forøg' },
-          decrementButton: { 'aria-label': 'Formindsk' },
-          htmlInput: { 'aria-roledescription': 'Talfelt' },
-        },
+        incrementText: 'Forøg',
+        decrementText: 'Formindsk',
+        roleDescriptionText: 'Talfelt',
       },
     },
     MuiAlert: {

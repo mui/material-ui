@@ -47,11 +47,9 @@ export const deDE: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Erhöhen' },
-          decrementButton: { 'aria-label': 'Verringern' },
-          htmlInput: { 'aria-roledescription': 'Zahlenfeld' },
-        },
+        incrementText: 'Erhöhen',
+        decrementText: 'Verringern',
+        roleDescriptionText: 'Zahlenfeld',
       },
     },
     MuiAlert: {

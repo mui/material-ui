@@ -46,11 +46,9 @@ export const zhCN: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': '增加' },
-          decrementButton: { 'aria-label': '减少' },
-          htmlInput: { 'aria-roledescription': '数字输入框' },
-        },
+        incrementText: '增加',
+        decrementText: '减少',
+        roleDescriptionText: '数字输入框',
       },
     },
     MuiAlert: {

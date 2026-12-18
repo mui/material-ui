@@ -49,11 +49,9 @@ export const kuCKB: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'زیاد بکە' },
-          decrementButton: { 'aria-label': 'کەم بکەوە' },
-          htmlInput: { 'aria-roledescription': 'خانەی ژمارە' },
-        },
+        incrementText: 'زیاد بکە',
+        decrementText: 'کەم بکەوە',
+        roleDescriptionText: 'خانەی ژمارە',
       },
     },
     MuiAlert: {

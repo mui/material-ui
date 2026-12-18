@@ -36,12 +36,10 @@ export interface Localization {
           | undefined;
         MuiNumberField?:
           | {
-              defaultProps: {
-                slotProps: Pick<
-                  NonNullable<ComponentsPropsList['MuiNumberField']['slotProps']>,
-                  'incrementButton' | 'decrementButton' | 'htmlInput'
-                >;
-              };
+              defaultProps: Pick<
+                ComponentsPropsList['MuiNumberField'],
+                'incrementText' | 'decrementText' | 'roleDescriptionText'
+              >;
             }
           | undefined;
         // The core package has no dependencies on the @mui/lab components.

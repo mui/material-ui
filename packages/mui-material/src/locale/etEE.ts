@@ -47,11 +47,9 @@ export const etEE: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Suurenda' },
-          decrementButton: { 'aria-label': 'Vähenda' },
-          htmlInput: { 'aria-roledescription': 'Arvuväli' },
-        },
+        incrementText: 'Suurenda',
+        decrementText: 'Vähenda',
+        roleDescriptionText: 'Arvuväli',
       },
     },
     MuiAlert: {

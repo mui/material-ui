@@ -47,11 +47,9 @@ export const heIL: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'הגדלה' },
-          decrementButton: { 'aria-label': 'הקטנה' },
-          htmlInput: { 'aria-roledescription': 'שדה מספרי' },
-        },
+        incrementText: 'הגדלה',
+        decrementText: 'הקטנה',
+        roleDescriptionText: 'שדה מספרי',
       },
     },
     MuiAlert: {

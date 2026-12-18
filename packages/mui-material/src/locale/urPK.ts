@@ -49,11 +49,9 @@ export const urPK: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'بڑھائیں' },
-          decrementButton: { 'aria-label': 'گھٹائیں' },
-          htmlInput: { 'aria-roledescription': 'عدد درج کرنے کا خانہ' },
-        },
+        incrementText: 'بڑھائیں',
+        decrementText: 'گھٹائیں',
+        roleDescriptionText: 'عدد درج کرنے کا خانہ',
       },
     },
     MuiAlert: {

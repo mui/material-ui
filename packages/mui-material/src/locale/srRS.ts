@@ -55,11 +55,9 @@ export const srRS: Localization = {
     },
     MuiNumberField: {
       defaultProps: {
-        slotProps: {
-          incrementButton: { 'aria-label': 'Povećaj' },
-          decrementButton: { 'aria-label': 'Smanji' },
-          htmlInput: { 'aria-roledescription': 'Brojčano polje' },
-        },
+        incrementText: 'Povećaj',
+        decrementText: 'Smanji',
+        roleDescriptionText: 'Brojčano polje',
       },
     },
     MuiAlert: {
