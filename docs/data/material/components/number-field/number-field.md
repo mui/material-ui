@@ -98,6 +98,9 @@ Use `controlsPosition={false}` to hide both buttons.
 
 {{"component": "file://./demos/controls-position/index.ts"}}
 
+Stacked buttons share the input's height, so each one is half as tall as the field.
+In `small` and `standard` fields they are shorter than the 24px minimum target size, so prefer the default or split placement there.
+
 To style each side of a split field separately, use `ownerState.position` (`'start'` or `'end'`) in the `slotProps.controls` callback.
 
 ## Scrubbing
@@ -210,7 +213,7 @@ See the [Number Field slots](/material-ui/api/number-field/#slots) for the avail
 ### Theme overrides
 
 Use `components.MuiNumberField` in the theme to set defaults for all number fields.
-The example uses `defaultProps` to set the field size to `small`, stack the buttons, and add a drag handle. It uses `styleOverrides` to color the buttons and outline the field while the user drags.
+The example uses `defaultProps` to stack the buttons and add a drag handle. It uses `styleOverrides` to color the buttons and outline the field while the user drags.
 
 {{"component": "file://./demos/theme/index.ts"}}
 

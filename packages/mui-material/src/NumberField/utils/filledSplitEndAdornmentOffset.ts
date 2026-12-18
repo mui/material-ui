@@ -5,7 +5,8 @@ const filledSplitEndAdornmentOffset = {
   props: { controlsPosition: 'split', position: 'end' },
   style: {
     [`&:where(.${inputAdornmentClasses.filled}:not(.${inputAdornmentClasses.hiddenLabel}))`]: {
-      marginTop: 16,
+      // The variables are set by enhanceDensity. The fallbacks give the default 16px.
+      marginTop: 'calc(var(--_filledInputPadTop, 18px) - var(--_filledInputPadBottom, 2px))',
     },
   },
 } as const;

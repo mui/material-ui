@@ -9,7 +9,6 @@ const customTheme = (outerTheme: Theme): Theme => ({
     ...outerTheme.components,
     MuiNumberField: {
       defaultProps: {
-        size: 'small',
         controlsPosition: 'stacked',
         scrubAreaPosition: 'start',
       },
