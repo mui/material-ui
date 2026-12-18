@@ -409,6 +409,10 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
     ...htmlInputProps,
     ...inputStateProps,
     required: ownerState.required,
+    // NumberField owns the bounds. Native ones would do nothing on a text input.
+    min: undefined,
+    max: undefined,
+    step: undefined,
     ...(htmlInputRender && { render: htmlInputRender, renderState: baseState }),
   };
   const { ownerState: htmlInputOwnerState, ...themedInputOverride } =

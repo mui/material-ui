@@ -730,8 +730,9 @@ describe('<NumberField />', () => {
         ])(
           `preserves disabled=$disabled, required=$required, readOnly=$readOnly despite conflicting slotProps.${slot}`,
           ({ disabled, required, readOnly }) => {
+            // The types reject these props, so this covers JavaScript callers.
             const conflictingProps = { disabled: !disabled, required: !required };
-            const slotProps =
+            const slotProps: Record<string, unknown> =
               slot === 'root'
                 ? { root: conflictingProps }
                 : { [slot]: () => ({ ...conflictingProps, readOnly: !readOnly }) };
@@ -765,6 +766,17 @@ describe('<NumberField />', () => {
           },
         );
       });
+
+      it('drops native bounds from slotProps.htmlInput', () => {
+        // The types reject these props, so this covers JavaScript callers.
+        const htmlInput: Record<string, unknown> = { min: 0, max: 3, step: 2 };
+        render(<NumberField label="Amount" defaultValue={5} slotProps={{ htmlInput }} />);
+        const input = screen.getByRole('textbox', { name: 'Amount' });
+
+        expect(input).not.to.have.attribute('min');
+        expect(input).not.to.have.attribute('max');
+        expect(input).not.to.have.attribute('step');
+      });
     });
 
     // Resolved flag updates must reach Material components, including inherited flags.
@@ -777,11 +789,6 @@ describe('<NumberField />', () => {
               <NumberField
                 label="Amount"
                 disabled={source === 'NumberField prop' ? disabled : false}
-                slotProps={{
-                  root: { disabled: false },
-                  input: { disabled: false },
-                  htmlInput: { disabled: false },
-                }}
               />
             );
 

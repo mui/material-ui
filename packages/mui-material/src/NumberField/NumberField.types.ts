@@ -23,6 +23,8 @@ export type NumberFieldVariants = 'outlined' | 'standard' | 'filled';
 type ControlsPosition = 'stacked' | 'end' | 'split' | false;
 
 type OwnedInputProps = Partial<Record<'defaultValue' | 'name' | 'type' | 'value', undefined>>;
+// NumberField's own props set these states. See `omitOwnedSlotProps`.
+type OwnedStateProps = Partial<Record<'disabled' | 'readOnly' | 'required', undefined>>;
 
 type NativeInputProps = React.ComponentPropsWithRef<'input'>;
 type MaterialInputEvents = Pick<NativeInputProps, 'onBlur' | 'onChange' | 'onFocus'>;
@@ -146,15 +148,19 @@ export type NumberFieldSlotsAndSlotProps<InputPropsType> = CreateSlotsAndSlotPro
     >;
     /**
      * Props forwarded to the native `<input>` element.
-     * Set the numeric `value` or `defaultValue` on NumberField.
+     * Set `value`, `defaultValue`, `min`, `max`, `step`, `disabled`, `readOnly` and `required` on NumberField.
      * Use `render` to customize the input while preserving Material styling and Base UI behavior.
      */
     htmlInput: NumberFieldInputSlotProps<
       Overwrite<NativeInputProps, NativeKeyboardEvents>,
-      NumberFieldHtmlInputSlotPropsOverrides & {
-        render?: BaseNumberField.Input.Props['render'] | undefined;
-        sx?: SxProps<Theme> | undefined;
-      }
+      NumberFieldHtmlInputSlotPropsOverrides &
+        OwnedStateProps & {
+          min?: undefined;
+          max?: undefined;
+          step?: undefined;
+          render?: BaseNumberField.Input.Props['render'] | undefined;
+          sx?: SxProps<Theme> | undefined;
+        }
     >;
     /**
      * Props forwarded to the increment button slot.
@@ -178,19 +184,20 @@ export type NumberFieldSlotsAndSlotProps<InputPropsType> = CreateSlotsAndSlotPro
      */
     input: NumberFieldInputSlotProps<
       Overwrite<InputPropsType, MaterialInputEvents>,
-      NumberFieldInputSlotPropsOverrides & {
-        startAdornment?: undefined;
-        endAdornment?: undefined;
-        multiline?: undefined;
-        rows?: undefined;
-        minRows?: undefined;
-        maxRows?: undefined;
-        onKeyDown?: undefined;
-        onKeyUp?: undefined;
-        inputProps?: undefined;
-        slotProps?: { input?: undefined } | undefined;
-        render?: BaseNumberField.Group.Props['render'] | undefined;
-      }
+      NumberFieldInputSlotPropsOverrides &
+        OwnedStateProps & {
+          startAdornment?: undefined;
+          endAdornment?: undefined;
+          multiline?: undefined;
+          rows?: undefined;
+          minRows?: undefined;
+          maxRows?: undefined;
+          onKeyDown?: undefined;
+          onKeyUp?: undefined;
+          inputProps?: undefined;
+          slotProps?: { input?: undefined } | undefined;
+          render?: BaseNumberField.Group.Props['render'] | undefined;
+        }
     >;
     /**
      * Props forwarded to the input label slot.
@@ -210,7 +217,8 @@ export type NumberFieldSlotsAndSlotProps<InputPropsType> = CreateSlotsAndSlotPro
      */
     root: SlotComponentProps<
       'div',
-      Omit<FormControlProps, 'component'> & NumberFieldRootSlotPropsOverrides,
+      Omit<FormControlProps, 'component'> &
+        NumberFieldRootSlotPropsOverrides & { disabled?: undefined; required?: undefined },
       NumberFieldOwnerState
     >;
     /**
