@@ -37,7 +37,10 @@ To control the field, pass `value` and update it in `onValueChange`. Use a numbe
 Use `onValueCommitted` when you need to respond after an adjustment finishes.
 For example, type a number in the controlled field below, then leave the field to see the committed value update.
 Arrow keys and mouse wheel steps commit immediately. Clicking a stepper button or dragging the scrub handle commits on release.
-Both callbacks receive the reason for the change in their second argument (`details.reason`). Call `details.cancel()` in `onValueChange` to reject a change.
+Both callbacks receive the reason for the change in their second argument (`details.reason`).
+Call `details.cancel()` in `onValueChange` to reject a step from the buttons, keyboard, mouse wheel, or scrub area.
+Don't use it to reject typed values: the typed text stays in the input, but the form submits the last accepted value.
+Use `min` and `max`, or show an error, instead.
 
 {{"component": "file://./demos/state/index.ts"}}
 

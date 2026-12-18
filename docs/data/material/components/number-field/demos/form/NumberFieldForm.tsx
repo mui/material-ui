@@ -32,7 +32,7 @@ export default function NumberFieldForm() {
         min={0}
         step={0.01}
         locale="en-US"
-        format={{ style: 'currency', currency: 'USD' }}
+        format={{ style: 'currency', currency: 'USD', maximumFractionDigits: 2 }}
         fullWidth
       />
       <Stack direction="row" spacing={1}>

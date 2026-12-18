@@ -67,7 +67,7 @@
     "onBlur": { "description": "Callback fired when the input loses focus." },
     "onFocus": { "description": "Callback fired when the input receives focus." },
     "onValueChange": {
-      "description": "Callback fired when the numeric value changes. Call <code>eventDetails.cancel()</code> to reject the proposed change.",
+      "description": "Callback fired when the numeric value changes. Call <code>eventDetails.cancel()</code> to reject a step from the buttons, keyboard, mouse wheel, or scrub area. Cancelling a typed value leaves the text in the input.",
       "typeDescriptions": {
         "value": {
           "name": "value",

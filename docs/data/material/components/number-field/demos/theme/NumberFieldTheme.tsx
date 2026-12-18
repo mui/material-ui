@@ -1,4 +1,4 @@
-import NumberField, { numberFieldClasses } from '@mui/material/NumberField';
+import NumberField from '@mui/material/NumberField';
 import { ThemeProvider, useTheme } from '@mui/material/styles';
 import type { Theme } from '@mui/material/styles';
 
@@ -14,7 +14,7 @@ const customTheme = (outerTheme: Theme): Theme => ({
       },
       styleOverrides: {
         root: {
-          [`&.${numberFieldClasses.scrubbing}`]: {
+          '&.MuiNumberField-scrubbing': {
             outline: `2px solid ${(outerTheme.vars ?? outerTheme).palette.primary.main}`,
             outlineOffset: 4,
             borderRadius: (outerTheme.vars ?? outerTheme).shape.borderRadius,
