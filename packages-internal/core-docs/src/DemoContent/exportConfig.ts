@@ -241,8 +241,9 @@ function flattenVariantForExport(variant: VariantCode, useTypescript?: boolean):
 export function buildExportConfig(options: {
   csbConfig: SandboxConfig | undefined;
   useTypescriptRef: React.RefObject<boolean>;
+  productDisplayName?: string;
 }): ExportConfig {
-  const { csbConfig, useTypescriptRef } = options;
+  const { csbConfig, useTypescriptRef, productDisplayName } = options;
   const commitRef = process.env.PULL_REQUEST_ID ? process.env.COMMIT_REF : undefined;
   const { versions, resolveDependencies } = buildSandboxResolvers({
     csbConfig,
@@ -250,6 +251,7 @@ export function buildExportConfig(options: {
     commitRef,
   });
   const config: ExportConfig = {
+    titleSuffix: productDisplayName ? ` demo — ${productDisplayName}` : undefined,
     versions,
     resolveDependencies,
     htmlTemplate: buildHtmlTemplate,
