@@ -22,6 +22,7 @@ function createShadow(
 }
 
 // Values from https://github.com/material-components/material-components-web/blob/be8747f94574669cb5e7add1a7c54fa41a89cec7/packages/mdc-elevation/_variables.scss
+// Each layer's 0px horizontal offset is omitted here: shadowLayer() adds it.
 const shadows = [
   'none',
   createShadow(2, 1, -1, 1, 1, 0, 1, 3, 0),
