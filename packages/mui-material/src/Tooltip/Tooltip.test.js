@@ -777,7 +777,7 @@ describe('<Tooltip />', () => {
 
       const { setProps } = render(
         <AutoFocus />,
-        // TODO: https://github.com/reactwg/react-18/discussions/18#discussioncomment-893076
+        // TODO: enable strict effects for this test. They're disabled because of https://github.com/reactwg/react-18/discussions/18#discussioncomment-893076
         { strictEffects: false },
       );
 

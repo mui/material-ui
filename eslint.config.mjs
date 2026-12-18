@@ -109,7 +109,7 @@ export default defineConfig(
       // TODO: move to mui/mui-public.
       'react/jsx-no-target-blank': 'off',
 
-      // TODO: enable:
+      // TODO: fix the code these eslint-plugin-react-hooks rules report, then enable them.
       'react-hooks/refs': 'off',
       'react-hooks/globals': 'off',
       'react-hooks/immutability': 'off',
@@ -165,12 +165,12 @@ export default defineConfig(
       'mui/material-ui-no-empty-box': 'off',
       // Disabled temporarily. Enable one by one.
       'testing-library/no-container': 'off',
-      // TODO: investigate and fix
+      // TODO: add assertions to the tests this rule reports, then enable it.
       'vitest/expect-expect': 'off',
       // Surfaced by dropping the `chai` import in favor of the Vitest global `expect`.
       // The remaining reports are deliberate environment branches (`isJsdom()`, feature
       // flags, optional fixtures) rather than assertions hidden in a `catch`.
-      // TODO: investigate and fix
+      // TODO: move the deliberate branches out of the tests this rule reports, then enable it.
       'vitest/no-conditional-expect': 'off',
     },
   },

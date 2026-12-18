@@ -55,7 +55,7 @@ const useExternalPropsFromInputBase = [
  *
  * TODO: In the future we want to remove them from the API docs in favor
  * of dynamically loading them. At that point this list should be removed.
- * TODO: typecheck values
+ * TODO: type-check that the listed props exist on each component.
  */
 const useExternalDocumentation: Record<string, '*' | readonly string[]> = {
   Button: ['disableRipple'],

@@ -64,7 +64,7 @@ export function getProductInfoFromUrl(asPath: string): MuiProductInfo {
     productId = firstFolder;
   }
 
-  // TODO: remove, legacy
+  // TODO: remove once the legacy root-level `/versions` and `/production-error` pages belong to a product.
   if (firstFolder === 'versions' || firstFolder === 'production-error') {
     productId = 'docs';
   }
