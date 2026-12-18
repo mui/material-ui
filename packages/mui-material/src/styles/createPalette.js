@@ -84,8 +84,8 @@ function getDark() {
 export const dark = getDark();
 
 function addLightOrDark(intent, direction, shade, tonalOffset) {
-  const tonalOffsetLight = tonalOffset.light || tonalOffset;
-  const tonalOffsetDark = tonalOffset.dark || tonalOffset * 1.5;
+  const tonalOffsetLight = tonalOffset.light ?? tonalOffset;
+  const tonalOffsetDark = tonalOffset.dark ?? tonalOffset * 1.5;
 
   if (!intent[direction]) {
     if (intent.hasOwnProperty(shade)) {
@@ -99,8 +99,8 @@ function addLightOrDark(intent, direction, shade, tonalOffset) {
 }
 
 function mixLightOrDark(colorSpace, intent, direction, shade, tonalOffset) {
-  const tonalOffsetLight = tonalOffset.light || tonalOffset;
-  const tonalOffsetDark = tonalOffset.dark || tonalOffset * 1.5;
+  const tonalOffsetLight = tonalOffset.light ?? tonalOffset;
+  const tonalOffsetDark = tonalOffset.dark ?? tonalOffset * 1.5;
 
   if (!intent[direction]) {
     if (intent.hasOwnProperty(shade)) {
@@ -260,14 +260,14 @@ export default function createPalette(palette) {
 
     if (!color.hasOwnProperty('main')) {
       throw /* minify-error */ new Error(
-        `MUI: The color${name ? ` (${name})` : ''} provided to augmentColor(color) is invalid.\n` +
+        `The color${name ? ` (${name})` : ''} provided to augmentColor(color) is invalid.\n` +
           `The color object needs to have a \`main\` property or a \`${mainShade}\` property.`,
       );
     }
 
     if (typeof color.main !== 'string') {
       throw /* minify-error */ new Error(
-        `MUI: The color${name ? ` (${name})` : ''} provided to augmentColor(color) is invalid.\n` +
+        `The color${name ? ` (${name})` : ''} provided to augmentColor(color) is invalid.\n` +
           `\`color.main\` should be a string, but \`${JSON.stringify(color.main)}\` was provided instead.\n` +
           '\n' +
           'Did you intend to use one of the following approaches?\n' +
