@@ -38,7 +38,7 @@ export default function useId(idOverride?: string): string | undefined {
     return idOverride ?? reactId;
   }
 
-  // TODO [when: eslint-plugin-react-compiler is enabled]: uncomment once we enable eslint-plugin-react-compiler // eslint-disable-next-line react-compiler/react-compiler
+  // TODO: uncomment once we enable eslint-plugin-react-compiler // eslint-disable-next-line react-compiler/react-compiler
   // eslint-disable-next-line react-hooks/rules-of-hooks -- `React.useId` is invariant at runtime.
   return useGlobalId(idOverride);
 }

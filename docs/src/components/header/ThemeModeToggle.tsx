@@ -34,7 +34,7 @@ function CssVarsModeToggle(props: { onChange: (newMode: string) => void }) {
 }
 
 export default function ThemeModeToggle() {
-  // TODO [when: all pages support CSS variables]: replace with useColorScheme once all pages support css vars
+  // TODO replace with useColorScheme once all pages support css vars
   const { mode, systemMode, setMode } = useColorSchemeShim();
   const calculatedMode = mode === 'system' ? systemMode : mode;
 
@@ -45,7 +45,7 @@ export default function ThemeModeToggle() {
     return <IconButton color="primary" size="small" disableTouchRipple />;
   }
 
-  // TODO [when: all pages support CSS variables]: remove this code branch, all pages should be migrated to use CSS theme variables
+  // TODO remove this code branch, all pages should be migrated to use CSS theme variables
   if (!theme.vars) {
     return (
       <Tooltip title={calculatedMode === 'dark' ? 'Turn on the light' : 'Turn off the light'}>

@@ -113,7 +113,7 @@ describe('<Snackbar />', () => {
       let setSnackbarOpen;
       function Test() {
         const [open, setOpen] = React.useState(false);
-        // TODO [when: eslint-plugin-react-compiler is enabled]: uncomment once we enable eslint-plugin-react-compiler // eslint-disable-next-line react-compiler/react-compiler
+        // TODO: uncomment once we enable eslint-plugin-react-compiler // eslint-disable-next-line react-compiler/react-compiler
         setSnackbarOpen = setOpen;
 
         function handleClose() {

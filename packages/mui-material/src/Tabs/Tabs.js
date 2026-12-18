@@ -533,7 +533,7 @@ const Tabs = React.forwardRef(function Tabs(inProps, ref) {
     },
   );
 
-  // TODO [when: all supported browsers can hide the scrollbar with CSS]: Remove <ScrollbarSize /> as browser support for hiding the scrollbar
+  // TODO Remove <ScrollbarSize /> as browser support for hiding the scrollbar
   // with CSS improves.
   const handleScrollbarSizeChange = React.useCallback(
     (scrollbarWidth) => {

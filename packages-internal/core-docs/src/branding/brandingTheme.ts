@@ -79,13 +79,6 @@ declare module '@mui/material/SvgIcon' {
   }
 }
 
-// TODO [when: the types conflict is fixed]: enable this once types conflict is fixed
-// declare module '@mui/material/Button' {
-//   interface ButtonPropsVariantOverrides {
-//     code: true;
-//   }
-// }
-
 const defaultTheme = createTheme();
 
 export const blue = {

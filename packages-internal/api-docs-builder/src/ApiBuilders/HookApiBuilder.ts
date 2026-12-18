@@ -478,7 +478,7 @@ export async function generateHookApi(
   reactApi.demos = getDemos();
   reactApi.customAnnotation = customAnnotation;
   if (reactApi.demos.length === 0) {
-    // TODO [when: all public hooks are documented]: Enable this error once all public hooks are documented
+    // TODO: Enable this error once all public hooks are documented
     // throw new Error(
     //   'Unable to find demos. \n' +
     //     `Be sure to include \`hooks: ${reactApi.name}\` in the markdown pages where the \`${reactApi.name}\` hook is relevant. ` +

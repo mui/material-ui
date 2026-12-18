@@ -134,7 +134,7 @@ export function ThemeProvider(props: React.PropsWithChildren) {
 
   useLazyCSS('/static/styles/prism-okaidia.css', '#prismjs');
 
-  // TODO [when: all pages support CSS variables]: replace with useColorScheme once all pages support css vars
+  // TODO replace with useColorScheme once all pages support css vars
   const { mode, systemMode } = useColorSchemeShim();
   const calculatedMode = mode === 'system' ? systemMode : mode;
 
@@ -190,7 +190,7 @@ export function useChangeTheme() {
   );
 }
 
-// TODO [when: all pages support CSS variables]: remove once all pages support css vars and replace call sites with useColorScheme()
+// TODO: remove once all pages support css vars and replace call sites with useColorScheme()
 export function useColorSchemeShim() {
   const [mode, setMode] = useLocalStorageState('mui-mode', 'system');
   const prefersDarkMode = useMediaQuery('(prefers-color-scheme: dark)', { noSsr: true });

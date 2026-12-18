@@ -113,7 +113,7 @@ export function AppSettingsDrawer(props: AppSettingsDrawerProps) {
   const upperTheme = useTheme();
   const changeTheme = useChangeTheme();
 
-  // TODO [when: all pages support CSS variables]: replace with useColorScheme once all pages support css vars
+  // TODO replace with useColorScheme once all pages support css vars
   const { mode, setMode } = useColorSchemeShim();
 
   const handleChangeThemeMode = (

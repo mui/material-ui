@@ -67,8 +67,8 @@ function flattenUnionTypes(type: any): string[] {
  * its presence/count matters. Empty string signals "unhandled" and is
  * filtered upstream.
  *
- * TODO [when: real-world JSDoc uses an unhandled kind]: extend to cover remaining doctrine
- * node kinds when encountered in real-world JSDoc. Unhandled kinds currently collapse to ''.
+ * TODO: extend to cover remaining doctrine node kinds when encountered in
+ * real-world JSDoc. Unhandled kinds currently collapse to ''.
  */
 function stringifyDoctrineType(type: any): string {
   if (!type) {
@@ -272,7 +272,7 @@ function checkType({
     const typeName = symbol ? project.checker.getFullyQualifiedName(symbol) : null;
 
     switch (typeName) {
-      // TODO [when: React no longer uses the global JSX namespace]: remove once global JSX namespace is no longer used by React
+      // Remove once global JSX namespace is no longer used by React
       case 'global.JSX.Element':
       case 'React.JSX.Element':
       case 'React.ReactElement': {

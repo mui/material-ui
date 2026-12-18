@@ -62,7 +62,7 @@ async function main() {
             // descriptors (2x, 3x) it must be omitted.
             // Reported: https://gitlab.com/html-validate/html-validate/-/work_items/352
             'element-required-attributes': 'off',
-            // TODO [when: the demos had an a11y pass]: re-enable after an a11y pass on demos. Many Slider/Radio/Switch
+            // TODO: re-enable after an a11y pass on demos. Many Slider/Radio/Switch
             // demos on styling-focused pages render a native <input> without a label.
             'input-missing-label': 'off',
             // TODO: remaining violations are infra-level (same demo rendered
