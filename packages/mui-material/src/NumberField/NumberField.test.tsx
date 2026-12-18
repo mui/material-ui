@@ -3338,6 +3338,8 @@ describe('<NumberField />', () => {
 
   // FormControl needs the initial filled/adorned state in server markup so labels
   // render correctly before effects run and stay stable during hydration.
+  // These tests set `id` so React 17, which has no `React.useId`, still links the label in server markup.
+  // Generated IDs are covered separately.
   describe('server rendering', () => {
     function expectStableHydration(
       hydrate: () => void,
@@ -3360,7 +3362,7 @@ describe('<NumberField />', () => {
 
     it('preserves initial FormControl label state with render through hydration', () => {
       const { hydrate } = renderToString(
-        <NumberField label="Amount" defaultValue={5} render={<section />} />,
+        <NumberField id="amount" label="Amount" defaultValue={5} render={<section />} />,
       );
       expectStableHydration(hydrate, { displayValue: '5', shrink: true });
     });
@@ -3391,7 +3393,7 @@ describe('<NumberField />', () => {
 
       cases.forEach(({ name, props, displayValue, shrink }) => {
         it(`initializes label shrink before hydration with ${name}`, () => {
-          const { hydrate } = renderToString(<NumberField label="Amount" {...props} />);
+          const { hydrate } = renderToString(<NumberField id="amount" label="Amount" {...props} />);
 
           expectStableHydration(hydrate, { displayValue, shrink });
         });
@@ -3404,6 +3406,7 @@ describe('<NumberField />', () => {
       it('preserves formatted initial text through hydration', () => {
         const { hydrate } = renderToString(
           <NumberField
+            id="amount"
             label="Amount"
             defaultValue={1234.5}
             locale="de-DE"
@@ -3426,7 +3429,7 @@ describe('<NumberField />', () => {
       ] as const)(
         'preserves label shrink=$shrink through hydration with $props',
         ({ props, shrink }) => {
-          const { hydrate } = renderToString(<NumberField label="Amount" {...props} />);
+          const { hydrate } = renderToString(<NumberField id="amount" label="Amount" {...props} />);
           expectStableHydration(hydrate, { displayValue: '', shrink });
         },
       );
@@ -3441,6 +3444,7 @@ describe('<NumberField />', () => {
         const getHelperTextProps = vi.fn(() => ({ id: 'amount-help' }));
         const { hydrate } = renderToString(
           <NumberField
+            id="amount"
             label="Amount"
             helperText="Enter the quantity"
             startAdornment={0}
@@ -3468,7 +3472,7 @@ describe('<NumberField />', () => {
 
       it('does not shrink an empty server-rendered label with a falsy start and an end adornment', () => {
         const { hydrate } = renderToString(
-          <NumberField label="Amount" startAdornment={false} endAdornment="kg" />,
+          <NumberField id="amount" label="Amount" startAdornment={false} endAdornment="kg" />,
         );
         const adornmentNode = screen.getByText('kg');
         const group = screen.getByRole('group');
@@ -3483,7 +3487,8 @@ describe('<NumberField />', () => {
     // Generated IDs must retain their label/helper associations through hydration
     // without depending on React's ID format.
     describe('generated IDs and associations', () => {
-      it('preserves input, label and helper IDs through hydration', () => {
+      // React 17 has no `React.useId`, so the server cannot render the client IDs.
+      it.skipIf(reactMajor < 18)('preserves input, label and helper IDs through hydration', () => {
         const { hydrate } = renderToString(<NumberField label="Amount" helperText="Helper text" />);
         const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'Amount' });
         const label = screen.getByText('Amount', { selector: 'label' });

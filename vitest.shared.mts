@@ -124,7 +124,8 @@ export default async function create(
       ],
       server: {
         deps: {
-          inline: ['@mui/internal-test-utils'],
+          // React 17 has no `exports` map, so Node cannot resolve Base UI's `react/jsx-runtime` imports.
+          inline: ['@mui/internal-test-utils', '@base-ui/react'],
         },
       },
       environment: jsdom ? 'jsdom' : 'node',
