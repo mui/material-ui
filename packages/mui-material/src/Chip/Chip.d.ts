@@ -92,12 +92,6 @@ export interface ChipOwnProps {
    */
   disabled?: boolean | undefined;
   /**
-   * If `true`, the disabled chip stays in the tab order.
-   * If `false`, the disabled chip is removed from the tab order.
-   * @default true
-   */
-  focusableWhenDisabled?: boolean | undefined;
-  /**
    * Icon element.
    */
   icon?: React.ReactElement<unknown> | undefined;
@@ -122,6 +116,12 @@ export interface ChipOwnProps {
    * when it resolves to a non-button host.
    */
   nativeButton?: boolean | undefined;
+  /**
+   * If `true`, allows the disabled chip to escape focus.
+   * If `false`, allows the disabled chip to receive focus.
+   * @default false
+   */
+  skipFocusWhenDisabled?: boolean | undefined;
   /**
    * The system prop that allows defining system overrides as well as additional CSS styles.
    */

@@ -538,9 +538,8 @@ describe('<TablePagination />', () => {
       const icon = container.querySelector('.custom-icon');
 
       expect(combobox).to.have.class(classes.select);
-      expect(combobox.parentElement).to.have.class(classes.selectRoot);
-      expect(icon).not.to.equal(null);
-      expect(icon.getAttribute('class')).not.to.include('MuiTablePagination-');
+      expect(combobox.parentElement).to.have.class(classes.input);
+      expect(icon).to.have.class(classes.selectIcon);
     });
 
     it('does allow manual label ids', () => {

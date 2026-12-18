@@ -56,6 +56,14 @@
     }
   },
   "classDescriptions": {
+    "input": {
+      "description": "Styles applied to {{nodeName}}.",
+      "nodeName": "the Select component <code>root</code> element"
+    },
+    "selectIcon": {
+      "description": "Styles applied to {{nodeName}}.",
+      "nodeName": "the Select component <code>icon</code> class"
+    },
     "selectRoot": {
       "description": "Styles applied to {{nodeName}}.",
       "nodeName": "the Select component <code>root</code> element"

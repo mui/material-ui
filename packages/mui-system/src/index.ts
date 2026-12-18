@@ -44,6 +44,14 @@ export {
 } from './styleFunctionSx';
 export type * from './styleFunctionSx';
 
+// TODO [>=6]: Remove this function in v6
+// eslint-disable-next-line @typescript-eslint/naming-convention
+export function experimental_sx(): any {
+  throw /* minify-error */ new Error(
+    'The `experimental_sx` has been moved to `theme.unstable_sx`.' +
+      'For more details, see https://github.com/mui/material-ui/pull/35150.',
+  );
+}
 export { default as unstable_getThemeValue } from './getThemeValue';
 export { default as Box } from './Box';
 export * from './Box';

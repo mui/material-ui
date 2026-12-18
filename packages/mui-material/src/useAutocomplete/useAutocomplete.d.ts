@@ -75,6 +75,13 @@ export interface UseAutocompleteProps<
    */
   unstable_classNamePrefix?: string | undefined;
   /**
+   * @internal
+   * Temporary for Joy UI because the parent listbox is the document object
+   * TODO [>=6]: Normalize the logic and remove this param.
+   */
+  unstable_isActiveElementInListbox?:
+    ((listbox: React.RefObject<HTMLElement | null>) => boolean) | undefined;
+  /**
    * If `true`, the portion of the selected suggestion that the user hasn't typed,
    * known as the completion string, appears inline after the input cursor in the textbox.
    * The inline completion string is visually highlighted and has a selected state.

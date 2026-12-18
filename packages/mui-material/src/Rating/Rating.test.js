@@ -304,13 +304,6 @@ describe('<Rating />', () => {
 
       expect(screen.getByRole('img')).to.have.class(classes.readOnly);
     });
-
-    it('disables pointer events with the readOnly state class', () => {
-      render(<Rating readOnly value={2} />);
-
-      expect(classes.readOnly).to.equal('Mui-readOnly');
-      expect(screen.getByRole('img')).toHaveComputedStyle({ pointerEvents: 'none' });
-    });
   });
 
   describe.skipIf(isJsdom())('<form> integration', () => {

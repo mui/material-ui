@@ -6,11 +6,9 @@ import { InternalStandardProps as StandardProps } from '../internal';
 import { StepIconClasses } from './stepIconClasses';
 
 export interface StepIconProps
+  // TODO [>=7]: extend React.HTMLAttributes<SVGSVGElement> as svg is root component of StepIcon not div
   extends
-    StandardProps<
-      React.SVGAttributes<SVGSVGElement>,
-      'color' | 'children' | 'fontSize' | 'shapeRendering'
-    >,
+    StandardProps<React.HTMLAttributes<HTMLDivElement>, 'color' | 'children'>,
     Omit<SvgIconOwnProps, 'children'> {
   /**
    * Whether this step is active.

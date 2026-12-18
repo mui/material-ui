@@ -19,9 +19,6 @@
       "description": "Override the default delete icon element. Shown only if <code>onDelete</code> is set."
     },
     "disabled": { "description": "If <code>true</code>, the component is disabled." },
-    "focusableWhenDisabled": {
-      "description": "If <code>true</code>, the disabled chip stays in the tab order. If <code>false</code>, the disabled chip is removed from the tab order."
-    },
     "icon": { "description": "Icon element." },
     "label": { "description": "The content of the component." },
     "nativeButton": {
@@ -31,6 +28,9 @@
       "description": "Callback fired when the delete icon is clicked. If set, the delete icon will be shown."
     },
     "size": { "description": "The size of the component." },
+    "skipFocusWhenDisabled": {
+      "description": "If <code>true</code>, allows the disabled chip to escape focus. If <code>false</code>, allows the disabled chip to receive focus."
+    },
     "slotProps": { "description": "The props used for each slot inside." },
     "slots": { "description": "The components used for each slot inside." },
     "sx": {

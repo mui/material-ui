@@ -88,8 +88,10 @@ const TablePaginationSelect = styled(Select, {
   slot: 'Select',
   overridesResolver: (props, styles) => [
     {
+      [`& .${tablePaginationClasses.selectIcon}`]: styles.selectIcon,
       [`& .${tablePaginationClasses.select}`]: styles.select,
     },
+    styles.input,
     styles.selectRoot,
   ],
 })({
@@ -151,7 +153,8 @@ const useUtilityClasses = (ownerState) => {
     spacer: ['spacer'],
     selectLabel: ['selectLabel'],
     select: ['select'],
-    selectRoot: ['selectRoot'],
+    input: ['input'],
+    selectIcon: ['selectIcon'],
     menuItem: ['menuItem'],
     displayedRows: ['displayedRows'],
     actions: ['actions'],
@@ -294,8 +297,11 @@ const TablePagination = React.forwardRef(function TablePagination(inProps, ref) 
             {...selectProps}
             classes={{
               ...selectClasses,
-              root: clsx(classes.selectRoot, selectClasses?.root),
+              // TODO [>=5]: remove `classes.input`
+              root: clsx(classes.input, classes.selectRoot, selectClasses?.root),
               select: clsx(classes.select, selectClasses?.select),
+              // TODO [>=5]: remove `selectIcon`
+              icon: clsx(classes.selectIcon, selectClasses?.icon),
             }}
             disabled={disabled}
             {...selectSlotProps}

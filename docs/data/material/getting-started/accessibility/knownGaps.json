@@ -75,7 +75,7 @@
     "gap": "A deletable Chip does not expose its delete action, and a disabled delete-only Chip stays focusable and does not expose its disabled state",
     "criteria": ["1.1.1", "4.1.2"],
     "affected": [{ "component": "Chip", "note": "`onDelete`; delete-only ignores Enter, Space" }],
-    "workaround": "Describe the delete key with `aria-describedby`, and set `focusableWhenDisabled={false}` on disabled chips"
+    "workaround": "Describe the delete key with `aria-describedby`, and set `skipFocusWhenDisabled` on disabled chips"
   },
   {
     "gap": "Deleting a Chip with the keyboard moves focus to the page body",

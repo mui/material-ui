@@ -98,11 +98,12 @@ export type CSSPropertiesWithMultiValues = {
   [K in keyof CSSProperties]: CSSProperties[K] | ReadonlyArray<Extract<CSSProperties[K], string>>;
 };
 
-// `unknown` breaks autocomplete, but dropping it makes style objects with `variants` arrays fail
-// to type-check across @mui/material. See https://github.com/mui/material-ui/pull/26228
+// TODO [>=6]: check if we can drop the unknown, as it breaks the autocomplete
+// For more info on why it was added, see https://github.com/mui/material-ui/pull/26228
 export type CSSPseudos = { [K in CSS.Pseudos]?: unknown | CSSObject };
 
-// Keep `unknown` for the same reason as in `CSSPseudos`.
+// TODO [>=6]: check if we can drop the unknown, as it breaks the autocomplete
+// For more info on why it was added, see https://github.com/mui/material-ui/pull/26228
 export interface CSSOthersObject {
   [propertiesName: string]: unknown | CSSInterpolation;
 }

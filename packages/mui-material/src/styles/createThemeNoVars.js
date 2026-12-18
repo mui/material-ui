@@ -11,7 +11,7 @@ import {
   private_safeColorChannel as safeColorChannel,
   hslToRgb,
 } from '@mui/system/colorManipulator';
-import generateUtilityClass, { isGlobalState } from '@mui/utils/generateUtilityClass';
+import generateUtilityClass from '@mui/utils/generateUtilityClass';
 import createMixins from './createMixins';
 import createPalette from './createPalette';
 import createTypography from './createTypography';
@@ -169,13 +169,27 @@ function createThemeNoVars(options = {}, ...args) {
   attachFocusVisible(muiTheme, muiTheme.focusVisible, muiTheme.palette.primary.main);
 
   if (process.env.NODE_ENV !== 'production') {
+    // TODO [>=6]: Refactor to use globalStateClassesMapping from @mui/utils once `readOnly` state class is used in Rating component.
+    const stateClasses = [
+      'active',
+      'checked',
+      'completed',
+      'disabled',
+      'error',
+      'expanded',
+      'focused',
+      'focusVisible',
+      'required',
+      'selected',
+    ];
+
     const traverse = (node, component) => {
       let key;
 
       // eslint-disable-next-line guard-for-in
       for (key in node) {
         const child = node[key];
-        if (isGlobalState(key) && Object.keys(child).length > 0) {
+        if (stateClasses.includes(key) && Object.keys(child).length > 0) {
           if (process.env.NODE_ENV !== 'production') {
             const stateClass = generateUtilityClass('', key);
             console.error(

@@ -74,7 +74,7 @@ const defaultFilterOptions = createFilterOptions();
 // Number of options to jump in list box when `Page Up` and `Page Down` keys are used.
 const pageSize = 5;
 
-const isActiveElementInListbox = (listboxRef) =>
+const defaultIsActiveElementInListbox = (listboxRef) =>
   listboxRef.current !== null && contains(listboxRef.current.parentElement, document.activeElement);
 
 const defaultGetOptionLabel = (option) => option.label ?? option;
@@ -96,6 +96,8 @@ function getInputValue(value, multiple, getOptionLabel, renderValue, getOptionFr
 
 function useAutocomplete(props) {
   const {
+    // eslint-disable-next-line @typescript-eslint/naming-convention
+    unstable_isActiveElementInListbox = defaultIsActiveElementInListbox,
     // eslint-disable-next-line @typescript-eslint/naming-convention
     unstable_classNamePrefix = 'Mui',
     autoComplete = false,
@@ -1247,7 +1249,7 @@ function useAutocomplete(props) {
 
   const handleBlur = (event) => {
     // Ignore the event when using the scrollbar with IE 11
-    if (isActiveElementInListbox(listboxRef)) {
+    if (unstable_isActiveElementInListbox(listboxRef)) {
       inputRef.current.focus();
       return;
     }

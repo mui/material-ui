@@ -14,7 +14,6 @@
     "component": { "type": { "name": "elementType" } },
     "deleteIcon": { "type": { "name": "element" } },
     "disabled": { "type": { "name": "bool" }, "default": "false" },
-    "focusableWhenDisabled": { "type": { "name": "bool" }, "default": "true" },
     "icon": { "type": { "name": "element" } },
     "label": { "type": { "name": "node" } },
     "nativeButton": { "type": { "name": "bool" } },
@@ -26,6 +25,7 @@
       },
       "default": "'medium'"
     },
+    "skipFocusWhenDisabled": { "type": { "name": "bool" }, "default": "false" },
     "slotProps": {
       "type": {
         "name": "shape",

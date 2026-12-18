@@ -119,6 +119,18 @@
   ],
   "classes": [
     {
+      "key": "input",
+      "className": "MuiTablePagination-input",
+      "description": "Styles applied to the Select component `root` element.",
+      "isGlobal": false
+    },
+    {
+      "key": "selectIcon",
+      "className": "MuiTablePagination-selectIcon",
+      "description": "Styles applied to the Select component `icon` class.",
+      "isGlobal": false
+    },
+    {
       "key": "selectRoot",
       "className": "MuiTablePagination-selectRoot",
       "description": "Styles applied to the Select component `root` element.",

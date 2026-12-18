@@ -32,6 +32,22 @@ export interface BadgeClasses {
   colorSuccess: string;
   /** Styles applied to the badge `span` element if `color="warning"`. */
   colorWarning: string;
+  /** Styles applied to the badge `span` element if `anchorOrigin={{ 'top', 'right' }} overlap="rectangular"`. */
+  anchorOriginTopRightRectangular: string;
+  /** Styles applied to the badge `span` element if `anchorOrigin={{ 'bottom', 'right' }} overlap="rectangular"`. */
+  anchorOriginBottomRightRectangular: string;
+  /** Styles applied to the badge `span` element if `anchorOrigin={{ 'top', 'left' }} overlap="rectangular"`. */
+  anchorOriginTopLeftRectangular: string;
+  /** Styles applied to the badge `span` element if `anchorOrigin={{ 'bottom', 'left' }} overlap="rectangular"`. */
+  anchorOriginBottomLeftRectangular: string;
+  /** Styles applied to the badge `span` element if `anchorOrigin={{ 'top', 'right' }} overlap="circular"`. */
+  anchorOriginTopRightCircular: string;
+  /** Styles applied to the badge `span` element if `anchorOrigin={{ 'bottom', 'right' }} overlap="circular"`. */
+  anchorOriginBottomRightCircular: string;
+  /** Styles applied to the badge `span` element if `anchorOrigin={{ 'top', 'left' }} overlap="circular"`. */
+  anchorOriginTopLeftCircular: string;
+  /** Styles applied to the badge `span` element if `anchorOrigin={{ 'bottom', 'left' }} overlap="circular"`. */
+  anchorOriginBottomLeftCircular: string;
   /** Styles applied to the badge `span` element if `overlap="rectangular"`. */
   overlapRectangular: string;
   /** Styles applied to the badge `span` element if `overlap="circular"`. */
@@ -62,6 +78,15 @@ const badgeClasses: BadgeClasses = generateUtilityClasses('MuiBadge', [
   'colorWarning',
   'overlapRectangular',
   'overlapCircular',
+  // TODO [>=6]: remove the overlap value from these class keys
+  'anchorOriginTopLeftCircular',
+  'anchorOriginTopLeftRectangular',
+  'anchorOriginTopRightCircular',
+  'anchorOriginTopRightRectangular',
+  'anchorOriginBottomLeftCircular',
+  'anchorOriginBottomLeftRectangular',
+  'anchorOriginBottomRightCircular',
+  'anchorOriginBottomRightRectangular',
 ]);
 
 export default badgeClasses;

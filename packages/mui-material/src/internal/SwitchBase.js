@@ -145,7 +145,8 @@ const SwitchBase = React.forwardRef(function SwitchBase(props, ref) {
     setCheckedState(newChecked);
 
     if (onChange) {
-      onChange(event);
+      // TODO [>=6]: remove the second argument.
+      onChange(event, newChecked);
     }
   };
 

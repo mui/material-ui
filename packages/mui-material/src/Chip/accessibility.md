@@ -411,7 +411,7 @@ Tested by: unit `Chip.test.js` · axe-core `aria-allowed-attr` ✅, `aria-comman
 
 - A clickable chip on its default root has the button role, and its label contributes to the name. A disabled clickable chip has `aria-disabled="true"`. Unit tests confirm this.
 - The component does not set `aria-disabled` on a disabled delete-only chip, and the chip stays focusable. <kbd>Backspace</kbd> and <kbd>Delete</kbd> do nothing on it. A unit test confirms this gap.
-- `focusableWhenDisabled={false}` removes a disabled chip from the tab order. The state is still not exposed.
+- `skipFocusWhenDisabled` removes a disabled chip from the tab order. The state is still not exposed.
 - A delete-only chip has the button role, but <kbd>Enter</kbd> and <kbd>Space</kbd> do nothing.
 - With `clickable={false}` and only an `onClick` handler, the default root exposes no button role for the action.
 

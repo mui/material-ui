@@ -1,0 +1,147 @@
+{
+  "packages-internal/core-docs/src/AppLayout/components/AppSearch.tsx": {
+    "unicorn/expiring-todo-comments": {
+      "count": 1
+    }
+  },
+  "packages/mui-icons-material/scripts/download.mjs": {
+    "unicorn/expiring-todo-comments": {
+      "count": 1
+    }
+  },
+  "packages/mui-material/src/Badge/badgeClasses.ts": {
+    "unicorn/expiring-todo-comments": {
+      "count": 1
+    }
+  },
+  "packages/mui-material/src/Card/Card.d.ts": {
+    "unicorn/expiring-todo-comments": {
+      "count": 1
+    }
+  },
+  "packages/mui-material/src/Chip/Chip.js": {
+    "unicorn/expiring-todo-comments": {
+      "count": 1
+    }
+  },
+  "packages/mui-material/src/InputBase/InputBase.js": {
+    "unicorn/expiring-todo-comments": {
+      "count": 2
+    }
+  },
+  "packages/mui-material/src/Rating/Rating.js": {
+    "unicorn/expiring-todo-comments": {
+      "count": 1
+    }
+  },
+  "packages/mui-material/src/Slider/Slider.js": {
+    "unicorn/expiring-todo-comments": {
+      "count": 1
+    }
+  },
+  "packages/mui-material/src/StepIcon/StepIcon.d.ts": {
+    "unicorn/expiring-todo-comments": {
+      "count": 1
+    }
+  },
+  "packages/mui-material/src/SvgIcon/SvgIcon.js": {
+    "unicorn/expiring-todo-comments": {
+      "count": 1
+    }
+  },
+  "packages/mui-material/src/TablePagination/TablePagination.js": {
+    "unicorn/expiring-todo-comments": {
+      "count": 2
+    }
+  },
+  "packages/mui-material/src/Tabs/Tabs.js": {
+    "unicorn/expiring-todo-comments": {
+      "count": 1
+    }
+  },
+  "packages/mui-material/src/internal/SwitchBase.js": {
+    "unicorn/expiring-todo-comments": {
+      "count": 1
+    }
+  },
+  "packages/mui-material/src/styles/createStyles.js": {
+    "unicorn/expiring-todo-comments": {
+      "count": 1
+    }
+  },
+  "packages/mui-material/src/styles/createThemeNoVars.js": {
+    "unicorn/expiring-todo-comments": {
+      "count": 1
+    }
+  },
+  "packages/mui-material/src/styles/createTypography.js": {
+    "unicorn/expiring-todo-comments": {
+      "count": 1
+    }
+  },
+  "packages/mui-material/src/styles/createTypography.test.js": {
+    "unicorn/expiring-todo-comments": {
+      "count": 1
+    }
+  },
+  "packages/mui-material/src/styles/index.d.ts": {
+    "unicorn/expiring-todo-comments": {
+      "count": 1
+    }
+  },
+  "packages/mui-material/src/styles/index.js": {
+    "unicorn/expiring-todo-comments": {
+      "count": 1
+    }
+  },
+  "packages/mui-material/src/useAutocomplete/useAutocomplete.d.ts": {
+    "unicorn/expiring-todo-comments": {
+      "count": 1
+    }
+  },
+  "packages/mui-material/src/useMediaQuery/index.ts": {
+    "unicorn/expiring-todo-comments": {
+      "count": 1
+    }
+  },
+  "packages/mui-material/src/utils/isLayoutSupported.ts": {
+    "unicorn/expiring-todo-comments": {
+      "count": 1
+    }
+  },
+  "packages/mui-styled-engine-sc/src/index.ts": {
+    "unicorn/expiring-todo-comments": {
+      "count": 1
+    }
+  },
+  "packages/mui-styled-engine/src/index.ts": {
+    "unicorn/expiring-todo-comments": {
+      "count": 2
+    }
+  },
+  "packages/mui-system/src/createStyled/createStyled.ts": {
+    "unicorn/expiring-todo-comments": {
+      "count": 5
+    }
+  },
+  "packages/mui-system/src/index.ts": {
+    "unicorn/expiring-todo-comments": {
+      "count": 1
+    }
+  },
+  "packages/mui-system/src/style/style.ts": {
+    "unicorn/expiring-todo-comments": {
+      "count": 2
+    }
+  },
+  "packages/mui-system/src/styleFunctionSx/styleFunctionSx.ts": {
+    "unicorn/expiring-todo-comments": {
+      "count": 1
+    }
+  },
+  "packages/mui-utils/src/setRef/setRef.ts": {
+    "unicorn/expiring-todo-comments": {
+      "count": 1
+    }
+  }
+}

@@ -1,7 +1,7 @@
 import merge from '@mui/utils/fastDeepAssign';
 import type * as CSS from 'csstype';
 import type { CSSObject } from '@mui/styled-engine';
-import { getPath, getStyleValue } from '../style';
+import { getPath, getStyleValue2 } from '../style';
 import {
   hasBreakpoint,
   iterateBreakpoints,
@@ -181,6 +181,12 @@ function setThemeValue(css: any, prop: any, value: any, theme: any, config: any)
   }
 
   const { themeKey } = options;
+  // TODO [>=6]: remove, see https://github.com/mui/material-ui/pull/38123
+  if (themeKey === 'typography' && value === 'inherit') {
+    css[prop] = value;
+    return;
+  }
+
   const { style } = options;
   if (style) {
     merge(
@@ -197,7 +203,7 @@ function setThemeValue(css: any, prop: any, value: any, theme: any, config: any)
   const themeMapping: any = getPath(theme, themeKey);
 
   iterateBreakpoints(css, theme, value, (mediaKey: any, valueFinal: any) => {
-    const finalValue = getStyleValue(themeMapping, transform, valueFinal, prop);
+    const finalValue = getStyleValue2(themeMapping, transform, valueFinal, prop);
 
     if (cssProperty === false) {
       if (mediaKey) {

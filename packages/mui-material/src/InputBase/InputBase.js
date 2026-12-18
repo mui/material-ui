@@ -560,7 +560,15 @@ const InputBase = React.forwardRef(function InputBase(inProps, ref) {
       {...(!isHostComponent(Root) && {
         ownerState: { ...ownerState, ...rootProps.ownerState },
       })}
-      className={clsx(classes.root, rootProps.className, className)}
+      className={clsx(
+        classes.root,
+        {
+          // TODO [>=6]: remove this class as it duplicates with the global state class Mui-readOnly
+          'MuiInputBase-readOnly': readOnly,
+        },
+        rootProps.className,
+        className,
+      )}
     >
       {startAdornment}
       <FormControlContext.Provider value={null}>
@@ -590,7 +598,14 @@ const InputBase = React.forwardRef(function InputBase(inProps, ref) {
               ownerState: { ...ownerState, ...inputProps.ownerState },
             })}
             ref={handleInputRef}
-            className={clsx(classes.input, inputProps.className)}
+            className={clsx(
+              classes.input,
+              {
+                // TODO [>=6]: remove this class as it duplicates with the global state class Mui-readOnly
+                'MuiInputBase-readOnly': readOnly,
+              },
+              inputProps.className,
+            )}
             onBlur={handleBlur}
             onChange={handleChange}
             onFocus={handleFocus}

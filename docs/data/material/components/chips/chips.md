@@ -104,4 +104,4 @@ An enabled Chip with `onClick` or `onDelete` is a tab stop by default. It has th
 If the Chip only has an `onClick` handler, omit `clickable={false}` to keep its default root accessible by keyboard.
 When an enabled deletable Chip has focus, releasing `Backspace` or `Delete` calls `onDelete`.
 After a deletion, move focus to the next chip or to a nearby control, because the deleted chip leaves the page.
-To remove a disabled deletable Chip from the tab order, set `focusableWhenDisabled={false}`.
+To remove a disabled deletable Chip from the tab order, set `skipFocusWhenDisabled`.
