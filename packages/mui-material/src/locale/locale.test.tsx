@@ -72,6 +72,7 @@ describe('locale', () => {
       { name: 'nnNO', label: '1\u00a0001–2\u00a0000 av 1\u00a0234\u00a0567' },
       { name: 'psAF', label: '۱٬۲۳۴٬۵۶۷ ۲٬۰۰۰- ۱٬۰۰۱ د' },
       { name: 'siLK', label: '1,001–2,000 දක්වා 1,234,567' },
+      { name: 'tgTJ', label: '1 001–2 000 аз 1 234 567' },
       { name: 'tlTL', label: '1,001–2,000 ng 1,234,567' },
       { name: 'urPK', label: '1,234,567 میں سے 1,001 سے 2,000 قطاریں' },
     ] as const

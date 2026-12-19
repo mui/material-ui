@@ -237,7 +237,7 @@ export default async function demoLoader() {
         const extension = extensions.find((ext) => {
           try {
             return statSync(path.join(moduleFilepath, '..', `${importModuleID}${ext}`));
-          } catch (error) {
+          } catch {
             // If the file does not exist, we return false and continue to the next extension
             return false;
           }
@@ -349,7 +349,7 @@ export default async function demoLoader() {
           );
 
           demoModuleIDs.add(demos[demoName].moduleTailwind);
-        } catch (error) {
+        } catch {
           // tailwind js demo doesn't exists
         }
 
@@ -376,7 +376,7 @@ export default async function demoLoader() {
           );
 
           demoModuleIDs.add(demos[demoName].moduleTSTailwind);
-        } catch (error) {
+        } catch {
           // tailwind TS demo doesn't exists
         }
 
@@ -403,7 +403,7 @@ export default async function demoLoader() {
           );
 
           demoModuleIDs.add(demos[demoName].moduleCSS);
-        } catch (error) {
+        } catch {
           // plain css js demo doesn't exists
         }
 
@@ -430,7 +430,7 @@ export default async function demoLoader() {
           );
 
           demoModuleIDs.add(demos[demoName].moduleTSCSS);
-        } catch (error) {
+        } catch {
           // plain css demo doesn't exists
         }
 
@@ -447,7 +447,7 @@ export default async function demoLoader() {
           this.addDependency(tailwindPreviewFilepath);
 
           demos[demoName].tailwindJsxPreview = tailwindJsxPreview;
-        } catch (error) {
+        } catch {
           // No preview exists. This is fine.
         }
 
@@ -464,7 +464,7 @@ export default async function demoLoader() {
           this.addDependency(cssPreviewFilepath);
 
           demos[demoName].cssJsxPreview = cssJsxPreview;
-        } catch (error) {
+        } catch {
           // No preview exists. This is fine.
         }
       }
@@ -476,7 +476,7 @@ export default async function demoLoader() {
         this.addDependency(previewFilepath);
 
         demos[demoName].jsxPreview = jsxPreview;
-      } catch (error) {
+      } catch {
         // No preview exists. This is fine.
       }
 
@@ -504,7 +504,7 @@ export default async function demoLoader() {
         }
 
         demoModuleIDs.add(demos[demoName].moduleTS);
-      } catch (error) {
+      } catch {
         // TS version of the demo doesn't exist. This is fine.
       }
 

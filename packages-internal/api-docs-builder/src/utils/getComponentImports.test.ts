@@ -77,4 +77,16 @@ describe('getComponentImports', () => {
       "import { Button } from '@mui/base';",
     ]);
   });
+
+  it('handles paths with many repeated package segments in linear time', () => {
+    const project = createProject({ rootExports: [] });
+    const filename = path.join(
+      process.cwd(),
+      `packages/mui-${'/packages/mui-a'.repeat(20000)}/Button.js`,
+    );
+
+    const start = performance.now();
+    getComponentImports('Button', filename, project);
+    expect(performance.now() - start).to.be.below(500);
+  });
 });
