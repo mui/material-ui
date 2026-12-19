@@ -95,7 +95,7 @@ export function decomposeColor(color: string): ColorObject {
 
   if (type === 'color') {
     // The alpha is separated by a slash, with or without spaces around it: `r g b / a` or `r g b /a`.
-    values = values.split(/\s*\/\s*|\s+/);
+    values = values.trim().split(/\s*\/\s*|\s+/);
     colorSpace = values.shift();
     if (!['srgb', 'display-p3', 'a98-rgb', 'prophoto-rgb', 'rec-2020'].includes(colorSpace!)) {
       throw /* minify-error */ new Error(
