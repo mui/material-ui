@@ -297,10 +297,12 @@ const TablePagination = React.forwardRef(function TablePagination(inProps, ref) 
             {...selectProps}
             classes={{
               ...selectClasses,
-              // TODO v5 remove `classes.input`
+              // eslint-disable-next-line unicorn/expiring-todo-comments
+              // TODO [>=5]: remove `classes.input`
               root: clsx(classes.input, classes.selectRoot, selectClasses?.root),
               select: clsx(classes.select, selectClasses?.select),
-              // TODO v5 remove `selectIcon`
+              // eslint-disable-next-line unicorn/expiring-todo-comments
+              // TODO [>=5]: remove `selectIcon`
               icon: clsx(classes.selectIcon, selectClasses?.icon),
             }}
             disabled={disabled}

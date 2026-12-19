@@ -181,7 +181,8 @@ function setThemeValue(css: any, prop: any, value: any, theme: any, config: any)
   }
 
   const { themeKey } = options;
-  // TODO v6: remove, see https://github.com/mui/material-ui/pull/38123
+  // eslint-disable-next-line unicorn/expiring-todo-comments
+  // TODO [>=6]: remove, see https://github.com/mui/material-ui/pull/38123
   if (themeKey === 'typography' && value === 'inherit') {
     css[prop] = value;
     return;

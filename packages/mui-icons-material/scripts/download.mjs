@@ -13,7 +13,8 @@ const currentDirectory = fileURLToPath(new URL('.', import.meta.url));
 // This is just a list of new icons.
 // In the future we might change what icons we want to exclude (for example by popularity)
 const ignoredIconNames = new Set([
-  // TODO v6: Whatsapp duplicates with WhatsApp
+  // eslint-disable-next-line unicorn/expiring-todo-comments
+  // TODO [>=6]: Whatsapp duplicates with WhatsApp
   // We don't need it https://fonts.google.com/icons?icon.set=Material+Icons&icon.query=whatsapp
   // 'whatsapp'
   '123',

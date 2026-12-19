@@ -135,7 +135,7 @@ const SwitchBase = React.forwardRef(function SwitchBase(props, ref) {
   };
 
   const handleInputChange = (event) => {
-    // Workaround for https://github.com/react/react/issues/9023
+    // TODO [react/react#9023]: remove this workaround once https://github.com/react/react/issues/9023 is fixed.
     if (event.nativeEvent.defaultPrevented || readOnly) {
       return;
     }
@@ -145,7 +145,8 @@ const SwitchBase = React.forwardRef(function SwitchBase(props, ref) {
     setCheckedState(newChecked);
 
     if (onChange) {
-      // TODO v6: remove the second argument.
+      // eslint-disable-next-line unicorn/expiring-todo-comments
+      // TODO [>=6]: remove the second argument.
       onChange(event, newChecked);
     }
   };

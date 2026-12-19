@@ -1583,7 +1583,7 @@ describe('<Select />', () => {
 
     fireEvent.mouseDown(screen.getByRole('combobox'));
 
-    // TODO not matching WAI-ARIA authoring practices. It should focus the first (or selected) item.
+    // TODO: not matching WAI-ARIA authoring practices. It should focus the first (or selected) item.
     expect(screen.getByRole('listbox')).toHaveFocus();
   });
 
@@ -2587,7 +2587,7 @@ describe('<Select />', () => {
     describe('errors', () => {
       // can't catch render errors in the browser for unknown reason
       // tried try-catch + error boundary + window onError preventDefault
-      // TODO is this fixed?
+      // TODO: check whether render errors can be caught in the browser now, and run this test there if so.
       it.skipIf(!isJsdom())('should throw if non array', function test() {
         const errorRef = React.createRef();
         expect(() => {

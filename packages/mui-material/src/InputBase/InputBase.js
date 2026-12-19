@@ -325,7 +325,8 @@ const InputBase = React.forwardRef(function InputBase(inProps, ref) {
   });
 
   if (process.env.NODE_ENV !== 'production') {
-    // TODO: uncomment once we enable eslint-plugin-react-compiler // eslint-disable-next-line react-compiler/react-compiler
+    // TODO: uncomment once we enable eslint-plugin-react-compiler
+    // // eslint-disable-next-line react-compiler/react-compiler
     // eslint-disable-next-line react-hooks/rules-of-hooks
     React.useEffect(() => {
       if (muiFormControl) {
@@ -462,7 +463,8 @@ const InputBase = React.forwardRef(function InputBase(inProps, ref) {
   // or auto filled by the browser before the hydration (for SSR).
   React.useEffect(() => {
     checkDirty(inputRef.current);
-    // TODO: uncomment once we enable eslint-plugin-react-compiler // eslint-disable-next-line react-compiler/react-compiler
+    // TODO: uncomment once we enable eslint-plugin-react-compiler
+    // // eslint-disable-next-line react-compiler/react-compiler
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -563,7 +565,8 @@ const InputBase = React.forwardRef(function InputBase(inProps, ref) {
       className={clsx(
         classes.root,
         {
-          // TODO v6: remove this class as it duplicates with the global state class Mui-readOnly
+          // eslint-disable-next-line unicorn/expiring-todo-comments
+          // TODO [>=6]: remove this class as it duplicates with the global state class Mui-readOnly
           'MuiInputBase-readOnly': readOnly,
         },
         rootProps.className,
@@ -601,7 +604,8 @@ const InputBase = React.forwardRef(function InputBase(inProps, ref) {
             className={clsx(
               classes.input,
               {
-                // TODO v6: remove this class as it duplicates with the global state class Mui-readOnly
+                // eslint-disable-next-line unicorn/expiring-todo-comments
+                // TODO [>=6]: remove this class as it duplicates with the global state class Mui-readOnly
                 'MuiInputBase-readOnly': readOnly,
               },
               inputProps.className,

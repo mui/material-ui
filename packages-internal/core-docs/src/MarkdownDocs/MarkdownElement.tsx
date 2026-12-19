@@ -863,7 +863,7 @@ export const MarkdownElement = React.forwardRef<HTMLDivElement, MarkdownElementP
     const more: React.ComponentProps<typeof Root> = {};
 
     if (typeof renderedMarkdown === 'string') {
-      // workaround for https://github.com/react/react/issues/17170
+      // TODO [react/react#17170]: remove this workaround once https://github.com/react/react/issues/17170 is fixed,
       // otherwise we could just set `dangerouslySetInnerHTML={undefined}`
       more.dangerouslySetInnerHTML = { __html: renderedMarkdown };
     }

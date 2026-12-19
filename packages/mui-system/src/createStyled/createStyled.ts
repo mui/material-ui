@@ -185,7 +185,8 @@ export default function createStyled<Theme extends object = DefaultTheme>(
       slot: componentSlot,
       skipVariantsResolver: inputSkipVariantsResolver,
       skipSx: inputSkipSx,
-      // TODO v6: remove `lowercaseFirstLetter()` in the next major release
+      // eslint-disable-next-line unicorn/expiring-todo-comments
+      // TODO [>=6]: remove `lowercaseFirstLetter()` in the next major release
       // For more details: https://github.com/mui/material-ui/pull/37908
       overridesResolver = defaultOverridesResolver(lowercaseFirstLetter(componentSlot)),
       ...options
@@ -200,7 +201,8 @@ export default function createStyled<Theme extends object = DefaultTheme>(
     const skipVariantsResolver =
       inputSkipVariantsResolver !== undefined
         ? inputSkipVariantsResolver
-        : // TODO v6: remove `Root` in the next major release
+        : // eslint-disable-next-line unicorn/expiring-todo-comments
+          // TODO [>=6]: remove `Root` in the next major release
           // For more details: https://github.com/mui/material-ui/pull/37908
           (componentSlot && componentSlot !== 'Root' && componentSlot !== 'root') || false;
 
@@ -208,7 +210,8 @@ export default function createStyled<Theme extends object = DefaultTheme>(
 
     let shouldForwardPropOption: ((prop: PropertyKey) => boolean) | undefined = shouldForwardProp;
 
-    // TODO v6: remove `Root` in the next major release
+    // eslint-disable-next-line unicorn/expiring-todo-comments
+    // TODO [>=6]: remove `Root` in the next major release
     // For more details: https://github.com/mui/material-ui/pull/37908
     if (componentSlot === 'Root' || componentSlot === 'root') {
       shouldForwardPropOption = rootShouldForwardProp;
@@ -283,7 +286,8 @@ export default function createStyled<Theme extends object = DefaultTheme>(
 
           const resolvedStyleOverrides: any = {};
 
-          // TODO: v7 remove iteration and use `resolveStyleArg(styleOverrides[slot])` directly
+          // eslint-disable-next-line unicorn/expiring-todo-comments
+          // TODO [>=7]: remove iteration and use `resolveStyleArg(styleOverrides[slot])` directly
           // eslint-disable-next-line guard-for-in
           for (const slotKey in styleOverrides) {
             resolvedStyleOverrides[slotKey] = processStyle(
@@ -376,7 +380,8 @@ function generateStyledLabel(componentName: any, componentSlot: any) {
 
   if (process.env.NODE_ENV !== 'production') {
     if (componentName) {
-      // TODO v6: remove `lowercaseFirstLetter()` in the next major release
+      // eslint-disable-next-line unicorn/expiring-todo-comments
+      // TODO [>=6]: remove `lowercaseFirstLetter()` in the next major release
       // For more details: https://github.com/mui/material-ui/pull/37908
       label = `${componentName}-${lowercaseFirstLetter(componentSlot || 'Root')}`;
     }

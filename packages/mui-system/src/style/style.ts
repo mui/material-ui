@@ -28,8 +28,9 @@ export interface StyleOptions<PropKey> {
   transform?: TransformFunction | undefined;
 }
 
+// eslint-disable-next-line unicorn/expiring-todo-comments
 /**
- * TODO(v7): Keep either this one or `getStyleValue2`
+ * TODO [>=7]: Keep either this one or `getStyleValue2`
  */
 export function getStyleValue(
   themeMapping: object | ((arg: any) => any) | null | undefined,
@@ -56,6 +57,7 @@ export function getStyleValue(
   return value;
 }
 
+// eslint-disable-next-line unicorn/expiring-todo-comments
 /**
  * HACK: The `alternateProp` logic is there because our theme looks like this:
  * {
@@ -68,7 +70,7 @@ export function getStyleValue(
  * - `typography.fontFamily`     with `sx={{ fontFamily: 'default' }}`
  * - `typography.fontFamilyCode` with `sx={{ fontFamily: 'code' }}`
  *
- * TODO(v7): Refactor our theme to look like this and remove the horrendous logic:
+ * TODO [>=7]: Refactor our theme to look like this and remove the horrendous logic:
  * {
  *   typography: {
  *     fontFamily: {

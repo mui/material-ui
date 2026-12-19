@@ -64,7 +64,7 @@ export function Document({ canonicalAsServer, userLanguage, analytics, children 
             '.mode-dark .only-dark-mode': {
               display: 'block',
             },
-            // TODO migrate to .only-dark-mode to .only-dark-mode-v2
+            // TODO: migrate to .only-dark-mode to .only-dark-mode-v2
             '[data-mui-color-scheme="light"] .only-dark-mode-v2': {
               display: 'none',
             },

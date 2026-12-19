@@ -74,10 +74,11 @@ export interface UseAutocompleteProps<
    * @default 'Mui'
    */
   unstable_classNamePrefix?: string | undefined;
+  // eslint-disable-next-line unicorn/expiring-todo-comments
   /**
    * @internal
    * Temporary for Joy UI because the parent listbox is the document object
-   * TODO v6: Normalize the logic and remove this param.
+   * TODO [>=6]: Normalize the logic and remove this param.
    */
   unstable_isActiveElementInListbox?:
     ((listbox: React.RefObject<HTMLElement | null>) => boolean) | undefined;

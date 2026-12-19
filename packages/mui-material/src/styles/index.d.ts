@@ -83,7 +83,8 @@ export {
   SxProps,
 } from '@mui/system';
 export { unstable_createBreakpoints } from '@mui/system/createBreakpoints';
-// TODO: Remove this function in v6.
+// eslint-disable-next-line unicorn/expiring-todo-comments
+// TODO [>=6]: Remove this function in v6.
 // eslint-disable-next-line @typescript-eslint/naming-convention
 export function experimental_sx(): any;
 export { default as useTheme } from './useTheme';

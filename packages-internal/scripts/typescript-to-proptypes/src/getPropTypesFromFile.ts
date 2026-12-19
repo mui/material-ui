@@ -272,7 +272,7 @@ function checkType({
     const typeName = symbol ? project.checker.getFullyQualifiedName(symbol) : null;
 
     switch (typeName) {
-      // Remove once global JSX namespace is no longer used by React
+      // TODO: remove once global JSX namespace is no longer used by React
       case 'global.JSX.Element':
       case 'React.JSX.Element':
       case 'React.ReactElement': {

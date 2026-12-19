@@ -44,7 +44,8 @@ export {
 } from './styleFunctionSx';
 export type * from './styleFunctionSx';
 
-// TODO: Remove this function in v6
+// eslint-disable-next-line unicorn/expiring-todo-comments
+// TODO [>=6]: Remove this function in v6
 // eslint-disable-next-line @typescript-eslint/naming-convention
 export function experimental_sx(): any {
   throw /* minify-error */ new Error(

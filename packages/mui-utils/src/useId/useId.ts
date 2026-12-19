@@ -3,7 +3,7 @@ import * as React from 'react';
 
 let globalId = 0;
 
-// TODO React 17: Remove `useGlobalId` once React 17 support is removed
+// TODO [peer:react@>=18]: Remove `useGlobalId` once React 17 support is removed
 function useGlobalId(idOverride?: string): string | undefined {
   const [defaultId, setDefaultId] = React.useState(idOverride);
   const id = idOverride || defaultId;
@@ -38,7 +38,8 @@ export default function useId(idOverride?: string): string | undefined {
     return idOverride ?? reactId;
   }
 
-  // TODO: uncomment once we enable eslint-plugin-react-compiler // eslint-disable-next-line react-compiler/react-compiler
+  // TODO: uncomment once we enable eslint-plugin-react-compiler
+  // // eslint-disable-next-line react-compiler/react-compiler
   // eslint-disable-next-line react-hooks/rules-of-hooks -- `React.useId` is invariant at runtime.
   return useGlobalId(idOverride);
 }
