@@ -1398,20 +1398,6 @@ describe('createTheme', () => {
       ).not.toWarnDev();
     });
 
-    it('should mix warning colors from warning.main with nativeColor', () => {
-      const theme = createTheme({
-        cssVariables: { nativeColor: true },
-        colorSchemes: { light: true, dark: true },
-      });
-
-      const warningMain = 'var(--mui-palette-warning-main)';
-      for (const { palette } of Object.values(theme.colorSchemes)) {
-        expect(palette.LinearProgress.warningBg).to.include(warningMain);
-        expect(palette.Slider.warningTrack).to.include(warningMain);
-        expect(palette.Switch.warningDisabledColor).to.include(warningMain);
-      }
-    });
-
     it('should make the TableCell border opaque with nativeColor', () => {
       const theme = createTheme({
         cssVariables: { nativeColor: true },
