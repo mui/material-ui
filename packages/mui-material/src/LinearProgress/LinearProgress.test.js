@@ -93,6 +93,48 @@ describe('<LinearProgress />', () => {
     expect(progressbar.children[0]).to.have.nested.property('style.transform', 'translateX(23%)');
   });
 
+  it.skipIf(isJsdom())('should move the indeterminate bars from right to left in RTL', () => {
+    // Pause both bar animations at the same point and return their offsets from the root's left edge.
+    function getBarOffsets() {
+      const progressbar = screen.getByRole('progressbar');
+      const rootRect = progressbar.getBoundingClientRect();
+      return [classes.bar1, classes.bar2].map((barClass) => {
+        const bar = progressbar.querySelector(`.${barClass}`);
+        bar.getAnimations().forEach((animation) => {
+          animation.pause();
+          // bar2 starts after a 1.15s delay
+          animation.currentTime = barClass === classes.bar2 ? 1750 : 600;
+        });
+        const barRect = bar.getBoundingClientRect();
+        return {
+          left: Math.round(barRect.left - rootRect.left),
+          right: Math.round(barRect.right - rootRect.left),
+        };
+      });
+    }
+
+    const { unmount } = render(
+      <div style={{ width: 400 }}>
+        <LinearProgress />
+      </div>,
+    );
+    const ltr = getBarOffsets();
+    unmount();
+
+    render(
+      <div dir="rtl" style={{ width: 400 }}>
+        <LinearProgress />
+      </div>,
+    );
+    const rtl = getBarOffsets();
+
+    // In RTL, each bar is the mirror image of its LTR position.
+    ltr.forEach((ltrBar, index) => {
+      expect(ltrBar.right - ltrBar.left).to.be.greaterThan(0);
+      expect(rtl[index]).to.deep.equal({ left: 400 - ltrBar.right, right: 400 - ltrBar.left });
+    });
+  });
+
   it('should render with buffer classes for the primary color by default', () => {
     render(<LinearProgress value={1} valueBuffer={1} variant="buffer" />);
     const progressbar = screen.getByRole('progressbar');
