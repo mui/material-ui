@@ -106,10 +106,6 @@ function addLightOrDark(intent, direction, shade, tonalOffset, colorSpace) {
   }
 }
 
-function paletteColor(main, lightShade, darkShade) {
-  return { main, light: lightShade, dark: darkShade };
-}
-
 // Use the same name as the experimental CSS `contrast-color` function.
 export function contrastColor(background) {
   return `oklch(from ${background} var(--__l) 0 h / var(--__a))`;
@@ -128,34 +124,34 @@ export default function createPalette(palette) {
   const primary =
     palette.primary ||
     (isDark
-      ? paletteColor(blue[200], blue[50], blue[400])
-      : paletteColor(blue[700], blue[400], blue[800]));
+      ? { main: blue[200], light: blue[50], dark: blue[400] }
+      : { main: blue[700], light: blue[400], dark: blue[800] });
   const secondary =
     palette.secondary ||
     (isDark
-      ? paletteColor(purple[200], purple[50], purple[400])
-      : paletteColor(purple[500], purple[300], purple[700]));
+      ? { main: purple[200], light: purple[50], dark: purple[400] }
+      : { main: purple[500], light: purple[300], dark: purple[700] });
   const error =
     palette.error ||
     (isDark
-      ? paletteColor(red[500], red[300], red[700])
-      : paletteColor(red[700], red[400], red[800]));
+      ? { main: red[500], light: red[300], dark: red[700] }
+      : { main: red[700], light: red[400], dark: red[800] });
   const info =
     palette.info ||
     (isDark
-      ? paletteColor(lightBlue[400], lightBlue[300], lightBlue[700])
-      : paletteColor(lightBlue[700], lightBlue[500], lightBlue[900]));
+      ? { main: lightBlue[400], light: lightBlue[300], dark: lightBlue[700] }
+      : { main: lightBlue[700], light: lightBlue[500], dark: lightBlue[900] });
   const success =
     palette.success ||
     (isDark
-      ? paletteColor(green[400], green[300], green[700])
-      : paletteColor(green[800], green[500], green[900]));
+      ? { main: green[400], light: green[300], dark: green[700] }
+      : { main: green[800], light: green[500], dark: green[900] });
   // #ed6c02 is the closest shade to orange[800] that passes 3:1 contrast.
   const warning =
     palette.warning ||
     (isDark
-      ? paletteColor(orange[400], orange[300], orange[700])
-      : paletteColor('#ed6c02', orange[500], orange[900]));
+      ? { main: orange[400], light: orange[300], dark: orange[700] }
+      : { main: '#ed6c02', light: orange[500], dark: orange[900] });
 
   // Use the same logic as
   // Bootstrap: https://github.com/twbs/bootstrap/blob/1d6e3710dd447de1a200f29e8fa521f8a0908f70/scss/_functions.scss#L59
