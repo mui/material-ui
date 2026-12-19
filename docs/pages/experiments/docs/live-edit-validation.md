@@ -13,3 +13,9 @@ This demo covers focused source, imported TypeScript, modular CSS, component sta
 This second TypeScript demo verifies that the JavaScript and TypeScript source preference is shared across demos.
 
 {{"component": "file://./demos/language-sync/index.ts", "defaultCodeOpen": true}}
+
+## Focus after string and regex literals
+
+The focus markers follow a string with an escaped quote and a regex with quotes.
+
+{{"component": "file://./demos/focus-after-literals/index.ts"}}
