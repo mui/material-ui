@@ -5,6 +5,9 @@ import Accordion from '@mui/material/Accordion';
 import AccordionSummary from '@mui/material/AccordionSummary';
 import AppBar from '@mui/material/AppBar';
 import SnackbarContent from '@mui/material/SnackbarContent';
+import Stepper from '@mui/material/Stepper';
+import TableCell from '@mui/material/TableCell';
+import TablePagination from '@mui/material/TablePagination';
 import { createTheme } from '@mui/material/styles';
 
 declare module '@mui/material/Paper' {
@@ -37,6 +40,24 @@ declare module '@mui/material/SnackbarContent' {
   }
 }
 
+declare module '@mui/material/Stepper' {
+  interface StepperPropsVariantOverrides {
+    stepperOnly: true;
+  }
+}
+
+declare module '@mui/material/TableCell' {
+  interface TableCellPropsVariantOverrides {
+    tableCellShared: true;
+  }
+}
+
+declare module '@mui/material/TablePagination' {
+  interface TablePaginationPropsVariantOverrides {
+    tablePaginationOnly: true;
+  }
+}
+
 createTheme({
   components: {
     MuiCard: {
@@ -50,6 +71,12 @@ createTheme({
     },
     MuiSnackbarContent: {
       variants: [{ props: { variant: 'snackbarContentOnly' }, style: { borderWidth: 2 } }],
+    },
+    MuiStepper: {
+      variants: [{ props: { variant: 'stepperOnly' }, style: { borderWidth: 2 } }],
+    },
+    MuiTablePagination: {
+      variants: [{ props: { variant: 'tablePaginationOnly' }, style: { borderWidth: 2 } }],
     },
   },
 });
@@ -79,3 +106,20 @@ createTheme({
 <SnackbarContent variant="paperShared" />;
 // @ts-expect-error a SnackbarContent-only variant must not reach Paper
 <Paper variant="snackbarContentOnly" />;
+
+<Stepper variant="stepperOnly" />;
+// @ts-expect-error Stepper doesn't render a Paper, so Paper variants are not valid
+<Stepper variant="paperShared" />;
+// @ts-expect-error Stepper has no built-in variants
+<Stepper variant="outlined" />;
+// @ts-expect-error a Stepper-only variant must not reach Paper
+<Paper variant="stepperOnly" />;
+
+const paginationProps = { count: 100, page: 0, rowsPerPage: 10, onPageChange: () => {} };
+<TablePagination {...paginationProps} variant="tablePaginationOnly" />;
+// @ts-expect-error TableCell variants are not valid on TablePagination
+<TablePagination {...paginationProps} variant="tableCellShared" />;
+// @ts-expect-error TablePagination has no built-in variants
+<TablePagination {...paginationProps} variant="footer" />;
+// @ts-expect-error a TablePagination-only variant must not reach TableCell
+<TableCell variant="tablePaginationOnly" />;
