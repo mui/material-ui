@@ -137,6 +137,50 @@ describe('<TextareaAutosize />', () => {
     expect(parseInt(input.style.height, 10)).to.be.within(15, 17);
   });
 
+  it.skipIf(isJsdom())('should keep its height without measuring when hidden', async () => {
+    const { container } = render(
+      <div style={{ width: 250 }}>
+        <TextareaAutosize
+          defaultValue={'First line\nSecond line\nThird line'}
+          style={{ width: '100%', lineHeight: '16px', padding: 0, border: 0 }}
+        />
+      </div>,
+    );
+    const panel = container.querySelector('div')!;
+    const input = container.querySelector('textarea')!;
+    expect(input.style.height).to.equal('48px');
+
+    const computedStyle = spy(window, 'getComputedStyle');
+    try {
+      panel.hidden = true;
+      await raf();
+      expect(computedStyle.calledWith(input)).to.equal(false);
+      expect(input.style.height).to.equal('48px');
+    } finally {
+      computedStyle.restore();
+    }
+  });
+
+  it.skipIf(isJsdom())('should size an initially hidden textarea when first revealed', async () => {
+    const { container } = render(
+      <div hidden style={{ width: 250 }}>
+        <TextareaAutosize
+          defaultValue={'First line\nSecond line\nThird line\nFourth line'}
+          style={{ width: 0, lineHeight: '16px', padding: 0, border: 0 }}
+        />
+      </div>,
+    );
+    const panel = container.querySelector('div')!;
+    const input = container.querySelector('textarea')!;
+    expect(input.style.height).to.equal('');
+
+    panel.hidden = false;
+    input.style.width = '100%';
+    await waitFor(() => {
+      expect(input.style.height).to.equal('64px');
+    });
+  });
+
   describe.skipIf(!isJsdom())('layout', () => {
     const getComputedStyleStub = new Map<Element, Partial<CSSStyleDeclaration>>();
     function setLayout(
@@ -166,6 +210,7 @@ describe('<TextareaAutosize />', () => {
     }
 
     beforeAll(function beforeHook() {
+      stub(HTMLTextAreaElement.prototype, 'clientWidth').get(() => 100);
       stub(window, 'getComputedStyle').value(
         (node: Element) => getComputedStyleStub.get(node) || {},
       );

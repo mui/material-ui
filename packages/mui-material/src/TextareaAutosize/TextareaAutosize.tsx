@@ -73,7 +73,7 @@ const TextareaAutosize = React.forwardRef(function TextareaAutosize(
     const textarea = textareaRef.current;
     const hiddenTextarea = hiddenTextareaRef.current;
 
-    if (!textarea || !hiddenTextarea) {
+    if (!textarea || !hiddenTextarea || textarea.clientWidth === 0) {
       return undefined;
     }
 
@@ -138,7 +138,7 @@ const TextareaAutosize = React.forwardRef(function TextareaAutosize(
 
     const outerHeightStyle = textareaStyles.outerHeightStyle;
 
-    return heightRef.current != null && heightRef.current !== outerHeightStyle;
+    return heightRef.current !== outerHeightStyle;
   });
 
   const syncHeight = React.useCallback(() => {
