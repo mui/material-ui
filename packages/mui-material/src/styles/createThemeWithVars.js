@@ -317,6 +317,8 @@ export default function createThemeWithVars(options = {}, ...args) {
       setTokens('IconColor', (color) => setCssVarColor(`palette-${color}-main`));
     }
 
+    // `warningShade` only applies with `nativeColor`, where some warning tokens use `warning.light`.
+    // Without `nativeColor`, every token uses the `main` shade.
     function setMixedTokens(component, suffix, method, coefficient, warningShade = 'main') {
       for (const color of componentColors) {
         const shade = color === 'warning' ? warningShade : 'main';
