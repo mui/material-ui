@@ -267,6 +267,14 @@ const AutocompletePopupIndicator = styled(IconButton, {
   ],
 });
 
+const autocompletePopperOffset = {
+  name: 'offset',
+  options: {
+    // The outlined input's floating label extends 9px above the anchor.
+    offset: ({ placement }) => [0, placement.startsWith('top') ? 10 : 0],
+  },
+};
+
 const AutocompletePopper = styled(Popper, {
   name: 'MuiAutocomplete',
   slot: 'Popper',
@@ -656,6 +664,16 @@ const Autocomplete = React.forwardRef(function Autocomplete(inProps, ref) {
     },
   });
 
+  const { modifiers } = useDefaultProps({
+    props: { modifiers: popperProps.modifiers },
+    // eslint-disable-next-line mui/material-ui-name-matches-component-name -- preserve MuiPopper theme defaults
+    name: 'MuiPopper',
+  });
+  const popperModifiers = React.useMemo(
+    () => [autocompletePopperOffset, ...(modifiers ?? [])],
+    [modifiers],
+  );
+
   // Don't render the Popper when there's no content to show.
   // In freeSolo mode, "No options" text is suppressed, so if there are also no
   // matching options and loading is false, the Paper would be empty.
@@ -831,7 +849,11 @@ const Autocomplete = React.forwardRef(function Autocomplete(inProps, ref) {
         })}
       </RootSlot>
       {anchorEl && hasPopupContent ? (
-        <AutocompletePopper as={PopperSlot} {...popperProps}>
+        <AutocompletePopper
+          as={PopperSlot}
+          {...popperProps}
+          modifiers={PopperSlot === Popper ? popperModifiers : popperProps.modifiers}
+        >
           <AutocompletePaper as={PaperSlot} {...paperProps}>
             <StatusSlot {...statusProps}>
               {loading && rendered.options.length === 0 ? (

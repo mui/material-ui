@@ -8,6 +8,7 @@ import {
   screen,
   strictModeDoubleLoggingSuppressed,
   isJsdom,
+  waitFor,
 } from '@mui/internal-test-utils';
 import { spy } from 'sinon';
 import Box from '@mui/system/Box';
@@ -6229,6 +6230,30 @@ describe('<Autocomplete />', () => {
 
       // pointerEvents: none prevents stale clicks during exit animation
       expect(screen.getByTestId('popper').style.pointerEvents).to.equal('none');
+    });
+  });
+
+  it.skipIf(isJsdom())('keeps the floating label clear when the popup flips above', async () => {
+    render(
+      <Box sx={{ position: 'fixed', bottom: 0, left: 20, width: 240 }}>
+        <Autocomplete
+          open
+          defaultValue="one"
+          options={['one', 'two']}
+          renderInput={(params) => <TextField {...params} label="Options" />}
+          slotProps={{ popper: { 'data-testid': 'popper' } }}
+        />
+      </Box>,
+    );
+
+    const popper = screen.getByTestId('popper');
+    const label = screen.getByText('Options', { selector: 'label' });
+
+    await waitFor(() => {
+      expect(popper).to.have.attribute('data-popper-placement', 'top');
+      expect(popper.getBoundingClientRect().bottom).to.be.at.most(
+        label.getBoundingClientRect().top,
+      );
     });
   });
 
