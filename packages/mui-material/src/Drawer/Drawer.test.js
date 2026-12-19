@@ -561,6 +561,46 @@ describe('<Drawer />', () => {
       expect(backdrop).not.to.have.class(classes.modal);
       expect(backdrop).not.to.have.class('drawer-class');
     });
+
+    it('should not add the root classes to a callback backdrop with nested slotProps', () => {
+      render(
+        <Drawer
+          open
+          className="drawer-class"
+          slotProps={{
+            backdrop: () => ({}),
+            root: { slotProps: { backdrop: { 'data-testid': 'nested-backdrop' } } },
+          }}
+        >
+          <div />
+        </Drawer>,
+      );
+
+      const backdrop = screen.getByTestId('nested-backdrop');
+      expect(backdrop).to.have.class(backdropClasses.root);
+      expect(backdrop).not.to.have.class(classes.root);
+      expect(backdrop).not.to.have.class(classes.modal);
+      expect(backdrop).not.to.have.class('drawer-class');
+    });
+
+    it('should pass transitionDuration to a callback slotProps.backdrop', () => {
+      render(
+        <Drawer
+          open
+          transitionDuration={854}
+          slotProps={{
+            backdrop: (ownerState) => ({
+              'data-testid': 'backdrop',
+              'data-duration': ownerState.transitionDuration,
+            }),
+          }}
+        >
+          <div />
+        </Drawer>,
+      );
+
+      expect(screen.getByTestId('backdrop')).to.have.attribute('data-duration', '854');
+    });
   });
 
   describe('slide direction', () => {
