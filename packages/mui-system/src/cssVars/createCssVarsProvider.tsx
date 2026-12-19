@@ -378,7 +378,7 @@ export default function createCssVarsProvider<
           );
           colorSchemeNode.classList.add(rule.substring(1).replace('%s', colorScheme));
         } else {
-          const matches = rule.replace('%s', colorScheme).match(/\[([^\]]+)\]/);
+          const matches = rule.replace('%s', colorScheme).match(/\[([^[\]]+)\]/);
           if (matches) {
             const [attr, value] = matches[1].split('=');
             if (!value) {
