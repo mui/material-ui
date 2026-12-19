@@ -53,6 +53,13 @@ export const skSK: Localization = {
         openText: 'Otvoriť',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Zvýšiť',
+        decrementText: 'Znížiť',
+        roleDescriptionText: 'Číselné pole',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Zavrieť',

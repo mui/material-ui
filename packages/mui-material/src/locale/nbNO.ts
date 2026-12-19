@@ -45,6 +45,13 @@ export const nbNO: Localization = {
         openText: 'Åpne',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Øk',
+        decrementText: 'Reduser',
+        roleDescriptionText: 'Tallfelt',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Lukk',

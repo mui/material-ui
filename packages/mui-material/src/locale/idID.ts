@@ -44,6 +44,13 @@ export const idID: Localization = {
         openText: 'Buka',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Naikkan',
+        decrementText: 'Turunkan',
+        roleDescriptionText: 'Kolom angka',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Tutup',

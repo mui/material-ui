@@ -56,6 +56,13 @@ export const ukUA: Localization = {
         openText: 'Розгорнути',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Збільшити',
+        decrementText: 'Зменшити',
+        roleDescriptionText: 'Числове поле',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Згорнути',

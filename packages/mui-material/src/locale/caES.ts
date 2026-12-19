@@ -45,6 +45,13 @@ export const caES: Localization = {
         openText: 'Obert',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Augmenta',
+        decrementText: 'Disminueix',
+        roleDescriptionText: 'Camp numèric',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Tancat',

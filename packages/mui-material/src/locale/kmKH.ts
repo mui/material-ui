@@ -47,6 +47,13 @@ export const kmKH: Localization = {
         openText: 'បើក',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'បង្កើន',
+        decrementText: 'បន្ថយ',
+        roleDescriptionText: 'ប្រអប់បញ្ចូលលេខ',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'បិទ',

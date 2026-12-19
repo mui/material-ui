@@ -45,6 +45,13 @@ export const trTR: Localization = {
         openText: 'Aç',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Artır',
+        decrementText: 'Azalt',
+        roleDescriptionText: 'Sayı alanı',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Kapat',

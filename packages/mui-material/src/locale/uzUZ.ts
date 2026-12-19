@@ -42,6 +42,13 @@ export const uzUZ: Localization = {
         openText: 'Ochish',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Oshirish',
+        decrementText: 'Kamaytirish',
+        roleDescriptionText: 'Raqam maydoni',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Yopish',

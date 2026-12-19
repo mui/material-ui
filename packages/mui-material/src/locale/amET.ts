@@ -45,6 +45,13 @@ export const amET: Localization = {
         openText: 'ክፈት',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'ጨምር',
+        decrementText: 'ቀንስ',
+        roleDescriptionText: 'የቁጥር መስክ',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'ዝጋ',

@@ -45,6 +45,13 @@ export const etEE: Localization = {
         openText: 'Ava',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Suurenda',
+        decrementText: 'Vähenda',
+        roleDescriptionText: 'Arvuväli',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Sulge',

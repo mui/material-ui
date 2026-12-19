@@ -716,6 +716,38 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     ],
   });
+  // NumberField sizes its steppers and scrub handle from padding around the icon.
+  // Pad the density icon size up to the touch target.
+  const numberFieldButton = {
+    '--NumberField-buttonPadding': `calc((${touchTarget} - ${iconSize}) / 2)`,
+    fontSize: iconSize,
+    variants: [
+      {
+        props: { size: 'small' },
+        style: {
+          '--NumberField-buttonPadding': `calc((${smallBox} - ${iconSmall}) / 2)`,
+          fontSize: iconSmall,
+          // The ::before area already reaches 24px. A block margin would make the field taller.
+          marginBlock: 0,
+        },
+      },
+    ],
+  };
+  addStyleOverride(enhanced.components, 'MuiNumberField', 'incrementButton', numberFieldButton);
+  addStyleOverride(enhanced.components, 'MuiNumberField', 'decrementButton', numberFieldButton);
+  addStyleOverride(enhanced.components, 'MuiNumberField', 'scrubArea', {
+    '--NumberField-scrubAreaPadding': `calc((${touchTarget} - ${iconSize}) / 2)`,
+    fontSize: iconSize,
+    variants: [
+      {
+        props: { size: 'small' },
+        style: {
+          '--NumberField-scrubAreaPadding': `calc((${smallBox} - ${iconSmall}) / 2)`,
+          fontSize: iconSmall,
+        },
+      },
+    ],
+  });
   addStyleOverride(enhanced.components, 'MuiFormControlLabel', 'root', {
     marginLeft: 'var(--_labelMarginLeft, 0px)',
     marginRight: 'var(--_labelMarginRight, 0px)',

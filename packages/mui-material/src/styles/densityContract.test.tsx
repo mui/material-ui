@@ -58,6 +58,7 @@ import Breadcrumbs from '@mui/material/Breadcrumbs';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 import Autocomplete from '@mui/material/Autocomplete';
+import NumberField from '@mui/material/NumberField';
 import Stepper from '@mui/material/Stepper';
 import Step from '@mui/material/Step';
 import StepLabel from '@mui/material/StepLabel';
@@ -921,6 +922,33 @@ describe.skipIf(isJsdom())('density contract', () => {
           byName(FIELDS, (name) =>
             drift(height(`${name} autocomplete`) - height(`${name} textfield`)),
           ),
+        );
+      });
+
+      test(`${density.id}: NumberField has the TextField box`, () => {
+        const layouts = ['end', 'split', 'stacked', 'scrub'] as const;
+        renderIn(
+          THEMES[density.id],
+          cases(
+            grid([FIELDS, [...layouts, 'textfield']], (name, kind) =>
+              kind === 'textfield' ? (
+                <TextField {...fieldProps(name)} defaultValue="5" />
+              ) : (
+                <NumberField
+                  {...fieldProps(name)}
+                  defaultValue={5}
+                  controlsPosition={kind === 'scrub' ? false : kind}
+                  scrubAreaPosition={kind === 'scrub' ? 'end' : false}
+                />
+              ),
+            ),
+          ),
+        );
+        const height = (name: string) => rect('.MuiInputBase-root', inCase(name)).height;
+        expectNoDrift(
+          grid([FIELDS, layouts], (name, layout) =>
+            drift(height(`${name} ${layout}`) - height(`${name} textfield`)),
+          ) as Record<string, number>,
         );
       });
 

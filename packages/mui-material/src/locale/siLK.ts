@@ -47,6 +47,13 @@ export const siLK: Localization = {
         openText: 'විවෘත කරන්න',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'වැඩි කරන්න',
+        decrementText: 'අඩු කරන්න',
+        roleDescriptionText: 'සංඛ්‍යා ක්ෂේත්‍රය',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'වසන්න',

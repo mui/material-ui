@@ -45,6 +45,13 @@ export const jaJP: Localization = {
         openText: '開く',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: '増やす',
+        decrementText: '減らす',
+        roleDescriptionText: '数値入力欄',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: '閉じる',

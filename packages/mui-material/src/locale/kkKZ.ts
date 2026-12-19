@@ -47,6 +47,13 @@ export const kkKZ: Localization = {
         openText: 'Ашу',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Арттыру',
+        decrementText: 'Азайту',
+        roleDescriptionText: 'Сандық өріс',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Жабу',

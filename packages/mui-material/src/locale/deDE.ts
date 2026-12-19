@@ -45,6 +45,13 @@ export const deDE: Localization = {
         openText: 'Öffnen',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Erhöhen',
+        decrementText: 'Verringern',
+        roleDescriptionText: 'Zahlenfeld',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Schließen',

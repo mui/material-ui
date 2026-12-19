@@ -45,6 +45,13 @@ export const nlNL: Localization = {
         openText: 'Openen',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Verhogen',
+        decrementText: 'Verlagen',
+        roleDescriptionText: 'Getalveld',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Sluiten',

@@ -47,6 +47,13 @@ export const isIS: Localization = {
         openText: 'Opna',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Hækka',
+        decrementText: 'Lækka',
+        roleDescriptionText: 'Talnareitur',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Loka',

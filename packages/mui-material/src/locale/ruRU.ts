@@ -56,6 +56,13 @@ export const ruRU: Localization = {
         openText: 'Открыть',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Увеличить',
+        decrementText: 'Уменьшить',
+        roleDescriptionText: 'Числовое поле',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Закрыть',

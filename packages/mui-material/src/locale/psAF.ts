@@ -47,6 +47,13 @@ export const psAF: Localization = {
         openText: 'خلاصول',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'زیات کړئ',
+        decrementText: 'کم کړئ',
+        roleDescriptionText: 'د شمېرې ډګر',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'تړل',

@@ -53,6 +53,13 @@ export const csCZ: Localization = {
         openText: 'Otevřít',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Zvýšit',
+        decrementText: 'Snížit',
+        roleDescriptionText: 'Číselné pole',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Zavřít',

@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { createRenderer, screen } from '@mui/internal-test-utils';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import Alert from '@mui/material/Alert';
+import NumberField from '@mui/material/NumberField';
 import TablePagination, { tablePaginationClasses } from '@mui/material/TablePagination';
 import * as locales from '@mui/material/locale';
 
@@ -14,6 +15,7 @@ describe('locale', () => {
       render(
         <ThemeProvider theme={createTheme({ cssVariables }, locales.deDE)}>
           <Alert onClose={() => {}}>message</Alert>
+          <NumberField label="Anzahl" />
           <TablePagination
             component="div"
             count={100}
@@ -25,9 +27,57 @@ describe('locale', () => {
       );
 
       expect(screen.getByRole('button', { name: 'Schließen' })).not.to.equal(null);
+      expect(screen.getByRole('button', { name: 'Erhöhen' })).not.to.equal(null);
+      expect(screen.getByRole('button', { name: 'Verringern' })).not.to.equal(null);
+      expect(screen.getByRole('textbox', { name: 'Anzahl' })).to.have.attribute(
+        'aria-roledescription',
+        'Zahlenfeld',
+      );
       expect(screen.getByText('Zeilen pro Seite:')).not.to.equal(null);
       expect(screen.getByRole('button', { name: 'Zur nächsten Seite' })).not.to.equal(null);
     });
+  });
+
+  [
+    { name: 'before', order: 'theme first' },
+    { name: 'after', order: 'locale first' },
+  ].forEach(({ name, order }) => {
+    it(`keeps NumberField slot callbacks and translations when the theme comes ${name} the locale`, () => {
+      const themeOptions = {
+        components: {
+          MuiNumberField: {
+            defaultProps: {
+              slotProps: {
+                incrementButton: () => ({ className: 'themed-increment' }),
+              },
+            },
+          },
+        },
+      };
+      const theme =
+        order === 'theme first'
+          ? createTheme(themeOptions, locales.frFR)
+          : createTheme({}, locales.frFR, themeOptions);
+      render(
+        <ThemeProvider theme={theme}>
+          <NumberField label="Quantité" />
+        </ThemeProvider>,
+      );
+
+      expect(screen.getByRole('button', { name: 'Augmenter' })).to.have.class('themed-increment');
+    });
+  });
+
+  it('translates NumberField in every locale', () => {
+    // enUS is empty: the English text is the components' default.
+    Object.entries(locales)
+      .filter(([name]) => name !== 'enUS')
+      .forEach(([name, locale]) => {
+        expect(
+          Object.keys(locale.components?.MuiNumberField?.defaultProps ?? {}),
+          name,
+        ).to.have.members(['incrementText', 'decrementText', 'roleDescriptionText']);
+      });
   });
 
   [
