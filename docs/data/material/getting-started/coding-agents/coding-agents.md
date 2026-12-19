@@ -2,26 +2,33 @@
 
 <p class="description">Install Material UI agent skills in your coding agent.</p>
 
-Material UI ships agent skills for common integration topics—`material-ui-nextjs`, `material-ui-styling`, `material-ui-tailwind`, and `material-ui-theming`—in the repository's `skills/` folder.
+Material UI ships agent skills for common integration topics in the `@mui/material` package.
 
 ## Installation
 
-Install the skills with your coding agent:
+In a project with `@mui/material` installed, run:
 
-<codeblock storageKey="coding-agent">
+<codeblock storageKey="package-manager">
 
-```bash Claude
-claude plugin marketplace add mui/material-ui
-claude plugin install material-ui@material-ui
+```bash npm
+npx skills sync
 ```
 
-```bash Codex
-codex plugin marketplace add mui/material-ui
-codex plugin add material-ui@material-ui
-```
-
-```bash Other
-npx skills add mui/material-ui
+```bash pnpm
+pnpm dlx skills sync
 ```
 
 </codeblock>
+
+This links the skills that ship with `@mui/material` from `node_modules` into your coding agent's skills folder, so they match your installed version, also after upgrades.
+To run sync after dependency installation, install `skills` as a dev dependency and add a `prepare` script:
+
+```json
+{
+  "scripts": {
+    "prepare": "skills sync -y"
+  }
+}
+```
+
+Commit `skills-lock.json` with your other lockfiles. In CI, `skills sync` fails if it is out of date.
