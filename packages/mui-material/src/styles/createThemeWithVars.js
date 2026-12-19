@@ -320,12 +320,9 @@ export default function createThemeWithVars(options = {}, ...args) {
       setTokens('IconColor', (color) => setCssVarColor(`palette-${color}-main`));
     }
 
-    // `warningShade` only applies with `nativeColor`, where some warning tokens use `warning.light`.
-    // Without `nativeColor`, every token uses the `main` shade.
-    function setMixedTokens(component, suffix, method, coefficient, warningShade = 'main') {
+    function setMixedTokens(component, suffix, method, coefficient) {
       for (const color of componentColors) {
-        const shade = color === 'warning' ? warningShade : 'main';
-        const base = nativeColor ? getCssVar(`palette-${color}-${shade}`) : palette[color].main;
+        const base = nativeColor ? getCssVar(`palette-${color}-main`) : palette[color].main;
         setColor(component, `${color}${suffix}`, colorMix(method, base, coefficient));
       }
     }
@@ -343,7 +340,7 @@ export default function createThemeWithVars(options = {}, ...args) {
       setColor(palette.FilledInput, 'hoverBg', 'rgba(0, 0, 0, 0.09)');
       setColor(palette.FilledInput, 'disabledBg', 'rgba(0, 0, 0, 0.12)');
       setColor(palette.Input, 'autofillWebkitBoxShadow', 'none');
-      setMixedTokens(palette.LinearProgress, 'Bg', safeLighten, 0.62, 'light');
+      setMixedTokens(palette.LinearProgress, 'Bg', safeLighten, 0.62);
       setColor(
         palette.Skeleton,
         'bg',
@@ -425,7 +422,7 @@ export default function createThemeWithVars(options = {}, ...args) {
             )
           : `rgba(${setCssVarColor('palette-text-primaryChannel')} / 0.13)`,
       );
-      setMixedTokens(palette.Slider, 'Track', safeDarken, 0.5, 'light');
+      setMixedTokens(palette.Slider, 'Track', safeDarken, 0.5);
       const snackbarContentBackground = colorSpace
         ? colorMix(
             safeLighten,
@@ -450,7 +447,7 @@ export default function createThemeWithVars(options = {}, ...args) {
       setColor(palette.StepContent, 'border', setCssVarColor('palette-grey-600'));
       setColor(palette.Switch, 'defaultColor', setCssVarColor('palette-grey-300'));
       setColor(palette.Switch, 'defaultDisabledColor', setCssVarColor('palette-grey-600'));
-      setMixedTokens(palette.Switch, 'DisabledColor', safeDarken, 0.55, 'light');
+      setMixedTokens(palette.Switch, 'DisabledColor', safeDarken, 0.55);
       setColor(
         palette.TableCell,
         'border',
