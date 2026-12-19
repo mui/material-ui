@@ -732,7 +732,7 @@ const Autocomplete = React.forwardRef(function Autocomplete(inProps, ref) {
   if (limitTags > -1 && Array.isArray(startAdornment)) {
     const more = startAdornment.length - limitTags;
     if (!focused && more > 0) {
-      startAdornment = startAdornment.splice(0, limitTags);
+      startAdornment = startAdornment.slice(0, limitTags);
       startAdornment.push(
         <span className={classes.tag} key={startAdornment.length}>
           {getLimitTagsText(more)}

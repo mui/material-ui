@@ -781,6 +781,24 @@ describe('<Autocomplete />', () => {
   });
 
   describe('prop: limitTags', () => {
+    it('preserves the array returned by renderValue when limiting the visible tags', async () => {
+      const selected = Object.freeze(['one', 'two', 'three']);
+      const { container, user } = render(
+        <Autocomplete
+          multiple
+          limitTags={1}
+          options={['one', 'two', 'three']}
+          value={selected}
+          renderValue={(value) => value}
+          renderInput={(params) => <TextField {...params} variant="standard" />}
+        />,
+      );
+
+      expect(container.textContent).to.equal('one+2');
+      await user.tab();
+      expect(container.textContent).to.equal('onetwothree');
+    });
+
     it('show all items on focus', () => {
       const view = render(
         <Autocomplete
