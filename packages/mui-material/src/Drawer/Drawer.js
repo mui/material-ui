@@ -231,12 +231,7 @@ const Drawer = React.forwardRef(function Drawer(inProps, ref) {
 
   const externalForwardedProps = {
     slots,
-    slotProps: {
-      ...slotProps,
-      backdrop: mergeSlotProps(slotProps.backdrop, {
-        transitionDuration,
-      }),
-    },
+    slotProps,
   };
 
   // The Modal receives the Drawer's own backdrop slot and props. Nested `slotProps.root.slots`
@@ -244,17 +239,22 @@ const Drawer = React.forwardRef(function Drawer(inProps, ref) {
   const rootSlotPropsWithBackdrop = (rootOwnerState) => {
     const resolvedRootSlotProps = resolveComponentProps(slotProps.root, rootOwnerState);
     const nestedBackdrop = resolvedRootSlotProps?.slotProps?.backdrop;
-    const ownBackdrop = externalForwardedProps.slotProps.backdrop;
     return {
       ...resolvedRootSlotProps,
       slots: { backdrop: slots.backdrop, ...resolvedRootSlotProps?.slots },
       slotProps: {
         ...resolvedRootSlotProps?.slotProps,
-        // Resolve both sides first: merging a callback would add the root `className` to the backdrop.
+        // Resolve callbacks first: merging one would add the root `className` to the backdrop.
         backdrop: (backdropOwnerState) =>
           mergeSlotProps(
             resolveComponentProps(nestedBackdrop, backdropOwnerState),
-            resolveComponentProps(ownBackdrop, backdropOwnerState),
+            mergeSlotProps(
+              resolveComponentProps(slotProps.backdrop, {
+                ...backdropOwnerState,
+                transitionDuration,
+              }),
+              { transitionDuration },
+            ),
           ),
       },
     };

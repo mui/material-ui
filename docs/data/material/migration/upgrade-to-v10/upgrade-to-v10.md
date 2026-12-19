@@ -273,12 +273,20 @@ The root slot is the Modal, and it is only rendered for `variant="temporary"`, s
 `slotProps.root.slots` no longer drops the Drawer's `slots.backdrop`.
 A `slotProps.root.slotProps.backdrop` is merged with the backdrop props of the Drawer, such as its `transitionDuration`.
 
-The codemod also covers `ModalProps` in the theme's `defaultProps`.
+`ModalProps.slots.root` and `ModalProps.slotProps.root` applied to the root of the Drawer.
+Move them to the `slots.root` and `slotProps.root` props of the Drawer instead.
+Inside `slotProps.root`, they apply to the root inside the Modal.
+
+SwipeableDrawer ignored `ModalProps` set in the `MuiDrawer` theme `defaultProps`.
+Once migrated to `slotProps.root`, these defaults also apply to SwipeableDrawer.
+
 Use the [drawer-props codemod](https://github.com/mui/material-ui/tree/HEAD/packages/mui-codemod#drawer-props) below to migrate the code:
 
 ```bash
 npx @mui/codemod@latest deprecations/drawer-props <path>
 ```
+
+The codemod also covers `ModalProps` in the theme's `defaultProps`.
 
 ```diff
  <Drawer

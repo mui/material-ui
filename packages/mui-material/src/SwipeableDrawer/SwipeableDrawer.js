@@ -630,18 +630,10 @@ const SwipeableDrawer = React.forwardRef(function SwipeableDrawer(inProps, ref) 
         slots={slots}
         slotProps={{
           ...slotProps,
-          // Resolve a callback first: merging it would add the root `className` a second time.
-          root: (rootOwnerState) =>
-            mergeSlotProps(resolveComponentProps(slotProps.root, rootOwnerState), {
-              // Ensures that paperRef.current will be defined inside the touch start event handler
-              // See https://github.com/mui/material-ui/issues/30414 for more information
-              ...(variant === 'temporary' && {
-                keepMounted: true,
-              }),
+          backdrop: (backdropOwnerState) =>
+            mergeSlotProps(resolveComponentProps(slotProps.backdrop, backdropOwnerState), {
+              ref: backdropRef,
             }),
-          backdrop: mergeSlotProps(slotProps.backdrop, {
-            ref: backdropRef,
-          }),
           paper: mergeSlotProps(slotProps.paper, {
             style: {
               pointerEvents:
@@ -650,6 +642,10 @@ const SwipeableDrawer = React.forwardRef(function SwipeableDrawer(inProps, ref) 
             ref: paperRef,
           }),
         }}
+        // Ensures that paperRef.current will be defined inside the touch start event handler
+        // See https://github.com/mui/material-ui/issues/30414 for more information.
+        // A prop rather than `slotProps.root`, so that theme `defaultProps` can override it.
+        {...(variant === 'temporary' && { keepMounted: true })}
         {...other}
       />
       {!disableSwipeToOpen && variant === 'temporary' && (
