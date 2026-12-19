@@ -20,7 +20,7 @@ import type { AshbyJob, ExistingRoleFile, OpenRolesData } from './syncCareers.mt
 
 describe('syncCareers', () => {
   describe('htmlToMarkdown', () => {
-    it('converts Ashby ProseMirror HTML to clean Markdown and inserts How to apply', () => {
+    it('converts Ashby ProseMirror HTML to clean Markdown', () => {
       const html = [
         '<h2>Details of the role</h2>',
         '<ul style="min-height:1.5em">',
@@ -30,14 +30,10 @@ describe('syncCareers', () => {
         '<p style="min-height:1.5em"></p>',
         '<h2>The products</h2>',
         '<p style="min-height:1.5em">We build Material UI, MUI X, and Base UI.</p>',
-        '<p style="min-height:1.5em">Don&#39;t meet every requirement? Apply anyway!</p>',
         '<div style="min-height:1.2em">&nbsp;</div>',
       ].join('');
 
-      const applyUrl = 'https://jobs.ashbyhq.com/MUI/1234/application?utm_source=ZNRrPGBkqO';
-      const markdown = htmlToMarkdown(html, { applyUrl });
-
-      expect(markdown).to.equal(
+      expect(htmlToMarkdown(html)).to.equal(
         [
           '## Details of the role',
           '',
@@ -47,90 +43,16 @@ describe('syncCareers', () => {
           '## The products',
           '',
           'We build Material\u00A0UI, MUI\u00A0X, and Base\u00A0UI.',
-          '',
-          '## How to apply',
-          '',
-          `[Apply now for this position 📮](${applyUrl})`,
-          '',
-          "Don't meet every requirement?",
-          'Apply anyway!',
         ].join('\n'),
       );
     });
 
-    it('appends How to apply when the standard footer paragraph is absent and strips empty headings and boundary hrs', () => {
+    it('strips empty headings and boundary hrs', () => {
       const html =
         '<p></p><hr /><h2>Overview</h2><hr /><p>Join our team.</p><hr><h2>&nbsp;</h2><h2></h2>';
-      const applyUrl = 'https://jobs.ashbyhq.com/MUI/5678/application?utm_source=ZNRrPGBkqO';
 
-      expect(htmlToMarkdown(html, { applyUrl })).to.equal(
-        [
-          '## Overview',
-          '',
-          '---',
-          '',
-          'Join our team.',
-          '',
-          '## How to apply',
-          '',
-          `[Apply now for this position 📮](${applyUrl})`,
-        ].join('\n'),
-      );
-    });
-
-    it('inserts the application link under an existing How to apply heading when missing', () => {
-      const html = '<h2>Overview</h2><p>Join us.</p><h2>How to apply</h2><p>Apply below.</p>';
-      const applyUrl = 'https://jobs.ashbyhq.com/MUI/5678/application?utm_source=ZNRrPGBkqO';
-
-      expect(htmlToMarkdown(html, { applyUrl })).to.equal(
-        [
-          '## Overview',
-          '',
-          'Join us.',
-          '',
-          '## How to apply',
-          '',
-          `[Apply now for this position 📮](${applyUrl})`,
-          '',
-          'Apply below.',
-        ].join('\n'),
-      );
-    });
-
-    it('normalizes an existing application link to include utm_source and ensures the How to apply heading exists', () => {
-      const applyUrl = 'https://jobs.ashbyhq.com/MUI/5678/application?utm_source=ZNRrPGBkqO';
-      const html =
-        '<h2>Overview</h2><p>Join us.</p><p><a href="https://jobs.ashbyhq.com/MUI/5678/application">Apply here</a></p>';
-
-      expect(htmlToMarkdown(html, { applyUrl })).to.equal(
-        [
-          '## Overview',
-          '',
-          'Join us.',
-          '',
-          '## How to apply',
-          '',
-          `[Apply here](${applyUrl})`,
-        ].join('\n'),
-      );
-    });
-    it('preserves mixed sections when an application link is nested inside a list', () => {
-      const applyUrl = 'https://jobs.ashbyhq.com/MUI/5678/application?utm_source=ZNRrPGBkqO';
-      const html =
-        '<h2>Requirements</h2><ul><li><p>TypeScript</p></li><li><p>React</p></li><li><p><a href="https://jobs.ashbyhq.com/MUI/5678/application">Apply here</a></p></li></ul>';
-
-      expect(htmlToMarkdown(html, { applyUrl })).to.equal(
-        [
-          '## Requirements',
-          '',
-          '- TypeScript',
-          '- React',
-          `- [Apply here](${applyUrl})`,
-          '',
-          '## How to apply',
-          '',
-          `[Apply now for this position 📮](${applyUrl})`,
-        ].join('\n'),
+      expect(htmlToMarkdown(html)).to.equal(
+        ['## Overview', '', '---', '', 'Join our team.'].join('\n'),
       );
     });
   });
@@ -237,11 +159,9 @@ describe('syncCareers', () => {
       const markdown = [
         '# Operations Engineer',
         '',
+        '<!-- ashby-id: 4bfd5851-6252-489d-a7b1-06a704c285a7 -->',
+        '',
         '<p class="description">Help us reach operational excellence using engineering skills.</p>',
-        '',
-        '## How to apply',
-        '',
-        '[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/4bfd5851-6252-489d-a7b1-06a704c285a7/application?utm_source=ZNRrPGBkqO)',
       ].join('\n');
 
       expect(parseRoleMarkdown(markdown)).to.deep.equal({
@@ -250,30 +170,53 @@ describe('syncCareers', () => {
         ashbyId: '4bfd5851-6252-489d-a7b1-06a704c285a7',
       });
     });
+
+    it.each([
+      ['<!-- ashby-id: engineer-42 -->', 'engineer-42'],
+      ['<!--ashby-id:engineer-42-->', 'engineer-42'],
+      ['<!--   ashby-id:   engineer-42   -->', 'engineer-42'],
+      ['<!-- ashby-id: -->', null],
+      ['<!-- ## Interview process -->', null],
+    ])('reads the Ashby ID from %s', (comment, ashbyId) => {
+      expect(parseRoleMarkdown(`# Role\n\n${comment}\n`).ashbyId).to.equal(ashbyId);
+    });
+  });
+
+  describe('published role pages', () => {
+    const docs = path.resolve(import.meta.dirname, '..');
+    const slugs = fs
+      .readdirSync(path.join(docs, 'pages/careers'))
+      .map((file) => path.parse(file).name);
+
+    it.each(slugs)('%s has the Ashby ID its apply link needs', (slug) => {
+      const markdown = fs.readFileSync(path.join(docs, `data/careers/${slug}.md`), 'utf8');
+      // Also rejects the `__ID__` placeholder from ROLE_TEMPLATE.md.
+      expect(parseRoleMarkdown(markdown).ashbyId).to.match(
+        /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/,
+      );
+    });
   });
 
   describe('buildRoleMarkdown', () => {
-    it('builds complete Markdown with title, description, body, and apply link', () => {
+    it('builds complete Markdown with title, Ashby ID, description, and body', () => {
       const generated = buildRoleMarkdown({
         title: 'Operations Engineer',
         description: 'Help us reach operational excellence.',
         descriptionHtml: '<h2>The culture</h2><p>Remote and async.</p>',
-        applyUrl: 'https://jobs.ashbyhq.com/MUI/1234/application?utm_source=ZNRrPGBkqO',
+        ashbyId: '4bfd5851-6252-489d-a7b1-06a704c285a7',
       });
 
       expect(generated).to.equal(
         [
           '# Operations Engineer',
           '',
+          '<!-- ashby-id: 4bfd5851-6252-489d-a7b1-06a704c285a7 -->',
+          '',
           '<p class="description">Help us reach operational excellence.</p>',
           '',
           '## The culture',
           '',
           'Remote and async.',
-          '',
-          '## How to apply',
-          '',
-          '[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/1234/application?utm_source=ZNRrPGBkqO)',
           '',
         ].join('\n'),
       );
@@ -415,9 +358,9 @@ describe('syncCareers', () => {
       content: [
         '# Operations Engineer',
         '',
-        '<p class="description">Old description.</p>',
+        `<!-- ashby-id: ${operationsId} -->`,
         '',
-        `[Apply](https://jobs.ashbyhq.com/MUI/${operationsId}/application)`,
+        '<p class="description">Old description.</p>',
         '',
       ].join('\n'),
     };
@@ -475,14 +418,12 @@ describe('syncCareers', () => {
           content: [
             '# Operations Engineer',
             '',
+            `<!-- ashby-id: ${operationsId} -->`,
+            '',
             '<p class="description">Help us reach operational excellence.</p>',
             '',
             'Join us.',
             'It is fun.',
-            '',
-            '## How to apply',
-            '',
-            `[Apply now for this position 📮](https://jobs.ashbyhq.com/MUI/${operationsId}/application?utm_source=ZNRrPGBkqO)`,
             '',
           ].join('\n'),
         },

@@ -81,11 +81,11 @@ export function decomposeColor(color: string): ColorObject {
   }
 
   const marker = color.indexOf('(');
-  const type = color.substring(0, marker);
+  let type = color.substring(0, marker);
 
   if (!['rgb', 'rgba', 'hsl', 'hsla', 'color'].includes(type)) {
     throw /* minify-error */ new Error(
-      `MUI: Unsupported \`${color}\` color.\n` +
+      `Unsupported \`${color}\` color.\n` +
         'The following formats are supported: #nnn, #nnnnnn, rgb(), rgba(), hsl(), hsla(), color().',
     );
   }
@@ -99,14 +99,23 @@ export function decomposeColor(color: string): ColorObject {
     colorSpace = values.shift();
     if (!['srgb', 'display-p3', 'a98-rgb', 'prophoto-rgb', 'rec-2020'].includes(colorSpace!)) {
       throw /* minify-error */ new Error(
-        `MUI: unsupported \`${colorSpace}\` color space.\n` +
+        `unsupported \`${colorSpace}\` color space.\n` +
           'The following color spaces are supported: srgb, display-p3, a98-rgb, prophoto-rgb, rec-2020.',
       );
     }
-  } else {
+  } else if (values.includes(',')) {
     values = values.split(',');
+  } else {
+    // Space-separated syntax, with the alpha after a slash: `r g b` or `r g b / a`.
+    values = values.trim().split(/\s*\/\s*|\s+/);
+    if (values.length === 4 && (type === 'rgb' || type === 'hsl')) {
+      type += 'a';
+    }
   }
-  values = values.map((value: string) => parseFloat(value));
+  values = values.map((value: string, index: number) =>
+    // The alpha can be a percentage, e.g. `rgb(0 0 0 / 50%)`
+    index === 3 && value.includes('%') ? parseFloat(value) / 100 : parseFloat(value),
+  );
 
   return { type, values, colorSpace } as unknown as ColorObject;
 }
@@ -127,7 +136,7 @@ export const colorChannel = (color: string): string => {
 export const private_safeColorChannel = (color: string, warning?: string): string => {
   try {
     return colorChannel(color);
-  } catch (error) {
+  } catch {
     if (warning && process.env.NODE_ENV !== 'production') {
       console.warn(warning);
     }
@@ -264,7 +273,7 @@ export function alpha(color: string, value: number): string {
 export function private_safeAlpha(color: string, value: number, warning?: string): string {
   try {
     return alpha(color, value);
-  } catch (error) {
+  } catch {
     if (warning && process.env.NODE_ENV !== 'production') {
       console.warn(warning);
     }
@@ -294,7 +303,7 @@ export function darken(color: string, coefficient: number): string {
 export function private_safeDarken(color: string, coefficient: number, warning?: string): string {
   try {
     return darken(color, coefficient);
-  } catch (error) {
+  } catch {
     if (warning && process.env.NODE_ENV !== 'production') {
       console.warn(warning);
     }
@@ -329,7 +338,7 @@ export function lighten(color: string, coefficient: number): string {
 export function private_safeLighten(color: string, coefficient: number, warning?: string): string {
   try {
     return lighten(color, coefficient);
-  } catch (error) {
+  } catch {
     if (warning && process.env.NODE_ENV !== 'production') {
       console.warn(warning);
     }
@@ -354,7 +363,7 @@ export function private_safeEmphasize(
 ): string {
   try {
     return emphasize(color, coefficient);
-  } catch (error) {
+  } catch {
     if (warning && process.env.NODE_ENV !== 'production') {
       console.warn(warning);
     }
