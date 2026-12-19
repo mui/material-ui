@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as React from 'react';
 import { spy, stub } from 'sinon';
+import PropTypes from 'prop-types';
 import { act, createRenderer, isJsdom, screen } from '@mui/internal-test-utils';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import Slide from '@mui/material/Slide';
@@ -517,6 +518,19 @@ describe('<Slide />', () => {
     });
 
     describe('prop: container', () => {
+      it('should not warn when the container callback reads a ref before mount', () => {
+        const containerRef = React.createRef();
+        PropTypes.resetWarningCache();
+        expect(() => {
+          PropTypes.checkPropTypes(
+            { container: Slide.propTypes.container },
+            { in: true, container: () => containerRef.current },
+            'prop',
+            'MockedSlide',
+          );
+        }).not.toErrorDev();
+      });
+
       // This test needs real layout measurements.
       it.skipIf(isJsdom())(
         'should set element transform and transition in the `up` direction',

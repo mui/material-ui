@@ -340,6 +340,11 @@ Slide.propTypes /* remove-proptypes */ = {
     if (props.open) {
       const resolvedContainer = resolveContainer(props.container);
 
+      // React may not have attached the ref yet when prop types are checked.
+      if (typeof props.container === 'function' && resolvedContainer === null) {
+        return null;
+      }
+
       if (resolvedContainer && resolvedContainer.nodeType === 1) {
         const box = resolvedContainer.getBoundingClientRect();
 
