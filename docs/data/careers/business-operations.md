@@ -4,6 +4,8 @@
 
 <p class="description">Bridge company strategy and operational execution, unlock the next phase of growth.</p>
 
+Bridge company strategy and operational execution, and unlock the next phase of growth.
+
 ## Details of the role
 
 - **Location:** Remote (preference for UTC-6 to UTC+5).

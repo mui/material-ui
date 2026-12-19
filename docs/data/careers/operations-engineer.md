@@ -4,6 +4,8 @@
 
 <p class="description">Help us reach operational excellence using engineering skills.</p>
 
+Help us reach operational excellence using engineering skills.
+
 ## Details of the role
 
 - **Location:** Remote (preference for UTC-5 to UTC+5).
