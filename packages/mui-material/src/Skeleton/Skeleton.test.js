@@ -104,6 +104,42 @@ describe('<Skeleton />', () => {
   // Deterministic checks for the WCAG success criteria the report rates as
   // automatable. See packages/mui-material/src/Skeleton/accessibility.md.
   describe('WCAG 2.2 conformance', () => {
+    describe('reduced motion', () => {
+      it.skipIf(isJsdom())('keeps the animation unless the author or the theme stops it', () => {
+        function Motion({ policy }) {
+          return (
+            <ThemeProvider theme={createTheme({ motion: { reducedMotion: policy } })}>
+              <Skeleton data-testid="pulse" animation="pulse" />
+              <Skeleton data-testid="wave" animation="wave" />
+              <Skeleton data-testid="static" animation={false} />
+            </ThemeProvider>
+          );
+        }
+
+        const { setProps } = render(<Motion policy="never" />);
+
+        expect(window.getComputedStyle(screen.getByTestId('pulse')).animationName).not.to.equal(
+          'none',
+        );
+        expect(
+          window.getComputedStyle(screen.getByTestId('wave'), '::after').animationName,
+        ).not.to.equal('none');
+        expect(window.getComputedStyle(screen.getByTestId('static')).animationName).to.equal(
+          'none',
+        );
+        expect(
+          window.getComputedStyle(screen.getByTestId('static'), '::after').animationName,
+        ).to.equal('none');
+
+        setProps({ policy: 'always' });
+
+        expect(window.getComputedStyle(screen.getByTestId('pulse')).animationName).to.equal('none');
+        expect(
+          window.getComputedStyle(screen.getByTestId('wave'), '::after').animationName,
+        ).to.equal('none');
+      });
+    });
+
     describe('1.3.1 Info and Relationships', () => {
       it('adds no role or ARIA attribute of its own', () => {
         const { container } = render(<Skeleton />);

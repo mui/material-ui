@@ -48,7 +48,7 @@ Rated against WCAG 2.2 Level A and AA. See the [reports legend](../accessibility
 <!-- 2.2.2:start -->
 
 - `animation="pulse"` (the default) fades the fill between `opacity: 1` and `0.4` and back over `2s`, and `animation="wave"` sweeps a highlight across over `2s`. Both are infinite CSS animations (`2s … 0.5s infinite`, where `0.5s` is a one-time `animation-delay` before the first cycle, not a pause between cycles) that start automatically, so a placeholder that stays on screen for more than five seconds runs the animation for longer than five seconds alongside other content.
-- The component gives the end user no control to pause, stop or hide the motion. The author has three ways to remove it: `animation={false}` renders a static placeholder; `motion.reducedMotion: 'system'` removes it for users whose OS asks for reduced motion, and `'always'` removes it for everyone (unit tests assert `'always'`); the placeholder disappears when the content loads. The default `motion.reducedMotion` is `never`, so the OS preference is not honored by default.
+- The component gives the end user no control to pause, stop or hide the motion. The author has three ways to remove it: `animation={false}` renders a static placeholder; `motion.reducedMotion: 'system'` removes it for users whose OS asks for reduced motion, and `'always'` removes it for everyone (a unit test asserts that `'never'` keeps the animation and `'always'` removes it, and the `SkeletonA11yMotion` fixture renders each policy with all three animation settings); the placeholder disappears when the content loads. The default `motion.reducedMotion` is `never`, so the OS preference is not honored by default.
 - 2.2.2 is a Level A requirement for motion that lasts more than five seconds, and the sufficient techniques call for a control or for the motion to stop. The default does neither, so the rating is Partially Supports until the author takes one of the three steps above.
 
 **Manual testing steps**
@@ -56,7 +56,7 @@ Rated against WCAG 2.2 Level A and AA. See the [reports legend](../accessibility
 1. Render a `Skeleton` with the default animation and another with `animation="wave"` on a page with other content, and leave them for more than five seconds.
 2. Look for a way to pause, stop or hide the motion.
 3. Set `animation={false}` and confirm the placeholder is static.
-4. Set the OS "reduce motion" preference and confirm whether the animation stops. It stops only when the theme sets `motion.reducedMotion: 'system'`.
+4. Set the OS "reduce motion" preference and confirm whether the animation stops. It stops only when the theme sets `motion.reducedMotion: 'system'`. The `SkeletonA11yMotion` fixture shows `never`, `system` and `always` side by side.
 
 <!-- 2.2.2:end -->
 
@@ -86,7 +86,7 @@ Rated against WCAG 2.2 Level A and AA. See the [reports legend](../accessibility
 
 - The component adds no `role`, no `aria-busy` and no live region. A screen reader user is told nothing when placeholders appear, and nothing when real content replaces them, so the loading state and its completion are not announced unless the surrounding application adds them.
 - The author marks the loading region with `aria-busy="true"` and sets it back to `false` (or removes it) when the content arrives. Whether a change inside an `aria-busy` region is announced varies between screen readers and browsers; where the update must be heard, add a polite live region (the W3C `ARIA19` and `ARIA22` patterns for status messages) to the application. `aria-busy` is an advisory state and does not guarantee an announcement.
-- Observed in Chromium (the unit test `exposes nothing for the placeholders, then the content once it replaces them` queries the accessibility tree by role): while loading, the region is exposed with its name and `busy` state and has no node for the placeholder. After the content replaces the placeholder, the region is exposed with `busy: false` and the content (a heading) is in the tree. The tree has no announcement to observe, so what NVDA with Chrome and VoiceOver with Safari say for this change has not been recorded yet.
+- Observed in Chromium (the unit test `exposes nothing for the placeholders, then the content once it replaces them` queries the accessibility tree by role): while loading, the region is exposed with its name and `busy` state and has no node for the placeholder. After the content replaces the placeholder, the region is exposed with `busy: false` and the content (a heading) is in the tree. The tree has no announcement to observe, so what NVDA with Chrome and VoiceOver with Safari say for this change has not been recorded yet. The `SkeletonA11yLoading` fixture reproduces the step by hand: its button toggles the region between loading and loaded.
 
 **Manual testing steps**
 
@@ -175,7 +175,7 @@ Tested by: Playwright
 <!-- scope:start -->
 
 - **Scope.** The Skeleton component in isolation, rendered through its documented API. A `Skeleton` that wraps children is covered for how it hides them; the wrapped content is the author's.
-- **Automated.** axe-core via the Playwright harness (results in [`skeleton.a11y.json`](../../../../docs/data/material/components/skeleton/skeleton.a11y.json)) on the `Animations`, `SkeletonColor`, `SkeletonTypography` and `Variants` docs demos and on two a11y fixtures, plus component unit tests. The `SkeletonChildren`, `Facebook` and `YouTube` demos load remote images and are not enrolled.
+- **Automated.** axe-core via the Playwright harness (results in [`skeleton.a11y.json`](../../../../docs/data/material/components/skeleton/skeleton.a11y.json)) on the `Animations`, `SkeletonColor`, `SkeletonTypography` and `Variants` docs demos and on four a11y fixtures (`SkeletonA11yStates`, `SkeletonA11yAnimationMatrix`, the loading toggle `SkeletonA11yLoading` and the reduced-motion policies `SkeletonA11yMotion`), plus component unit tests. The `SkeletonChildren`, `Facebook` and `YouTube` demos load remote images and are not enrolled.
 - **Assistive-technology review.** Not yet performed. Flagged criteria are assessed from source and the Chromium accessibility tree, pending a review with NVDA, JAWS and VoiceOver.
 
 <!-- scope:end -->

@@ -673,7 +673,7 @@ export const A11Y_RULES: A11yRule[] = [
   // (no docs page consumes them); the suite name maps their results into the
   // same `skeleton.a11y.json` as the docs demos above.
   {
-    test: 'test/regressions/a11y/fixtures/skeleton/{SkeletonA11yStates,SkeletonA11yAnimationMatrix}',
+    test: 'test/regressions/a11y/fixtures/skeleton/{SkeletonA11yStates,SkeletonA11yAnimationMatrix,SkeletonA11yLoading,SkeletonA11yMotion}',
     enabled: true,
     assertions: 'all',
   },

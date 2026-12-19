@@ -357,7 +357,12 @@ describe('getConfig', () => {
         getConfig(A11Y_RULES, `docs/data/material/components/skeleton/${demo}`),
       ).to.deep.include({ enabled: true, assertions: 'all' });
     });
-    ['SkeletonA11yStates', 'SkeletonA11yAnimationMatrix'].forEach((fixture) => {
+    [
+      'SkeletonA11yStates',
+      'SkeletonA11yAnimationMatrix',
+      'SkeletonA11yLoading',
+      'SkeletonA11yMotion',
+    ].forEach((fixture) => {
       expect(
         getConfig(A11Y_RULES, `test/regressions/a11y/fixtures/skeleton/${fixture}`),
       ).to.deep.include({ enabled: true, assertions: 'all' });
