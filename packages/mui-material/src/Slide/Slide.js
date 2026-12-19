@@ -337,7 +337,7 @@ Slide.propTypes /* remove-proptypes */ = {
    * It's used to set the container the Slide is transitioning from.
    */
   container: chainPropTypes(PropTypes.oneOfType([HTMLElementType, PropTypes.func]), (props) => {
-    if (props.open) {
+    if (props.in && props.container != null) {
       const resolvedContainer = resolveContainer(props.container);
 
       if (resolvedContainer && resolvedContainer.nodeType === 1) {

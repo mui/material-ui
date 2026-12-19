@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as React from 'react';
 import { spy, stub } from 'sinon';
+import PropTypes from 'prop-types';
 import { act, createRenderer, isJsdom, screen } from '@mui/internal-test-utils';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import Slide from '@mui/material/Slide';
@@ -551,6 +552,31 @@ describe('<Slide />', () => {
           expect(nodeExitingTransformStyle).to.equal(`translateY(${height}px)`);
         },
       );
+
+      it('should not warn when the container is omitted', () => {
+        PropTypes.resetWarningCache();
+        expect(() => {
+          PropTypes.checkPropTypes(
+            { container: Slide.propTypes.container },
+            { in: true },
+            'prop',
+            'MockedSlide',
+          );
+        }).not.toErrorDev();
+      });
+
+      // This test needs real layout measurements.
+      it.skipIf(isJsdom())('should warn if the container is detached', () => {
+        PropTypes.resetWarningCache();
+        expect(() => {
+          PropTypes.checkPropTypes(
+            { container: Slide.propTypes.container },
+            { in: true, container: document.createElement('div') },
+            'prop',
+            'MockedSlide',
+          );
+        }).toErrorDev('The anchor element should be part of the document layout.');
+      });
     });
 
     describe('mount', () => {
