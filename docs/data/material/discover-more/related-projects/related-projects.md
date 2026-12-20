@@ -57,4 +57,5 @@ Feel free to submit a pull request and the maintainers will work with you to wri
 - [react-hook-form-mui](https://github.com/dohomi/react-hook-form-mui): Material UI and [react-hook-form](https://react-hook-form.com/) combined.
 - [formik-material-ui](https://github.com/stackworx/formik-mui): Bindings for using Material UI with [formik](https://formik.org/).
 - [mui-rff](https://github.com/lookfirst/mui-rff): Bindings for using Material UI with [React Final Form](https://final-form.org/react).
+- [mui-veerswap-address-input](https://github.com/naonao7k7k-cloud/mui-veerswap-address-input): Material UI `TextField` wrapper for offline multi-chain cryptocurrency address format validation and destination-tag/memo alerts.
 - [@ui-schema/ds-material](https://www.npmjs.com/package/@ui-schema/ds-material) Bindings for using Material UI with [UI Schema](https://github.com/ui-schema/ui-schema). JSON Schema compatible.
