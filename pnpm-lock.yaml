@@ -191,8 +191,8 @@ catalogs:
       specifier: ^1.9.0
       version: 1.9.0
     '@docsearch/react':
-      specifier: ^5.2.0
-      version: 5.2.0
+      specifier: ^5.3.0
+      version: 5.3.0
     '@emotion/cache':
       specifier: ^11.14.0
       version: 11.14.0
@@ -445,7 +445,7 @@ importers:
         version: 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@docsearch/react':
         specifier: catalog:docs
-        version: 5.2.0(@algolia/client-search@5.56.0)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(search-insights@2.17.3)
+        version: 5.3.0(@algolia/client-search@5.56.0)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(search-insights@2.17.3)
       '@emotion/cache':
         specifier: catalog:docs
         version: 11.14.0
@@ -881,7 +881,7 @@ importers:
         version: 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@docsearch/react':
         specifier: catalog:docs
-        version: 5.2.0(@algolia/client-search@5.56.0)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(search-insights@2.17.3)
+        version: 5.3.0(@algolia/client-search@5.56.0)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(search-insights@2.17.3)
       '@emotion/cache':
         specifier: catalog:docs
         version: 11.14.0
@@ -2867,8 +2867,8 @@ packages:
   '@dmsnell/diff-match-patch@1.1.0':
     resolution: {integrity: sha512-yejLPmM5pjsGvxS9gXablUSbInW7H976c/FJ4iQxWIm7/38xBySRemTPDe34lhg1gVLbJntX0+sH0jYfU+PN9A==}
 
-  '@docsearch/core@5.2.0':
-    resolution: {integrity: sha512-vLFEkAnN+kt8C3P5XRKE7ZouMBgCbDT+ihLAI/uWbRU4A0xUJiAns/GSdKOLAnyxNKK3K2mt1WepINi+7AS2IQ==}
+  '@docsearch/core@5.3.0':
+    resolution: {integrity: sha512-tKka59697hr+HrqMT4nwGJNW/Y1RwxHKGhnOyHggo3szBmJTVlD2qRSi1pymf9d7CZ918pGbc4ogIln09Rzbcg==}
     peerDependencies:
       '@types/react': '>= 16.8.0 < 20.0.0'
       react: '>= 16.8.0 < 20.0.0'
@@ -2881,11 +2881,11 @@ packages:
       react-dom:
         optional: true
 
-  '@docsearch/css@5.2.0':
-    resolution: {integrity: sha512-KqJjLYMniiiKgZFdK+f7LTy3ZTL5r13buvxagNjDnYVGfa0NR+bb9BnjZq3FTl3VvsmkeW3aSr9AGIZsiQXY/A==}
+  '@docsearch/css@5.3.0':
+    resolution: {integrity: sha512-eIyOZuMAuiJpPe9uu1sQF1Viw15ESnPQQ3hStnS3511jYoSfTKtBy9mqterIVUxfU6teaORCygJ+T9D4IFRFVQ==}
 
-  '@docsearch/react@5.2.0':
-    resolution: {integrity: sha512-ZJrYePS2+UK7M3X5xWmKsm8VJ0GuslnAk8jcIcjPfd20GoCEjce9e+3X/8UH0lAtWokesAm2ERUJzlwr/9YCpg==}
+  '@docsearch/react@5.3.0':
+    resolution: {integrity: sha512-4BWFddcGUM1oD59WxfsId+xoxROOfAQUSDS5hQQAH0yqT4fF0JhxeYBFpO2LHxPxxUfL3mdDzyu0g5EOilT0vw==}
     peerDependencies:
       '@types/react': '>= 16.8.0 < 20.0.0'
       react: '>= 16.8.0 < 20.0.0'
@@ -13305,21 +13305,21 @@ snapshots:
 
   '@dmsnell/diff-match-patch@1.1.0': {}
 
-  '@docsearch/core@5.2.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@docsearch/core@5.3.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     optionalDependencies:
       '@types/react': 19.3.3
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@docsearch/css@5.2.0': {}
+  '@docsearch/css@5.3.0': {}
 
-  '@docsearch/react@5.2.0(@algolia/client-search@5.56.0)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(search-insights@2.17.3)':
+  '@docsearch/react@5.3.0(@algolia/client-search@5.56.0)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(search-insights@2.17.3)':
     dependencies:
       '@ai-sdk/react': 3.0.323(react@19.3.1)(zod@4.6.7)
       '@algolia/autocomplete-core': 1.19.2(@algolia/client-search@5.56.0)(algoliasearch@5.56.0)(search-insights@2.17.3)
       '@base-ui/react': 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@docsearch/core': 5.2.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@docsearch/css': 5.2.0
+      '@docsearch/core': 5.3.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@docsearch/css': 5.3.0
       ai: 6.0.320(zod@4.6.7)
       algoliasearch: 5.56.0
       marked: 16.4.2
