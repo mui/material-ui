@@ -261,7 +261,6 @@ function useProductData(pageProps: { versions: VersionEntry[] }) {
 }
 
 const CSB_CONFIG: SandboxConfig = {
-  primaryPackage: '@mui/material',
   fallbackDependency: { name: '@mui/material', version: 'latest' },
   getRootIndex: getMaterialRootIndex,
 };
@@ -302,6 +301,10 @@ export default function MyApp(props: AppProps) {
     productCategoryId,
   } = useProductData(pageProps);
   const demoDisplayName = useDemoDisplayName();
+
+  React.useEffect(() => {
+    void import('@mui/internal-core-docs/ThemeContext/syntax.css');
+  }, []);
 
   return (
     <DocsApp

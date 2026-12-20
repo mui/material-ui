@@ -112,11 +112,11 @@ This should be specified when passing a React component to the `component` prop 
 ```jsx
 const CustomButton = React.forwardRef(function CustomButton(props, ref) {
   return <div ref={ref} {...props} />;
-})
+});
 
 <Button component={CustomButton} nativeButton={false}>
   OK
-</Button>
+</Button>;
 ```
 
 A warning will be shown in development mode if the `nativeButton` prop is incorrectly omitted, or if the resolved element

@@ -34,9 +34,6 @@ The Khmer locale is now exported as `kmKH` instead of `khKH`, to match the ISO 6
 +const theme = createTheme(themeOptions, kmKH);
 ```
 
-Numbers in `TablePagination` are now formatted with the `km-KH` locale.
-Previously, `Intl.NumberFormat` didn't recognize `kh-KH` and fell back to the runtime's default locale.
-
 ### Spacing uses CSS gap
 
 Stack, DialogActions, CardActions and AccordionActions now space their children with the CSS `gap` property instead of a margin on each child after the first.
@@ -232,3 +229,37 @@ If `colorSchemes` has no `light` scheme, set `defaultColorScheme` too.
 `extendTheme()` ignored a top-level `palette`, but `createTheme()` applies it and replaces the palette of the default color scheme.
 Its `mode` also sets the default color scheme: with `palette: { mode: 'dark' }`, the theme defaults to `dark`, and has no `light` scheme unless `colorSchemes` defines one.
 Remove the top-level `palette` to keep the previous result, or move its values into `colorSchemes`.
+
+### Responsive style values accept readonly arrays
+
+The `ResponsiveStyleValue<T>` type exported from `@mui/system` now accepts readonly arrays.
+You can pass tuples declared with `as const` to the `direction` and `spacing` props of Stack.
+
+If you read a breakpoint property such as `xs`, check for that property directly.
+With the updated type, TypeScript can still infer a readonly array after a `!Array.isArray(value)` check.
+
+```diff
+ function getXsSpacing(value: ResponsiveStyleValue<number>) {
+-  if (typeof value === 'object' && !Array.isArray(value)) {
++  if (typeof value === 'object' && 'xs' in value) {
+     return value.xs;
+   }
+ }
+```
+
+### memoize removed
+
+The undocumented `memoize()` utility exported from `@mui/system/memoize` has been removed because Material UI no longer uses it.
+If you imported it, use a memoization library or define your own helper:
+
+```js
+function memoize(fn) {
+  const cache = new Map();
+  return (arg) => {
+    if (!cache.has(arg)) {
+      cache.set(arg, fn(arg));
+    }
+    return cache.get(arg);
+  };
+}
+```

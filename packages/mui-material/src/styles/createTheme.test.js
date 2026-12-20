@@ -1099,7 +1099,7 @@ describe('createTheme', () => {
       });
     } catch (error) {
       expect(error.message).to.equal(
-        'MUI: `vars` is a private field used for CSS variables support.\n' +
+        '`vars` is a private field used for CSS variables support.\n' +
           'Please use another name or follow the [docs](https://next.mui.com/material-ui/customization/css-theme-variables/usage/) to enable the feature.',
       );
     }
@@ -1248,16 +1248,20 @@ describe('createTheme', () => {
         'rgba(var(--mui-palette-text-primaryChannel, 0 0 0) / 0.5)',
       );
       expect(theme.alpha('var(--brand)', 0.5)).to.equal('rgba(var(--brandChannel) / 0.5)');
+      // The fallback can use the space-separated syntax.
+      expect(theme.alpha('var(--mui-palette-text-primary, rgba(0 0 0 / 0.87))', 0.5)).to.equal(
+        'rgba(var(--mui-palette-text-primaryChannel, 0 0 0) / 0.5)',
+      );
+      expect(theme.alpha('var(--x, hsl(0 0% 0% / 0.87))', 0.5)).to.equal(
+        'rgba(var(--xChannel, 0 0 0) / 0.5)',
+      );
       // `color()` channels aren't sRGB, so the fallback is dropped.
       expect(theme.alpha('var(--x, color(display-p3 0.1 0.46 0.82))', 0.5)).to.equal(
         'rgba(var(--xChannel) / 0.5)',
       );
       // Fallbacks that `colorChannel()` can't parse are dropped.
       expect(theme.alpha('var(--x, currentColor)', 0.5)).to.equal('rgba(var(--xChannel) / 0.5)');
-      expect(theme.alpha('var(--mui-palette-text-primary, rgba(0 0 0 / 0.87))', 0.5)).to.equal(
-        'rgba(var(--mui-palette-text-primaryChannel) / 0.5)',
-      );
-      expect(theme.alpha('var(--x, hsl(0 0% 0% / 0.87))', 0.5)).to.equal(
+      expect(theme.alpha('var(--x, rgb(from red r g b))', 0.5)).to.equal(
         'rgba(var(--xChannel) / 0.5)',
       );
       expect(theme.alpha('var(--mui-palette-text-primary, var(--foo))', 0.5)).to.equal(
