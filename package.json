@@ -72,7 +72,7 @@
     "clean": "pnpm -r exec rm -rf build"
   },
   "dependencies": {
-    "@netlify/functions": "^6.1.2",
+    "@netlify/functions": "^7.0.0",
     "@slack/bolt": "^5.2.0",
     "execa": "^10.2.1"
   },
