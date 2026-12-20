@@ -239,21 +239,19 @@ export default function createThemeWithVars(options = {}, ...args) {
   Object.keys(theme.colorSchemes).forEach((key) => {
     const palette = theme.colorSchemes[key].palette;
 
-    const setCssVarColor = (cssVar) => {
-      const tokens = cssVar.split('-');
-      const color = tokens[1];
-      const colorToken = tokens[2];
-      return getCssVar(cssVar, palette[color][colorToken]);
-    };
+    const isLight = palette.mode === 'light';
+    const isDark = palette.mode === 'dark';
 
-    // attach black & white channels to common node
-    if (palette.mode === 'light') {
-      setColor(palette.common, 'background', '#fff');
-      setColor(palette.common, 'onBackground', '#000');
-    }
-    if (palette.mode === 'dark') {
-      setColor(palette.common, 'background', '#000');
-      setColor(palette.common, 'onBackground', '#fff');
+    // Component variables keep their palette fallback. For mixing, use a CSS
+    // variable with native colors and a resolved color in JavaScript.
+    const getPaletteVar = (color, token) =>
+      getCssVar(`palette-${color}-${token}`, palette[color][token]);
+    const getPaletteColor = (color, token) =>
+      nativeColor ? getCssVar(`palette-${color}-${token}`) : palette[color][token];
+
+    if (isLight || isDark) {
+      setColor(palette.common, 'background', isLight ? '#fff' : '#000');
+      setColor(palette.common, 'onBackground', isLight ? '#000' : '#fff');
     }
 
     // Generate `text.primaryChannel` before the component tokens:
@@ -299,10 +297,10 @@ export default function createThemeWithVars(options = {}, ...args) {
       'TableCell',
       'Tooltip',
     ]);
-    function setAlertTokens(isLight) {
+
+    function setAlertTokens() {
       const filledShade = isLight ? 'main' : 'dark';
-      const lightShade = (color) =>
-        nativeColor ? getCssVar(`palette-${color}-light`) : palette[color].light;
+      const lightShade = (color) => getPaletteColor(color, 'light');
       const setTokens = (suffix, getValue) => {
         for (const color of alertSeverities) {
           setColor(palette.Alert, `${color}${suffix}`, getValue(color));
@@ -311,62 +309,93 @@ export default function createThemeWithVars(options = {}, ...args) {
       setTokens('Color', (color) =>
         colorMix(isLight ? safeDarken : safeLighten, lightShade(color), 0.6),
       );
-      setTokens('FilledBg', (color) => setCssVarColor(`palette-${color}-${filledShade}`));
+      setTokens('FilledBg', (color) => getPaletteVar(color, filledShade));
       setTokens('FilledColor', (color) =>
         silent(() => palette.getContrastText(palette[color][filledShade])),
       );
       setTokens('StandardBg', (color) =>
         colorMix(isLight ? safeLighten : safeDarken, lightShade(color), 0.9),
       );
-      setTokens('IconColor', (color) => setCssVarColor(`palette-${color}-main`));
+      setTokens('IconColor', (color) => getPaletteVar(color, 'main'));
     }
 
     function setMixedTokens(component, suffix, method, coefficient) {
       for (const color of componentColors) {
-        const base = nativeColor ? getCssVar(`palette-${color}-main`) : palette[color].main;
+        const base = getPaletteColor(color, 'main');
         setColor(component, `${color}${suffix}`, colorMix(method, base, coefficient));
       }
     }
 
-    if (palette.mode === 'light') {
-      setAlertTokens(true);
-      setColor(palette.AppBar, 'defaultBg', setCssVarColor('palette-grey-100'));
-      setColor(palette.Avatar, 'defaultBg', setCssVarColor('palette-grey-400'));
-      setColor(palette.Button, 'inheritContainedBg', setCssVarColor('palette-grey-300'));
-      setColor(palette.Button, 'inheritContainedHoverBg', setCssVarColor('palette-grey-A100'));
-      setColor(palette.Chip, 'defaultBorder', setCssVarColor('palette-grey-400'));
-      setColor(palette.Chip, 'defaultAvatarColor', setCssVarColor('palette-common-black'));
-      setColor(palette.Chip, 'defaultIconColor', setCssVarColor('palette-grey-700'));
-      setColor(palette.FilledInput, 'bg', 'rgba(0, 0, 0, 0.06)');
-      setColor(palette.FilledInput, 'hoverBg', 'rgba(0, 0, 0, 0.09)');
-      setColor(palette.FilledInput, 'disabledBg', 'rgba(0, 0, 0, 0.12)');
-      setColor(palette.Input, 'autofillWebkitBoxShadow', 'none');
-      setMixedTokens(palette.LinearProgress, 'Bg', safeLighten, 0.62);
+    if (isLight || isDark) {
+      const getGreyVar = (lightShade, darkShade) =>
+        getPaletteVar('grey', isLight ? lightShade : darkShade);
+
+      setAlertTokens();
+      setColor(palette.AppBar, 'defaultBg', getGreyVar(100, 900));
+      if (isDark) {
+        setColor(palette.AppBar, 'darkBg', getPaletteVar('background', 'paper'));
+        setColor(palette.AppBar, 'darkColor', getPaletteVar('text', 'primary'));
+      }
+      setColor(palette.Avatar, 'defaultBg', getGreyVar(400, 600));
+      setColor(palette.Button, 'inheritContainedBg', getGreyVar(300, 800));
+      setColor(palette.Button, 'inheritContainedHoverBg', getGreyVar('A100', 700));
+      setColor(palette.Chip, 'defaultBorder', getGreyVar(400, 700));
+      setColor(
+        palette.Chip,
+        'defaultAvatarColor',
+        getPaletteVar('common', isLight ? 'black' : 'white'),
+      );
+      setColor(palette.Chip, 'defaultIconColor', getGreyVar(700, 300));
+      setColor(
+        palette.FilledInput,
+        'bg',
+        isLight ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.09)',
+      );
+      setColor(
+        palette.FilledInput,
+        'hoverBg',
+        isLight ? 'rgba(0, 0, 0, 0.09)' : 'rgba(255, 255, 255, 0.13)',
+      );
+      setColor(
+        palette.FilledInput,
+        'disabledBg',
+        isLight ? 'rgba(0, 0, 0, 0.12)' : 'rgba(255, 255, 255, 0.12)',
+      );
+      setColor(
+        palette.Input,
+        'autofillWebkitBoxShadow',
+        isLight ? 'none' : '0 0 0 100px #266798 inset',
+      );
+
+      const mix = isLight ? safeLighten : safeDarken;
+      const trackCoefficient = isLight ? 0.62 : 0.5;
+      setMixedTokens(palette.LinearProgress, 'Bg', mix, trackCoefficient);
+      const skeletonAlpha = isLight ? 0.11 : 0.13;
       setColor(
         palette.Skeleton,
         'bg',
         colorSpace
-          ? colorMix(
-              safeAlpha,
-              nativeColor ? getCssVar('palette-text-primary') : palette.text.primary,
-              0.11,
-            )
-          : `rgba(${setCssVarColor('palette-text-primaryChannel')} / 0.11)`,
+          ? colorMix(safeAlpha, getPaletteColor('text', 'primary'), skeletonAlpha)
+          : `rgba(${getPaletteVar('text', 'primaryChannel')} / ${skeletonAlpha})`,
       );
-      setMixedTokens(palette.Slider, 'Track', safeLighten, 0.62);
+      setMixedTokens(palette.Slider, 'Track', mix, trackCoefficient);
+
+      // Match the contrast of safeEmphasize when using native color mixing.
       const snackbarContentBackground = colorSpace
         ? colorMix(
-            safeDarken,
-            nativeColor ? getCssVar('palette-background-default') : palette.background.default,
-            0.6825,
-          ) // use `0.6825` instead of `0.8` to match the contrast ratio of JS implementation
-        : safeEmphasize(palette.background.default, 0.8);
+            isLight ? safeDarken : safeLighten,
+            getPaletteColor('background', 'default'),
+            isLight ? 0.6825 : 0.985,
+          )
+        : safeEmphasize(palette.background.default, isLight ? 0.8 : 0.98);
       setColor(palette.SnackbarContent, 'bg', snackbarContentBackground);
       setColor(
         palette.SnackbarContent,
         'color',
         silent(() =>
-          colorSpace ? dark.text.primary : palette.getContrastText(snackbarContentBackground),
+          colorSpace
+            ? (isLight ? dark : light).text.primary
+            : palette.getContrastText(snackbarContentBackground),
         ),
       );
       setColor(
@@ -374,97 +403,27 @@ export default function createThemeWithVars(options = {}, ...args) {
         'fabHoverBg',
         safeEmphasize(palette.background.paper, 0.15),
       );
-      setColor(palette.StepConnector, 'border', setCssVarColor('palette-grey-400'));
-      setColor(palette.StepContent, 'border', setCssVarColor('palette-grey-400'));
-      setColor(palette.Switch, 'defaultColor', setCssVarColor('palette-common-white'));
-      setColor(palette.Switch, 'defaultDisabledColor', setCssVarColor('palette-grey-100'));
-      setMixedTokens(palette.Switch, 'DisabledColor', safeLighten, 0.62);
+      setColor(palette.StepConnector, 'border', getGreyVar(400, 600));
+      setColor(palette.StepContent, 'border', getGreyVar(400, 600));
+      setColor(
+        palette.Switch,
+        'defaultColor',
+        isLight ? getPaletteVar('common', 'white') : getPaletteVar('grey', 300),
+      );
+      setColor(palette.Switch, 'defaultDisabledColor', getGreyVar(100, 600));
+      setMixedTokens(palette.Switch, 'DisabledColor', mix, isLight ? 0.62 : 0.55);
       setColor(
         palette.TableCell,
         'border',
         colorMix(
-          safeLighten,
+          mix,
           nativeColor
             ? `oklch(from ${getCssVar('palette-divider')} l c h / 1)`
             : safeAlpha(palette.divider, 1),
-          0.88,
+          isLight ? 0.88 : 0.68,
         ),
       );
-      setColor(
-        palette.Tooltip,
-        'bg',
-        colorMix(safeAlpha, nativeColor ? getCssVar('palette-grey-700') : palette.grey[700], 0.92),
-      );
-    }
-    if (palette.mode === 'dark') {
-      setAlertTokens(false);
-      setColor(palette.AppBar, 'defaultBg', setCssVarColor('palette-grey-900'));
-      setColor(palette.AppBar, 'darkBg', setCssVarColor('palette-background-paper')); // specific for dark mode
-      setColor(palette.AppBar, 'darkColor', setCssVarColor('palette-text-primary')); // specific for dark mode
-      setColor(palette.Avatar, 'defaultBg', setCssVarColor('palette-grey-600'));
-      setColor(palette.Button, 'inheritContainedBg', setCssVarColor('palette-grey-800'));
-      setColor(palette.Button, 'inheritContainedHoverBg', setCssVarColor('palette-grey-700'));
-      setColor(palette.Chip, 'defaultBorder', setCssVarColor('palette-grey-700'));
-      setColor(palette.Chip, 'defaultAvatarColor', setCssVarColor('palette-common-white'));
-      setColor(palette.Chip, 'defaultIconColor', setCssVarColor('palette-grey-300'));
-      setColor(palette.FilledInput, 'bg', 'rgba(255, 255, 255, 0.09)');
-      setColor(palette.FilledInput, 'hoverBg', 'rgba(255, 255, 255, 0.13)');
-      setColor(palette.FilledInput, 'disabledBg', 'rgba(255, 255, 255, 0.12)');
-      setColor(palette.Input, 'autofillWebkitBoxShadow', '0 0 0 100px #266798 inset');
-      setMixedTokens(palette.LinearProgress, 'Bg', safeDarken, 0.5);
-      setColor(
-        palette.Skeleton,
-        'bg',
-        colorSpace
-          ? colorMix(
-              safeAlpha,
-              nativeColor ? getCssVar('palette-text-primary') : palette.text.primary,
-              0.13,
-            )
-          : `rgba(${setCssVarColor('palette-text-primaryChannel')} / 0.13)`,
-      );
-      setMixedTokens(palette.Slider, 'Track', safeDarken, 0.5);
-      const snackbarContentBackground = colorSpace
-        ? colorMix(
-            safeLighten,
-            nativeColor ? getCssVar('palette-background-default') : palette.background.default,
-            0.985,
-          ) // use `0.985` instead of `0.98` to match the contrast ratio of JS implementation
-        : safeEmphasize(palette.background.default, 0.98);
-      setColor(palette.SnackbarContent, 'bg', snackbarContentBackground);
-      setColor(
-        palette.SnackbarContent,
-        'color',
-        silent(() =>
-          colorSpace ? light.text.primary : palette.getContrastText(snackbarContentBackground),
-        ),
-      );
-      setColor(
-        palette.SpeedDialAction,
-        'fabHoverBg',
-        safeEmphasize(palette.background.paper, 0.15),
-      );
-      setColor(palette.StepConnector, 'border', setCssVarColor('palette-grey-600'));
-      setColor(palette.StepContent, 'border', setCssVarColor('palette-grey-600'));
-      setColor(palette.Switch, 'defaultColor', setCssVarColor('palette-grey-300'));
-      setColor(palette.Switch, 'defaultDisabledColor', setCssVarColor('palette-grey-600'));
-      setMixedTokens(palette.Switch, 'DisabledColor', safeDarken, 0.55);
-      setColor(
-        palette.TableCell,
-        'border',
-        colorMix(
-          safeDarken,
-          nativeColor
-            ? `oklch(from ${getCssVar('palette-divider')} l c h / 1)`
-            : safeAlpha(palette.divider, 1),
-          0.68,
-        ),
-      );
-      setColor(
-        palette.Tooltip,
-        'bg',
-        colorMix(safeAlpha, nativeColor ? getCssVar('palette-grey-700') : palette.grey[700], 0.92),
-      );
+      setColor(palette.Tooltip, 'bg', colorMix(safeAlpha, getPaletteColor('grey', 700), 0.92));
     }
 
     if (!nativeColor) {
