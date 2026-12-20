@@ -94,6 +94,11 @@ export interface DialogProps
    */
   'aria-describedby'?: string | undefined;
   /**
+   * The label of the dialog.
+   * It's added on the element with role="dialog".
+   */
+  'aria-label'?: string | undefined;
+  /**
    * The id(s) of the element(s) that label the dialog.
    */
   'aria-labelledby'?: string | undefined;

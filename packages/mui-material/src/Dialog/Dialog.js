@@ -232,6 +232,7 @@ const Dialog = React.forwardRef(function Dialog(inProps, ref) {
 
   const {
     'aria-describedby': ariaDescribedby,
+    'aria-label': ariaLabel,
     'aria-labelledby': ariaLabelledbyProp,
     'aria-modal': ariaModal = true,
     children,
@@ -284,10 +285,12 @@ const Dialog = React.forwardRef(function Dialog(inProps, ref) {
     }
   };
 
-  const ariaLabelledby = useId(ariaLabelledbyProp);
+  const titleId = useId(ariaLabelledbyProp);
+  // aria-labelledby takes precedence over aria-label, so don't add the generated one next to a label.
+  const ariaLabelledby = ariaLabel && !ariaLabelledbyProp ? undefined : titleId;
   const dialogContextValue = React.useMemo(() => {
-    return { titleId: ariaLabelledby };
-  }, [ariaLabelledby]);
+    return { titleId };
+  }, [titleId]);
 
   const externalForwardedProps = {
     slots,
@@ -321,6 +324,7 @@ const Dialog = React.forwardRef(function Dialog(inProps, ref) {
       elevation: 24,
       role,
       'aria-describedby': ariaDescribedby,
+      'aria-label': ariaLabel,
       'aria-labelledby': ariaLabelledby,
       'aria-modal': ariaModal,
       tabIndex: -1,
@@ -385,6 +389,11 @@ Dialog.propTypes /* remove-proptypes */ = {
    * The id(s) of the element(s) that describe the dialog.
    */
   'aria-describedby': PropTypes.string,
+  /**
+   * The label of the dialog.
+   * It's added on the element with role="dialog".
+   */
+  'aria-label': PropTypes.string,
   /**
    * The id(s) of the element(s) that label the dialog.
    */
