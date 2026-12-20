@@ -57,9 +57,11 @@ function setColorChannel(obj, key) {
     // if channel token can't be generated, show a warning.
     obj[`${key}Channel`] = safeColorChannel(
       toRgb(obj[key]),
-      `MUI: Can't create \`palette.${key}Channel\` because \`palette.${key}\` is not one of these formats: #nnn, #nnnnnn, rgb(), rgba(), hsl(), hsla(), color().` +
-        '\n' +
-        `To suppress this warning, you need to explicitly provide the \`palette.${key}Channel\` as a string (in rgb format, for example "12 12 12") or undefined if you want to remove the channel token.`,
+      process.env.NODE_ENV !== 'production'
+        ? `MUI: Can't create \`palette.${key}Channel\` because \`palette.${key}\` is not one of these formats: #nnn, #nnnnnn, rgb(), rgba(), hsl(), hsla(), color().` +
+            '\n' +
+            `To suppress this warning, you need to explicitly provide the \`palette.${key}Channel\` as a string (in rgb format, for example "12 12 12") or undefined if you want to remove the channel token.`
+        : undefined,
     );
   }
 }
