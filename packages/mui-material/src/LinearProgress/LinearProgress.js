@@ -568,6 +568,13 @@ LinearProgress.propTypes /* remove-proptypes */ = {
   color: PropTypes /* @typescript-to-proptypes-ignore */
     .oneOfType([PropTypes.oneOf(['inherit', 'primary', 'secondary']), PropTypes.string]),
   /**
+   * The text direction of the component.
+   * When set to `'ltr'` or `'rtl'`, it overrides the theme direction for the bar fill of the
+   * determinate and buffer variants, for example to keep a bar from being mirrored in a
+   * right-to-left app.
+   */
+  dir: PropTypes.string,
+  /**
    * The maximum value for the progress indicator for the determinate and buffer variants.
    * @default 100
    */
