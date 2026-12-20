@@ -93,6 +93,43 @@ describe('<LinearProgress />', () => {
     expect(progressbar.children[0]).to.have.nested.property('style.transform', 'translateX(23%)');
   });
 
+  it('should not mirror bar1 in RTL when dir="ltr" is set', () => {
+    render(
+      <RtlProvider>
+        <LinearProgress variant="determinate" value={77} dir="ltr" />
+      </RtlProvider>,
+    );
+    const progressbar = screen.getByRole('progressbar');
+
+    expect(progressbar).to.have.attribute('dir', 'ltr');
+    expect(progressbar.children[0]).to.have.nested.property('style.transform', 'translateX(-23%)');
+  });
+
+  it('should mirror bar1 outside of RTL when dir="rtl" is set', () => {
+    render(<LinearProgress variant="determinate" value={77} dir="rtl" />);
+    const progressbar = screen.getByRole('progressbar');
+
+    expect(progressbar.children[0]).to.have.nested.property('style.transform', 'translateX(23%)');
+  });
+
+  it('should not mirror the buffer bars in RTL when dir="ltr" is set', () => {
+    render(
+      <RtlProvider>
+        <LinearProgress variant="buffer" value={77} valueBuffer={85} dir="ltr" />
+      </RtlProvider>,
+    );
+    const progressbar = screen.getByRole('progressbar');
+
+    expect(progressbar.querySelector(`.${classes.bar1}`)).to.have.nested.property(
+      'style.transform',
+      'translateX(-23%)',
+    );
+    expect(progressbar.querySelector(`.${classes.bar2}`)).to.have.nested.property(
+      'style.transform',
+      'translateX(-15%)',
+    );
+  });
+
   it('should render with buffer classes for the primary color by default', () => {
     render(<LinearProgress value={1} valueBuffer={1} variant="buffer" />);
     const progressbar = screen.getByRole('progressbar');

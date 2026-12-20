@@ -453,7 +453,10 @@ const LinearProgress = React.forwardRef(function LinearProgress(inProps, ref) {
   const max = maxProp ?? 100;
 
   const classes = useUtilityClasses(ownerState);
-  const isRtl = useRtl();
+  const isThemeRtl = useRtl();
+  // An explicit `dir` on the component overrides the theme direction, so a single progress bar
+  // can opt out of mirroring in a right-to-left app (or opt in within a left-to-right one).
+  const isRtl = other.dir === 'rtl' || (other.dir !== 'ltr' && isThemeRtl);
 
   const rootProps = {};
   const inlineStyles = { bar1: {}, bar2: {} };
