@@ -206,7 +206,6 @@ export const REACT_FLOOR_RULES: ReactFloorRule[] = [
     minReactMajor: 18,
   },
   { test: 'docs/data/material/components/autocomplete/GoogleMaps', minReactMajor: 18 },
-  { test: 'docs/data/material/components/number-field/*', minReactMajor: 18 },
   {
     test: 'docs/data/material/components/progress/{LinearWithAriaValueText,LinearWithValueLabel}',
     minReactMajor: 18,
@@ -235,7 +234,6 @@ export const REACT_FLOOR_RULES: ReactFloorRule[] = [
     test: 'test/regressions/a11y/fixtures/progress/{CircularProgressA11ySemanticStates,LinearProgressA11ySemanticStates}',
     minReactMajor: 18,
   },
-  { test: 'test/regressions/fixtures/NumberField/*', minReactMajor: 18 },
   // These demos use a dependency that calls `React.useSyncExternalStore`:
   // `@tanstack/react-query`, `react-window`, and `@docsearch/react`.
   { test: 'docs/data/material/components/autocomplete/InfiniteLoading', minReactMajor: 18 },
