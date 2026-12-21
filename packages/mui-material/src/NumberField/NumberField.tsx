@@ -217,8 +217,6 @@ const NumberField = React.forwardRef(function NumberField(
             externalForwardedProps={externalForwardedProps}
           >
             <BaseNumberField.Input
-              // External forms need the visible input for native validation and Enter submission.
-              form={form}
               aria-describedby={describedBy}
               aria-roledescription={roleDescriptionText}
               {...(nativeInputId != null && { id: nativeInputId })}
