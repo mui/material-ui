@@ -12,7 +12,12 @@ import { useDefaultProps } from '../DefaultPropsProvider';
 import type { NumberFieldOwnerState, NumberFieldProps } from './NumberField.types';
 import RootSlot from './NumberFieldRootSlot';
 import InputSlot from './NumberFieldInputSlot';
-import { getUtilityClasses, resolveInputProps, resolveRenderedSlotProps } from './utils';
+import {
+  getUtilityClasses,
+  isRenderableNode,
+  resolveInputProps,
+  resolveRenderedSlotProps,
+} from './utils';
 
 /**
  * Number fields let users enter, format, and adjust numeric values.
@@ -84,7 +89,7 @@ const NumberField = React.forwardRef(function NumberField(
     name: 'MuiFormControl',
   });
   const id = useId(idProp);
-  const hasHelperText = helperText != null && helperText !== '' && helperText !== false;
+  const hasHelperText = isRenderableNode(helperText);
   const defaultHelperTextId = id ? `${id}-helper-text` : undefined;
 
   // Defer callbacks so split controls receive their own position in ownerState.
@@ -207,7 +212,7 @@ const NumberField = React.forwardRef(function NumberField(
             baseState={baseState}
             classes={classes}
             hasHelperText={hasHelperText}
-            materialProps={resolvedOwnerState}
+            ownerState={resolvedOwnerState}
             ref={ref}
             externalForwardedProps={externalForwardedProps}
           >
@@ -223,7 +228,7 @@ const NumberField = React.forwardRef(function NumberField(
                   baseState={inputBaseState}
                   classes={classes}
                   helperTextId={helperTextId}
-                  materialProps={resolvedOwnerState}
+                  ownerState={resolvedOwnerState}
                   externalForwardedProps={externalForwardedProps}
                 />
               )}

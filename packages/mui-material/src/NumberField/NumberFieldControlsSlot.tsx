@@ -13,7 +13,7 @@ interface NumberFieldControlsSlotProps {
   children: React.ReactNode;
   className: string;
   baseState: BaseNumberField.Root.State;
-  materialProps: NumberFieldOwnerState;
+  ownerState: NumberFieldOwnerState;
   externalForwardedProps: Pick<NumberFieldProps, 'slots' | 'slotProps'>;
 }
 
@@ -48,13 +48,13 @@ const NumberFieldControls = styled(InputAdornment, {
  * @ignore - internal component.
  */
 export default function NumberFieldControlsSlot(props: NumberFieldControlsSlotProps) {
-  const { position, children, className, baseState, materialProps, externalForwardedProps } = props;
+  const { position, children, className, baseState, ownerState, externalForwardedProps } = props;
   // Split controls share one slot, so its callback needs the position of each button group.
-  const ownerState = { ...materialProps, position };
+  const controlsOwnerState = { ...ownerState, position };
   const [ControlsSlot, controlsSlotProps] = useSlot('controls', {
     elementType: NumberFieldControls,
     externalForwardedProps,
-    ownerState,
+    ownerState: controlsOwnerState,
     className,
     additionalProps: { position },
   });

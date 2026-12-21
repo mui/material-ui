@@ -23,7 +23,7 @@ export type NumberFieldVariants = 'outlined' | 'standard' | 'filled';
 type ControlsPosition = 'stacked' | 'end' | 'split' | false;
 
 type OwnedInputProps = Partial<Record<'defaultValue' | 'name' | 'type' | 'value', undefined>>;
-// NumberField's own props set these states. See `omitOwnedSlotProps`.
+// NumberField's own props set these states. The input slots apply them after their slot props.
 type OwnedStateProps = Partial<Record<'disabled' | 'readOnly' | 'required', undefined>>;
 
 type NativeInputProps = React.ComponentPropsWithRef<'input'>;

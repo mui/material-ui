@@ -20,7 +20,7 @@ interface NumberFieldButtonProps {
   buttonProps: IconButtonProps;
   baseProps: React.ComponentPropsWithRef<'button'>;
   baseState: BaseNumberField.Decrement.State | BaseNumberField.Increment.State;
-  materialProps: NumberFieldOwnerState;
+  ownerState: NumberFieldOwnerState;
   render?: BaseNumberField.Increment.Props['render'] | undefined;
   replacementSlot?: React.ElementType | undefined;
 }
@@ -31,7 +31,7 @@ interface NumberFieldButtonProps {
  * Renders an increment/decrement button slot for the NumberField component, merging Base and Material props.
  */
 function NumberFieldButtonSlot(props: NumberFieldButtonProps) {
-  const { ButtonSlot, baseProps, baseState, materialProps, buttonProps, render, replacementSlot } =
+  const { ButtonSlot, baseProps, baseState, ownerState, buttonProps, render, replacementSlot } =
     props;
 
   // mergeProps composes handlers, classes, and styles, but not refs.
@@ -39,7 +39,7 @@ function NumberFieldButtonSlot(props: NumberFieldButtonProps) {
 
   // Base UI includes min/max bounds in each button's disabled state. Read-only disables both.
   const disabled = baseState.disabled || baseState.readOnly;
-  const size = buttonProps.size ?? materialProps.size;
+  const size = buttonProps.size ?? ownerState.size;
 
   // Keep nativeButton off the DOM when the slot is a host element.
   const consumerButtonProps = omitNullishEventHandlers(
@@ -63,7 +63,7 @@ function NumberFieldButtonSlot(props: NumberFieldButtonProps) {
       size,
     },
     {
-      ...materialProps,
+      ...ownerState,
       disabled,
       readOnly: baseState.readOnly,
       size,

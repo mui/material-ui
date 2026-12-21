@@ -29,7 +29,7 @@ function getControlElements({
   const { controlsPosition } = ownerState;
   const controlProps = {
     className: classes.controls,
-    materialProps: ownerState,
+    ownerState,
     baseState,
     externalForwardedProps,
   };
