@@ -190,7 +190,8 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
     ) {
       inputAdditionalProps.notched = inputLabelSlotProps.shrink;
     }
-    inputAdditionalProps.label = label;
+    // A label that renders nothing must not open a gap in the border.
+    inputAdditionalProps.label = isRenderableNode(label) ? label : undefined;
   }
 
   const [InputSlot, { render: inputRender, ...materialInputProps }] = useSlot('input', {

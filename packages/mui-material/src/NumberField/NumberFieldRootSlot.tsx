@@ -66,7 +66,7 @@ const NumberFieldRootSlot = React.forwardRef(
     const { id, label, helperText } = materialProps;
     const { slots } = externalForwardedProps;
 
-    const hasLabel = label != null && label !== '' && label !== false;
+    const hasLabel = isRenderableNode(label);
     const labelId = hasLabel && id ? `${id}-label` : undefined;
 
     const [RootSlot, rootProps] = useSlot('root', {
