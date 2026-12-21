@@ -9,7 +9,7 @@ import useId from '@mui/utils/useId';
 import resolveComponentProps from '@mui/utils/resolveComponentProps';
 
 import { useDefaultProps } from '../DefaultPropsProvider';
-import type { NumberFieldOwnerState, NumberFieldProps } from './NumberField.types';
+import type { NumberFieldProps } from './NumberField.types';
 import RootSlot from './NumberFieldRootSlot';
 import InputSlot from './NumberFieldInputSlot';
 import {
@@ -73,7 +73,7 @@ const NumberField = React.forwardRef(function NumberField(
     scrubAreaPosition = false,
     size: sizeProp,
     slots = {},
-    slotProps: slotPropsProp = {},
+    slotProps = {},
     smallStep,
     step,
     snapOnStep = false,
@@ -91,18 +91,6 @@ const NumberField = React.forwardRef(function NumberField(
   const id = useId(idProp);
   const hasHelperText = isRenderableNode(helperText);
   const defaultHelperTextId = id ? `${id}-helper-text` : undefined;
-
-  // Defer callbacks so split controls receive their own position in ownerState.
-  // Clear `component` so useSlot preserves the element chosen through `render`.
-  const slotProps: NonNullable<NumberFieldProps['slotProps']> = Object.fromEntries(
-    Object.entries(slotPropsProp).map(([slotName, slotProp]) => [
-      slotName,
-      (slotOwnerState: NumberFieldOwnerState) => ({
-        ...resolveComponentProps(slotProp, slotOwnerState),
-        component: undefined,
-      }),
-    ]),
-  );
 
   const ownerState = {
     ...props,
@@ -192,7 +180,6 @@ const NumberField = React.forwardRef(function NumberField(
             .join(' ') || undefined;
         const externalForwardedProps = {
           ...other,
-          component: undefined,
           slots,
           slotProps: {
             ...slotProps,

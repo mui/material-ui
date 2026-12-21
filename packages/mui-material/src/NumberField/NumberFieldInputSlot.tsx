@@ -427,10 +427,6 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
     ...htmlInputProps,
     ...inputStateProps,
     required: ownerState.required,
-    // NumberField owns the bounds. Native ones would do nothing on a text input.
-    min: undefined,
-    max: undefined,
-    step: undefined,
     ...(htmlInputRender && { render: htmlInputRender, renderState: baseState }),
   };
   const { ownerState: htmlInputOwnerState, ...themedInputOverride } =
@@ -464,8 +460,6 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
       startAdornment={startAdornment}
       endAdornment={endAdornment}
       {...inputStateProps}
-      // A replacement input inherits required from FormControl to keep it off the group element.
-      required={customInput ? undefined : ownerState.required}
       inputProps={finalHtmlInputProps}
     />
   );
