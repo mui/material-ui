@@ -21,6 +21,7 @@ import memoTheme from '../utils/memoTheme';
 import { omitNullishEventHandlers } from './utils';
 import { getRenderElementProps } from '../internal/RenderElement';
 import suppressButtonBaseKeyboardActivation from '../internal/suppressButtonBaseKeyboardActivation';
+import getNativeButton from '../internal/getNativeButton';
 
 type StepperSlotProps = IconButtonProps &
   Pick<BaseNumberField.Decrement.Props | BaseNumberField.Increment.Props, 'render'>;
@@ -177,6 +178,8 @@ function NumberFieldStepper(props: NumberFieldStepperProps) {
   const { disabled: slotDisabled, render, ref, ...buttonProps } = slotProps as StepperSlotProps;
   const replacementSlot = externalForwardedProps.slots[slot];
   const size = buttonProps.size ?? ownerState.size;
+  // The default IconButton renders a native button. A host element tells Base UI what it is.
+  const nativeButton = getNativeButton(buttonProps.nativeButton, replacementSlot, render, true);
 
   // Keep nativeButton off the DOM when the slot is a host element.
   const consumerButtonProps = omitNullishEventHandlers(
@@ -190,7 +193,7 @@ function NumberFieldStepper(props: NumberFieldStepperProps) {
       aria-controls={inputId}
       aria-label={direction === 'increment' ? ownerState.incrementText : ownerState.decrementText}
       disabled={slotDisabled}
-      nativeButton={buttonProps.nativeButton}
+      nativeButton={nativeButton}
       // Base UI merges this ref into the props it passes to the render callback.
       ref={ref}
       render={(baseProps, baseState) => {
@@ -226,10 +229,9 @@ function NumberFieldStepper(props: NumberFieldStepperProps) {
             {...(renderProps && {
               ...renderProps,
               // The bridge is a custom component, so ButtonBase cannot infer its native-button mode.
-              nativeButton: buttonProps.nativeButton ?? true,
+              nativeButton,
             })}
-            {...(buttonProps.nativeButton === false &&
-              suppressButtonBaseKeyboardActivation(mergedProps))}
+            {...(!nativeButton && suppressButtonBaseKeyboardActivation(mergedProps))}
           />
         );
       }}

@@ -209,7 +209,8 @@ The following example passes `render={<section />}` to the field and uses `slotP
 
 A `render` callback receives the slot's props and the current field state. Spread the props onto the element to keep its event handlers, styles, and accessibility attributes.
 If you render a custom component, forward its ref to the DOM element.
-If you render a stepper button as another element, set that slot's `nativeButton` prop to `false`.
+A stepper button rendered as a host element, such as `<span />`, works without other changes.
+If you render it as a component that doesn't render a native `<button>`, set that slot's `nativeButton` prop to `false`.
 
 Use `slots` to replace a component entirely. A replacement takes precedence over `render` for that slot.
 When replacing `slots.root`, forward its props and ref to a `FormControl` so the label shrinks on focus and both the label and helper text reflect the field's error state.
