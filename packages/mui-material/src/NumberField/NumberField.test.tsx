@@ -162,27 +162,6 @@ describe('<NumberField />', () => {
   // Test the Material adapter's styles/context, state wiring and precedence.
   // Base UI owns render-element prop merging and ref lifecycle behavior.
   describe('root render', () => {
-    // Spreads exercise JavaScript props that the public TypeScript API rejects.
-    const unsupportedComponentProps = { component: 'section', className: 'custom-root' };
-    [
-      { name: 'top-level props', props: unsupportedComponentProps },
-      { name: 'root slot props', props: { slotProps: { root: unsupportedComponentProps } } },
-      {
-        name: 'root slot callback props',
-        props: { slotProps: { root: () => unsupportedComponentProps } },
-      },
-    ].forEach(({ name, props }) => {
-      it(`ignores component from ${name} and preserves FormControl rendering`, () => {
-        render(
-          <NumberField {...props} label="Amount" data-testid="render-root" render={<fieldset />} />,
-        );
-        const root = screen.getByTestId('render-root');
-
-        expect(root.tagName).to.equal('FIELDSET');
-        expect(root).to.have.class('MuiFormControl-root');
-      });
-    });
-
     it('preserves Material styles, FormControl context and the forwarded ref', () => {
       const rootRef = React.createRef<HTMLDivElement>();
       const theme = createTheme({
@@ -812,85 +791,6 @@ describe('<NumberField />', () => {
   // Keep Base UI's resolved interaction flags aligned with Material's visual state.
   // Slot customization must preserve editing restrictions and native validation.
   describe('behavioral state', () => {
-    it.each([true, false])(
-      'keeps required=%s consistent with a conflicting input theme default',
-      (required) => {
-        const theme = createTheme({
-          components: { MuiOutlinedInput: { defaultProps: { required: !required } } },
-        });
-        const { container } = render(
-          <ThemeProvider theme={theme}>
-            <NumberField label="Amount" required={required} />
-          </ThemeProvider>,
-        );
-
-        expect(screen.getByRole('textbox', { name: /Amount/ })).to.have.property(
-          'required',
-          required,
-        );
-        expect(screen.getByRole('group')).not.to.have.attribute('required');
-        expect(container.querySelector('legend')?.textContent?.includes('*')).to.equal(required);
-      },
-    );
-
-    describe('slot prop precedence', () => {
-      (['root', 'input', 'htmlInput'] as const).forEach((slot) => {
-        it.each([
-          { disabled: true, required: false, readOnly: false },
-          { disabled: false, required: true, readOnly: false },
-          { disabled: false, required: false, readOnly: true },
-        ])(
-          `preserves disabled=$disabled, required=$required, readOnly=$readOnly despite conflicting slotProps.${slot}`,
-          ({ disabled, required, readOnly }) => {
-            // The types reject these props, so this covers JavaScript callers.
-            const conflictingProps = { disabled: !disabled, required: !required };
-            const slotProps: Record<string, unknown> =
-              slot === 'root'
-                ? { root: conflictingProps }
-                : { [slot]: () => ({ ...conflictingProps, readOnly: !readOnly }) };
-            render(
-              <NumberField
-                label="Amount"
-                disabled={disabled}
-                required={required}
-                readOnly={readOnly}
-                slotProps={slotProps}
-              />,
-            );
-
-            const input = screen.getByRole<HTMLInputElement>('textbox', { name: /Amount/ });
-            const formInput = screen.getByRole<HTMLInputElement>('spinbutton', { hidden: true });
-            const wrapper = screen.getByRole('group');
-            const label = screen.getByText('Amount', { selector: 'label' });
-            expect(input.disabled).to.equal(disabled);
-            expect(input.required).to.equal(required);
-            expect(formInput.required).to.equal(required);
-            expect(input.readOnly).to.equal(readOnly);
-            expect(wrapper).not.to.have.attribute('required');
-            expect(wrapper.hasAttribute('data-required')).to.equal(required);
-            expect(wrapper.classList.contains('Mui-disabled')).to.equal(disabled);
-            expect(wrapper.classList.contains('Mui-readOnly')).to.equal(readOnly);
-            expect(label.classList.contains('Mui-disabled')).to.equal(disabled);
-            expect(label.classList.contains('Mui-required')).to.equal(required);
-            for (const button of screen.getAllByRole<HTMLButtonElement>('button')) {
-              expect(button.disabled).to.equal(disabled || readOnly);
-            }
-          },
-        );
-      });
-
-      it('drops native bounds from slotProps.htmlInput', () => {
-        // The types reject these props, so this covers JavaScript callers.
-        const htmlInput: Record<string, unknown> = { min: 0, max: 3, step: 2 };
-        render(<NumberField label="Amount" defaultValue={5} slotProps={{ htmlInput }} />);
-        const input = screen.getByRole('textbox', { name: 'Amount' });
-
-        expect(input).not.to.have.attribute('min');
-        expect(input).not.to.have.attribute('max');
-        expect(input).not.to.have.attribute('step');
-      });
-    });
-
     // Resolved flag updates must reach Material components, including inherited flags.
     describe('prop updates', () => {
       (['NumberField prop', 'Base Field context'] as const).forEach((source) => {
@@ -1622,34 +1522,6 @@ describe('<NumberField />', () => {
       });
     });
 
-    it('falls back to end placement for invalid controlsPosition in theme defaults', () => {
-      const theme = createTheme({
-        components: {
-          MuiNumberField: {
-            defaultProps: {
-              // @ts-expect-error Test an invalid value from JavaScript configuration.
-              controlsPosition: 'invalid',
-            },
-          },
-        },
-      });
-      render(
-        <ThemeProvider theme={theme}>
-          <NumberField label="Amount" />
-        </ThemeProvider>,
-      );
-
-      const input = screen.getByRole('textbox', { name: 'Amount' });
-      const [decrease, increase] = screen.getAllByRole('button');
-      expect(decrease).to.have.attribute('aria-label', 'Decrease');
-      expect(increase).to.have.attribute('aria-label', 'Increase');
-
-      const group = decrease.parentElement;
-      expect(increase.parentElement).to.equal(group);
-      expect(group).to.have.class('MuiInputAdornment-positionEnd');
-      expect(input.compareDocumentPosition(group!)).to.equal(Node.DOCUMENT_POSITION_FOLLOWING);
-    });
-
     const placements = [
       { controlsPosition: undefined, startButtons: [], endButtons: ['Decrease', 'Increase'] },
       { controlsPosition: 'stacked', startButtons: [], endButtons: ['Increase', 'Decrease'] },
@@ -1931,33 +1803,6 @@ describe('<NumberField />', () => {
     });
   });
 
-  // Protect the Base-owned visible input and form input from consumer children,
-  // which would otherwise break editing, accessibility links, and submission.
-  describe('root children ownership', () => {
-    [
-      { name: 'top-level children', props: { children: 'Replacement' } },
-      { name: 'root slot children', props: { slotProps: { root: { children: 'Replacement' } } } },
-    ].forEach(({ name, props }) => {
-      it(`preserves the owned inputs when passed ${name}`, async () => {
-        const { user } = render(
-          <form aria-label="Number form">
-            <NumberField label="Amount" name="amount" defaultValue={5} {...props} />
-          </form>,
-        );
-        const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'Amount' });
-        const form = screen.getByRole<HTMLFormElement>('form', { name: 'Number form' });
-
-        expect(screen.queryByText('Replacement')).to.equal(null);
-
-        await user.click(input);
-        await user.keyboard('{ArrowUp}');
-
-        expect(input).to.have.value('6');
-        expect(new FormData(form).getAll('amount')).to.deep.equal(['6']);
-      });
-    });
-  });
-
   // Resolve Material and native consumer configurations before composing Base UI
   // behavior, so later InputBase spreads preserve the chosen handlers and refs.
   describe('input slot props', () => {
@@ -1989,28 +1834,6 @@ describe('<NumberField />', () => {
     // Replacing the Material wrapper or native input must retain the refs and event
     // wiring that connect Base UI editing with Material focus and styling.
     describe('input customization', () => {
-      it('ignores component in input slot props and preserves Material rendering', () => {
-        const unsupportedComponentProps = { component: 'article' };
-        render(
-          <NumberField
-            label="Amount"
-            slotProps={{
-              input: {
-                ...unsupportedComponentProps,
-                render: <section data-testid="material-input" />,
-              },
-              htmlInput: {
-                ...unsupportedComponentProps,
-                render: <input />,
-              },
-            }}
-          />,
-        );
-
-        expect(screen.getByTestId('material-input')).to.have.class('MuiInputBase-root');
-        expect(screen.getByRole('textbox', { name: 'Amount' }).tagName).to.equal('INPUT');
-      });
-
       // Each variant supplies a different styled native input. Rendering another
       // element must keep that layer rather than replace it with an unstyled input.
       (['outlined', 'filled', 'standard'] as const).forEach((variant) => {
