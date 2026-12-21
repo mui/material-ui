@@ -1,0 +1,54 @@
+import deepmerge, { isPlainObject } from '@mui/utils/deepmerge';
+
+function isStyleValue(value) {
+  return Array.isArray(value) || isPlainObject(value);
+}
+
+/**
+ * Deep merge an extra `createTheme` argument into the theme.
+ *
+ * A `styleOverrides` slot accepts an array of styles, which the styling
+ * engine resolves in order. The generic `deepmerge` replaces any value that
+ * is not a plain object, so composing themes where one side stores a slot as
+ * an array and the other as a plain object (or an array) silently dropped the
+ * earlier styles. Combine those slots into a single array instead, with the
+ * later argument last so it wins at the same specificity. Two plain objects
+ * keep deep merging, and every other value keeps the `deepmerge` behavior.
+ */
+export default function mergeThemeArgument(theme, argument) {
+  const merged = deepmerge(theme, argument);
+
+  const themeComponents = theme?.components;
+  const argumentComponents = argument?.components;
+  if (!isPlainObject(themeComponents) || !isPlainObject(argumentComponents)) {
+    return merged;
+  }
+
+  Object.keys(argumentComponents).forEach((component) => {
+    const themeOverrides = themeComponents[component]?.styleOverrides;
+    const argumentOverrides = argumentComponents[component]?.styleOverrides;
+    if (!isPlainObject(themeOverrides) || !isPlainObject(argumentOverrides)) {
+      return;
+    }
+
+    Object.keys(argumentOverrides).forEach((slot) => {
+      if (!Object.prototype.hasOwnProperty.call(themeOverrides, slot)) {
+        return;
+      }
+      const themeValue = themeOverrides[slot];
+      const argumentValue = argumentOverrides[slot];
+      if (
+        (Array.isArray(themeValue) || Array.isArray(argumentValue)) &&
+        isStyleValue(themeValue) &&
+        isStyleValue(argumentValue)
+      ) {
+        merged.components[component].styleOverrides[slot] = [
+          ...(Array.isArray(themeValue) ? themeValue : [themeValue]),
+          ...(Array.isArray(argumentValue) ? argumentValue : [argumentValue]),
+        ];
+      }
+    });
+  });
+
+  return merged;
+}
