@@ -16,7 +16,6 @@
   },
   "dependencies": {
     "@babel/core": "^8.1.5",
-    "@babel/preset-typescript": "^8.1.5",
     "@babel/traverse": "^8.1.5",
     "@mui/internal-docs-utils": "workspace:^",
     "@mui/internal-markdown": "workspace:^",

@@ -81,7 +81,7 @@ const TabPanel = React.forwardRef(function TabPanel(
 
   const context = useTabContext();
   if (context === null) {
-    throw /* minify-error */ new TypeError(
+    throw new TypeError(
       'No TabContext provided. ' +
         'TabPanel must be used within a TabContext. ' +
         'Wrap your TabPanel with <TabContext value={...}>. ' +

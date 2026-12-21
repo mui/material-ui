@@ -51,7 +51,7 @@ export default function responsiveFontSizes(themeInput, options = {}) {
     let { lineHeight } = style;
 
     if (!isUnitless(lineHeight) && !disableAlign) {
-      throw /* minify-error */ new Error(
+      throw new Error(
         'Unsupported non-unitless line height with grid alignment.\n' +
           'Use unitless line heights instead.',
       );

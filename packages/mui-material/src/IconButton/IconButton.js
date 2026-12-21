@@ -238,7 +238,7 @@ IconButton.propTypes /* remove-proptypes */ = {
     );
 
     if (found) {
-      return new Error(
+      return /* minify-error-disabled */ new Error(
         [
           'MUI: You are providing an onClick event listener to a child of a button element.',
           'Prefer applying it to the IconButton directly.',
