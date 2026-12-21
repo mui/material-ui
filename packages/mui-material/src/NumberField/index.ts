@@ -10,5 +10,7 @@ export * from './numberFieldClasses';
 
 export type {
   NumberFieldRootChangeEventDetails as NumberFieldChangeEventDetails,
+  NumberFieldRootChangeEventReason as NumberFieldChangeEventReason,
   NumberFieldRootCommitEventDetails as NumberFieldCommitEventDetails,
+  NumberFieldRootCommitEventReason as NumberFieldCommitEventReason,
 } from '@base-ui/react/number-field';
