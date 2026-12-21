@@ -531,48 +531,78 @@ describe('createTheme', () => {
       expect(Object.keys(theme.components.MuiButton.styleOverrides.disabled).length).to.equal(0);
     });
 
-    describe.each([
-      ['without CSS variables', {}],
-      ['with CSS variables', { cssVariables: true }],
-    ])('merging theme arguments %s', (_, themeOptions) => {
-      const buttonRoot = (root) => ({ components: { MuiButton: { styleOverrides: { root } } } });
-      const mergedRoot = (base, argument) =>
-        createTheme({ ...themeOptions, ...buttonRoot(base) }, buttonRoot(argument)).components
-          .MuiButton.styleOverrides.root;
+    it('appends a theme argument object to an array slot', () => {
+      const baseRoot = [{ color: 'red' }];
+      const theme = createTheme(
+        { components: { MuiButton: { styleOverrides: { root: baseRoot } } } },
+        { components: { MuiButton: { styleOverrides: { root: { color: 'blue' } } } } },
+      );
 
-      it('appends an object to an array', () => {
-        const base = [{ color: 'red' }];
-        expect(mergedRoot(base, { color: 'blue' })).to.deep.equal([
-          { color: 'red' },
-          { color: 'blue' },
-        ]);
-        expect(base).to.deep.equal([{ color: 'red' }]);
-      });
+      expect(theme.components.MuiButton.styleOverrides.root).to.deep.equal([
+        { color: 'red' },
+        { color: 'blue' },
+      ]);
+      expect(baseRoot).to.deep.equal([{ color: 'red' }]);
+    });
 
-      it('concatenates two arrays', () => {
-        expect(mergedRoot([{ color: 'red' }], [{ color: 'blue' }])).to.deep.equal([
-          { color: 'red' },
-          { color: 'blue' },
-        ]);
-      });
+    it('appends a theme argument object to an array slot with CSS variables', () => {
+      const theme = createTheme(
+        {
+          cssVariables: true,
+          components: { MuiButton: { styleOverrides: { root: [{ color: 'red' }] } } },
+        },
+        { components: { MuiButton: { styleOverrides: { root: { color: 'blue' } } } } },
+      );
 
-      it('prepends an object to an array', () => {
-        expect(mergedRoot({ color: 'red' }, [{ color: 'blue' }])).to.deep.equal([
-          { color: 'red' },
-          { color: 'blue' },
-        ]);
-      });
+      expect(theme.components.MuiButton.styleOverrides.root).to.deep.equal([
+        { color: 'red' },
+        { color: 'blue' },
+      ]);
+    });
 
-      it('deep merges two objects', () => {
-        expect(mergedRoot({ color: 'red', margin: 0 }, { color: 'blue' })).to.deep.equal({
-          color: 'blue',
-          margin: 0,
-        });
-      });
+    it('prepends an object slot to a theme argument array', () => {
+      const theme = createTheme(
+        { components: { MuiButton: { styleOverrides: { root: { color: 'red' } } } } },
+        { components: { MuiButton: { styleOverrides: { root: [{ color: 'blue' }] } } } },
+      );
 
-      it('clears an array with undefined', () => {
-        expect(mergedRoot([{ color: 'red' }], undefined)).to.equal(undefined);
+      expect(theme.components.MuiButton.styleOverrides.root).to.deep.equal([
+        { color: 'red' },
+        { color: 'blue' },
+      ]);
+    });
+
+    it('concatenates an array slot with a theme argument array', () => {
+      const theme = createTheme(
+        { components: { MuiButton: { styleOverrides: { root: [{ color: 'red' }] } } } },
+        { components: { MuiButton: { styleOverrides: { root: [{ color: 'blue' }] } } } },
+      );
+
+      expect(theme.components.MuiButton.styleOverrides.root).to.deep.equal([
+        { color: 'red' },
+        { color: 'blue' },
+      ]);
+    });
+
+    it('deep merges an object slot with a theme argument object', () => {
+      const theme = createTheme(
+        { components: { MuiButton: { styleOverrides: { root: { color: 'red', margin: 0 } } } } },
+        { components: { MuiButton: { styleOverrides: { root: { color: 'blue' } } } } },
+      );
+
+      expect(theme.components.MuiButton.styleOverrides.root).to.deep.equal({
+        color: 'blue',
+        margin: 0,
       });
+    });
+
+    it('clears an array slot when a theme argument sets it to undefined', () => {
+      const theme = createTheme(
+        { components: { MuiButton: { styleOverrides: { root: [{ color: 'red' }] } } } },
+        { components: { MuiButton: { styleOverrides: { root: undefined } } } },
+      );
+
+      expect(theme.components.MuiButton.styleOverrides.root).to.equal(undefined);
     });
 
     it('keeps the density styles when a theme argument overrides the same slot', () => {
