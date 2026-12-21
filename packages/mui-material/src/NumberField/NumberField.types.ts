@@ -129,7 +129,8 @@ export type NumberFieldSlotsAndSlotProps<InputPropsType> = CreateSlotsAndSlotPro
      * Props forwarded to the decrement button slot.
      * By default, the available props are based on the [IconButton](https://mui.com/material-ui/api/icon-button/#props) component.
      * Use `render` to change the element while preserving Material styling and Base UI behavior.
-     * Set `nativeButton` to `false` when rendering an element other than a native `<button>`.
+     * A host element such as `<span />` sets `nativeButton` for you. Set it to `false` when rendering
+     * a component that does not render a native `<button>`.
      */
     decrementButton: SlotComponentProps<
       StepperButtonSlot,
@@ -169,7 +170,8 @@ export type NumberFieldSlotsAndSlotProps<InputPropsType> = CreateSlotsAndSlotPro
      * Props forwarded to the increment button slot.
      * By default, the available props are based on the [IconButton](https://mui.com/material-ui/api/icon-button/#props) component.
      * Use `render` to change the element while preserving Material styling and Base UI behavior.
-     * Set `nativeButton` to `false` when rendering an element other than a native `<button>`.
+     * A host element such as `<span />` sets `nativeButton` for you. Set it to `false` when rendering
+     * a component that does not render a native `<button>`.
      */
     incrementButton: SlotComponentProps<
       StepperButtonSlot,

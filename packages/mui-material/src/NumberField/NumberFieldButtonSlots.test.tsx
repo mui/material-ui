@@ -244,6 +244,42 @@ describe('<NumberField /> button slots', () => {
           expect(onValueCommitted.mock.calls.map(([value]) => value)).to.deep.equal(expectedValues);
         });
       });
+      // A host element tells Base UI whether the stepper is a native button.
+      [
+        {
+          configuration: 'host slot',
+          slots: { incrementButton: 'span' as const },
+          renderButton: undefined,
+        },
+        { configuration: 'render element', slots: undefined, renderButton: <span /> },
+      ].forEach(({ configuration, slots, renderButton }) => {
+        it(`infers a non-native stepper from a ${configuration}`, async () => {
+          const onValueChange = vi.fn();
+          const { user } = render(
+            <NumberField
+              label="Amount"
+              defaultValue={5}
+              slots={slots}
+              slotProps={{ incrementButton: { tabIndex: 0, render: renderButton } }}
+              onValueChange={onValueChange}
+            />,
+          );
+          const button = screen.getByRole('button', { name: 'Increase' });
+          const input = screen.getByRole('textbox', { name: 'Amount' });
+
+          expect(button.tagName).to.equal('SPAN');
+
+          await user.tab();
+          await user.tab();
+          await user.keyboard('{Enter}');
+          await user.keyboard(' ');
+          await user.click(button);
+
+          expect(input).to.have.value('8');
+          expect(onValueChange.mock.calls.map(([value]) => value)).to.deep.equal([6, 7, 8]);
+        });
+      });
+
       // Consumer handlers, cancellation and unset handlers pass through one adapter.
       describe('event composition', () => {
         it('preserves consumer pointer handlers alongside Base UI behavior', async () => {
