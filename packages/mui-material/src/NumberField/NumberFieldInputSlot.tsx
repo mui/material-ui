@@ -3,11 +3,6 @@ import * as React from 'react';
 import { NumberField as BaseNumberField } from '@base-ui/react/number-field';
 import { mergeProps } from '@base-ui/react/merge-props';
 
-import AddIcon from '../internal/svg-icons/Add';
-import RemoveIcon from '../internal/svg-icons/Remove';
-import KeyboardArrowDownIcon from '../internal/svg-icons/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '../internal/svg-icons/KeyboardArrowUp';
-
 import type { NumberFieldOwnerState, NumberFieldProps } from './NumberField.types';
 import type { NumberFieldClasses } from './numberFieldClasses';
 import useSlot from '../utils/useSlot';
@@ -22,19 +17,13 @@ import NumberFieldScrubAreaSlot from './NumberFieldScrubAreaSlot';
 import { getControlElements, isRenderableNode } from './utils';
 import filledSplitEndAdornmentOffset from './utils/filledSplitEndAdornmentOffset';
 import type { ResolvedInputSlotProps } from './utils/resolveInputProps';
-import IconButton from '../IconButton';
-import type { IconButtonProps } from '../IconButton';
 import type { Interpolation } from '../styles';
-import NumberFieldButtonSlot from './NumberFieldButtonSlot';
+import NumberFieldStepper from './NumberFieldStepper';
 import RenderElement from './RenderElement';
 import NumberFieldInputRootSlot from './NumberFieldInputRootSlot';
 import { styled } from '../zero-styled';
-import memoTheme from '../utils/memoTheme';
 
 type NumberFieldSlotProps = NonNullable<NumberFieldProps['slotProps']>;
-
-type NumberFieldButtonSlotProps = IconButtonProps &
-  Pick<BaseNumberField.Decrement.Props | BaseNumberField.Increment.Props, 'render'>;
 
 interface NumberFieldInputProps {
   baseProps: React.ComponentPropsWithRef<'input'>;
@@ -82,89 +71,6 @@ const variantName = {
   filled: 'MuiFilledInput',
   outlined: 'MuiOutlinedInput',
 };
-
-interface NumberFieldButtonStyleProps {
-  ownerState: Omit<NumberFieldOwnerState, 'size'> & {
-    size: NumberFieldOwnerState['size'] | NonNullable<IconButtonProps['size']>;
-  };
-}
-
-const buttonStyles = memoTheme(({ theme }) => {
-  return {
-    '--NumberField-buttonPadding': '8px',
-    paddingInline: 'var(--NumberField-buttonPadding)',
-    borderRadius: (theme.vars || theme).shape.borderRadius,
-    variants: [
-      { props: { size: 'small' }, style: { '--NumberField-buttonPadding': '5px' } },
-      { props: { size: 'large' }, style: { '--NumberField-buttonPadding': '12px' } },
-      {
-        props: { size: 'medium' },
-        style: {
-          '--NumberField-buttonPadding': '6px',
-          padding: 'var(--NumberField-buttonPadding)',
-          fontSize: theme.typography.pxToRem(20),
-        },
-      },
-      {
-        props: { variant: 'standard' },
-        // The standard input has no vertical padding to accommodate taller controls.
-        style: {
-          '--NumberField-buttonPadding': '4px',
-          padding: 'var(--NumberField-buttonPadding)',
-        },
-      },
-      {
-        props: { controlsPosition: 'stacked' },
-        style: {
-          '--NumberField-buttonPadding': '4px',
-          // Split the input's height between the two buttons, whatever minimum height the theme sets.
-          flex: '1 1 0',
-          height: 0,
-          minHeight: 0,
-          padding: '0 var(--NumberField-buttonPadding)',
-          // A chevron is narrower than the end controls' plus and minus icons, so it needs a larger
-          // icon to look the same size: 24px here, and 20px for small fields.
-          fontSize: theme.typography.pxToRem(24),
-        },
-      },
-      {
-        props: { controlsPosition: 'stacked', size: 'small' },
-        style: { fontSize: theme.typography.pxToRem(20) },
-      },
-      {
-        props: { controlsPosition: 'stacked', variant: 'standard' },
-        // Fit both chevrons within the standard input's existing height.
-        style: { '--NumberField-buttonPadding': '6px', fontSize: theme.typography.pxToRem(16) },
-      },
-      {
-        props: { controlsPosition: 'stacked', variant: 'standard', size: 'small' },
-        style: { fontSize: theme.typography.pxToRem(14) },
-      },
-    ],
-  } satisfies Interpolation<NumberFieldButtonStyleProps>;
-});
-const NumberFieldIncrementButton = styled(IconButton, {
-  name: 'MuiNumberField',
-  slot: 'incrementButton',
-})<NumberFieldButtonStyleProps>(buttonStyles, {
-  // Keep the icon aligned with the plain input's text inset, without double padding.
-  marginInlineEnd: 'calc(-1 * var(--NumberField-buttonPadding))',
-});
-const NumberFieldDecrementButton = styled(IconButton, {
-  name: 'MuiNumberField',
-  slot: 'decrementButton',
-})<NumberFieldButtonStyleProps>(buttonStyles, {
-  variants: [
-    {
-      props: { controlsPosition: 'split' },
-      style: { marginInlineStart: 'calc(-1 * var(--NumberField-buttonPadding))' },
-    },
-    {
-      props: { controlsPosition: 'stacked' },
-      style: { marginInlineEnd: 'calc(-1 * var(--NumberField-buttonPadding))' },
-    },
-  ],
-});
 
 /**
  * The Material input root is Base UI's Group. The native input receives Base UI's editing props.
@@ -267,56 +173,6 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
     },
   });
 
-  const [DecrementIcon, IncrementIcon] =
-    ownerState.controlsPosition === 'stacked'
-      ? [KeyboardArrowDownIcon, KeyboardArrowUpIcon]
-      : [RemoveIcon, AddIcon];
-  // Slot callbacks receive each button's availability, as theme style overrides and custom slots do.
-  // The bounds check mirrors Base UI's useNumberFieldStepperButton.
-  const fieldUnavailable = ownerState.disabled || ownerState.readOnly;
-  const decrementOwnerState = {
-    ...ownerState,
-    disabled:
-      fieldUnavailable ||
-      (baseState.value != null && baseState.value <= (ownerState.min ?? Number.MIN_SAFE_INTEGER)),
-  };
-  const incrementOwnerState = {
-    ...ownerState,
-    disabled:
-      fieldUnavailable ||
-      (baseState.value != null && baseState.value >= (ownerState.max ?? Number.MAX_SAFE_INTEGER)),
-  };
-  const [DecrementButtonSlot, decrementButtonProps] = useSlot('decrementButton', {
-    elementType: NumberFieldDecrementButton,
-    externalForwardedProps,
-    ownerState: decrementOwnerState,
-    className: classes.decrementButton,
-    additionalProps: {
-      children: <DecrementIcon fontSize="inherit" />,
-    },
-  });
-  const [IncrementButtonSlot, incrementButtonProps] = useSlot('incrementButton', {
-    elementType: NumberFieldIncrementButton,
-    externalForwardedProps,
-    ownerState: incrementOwnerState,
-    className: classes.incrementButton,
-    additionalProps: {
-      children: <IncrementIcon fontSize="inherit" />,
-    },
-  });
-
-  // Base UI checks disabled before stepping. The render prop customizes the Material button.
-  const {
-    disabled: decrementButtonDisabled,
-    render: decrementButtonRender,
-    ...restDecrementButtonProps
-  } = decrementButtonProps as NumberFieldButtonSlotProps;
-  const {
-    disabled: incrementButtonDisabled,
-    render: incrementButtonRender,
-    ...restIncrementButtonProps
-  } = incrementButtonProps as NumberFieldButtonSlotProps;
-
   const scrubArea = ownerState.scrubAreaPosition !== false && (
     <NumberFieldScrubAreaSlot
       position={ownerState.scrubAreaPosition}
@@ -327,45 +183,13 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
     />
   );
 
-  // Both steppers must target the visible input, whose slot can override the field ID.
-  const incrementButton = (
-    <BaseNumberField.Increment
-      aria-controls={baseProps.id}
-      aria-label={ownerState.incrementText}
-      disabled={incrementButtonDisabled}
-      nativeButton={restIncrementButtonProps.nativeButton}
-      render={(buttonBaseProps, buttonBaseState) => (
-        <NumberFieldButtonSlot
-          ButtonSlot={IncrementButtonSlot}
-          buttonProps={restIncrementButtonProps}
-          baseProps={buttonBaseProps}
-          baseState={buttonBaseState}
-          ownerState={ownerState}
-          render={incrementButtonRender}
-          replacementSlot={externalForwardedProps.slots.incrementButton}
-        />
-      )}
-    />
-  );
-  const decrementButton = (
-    <BaseNumberField.Decrement
-      aria-controls={baseProps.id}
-      aria-label={ownerState.decrementText}
-      disabled={decrementButtonDisabled}
-      nativeButton={restDecrementButtonProps.nativeButton}
-      render={(buttonBaseProps, buttonBaseState) => (
-        <NumberFieldButtonSlot
-          ButtonSlot={DecrementButtonSlot}
-          buttonProps={restDecrementButtonProps}
-          baseProps={buttonBaseProps}
-          baseState={buttonBaseState}
-          ownerState={ownerState}
-          render={decrementButtonRender}
-          replacementSlot={externalForwardedProps.slots.decrementButton}
-        />
-      )}
-    />
-  );
+  const stepperProps = {
+    inputId: baseProps.id,
+    inputState: baseState,
+    classes,
+    ownerState,
+    externalForwardedProps,
+  };
 
   const consumerStartAdornment = isRenderableNode(ownerState.startAdornment) && (
     <NumberFieldStartAdornment
@@ -387,8 +211,8 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
   );
 
   const { startControls, endControls } = getControlElements({
-    IncrementButton: incrementButton,
-    DecrementButton: decrementButton,
+    IncrementButton: <NumberFieldStepper direction="increment" {...stepperProps} />,
+    DecrementButton: <NumberFieldStepper direction="decrement" {...stepperProps} />,
     classes,
     ownerState,
     baseState,
