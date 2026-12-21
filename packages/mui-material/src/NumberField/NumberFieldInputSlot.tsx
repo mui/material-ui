@@ -41,7 +41,7 @@ interface NumberFieldInputProps {
   baseState: BaseNumberField.Input.State;
   classes: Omit<NumberFieldClasses, 'scrubbing'>;
   helperTextId: string | undefined;
-  materialProps: NumberFieldOwnerState;
+  ownerState: NumberFieldOwnerState;
   externalForwardedProps: {
     slots: NonNullable<NumberFieldProps['slots']>;
     slotProps: Omit<NumberFieldSlotProps, 'input'> & {
@@ -171,11 +171,9 @@ const NumberFieldDecrementButton = styled(IconButton, {
  * @ignore - internal component.
  */
 function NumberFieldInputSlot(props: NumberFieldInputProps) {
-  const { baseProps, baseState, classes, helperTextId, materialProps, externalForwardedProps } =
-    props;
+  const { baseProps, baseState, classes, helperTextId, ownerState, externalForwardedProps } = props;
   const { inputValue } = baseState;
-  const { autoFocus, variant, label, id, fullWidth, inputRef, placeholder } = materialProps;
-  const ownerState = materialProps;
+  const { autoFocus, variant, label, id, fullWidth, inputRef, placeholder } = ownerState;
 
   const InputComponent = variantComponent[variant];
   const inputLabelSlotProps = externalForwardedProps.slotProps.inputLabel;
@@ -342,7 +340,7 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
           buttonProps={restIncrementButtonProps}
           baseProps={buttonBaseProps}
           baseState={buttonBaseState}
-          materialProps={ownerState}
+          ownerState={ownerState}
           render={incrementButtonRender}
           replacementSlot={externalForwardedProps.slots.incrementButton}
         />
@@ -361,7 +359,7 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
           buttonProps={restDecrementButtonProps}
           baseProps={buttonBaseProps}
           baseState={buttonBaseState}
-          materialProps={ownerState}
+          ownerState={ownerState}
           render={decrementButtonRender}
           replacementSlot={externalForwardedProps.slots.decrementButton}
         />
@@ -446,8 +444,8 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
       value={inputValue}
       id={id}
       inputRef={inputRef}
-      onBlur={materialProps.onBlur}
-      onFocus={materialProps.onFocus}
+      onBlur={ownerState.onBlur}
+      onFocus={ownerState.onFocus}
       placeholder={placeholder}
       {...materialInputProps}
       slots={{

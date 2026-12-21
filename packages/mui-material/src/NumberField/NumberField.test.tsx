@@ -2985,7 +2985,7 @@ describe('<NumberField />', () => {
       expect(screen.getByRole('textbox', { name: '0' })).toHaveAccessibleDescription('0');
     });
 
-    it.each(['', null, undefined, false])(
+    it.each(['', null, undefined, false, true])(
       'omits the helper text and its input association for helperText=%j',
       (helperText) => {
         const { container } = render(

@@ -22,7 +22,7 @@ interface NumberFieldRootProps {
   children: React.ReactNode;
   classes: Pick<NumberFieldClasses, 'root' | 'inputLabel' | 'formHelperText'>;
   hasHelperText: boolean;
-  materialProps: NumberFieldOwnerState;
+  ownerState: NumberFieldOwnerState;
   externalForwardedProps: Pick<NumberFieldProps, 'slots' | 'slotProps'>;
 }
 
@@ -59,11 +59,10 @@ const NumberFieldRootSlot = React.forwardRef(
       children,
       classes,
       hasHelperText,
-      materialProps,
+      ownerState,
       externalForwardedProps,
     } = props;
-    const ownerState = materialProps;
-    const { id, label, helperText } = materialProps;
+    const { id, label, helperText } = ownerState;
     const { slots } = externalForwardedProps;
 
     const hasLabel = isRenderableNode(label);
@@ -73,7 +72,7 @@ const NumberFieldRootSlot = React.forwardRef(
       elementType: NumberFieldRoot,
       externalForwardedProps,
       ownerState,
-      className: clsx(classes.root, materialProps.className),
+      className: clsx(classes.root, ownerState.className),
       ref,
       getSlotProps: (externalHandlers) => mergeProps(baseProps, externalHandlers),
       additionalProps: {
