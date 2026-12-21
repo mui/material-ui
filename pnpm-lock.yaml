@@ -366,8 +366,8 @@ importers:
         specifier: 3.3.3
         version: 3.3.3
       globby:
-        specifier: 16.2.4
-        version: 16.2.4
+        specifier: 17.0.0
+        version: 17.0.0
       jsdom:
         specifier: 31.0.1
         version: 31.0.1

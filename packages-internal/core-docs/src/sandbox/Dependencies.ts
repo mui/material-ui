@@ -9,6 +9,7 @@ const packagesWithBundledTypes = [
   'dayjs',
   'clsx',
   '@react-spring/web',
+  'react-draggable',
 ];
 const muiNpmOrgs = ['@mui', '@base-ui', '@pigment-css', '@toolpad'];
 
