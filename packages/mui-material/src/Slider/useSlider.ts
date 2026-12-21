@@ -346,8 +346,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
   const marks = React.useMemo<readonly Mark[]>(() => {
     if (marksProp === true && step != null) {
       // Round to the step grid to avoid floating-point errors, for example 0.1 * 3 = 0.30000000000000004.
-      const precision = Math.max(getDecimalPrecision(step), getDecimalPrecision(min));
-      const getMarkValue = (index: number) => Number((min + step * index).toFixed(precision));
+      const getMarkValue = (index: number) => roundValueToStep(min + step * index, step, min);
 
       let markCount = Math.floor((max - min) / step) + 1;
       // The division can fall just short of an integer, for example 0.7 / 0.1 = 6.999999999999999.
