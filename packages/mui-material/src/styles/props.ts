@@ -68,7 +68,7 @@ import type { MenuProps } from '../Menu';
 import type { MobileStepperProps } from '../MobileStepper';
 import type { ModalProps } from '../Modal';
 import type { NativeSelectProps } from '../NativeSelect';
-import type { NumberFieldProps } from '../NumberField';
+import type { NumberFieldProps, NumberFieldOwnerState } from '../NumberField';
 import type { UseMediaQueryOptions } from '../useMediaQuery';
 import type { OutlinedInputProps } from '../OutlinedInput';
 import type { PaginationProps } from '../Pagination';
@@ -122,6 +122,11 @@ import type { PopperProps } from '../Popper';
 export type ComponentsProps = {
   [Name in keyof ComponentsPropsList]?: Partial<ComponentsPropsList[Name]>;
 };
+
+// Add resolved state here for theme customization without changing defaultProps.
+export interface ComponentsOwnerStateList extends ComponentsPropsList {
+  MuiNumberField: NumberFieldOwnerState;
+}
 
 export interface ComponentsPropsList {
   MuiAlert: AlertProps;

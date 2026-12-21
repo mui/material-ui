@@ -3,6 +3,7 @@ import { expectType } from '@mui/types';
 import type { NumberField as BaseNumberField } from '@base-ui/react/number-field';
 import type { BaseUIEvent } from '@base-ui/react/types';
 import NumberField from '@mui/material/NumberField';
+import { createTheme } from '@mui/material/styles';
 import type {
   NumberFieldChangeEventDetails,
   NumberFieldChangeEventReason,
@@ -553,3 +554,31 @@ const pasteCommitReason: NumberFieldCommitEventReason = 'input-paste';
     },
   }}
 />;
+
+// Theme style overrides and variants see the resolved owner state, not only the props.
+createTheme({
+  components: {
+    MuiNumberField: {
+      styleOverrides: {
+        root: ({ ownerState }) => {
+          expectType<boolean, typeof ownerState.scrubbing>(ownerState.scrubbing);
+          expectType<boolean, typeof ownerState.disabled>(ownerState.disabled);
+          return { opacity: ownerState.scrubbing ? 0.8 : 1 };
+        },
+      },
+      variants: [
+        { props: { scrubbing: true }, style: { opacity: 0.8 } },
+        { props: { size: 'small', controlsPosition: 'split' }, style: { gap: 4 } },
+        {
+          props: ({ ownerState }) => {
+            expectType<boolean | undefined, typeof ownerState.scrubbing>(ownerState.scrubbing);
+            return ownerState.scrubbing === true;
+          },
+          style: { opacity: 0.8 },
+        },
+        // @ts-expect-error Owner state keeps its field types.
+        { props: { scrubbing: 'yes' }, style: { opacity: 0.8 } },
+      ],
+    },
+  },
+});
