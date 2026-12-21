@@ -161,15 +161,19 @@ import 'exceljs';
     });
   });
 
-  it('should handle @types correctly', () => {
+  it('skips @types for relative imports and packages with bundled types', () => {
     const { dependencies, devDependencies } = SandboxDependencies({
-      raw: `import utils from '../utils';`,
+      raw: `
+import Draggable from 'react-draggable';
+import utils from '../utils';
+`,
       codeVariant: 'TS',
     });
 
     expect(dependencies).to.deep.equal({
       react: 'latest',
       'react-dom': 'latest',
+      'react-draggable': 'latest',
       '@emotion/react': 'latest',
       '@emotion/styled': 'latest',
       typescript: 'latest',
