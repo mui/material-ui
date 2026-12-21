@@ -71,7 +71,7 @@
     "clean": "pnpm -r exec rm -rf build"
   },
   "dependencies": {
-    "@netlify/functions": "^6.1.2",
+    "@netlify/functions": "^7.0.0",
     "@slack/bolt": "^5.2.0",
     "execa": "^10.2.1"
   },
@@ -112,7 +112,7 @@
     "eslint": "10.16.0",
     "eslint-plugin-consistent-default-export-name": "0.0.15",
     "fast-glob": "3.3.3",
-    "globby": "16.2.4",
+    "globby": "17.0.0",
     "jsdom": "31.0.1",
     "lerna": "10.1.3",
     "minimatch": "11.0.10",
@@ -136,7 +136,7 @@
     "yargs": "18.2.0"
   },
   "config": {
-    "valeVersion": "3.31.0"
+    "valeVersion": "3.32.0"
   },
   "packageManager": "pnpm@12.26.0",
   "engines": {

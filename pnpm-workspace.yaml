@@ -34,7 +34,7 @@ catalogs:
     # Match @emotion/cache: a newer stylis prefixer throws on its styles. Renovate skips this entry.
     stylis: '4.2.0'
     '@base-ui/react': '^1.9.0'
-    '@docsearch/react': '^5.2.0'
+    '@docsearch/react': '^5.3.0'
     '@emotion/cache': '^11.14.0'
     '@emotion/react': '^11.14.0'
     '@emotion/server': '^11.11.0'
