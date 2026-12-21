@@ -122,7 +122,9 @@ const buttonStyles = memoTheme(({ theme }) => {
           height: 0,
           minHeight: 0,
           padding: '0 var(--NumberField-buttonPadding)',
-          fontSize: theme.typography.pxToRem(28),
+          // A chevron is narrower than the end controls' plus and minus icons, so it needs a larger
+          // icon to look the same size: 24px here, and 20px for small fields.
+          fontSize: theme.typography.pxToRem(24),
         },
       },
       {
