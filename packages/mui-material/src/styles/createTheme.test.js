@@ -13,7 +13,13 @@ import MenuItem from '@mui/material/MenuItem';
 import GlobalStyles from '@mui/material/GlobalStyles';
 import OutlinedInput, { outlinedInputClasses } from '@mui/material/OutlinedInput';
 import SystemThemeProvider from '@mui/system/ThemeProvider';
-import { ThemeProvider, THEME_ID, createTheme, styled } from '@mui/material/styles';
+import {
+  ThemeProvider,
+  THEME_ID,
+  createTheme,
+  styled,
+  unstable_enhanceDensity,
+} from '@mui/material/styles';
 import { deepOrange, green, grey } from '@mui/material/colors';
 import createPalette from './createPalette';
 
@@ -523,6 +529,66 @@ describe('createTheme', () => {
         'MUI: The `MuiButton` component increases the CSS specificity of the `disabled` internal state.',
       );
       expect(Object.keys(theme.components.MuiButton.styleOverrides.disabled).length).to.equal(0);
+    });
+
+    describe.each([
+      ['without CSS variables', {}],
+      ['with CSS variables', { cssVariables: true }],
+    ])('merging theme arguments %s', (_, themeOptions) => {
+      const buttonRoot = (root) => ({ components: { MuiButton: { styleOverrides: { root } } } });
+      const mergedRoot = (base, argument) =>
+        createTheme({ ...themeOptions, ...buttonRoot(base) }, buttonRoot(argument)).components
+          .MuiButton.styleOverrides.root;
+
+      it('appends an object to an array', () => {
+        const base = [{ color: 'red' }];
+        expect(mergedRoot(base, { color: 'blue' })).to.deep.equal([
+          { color: 'red' },
+          { color: 'blue' },
+        ]);
+        expect(base).to.deep.equal([{ color: 'red' }]);
+      });
+
+      it('concatenates two arrays', () => {
+        expect(mergedRoot([{ color: 'red' }], [{ color: 'blue' }])).to.deep.equal([
+          { color: 'red' },
+          { color: 'blue' },
+        ]);
+      });
+
+      it('prepends an object to an array', () => {
+        expect(mergedRoot({ color: 'red' }, [{ color: 'blue' }])).to.deep.equal([
+          { color: 'red' },
+          { color: 'blue' },
+        ]);
+      });
+
+      it('deep merges two objects', () => {
+        expect(mergedRoot({ color: 'red', margin: 0 }, { color: 'blue' })).to.deep.equal({
+          color: 'blue',
+          margin: 0,
+        });
+      });
+
+      it('clears an array with undefined', () => {
+        expect(mergedRoot([{ color: 'red' }], undefined)).to.equal(undefined);
+      });
+    });
+
+    it('keeps the density styles when a theme argument overrides the same slot', () => {
+      const theme = createTheme(unstable_enhanceDensity(createTheme()), {
+        components: { MuiButton: { styleOverrides: { root: { borderRadius: 12 } } } },
+      });
+      render(
+        <ThemeProvider theme={theme}>
+          <Button>Button</Button>
+        </ThemeProvider>,
+      );
+
+      expect(screen.getByRole('button')).toHaveComputedStyle({
+        minHeight: '32px',
+        borderTopLeftRadius: '12px',
+      });
     });
   });
 

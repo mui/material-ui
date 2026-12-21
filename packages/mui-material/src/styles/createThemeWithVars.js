@@ -26,6 +26,7 @@ import defaultGetSelector from './createGetSelector';
 import { stringifyTheme } from './stringifyTheme';
 import { light, dark } from './createPalette';
 import { attachFocusVisible, mergeFocusVisibleInput } from './focusVisible';
+import mergeThemeArgument from './mergeThemeArgument';
 
 const alertSeverities = ['error', 'info', 'success', 'warning'];
 const componentColors = ['primary', 'secondary', ...alertSeverities];
@@ -518,7 +519,7 @@ export default function createThemeWithVars(options = {}, ...args) {
     });
   });
 
-  theme = otherArgs.reduce((acc, argument) => deepmerge(acc, argument), theme);
+  theme = otherArgs.reduce(mergeThemeArgument, theme);
 
   // Default color is the palette var, not a hex: `focusVisible` is spread inline (skipped from var
   // generation, see `shouldSkipGeneratingVar`), so the var adapts per scheme at the CSS level — no
