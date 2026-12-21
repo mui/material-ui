@@ -2903,15 +2903,17 @@ describe('<NumberField />', () => {
     });
 
     it.each([
-      ['with', 'Maximum 10'],
-      ['without', undefined],
-    ])('adds input slot aria-describedby IDs %s helper text', (_, helperText) => {
+      ['input', 'with', 'Maximum 10'],
+      ['input', 'without', undefined],
+      ['htmlInput', 'with', 'Maximum 10'],
+      ['htmlInput', 'without', undefined],
+    ] as const)('adds %s slot aria-describedby IDs %s helper text', (slot, _, helperText) => {
       render(
         <React.Fragment>
           <NumberField
             label="Quantity"
             helperText={helperText}
-            slotProps={{ input: { 'aria-describedby': 'quantity-note' } }}
+            slotProps={{ [slot]: { 'aria-describedby': 'quantity-note' } }}
           />
           <p id="quantity-note">Sold in packs</p>
         </React.Fragment>,
