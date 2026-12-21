@@ -471,14 +471,16 @@ const Tabs = React.forwardRef(function Tabs(inProps, ref) {
     }
   });
 
+  const cancelScrollRef = React.useRef(null);
+
+  React.useEffect(() => () => cancelScrollRef.current?.(), []);
+
   const scroll = (scrollValue, { animation = true } = {}) => {
-    if (animation && !reducedMotion.shouldReduceMotion) {
-      animate(scrollStart, tabsRef.current, scrollValue, {
-        duration: theme.transitions.duration.standard,
-      });
-    } else {
-      tabsRef.current[scrollStart] = scrollValue;
-    }
+    // A pending frame must not overwrite a newer, possibly instant scroll.
+    cancelScrollRef.current?.();
+    const duration =
+      animation && !reducedMotion.shouldReduceMotion ? theme.transitions.duration.standard : 0;
+    cancelScrollRef.current = animate(scrollStart, tabsRef.current, scrollValue, duration);
   };
 
   const moveTabsScroll = (delta) => {
