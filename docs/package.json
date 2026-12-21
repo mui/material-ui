@@ -61,12 +61,10 @@
     "fg-loadcss": "^3.1.0",
     "final-form": "^5.0.1",
     "json2mq": "^0.2.0",
-    "lz-string": "^1.5.0",
     "markdown-to-jsx": "^9.11.0",
     "material-ui-popup-state": "^5.3.7",
     "minisearch": "^7.2.0",
     "next": "16.5.0",
-    "nprogress": "^0.2.0",
     "postcss": "^8.5.34",
     "postcss-import": "^17.0.1",
     "prop-types": "^15.8.1",
@@ -88,13 +86,9 @@
     "rimraf": "^6.1.4",
     "semver": "^7.8.6",
     "styled-components": "^6.7.0",
-    "stylis": "catalog:docs",
-    "use-count-up": "^3.0.1"
+    "stylis": "catalog:docs"
   },
   "devDependencies": {
-    "@mui/internal-api-docs-builder": "workspace:^",
-    "@mui/internal-docs-utils": "workspace:^",
-    "@mui/internal-scripts": "workspace:^",
     "@playwright/test": "1.65.2",
     "@types/autosuggest-highlight": "3.2.4",
     "@types/chance": "1.1.8",
@@ -103,7 +97,6 @@
     "@types/gtag.js": "0.0.20",
     "@types/json2mq": "0.2.2",
     "@types/node": "22.20.8",
-    "@types/nprogress": "0.2.3",
     "@types/prop-types": "15.7.15",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
@@ -123,7 +116,6 @@
     "sharp": "0.35.6",
     "tailwindcss": "4.3.5",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "unified": "11.0.5",
-    "yargs": "18.2.0"
+    "unified": "11.0.5"
   }
 }
