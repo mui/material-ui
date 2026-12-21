@@ -19,7 +19,7 @@ import filledSplitEndAdornmentOffset from './utils/filledSplitEndAdornmentOffset
 import type { ResolvedInputSlotProps } from './utils/resolveInputProps';
 import type { Interpolation } from '../styles';
 import NumberFieldStepper from './NumberFieldStepper';
-import RenderElement from './RenderElement';
+import RenderElement from '../internal/RenderElement';
 import NumberFieldInputRootSlot from './NumberFieldInputRootSlot';
 import { styled } from '../zero-styled';
 
@@ -251,7 +251,10 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
     ...htmlInputProps,
     ...inputStateProps,
     required: ownerState.required,
-    ...(htmlInputRender && { render: htmlInputRender, renderState: baseState }),
+    ...(htmlInputRender && {
+      internalRender: htmlInputRender,
+      internalRenderState: baseState,
+    }),
   };
   const { ownerState: htmlInputOwnerState, ...themedInputOverride } =
     finalHtmlInputProps as typeof finalHtmlInputProps & { ownerState?: unknown };

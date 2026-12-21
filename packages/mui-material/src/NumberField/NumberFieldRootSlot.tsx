@@ -13,7 +13,7 @@ import { styled } from '../zero-styled';
 import InputLabel from '../InputLabel';
 import type { InputLabelProps } from '../InputLabel';
 import FormHelperText from '../FormHelperText';
-import { getRenderElementProps } from './RenderElement';
+import { getRenderElementProps } from '../internal/RenderElement';
 import { isRenderableNode } from './utils';
 
 interface NumberFieldRootProps {

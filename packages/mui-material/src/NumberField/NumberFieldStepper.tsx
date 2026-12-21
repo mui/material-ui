@@ -19,11 +19,8 @@ import type { Interpolation } from '../styles';
 import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
 import { omitNullishEventHandlers } from './utils';
-import { getRenderElementProps } from './RenderElement';
-
-type StepperKeyboardEvent = React.KeyboardEvent<HTMLButtonElement> & {
-  defaultMuiPrevented?: boolean | undefined;
-};
+import { getRenderElementProps } from '../internal/RenderElement';
+import suppressButtonBaseKeyboardActivation from '../internal/suppressButtonBaseKeyboardActivation';
 
 type StepperSlotProps = IconButtonProps &
   Pick<BaseNumberField.Decrement.Props | BaseNumberField.Increment.Props, 'render'>;
@@ -231,28 +228,8 @@ function NumberFieldStepper(props: NumberFieldStepperProps) {
               // The bridge is a custom component, so ButtonBase cannot infer its native-button mode.
               nativeButton: buttonProps.nativeButton ?? true,
             })}
-            {...(buttonProps.nativeButton === false && {
-              // Base UI handles Enter and Space. A second click from ButtonBase would step twice.
-              onKeyDown(event: StepperKeyboardEvent) {
-                mergedProps.onKeyDown?.(event);
-                if (
-                  event.target === event.currentTarget &&
-                  (event.key === 'Enter' || event.key === ' ')
-                ) {
-                  event.defaultMuiPrevented = true;
-                  if (event.key === ' ') {
-                    // Canceling the Base UI handler also skips its scroll prevention.
-                    event.preventDefault();
-                  }
-                }
-              },
-              onKeyUp(event: StepperKeyboardEvent) {
-                mergedProps.onKeyUp?.(event);
-                if (event.target === event.currentTarget && event.key === ' ') {
-                  event.defaultMuiPrevented = true;
-                }
-              },
-            })}
+            {...(buttonProps.nativeButton === false &&
+              suppressButtonBaseKeyboardActivation(mergedProps))}
           />
         );
       }}

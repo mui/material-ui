@@ -6,7 +6,7 @@ import { styled } from '../zero-styled';
 import useSlot from '../utils/useSlot';
 import type { NumberFieldOwnerState, NumberFieldProps } from './NumberField.types';
 import filledSplitEndAdornmentOffset from './utils/filledSplitEndAdornmentOffset';
-import { getRenderElementProps } from './RenderElement';
+import { getRenderElementProps } from '../internal/RenderElement';
 
 interface NumberFieldControlsSlotProps {
   position: InputAdornmentProps['position'];

@@ -10,7 +10,7 @@ import useSlot from '../utils/useSlot';
 import type { NumberFieldOwnerState, NumberFieldProps } from './NumberField.types';
 import type { NumberFieldClasses } from './numberFieldClasses';
 import filledSplitEndAdornmentOffset from './utils/filledSplitEndAdornmentOffset';
-import { getRenderElementProps } from './RenderElement';
+import { getRenderElementProps } from '../internal/RenderElement';
 import { omitNullishEventHandlers } from './utils';
 
 interface NumberFieldScrubAreaSlotProps {

@@ -7,7 +7,7 @@ import type { SlotComponentProps } from '@mui/utils/types';
 import type { InputProps as StandardInputProps } from '../Input';
 import type { InternalStandardProps as StandardProps } from '../internal';
 import type { FormControlProps } from '../FormControl';
-import type { CreateSlotsAndSlotProps } from '../utils/types';
+import type { CreateSlotsAndSlotProps, WithCancellableEvents } from '../utils/types';
 import type { NumberFieldClasses } from './numberFieldClasses';
 import type { FormHelperTextProps } from '../FormHelperText';
 import type { InputLabelProps } from '../InputLabel';
@@ -28,10 +28,9 @@ type OwnedStateProps = Partial<Record<'disabled' | 'readOnly' | 'required', unde
 
 type NativeInputProps = React.ComponentPropsWithRef<'input'>;
 type MaterialInputEvents = Pick<NativeInputProps, 'onBlur' | 'onChange' | 'onFocus'>;
-// NumberField merges these handlers with Base UI's, so they receive `event.preventBaseUIHandler()`.
-type BaseUIEventHandlers<Props> = Pick<Props, Extract<keyof Props, `on${string}`>>;
-type StepperButtonSlot<Props> = React.FunctionComponent<
-  Overwrite<Omit<IconButtonProps, 'component'>, BaseUIEventHandlers<Props>>
+// NumberField merges the slot handlers with Base UI's, so they receive `event.preventBaseUIHandler()`.
+type StepperButtonSlot = React.FunctionComponent<
+  WithCancellableEvents<Omit<IconButtonProps, 'component'>>
 >;
 
 export interface NumberFieldSlots {
@@ -133,7 +132,7 @@ export type NumberFieldSlotsAndSlotProps<InputPropsType> = CreateSlotsAndSlotPro
      * Set `nativeButton` to `false` when rendering an element other than a native `<button>`.
      */
     decrementButton: SlotComponentProps<
-      StepperButtonSlot<BaseNumberField.Decrement.Props>,
+      StepperButtonSlot,
       NumberFieldDecrementButtonSlotPropsOverrides &
         Pick<BaseNumberField.Decrement.Props, 'nativeButton' | 'render'>,
       NumberFieldOwnerState
@@ -156,7 +155,7 @@ export type NumberFieldSlotsAndSlotProps<InputPropsType> = CreateSlotsAndSlotPro
      * Use `render` to customize the input while preserving Material styling and Base UI behavior.
      */
     htmlInput: NumberFieldInputSlotProps<
-      Overwrite<NativeInputProps, BaseUIEventHandlers<BaseNumberField.Input.Props>>,
+      WithCancellableEvents<NativeInputProps>,
       NumberFieldHtmlInputSlotPropsOverrides &
         OwnedStateProps & {
           min?: undefined;
@@ -173,7 +172,7 @@ export type NumberFieldSlotsAndSlotProps<InputPropsType> = CreateSlotsAndSlotPro
      * Set `nativeButton` to `false` when rendering an element other than a native `<button>`.
      */
     incrementButton: SlotComponentProps<
-      StepperButtonSlot<BaseNumberField.Increment.Props>,
+      StepperButtonSlot,
       NumberFieldIncrementButtonSlotPropsOverrides &
         Pick<BaseNumberField.Increment.Props, 'nativeButton' | 'render'>,
       NumberFieldOwnerState
@@ -231,12 +230,7 @@ export type NumberFieldSlotsAndSlotProps<InputPropsType> = CreateSlotsAndSlotPro
      * Use `render` to change the element while preserving styling and scrubbing behavior.
      */
     scrubArea: SlotComponentProps<
-      React.FunctionComponent<
-        Overwrite<
-          React.ComponentPropsWithRef<'span'>,
-          BaseUIEventHandlers<BaseNumberField.ScrubArea.Props>
-        >
-      >,
+      React.FunctionComponent<WithCancellableEvents<React.ComponentPropsWithRef<'span'>>>,
       NumberFieldScrubAreaSlotPropsOverrides &
         Pick<
           BaseNumberField.ScrubArea.Props,
