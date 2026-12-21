@@ -147,7 +147,7 @@ Mark an error with `/* minify-error-disabled */` to keep its message out of the 
 return /* minify-error-disabled */ new Error(`MUI: The \`${propName}\` prop is invalid.`);
 ```
 
-These packages map `#formatErrorMessage` to `@mui/utils/formatMuiErrorMessage` in the `imports` field of their `package.json` and pass `--error-codes-detection opt-out` to `code-infra build-new` in their `build` script.
+`code-infra build-new` minifies errors in every package that maps `#formatErrorMessage` in the `imports` field of its `package.json`. These packages map it to `@mui/utils/formatMuiErrorMessage`.
 
 #### After Adding/Updating Errors
 
