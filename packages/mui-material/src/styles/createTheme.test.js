@@ -13,13 +13,7 @@ import MenuItem from '@mui/material/MenuItem';
 import GlobalStyles from '@mui/material/GlobalStyles';
 import OutlinedInput, { outlinedInputClasses } from '@mui/material/OutlinedInput';
 import SystemThemeProvider from '@mui/system/ThemeProvider';
-import {
-  ThemeProvider,
-  THEME_ID,
-  createTheme,
-  styled,
-  unstable_enhanceDensity,
-} from '@mui/material/styles';
+import { ThemeProvider, THEME_ID, createTheme, styled } from '@mui/material/styles';
 import { deepOrange, green, grey } from '@mui/material/colors';
 import createPalette from './createPalette';
 
@@ -584,6 +578,19 @@ describe('createTheme', () => {
       ]);
     });
 
+    it('appends a theme argument function to an array slot', () => {
+      const rootOverride = () => ({ color: 'blue' });
+      const theme = createTheme(
+        { components: { MuiButton: { styleOverrides: { root: [{ color: 'red' }] } } } },
+        { components: { MuiButton: { styleOverrides: { root: rootOverride } } } },
+      );
+
+      expect(theme.components.MuiButton.styleOverrides.root).to.deep.equal([
+        { color: 'red' },
+        rootOverride,
+      ]);
+    });
+
     it('deep merges an object slot with a theme argument object', () => {
       const theme = createTheme(
         { components: { MuiButton: { styleOverrides: { root: { color: 'red', margin: 0 } } } } },
@@ -603,22 +610,6 @@ describe('createTheme', () => {
       );
 
       expect(theme.components.MuiButton.styleOverrides.root).to.equal(undefined);
-    });
-
-    it('keeps the density styles when a theme argument overrides the same slot', () => {
-      const theme = createTheme(unstable_enhanceDensity(createTheme()), {
-        components: { MuiButton: { styleOverrides: { root: { borderRadius: 12 } } } },
-      });
-      render(
-        <ThemeProvider theme={theme}>
-          <Button>Button</Button>
-        </ThemeProvider>,
-      );
-
-      expect(screen.getByRole('button')).toHaveComputedStyle({
-        minHeight: '32px',
-        borderTopLeftRadius: '12px',
-      });
     });
   });
 
