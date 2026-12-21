@@ -13,11 +13,11 @@ import { toString as hastToString } from 'hast-util-to-string';
 import { toString as mdastToString } from 'mdast-util-to-string';
 
 const ASHBY_API_URL = 'https://api.ashbyhq.com/posting-api/job-board/MUI';
-const ASHBY_UTM_SOURCE = 'ZNRrPGBkqO';
 // General application linked separately in the "Next roles" section of careers.tsx.
 const DREAM_JOB_ASHBY_ID = '4715d81f-d00f-42d4-a0d0-221f40f73e19';
 const SENTENCE_BOUNDARY = /([.!?])[ \t]+(?=[A-Z0-9"\u201C(])/g;
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// `TopLayoutCareers` reads the same comment to link to the application form.
+const ASHBY_ID_COMMENT = /^<!--\s*ashby-id:\s*(\S+?)\s*-->$/;
 const STRIP_IF_EMPTY_TAGS = new Set([
   'p',
   'div',
@@ -95,7 +95,6 @@ interface MdastNode {
 }
 
 export interface HtmlToMarkdownOptions {
-  applyUrl?: string;
   /** Replacement link targets, such as the final URL after redirects, by original URL. */
   links?: Record<string, string>;
 }
@@ -116,7 +115,7 @@ function findElements(node: HastNode, tagName: string, found: HastNode[] = []): 
 
 /**
  * Lists the external links in Ashby job descriptions whose redirects should be followed. Skips
- * Ashby's own links, which the apply link handling takes care of.
+ * Ashby's own links.
  */
 export function extractLinks(htmls: (string | null | undefined)[]): string[] {
   const links = new Set<string>();
@@ -231,10 +230,9 @@ function rehypeCleanAshbyHtml() {
 
 /**
  * Remark plugin that normalizes non-breaking spaces in text nodes (applying MUI brand NBSPs),
- * puts each sentence of a paragraph on its own line, tightens list items (spread: false), and
- * inserts the `## How to apply` section.
+ * puts each sentence of a paragraph on its own line, and tightens list items (spread: false).
  */
-function remarkNormalizeAshbyJob({ applyUrl, links = {} }: HtmlToMarkdownOptions = {}) {
+function remarkNormalizeAshbyJob({ links = {} }: HtmlToMarkdownOptions = {}) {
   function visitMdast(node: MdastNode, inParagraph = false) {
     if (node.type === 'link' && node.url && links[node.url]) {
       node.url = links[node.url];
@@ -259,102 +257,6 @@ function remarkNormalizeAshbyJob({ applyUrl, links = {} }: HtmlToMarkdownOptions
 
   return (tree: MdastNode) => {
     visitMdast(tree);
-
-    if (!applyUrl || !Array.isArray(tree.children)) {
-      return;
-    }
-
-    const targetApplyUrl = applyUrl;
-    let existingApplyLinkBlockIndex = -1;
-
-    function normalizeExistingApplyLinks(node: MdastNode): boolean {
-      let found = false;
-      if (node.type === 'link' && node.url) {
-        try {
-          const expected = new URL(targetApplyUrl);
-          const actual = new URL(node.url);
-          if (actual.origin === expected.origin && actual.pathname === expected.pathname) {
-            node.url = targetApplyUrl;
-            found = true;
-          }
-        } catch {
-          if (node.url === targetApplyUrl) {
-            found = true;
-          }
-        }
-      }
-      if (Array.isArray(node.children)) {
-        for (const child of node.children) {
-          if (normalizeExistingApplyLinks(child)) {
-            found = true;
-          }
-        }
-      }
-      return found;
-    }
-
-    for (const [index, child] of tree.children.entries()) {
-      if (
-        normalizeExistingApplyLinks(child) &&
-        existingApplyLinkBlockIndex === -1 &&
-        child.type === 'paragraph'
-      ) {
-        existingApplyLinkBlockIndex = index;
-      }
-    }
-
-    const howToApplyHeading: MdastNode = {
-      type: 'heading',
-      depth: 2,
-      children: [{ type: 'text', value: 'How to apply' }],
-    };
-
-    const howToApplyIndex = tree.children.findIndex(
-      (node) =>
-        node.type === 'heading' &&
-        mdastToString(node as never)
-          .trim()
-          .toLowerCase() === 'how to apply',
-    );
-
-    if (existingApplyLinkBlockIndex !== -1) {
-      if (howToApplyIndex === -1) {
-        tree.children.splice(existingApplyLinkBlockIndex, 0, howToApplyHeading);
-      }
-      return;
-    }
-
-    const applyParagraph: MdastNode = {
-      type: 'paragraph',
-      children: [
-        {
-          type: 'link',
-          url: targetApplyUrl,
-          children: [{ type: 'text', value: 'Apply now for this position 📮' }],
-        },
-      ],
-    };
-
-    if (howToApplyIndex !== -1) {
-      tree.children.splice(howToApplyIndex + 1, 0, applyParagraph);
-      return;
-    }
-
-    const howToApplyNodes: MdastNode[] = [howToApplyHeading, applyParagraph];
-
-    const insertIndex = tree.children.findIndex(
-      (node) =>
-        node.type === 'paragraph' &&
-        mdastToString(node as never)
-          .trim()
-          .startsWith("Don't meet every requirement?"),
-    );
-
-    if (insertIndex !== -1) {
-      tree.children.splice(insertIndex, 0, ...howToApplyNodes);
-    } else {
-      tree.children.push(...howToApplyNodes);
-    }
   };
 }
 
@@ -371,13 +273,13 @@ export function normalizeTitle(title: string | null | undefined): string {
  */
 export function htmlToMarkdown(
   html: string | null | undefined,
-  { applyUrl, links }: HtmlToMarkdownOptions = {},
+  { links }: HtmlToMarkdownOptions = {},
 ): string {
   const file = unified()
     .use(rehypeParse, { fragment: true })
     .use(rehypeCleanAshbyHtml as never)
     .use(rehypeRemark)
-    .use(remarkNormalizeAshbyJob as never, { applyUrl, links })
+    .use(remarkNormalizeAshbyJob as never, { links })
     .use(remarkStringify, {
       bullet: '-',
       emphasis: '*',
@@ -398,43 +300,28 @@ export function buildRoleMarkdown({
   title,
   description,
   descriptionHtml,
-  applyUrl,
+  ashbyId,
   links,
 }: {
   title: string;
+  ashbyId: string;
   description?: string | null;
   descriptionHtml?: string | null;
 } & HtmlToMarkdownOptions): string {
-  const parts = [`# ${title}`];
+  const parts = [`# ${title}`, `<!-- ashby-id: ${ashbyId} -->`];
   if (description) {
     parts.push(`<p class="description">${description}</p>`);
   }
-  const body = htmlToMarkdown(descriptionHtml, { applyUrl, links });
+  const body = htmlToMarkdown(descriptionHtml, { links });
   if (body) {
     parts.push(body);
   }
   return `${parts.join('\n\n')}\n`;
 }
 
-function extractAshbyIdFromUrl(rawUrl: string): string | null {
-  try {
-    const parsed = new URL(rawUrl);
-    if (parsed.hostname !== 'jobs.ashbyhq.com') {
-      return null;
-    }
-    const segments = parsed.pathname.split('/').filter(Boolean);
-    if (segments[0]?.toLowerCase() === 'mui' && segments[1] && UUID_PATTERN.test(segments[1])) {
-      return segments[1].toLowerCase();
-    }
-  } catch {
-    return null;
-  }
-  return null;
-}
-
 /**
  * Parses an existing `docs/data/careers/<slug>.md` file with remark + rehype to extract its
- * title, `<p class="description">` text, and Ashby job UUID.
+ * title, `<p class="description">` text, and `ashby-id` comment.
  */
 export function parseRoleMarkdown(markdown: string): {
   title: string | null;
@@ -449,6 +336,12 @@ export function parseRoleMarkdown(markdown: string): {
   function visit(node: MdastNode) {
     if (node.type === 'heading' && node.depth === 1 && title === null) {
       title = mdastToString(node as never).trim();
+    } else if (
+      node.type === 'html' &&
+      ashbyId === null &&
+      ASHBY_ID_COMMENT.test(node.value ?? '')
+    ) {
+      ashbyId = node.value!.match(ASHBY_ID_COMMENT)![1].toLowerCase();
     } else if (node.type === 'html' && description === null && node.value) {
       const hast = unified().use(rehypeParse, { fragment: true }).parse(node.value) as HastNode;
       for (const child of hast.children ?? []) {
@@ -461,11 +354,6 @@ export function parseRoleMarkdown(markdown: string): {
           description = hastToString(child as never).trim();
           break;
         }
-      }
-    } else if (node.type === 'link' && ashbyId === null && node.url) {
-      const id = extractAshbyIdFromUrl(node.url);
-      if (id) {
-        ashbyId = id;
       }
     }
 
@@ -673,7 +561,7 @@ export function syncCareers({
         description,
         descriptionHtml: job.descriptionHtml,
         links,
-        applyUrl: `https://jobs.ashbyhq.com/MUI/${job.id}/application?utm_source=${ASHBY_UTM_SOURCE}`,
+        ashbyId: job.id,
       }),
     });
     if (!entries.includes(`${slug}.js`)) {
