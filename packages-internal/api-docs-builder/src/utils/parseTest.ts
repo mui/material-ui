@@ -15,17 +15,18 @@ function getTestFilesNames(filepath: string) {
   );
 }
 
-async function parseWithConfig(filename: string) {
+async function parseTestFile(filename: string) {
   const source = await fs.readFile(filename, { encoding: 'utf8' });
-  const partialConfig = await babel.loadPartialConfigAsync({
+
+  return babel.parseAsync(source, {
     filename,
+    babelrc: false,
+    configFile: false,
+    parserOpts: {
+      // JSX syntax makes type assertions and generic arrow functions ambiguous in `.ts` files.
+      plugins: filename.endsWith('.ts') ? ['typescript'] : ['jsx', 'typescript'],
+    },
   });
-
-  if (partialConfig === null) {
-    throw new Error(`Could not load a babel config for ${filename}.`);
-  }
-
-  return babel.parseAsync(source, partialConfig.options);
 }
 
 function findConformanceDescriptor(
@@ -124,29 +125,28 @@ export interface ParseResult {
   themeDefaultProps: boolean | undefined | null;
 }
 
-export default async function parseTest(componentFilename: string): Promise<ParseResult> {
+/**
+ * Returns `null` when the component has no test file.
+ */
+export default async function parseTest(componentFilename: string): Promise<ParseResult | null> {
   const testFilenames = getTestFilesNames(componentFilename);
 
   if (testFilenames.length === 0) {
-    throw new Error(
-      `Could not find any test file next to ${componentFilename}. The test filename should end with '.test.{js,ts,tsx}'.`,
-    );
+    return null;
   }
 
   let descriptor: ReturnType<typeof findConformanceDescriptor> = null;
 
-  try {
-    for await (const testFilename of testFilenames) {
-      if (descriptor === null) {
-        const babelParseResult = await parseWithConfig(testFilename);
-        if (babelParseResult === null) {
-          throw new Error(`Could not parse ${testFilename}.`);
-        }
-        descriptor = findConformanceDescriptor(babelParseResult);
-      }
+  for (const testFilename of testFilenames) {
+    // eslint-disable-next-line no-await-in-loop -- stop parsing at the first file with a conformance descriptor
+    const babelParseResult = await parseTestFile(testFilename);
+    if (babelParseResult === null) {
+      throw new Error(`Could not parse ${testFilename}.`);
     }
-  } catch (error) {
-    console.error(error);
+    descriptor = findConformanceDescriptor(babelParseResult);
+    if (descriptor !== null) {
+      break;
+    }
   }
 
   const result: ParseResult = {

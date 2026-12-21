@@ -62,6 +62,9 @@
     "access": "public",
     "directory": "build"
   },
+  "imports": {
+    "#formatErrorMessage": "@mui/utils/formatMuiErrorMessage"
+  },
   "exports": {
     ".": "./src/index.ts",
     "./*": "./src/*/index.ts"

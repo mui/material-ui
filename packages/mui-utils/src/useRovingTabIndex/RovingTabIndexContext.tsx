@@ -17,7 +17,7 @@ export function useRovingTabIndexContext() {
 
   if (context === undefined) {
     throw new Error(
-      'MUI: RovingTabIndexContext is missing. Roving tab index items must be placed within a roving tab index provider.',
+      'RovingTabIndexContext is missing. Roving tab index items must be placed within a roving tab index provider.',
     );
   }
 
