@@ -365,7 +365,7 @@ CircularProgress.propTypes /* remove-proptypes */ = {
    */
   disableShrink: chainPropTypes(PropTypes.bool, (props) => {
     if (props.disableShrink && props.variant && props.variant !== 'indeterminate') {
-      return new Error(
+      return /* minify-error-disabled */ new Error(
         'MUI: You have provided the `disableShrink` prop ' +
           'with a variant other than `indeterminate`. This will have no effect.',
       );

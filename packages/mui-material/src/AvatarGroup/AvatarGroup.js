@@ -183,7 +183,7 @@ AvatarGroup.propTypes /* remove-proptypes */ = {
    */
   max: chainPropTypes(PropTypes.number, (props) => {
     if (props.max < 2) {
-      return new Error(
+      return /* minify-error-disabled */ new Error(
         [
           'MUI: The prop `max` should be equal to 2 or above.',
           'A value below is clamped to 2.',

@@ -17,7 +17,7 @@ export default function HTMLElementType(
   }
 
   if (propValue && (propValue as any).nodeType !== 1) {
-    return new Error(
+    return /* minify-error-disabled */ new Error(
       `Invalid ${location} \`${safePropName}\` supplied to \`${componentName}\`. ` +
         `Expected an HTMLElement.`,
     );
