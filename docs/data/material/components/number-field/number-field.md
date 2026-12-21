@@ -227,21 +227,21 @@ In `styleOverrides.root`, use `& .MuiNumberField-htmlInput` to style the native 
 To add a custom size such as `large`, define a [theme variant](/material-ui/customization/theme-components/#variants).
 In TypeScript, add the size to both `NumberFieldPropsSizeOverrides` and `FormControlPropsSizeOverrides`.
 
-### Data attributes
+### State data attributes
 
-Use data attributes such as `data-disabled`, `data-readonly`, `data-required`, and `data-scrubbing` to select slots by state.
+Number Field also provides these Base UI `data-*` attributes for CSS selectors and Tailwind CSS.
+The `root`, `input`, `htmlInput`, `incrementButton`, `decrementButton`, `scrubArea`, and `scrubAreaCursor` slots have them:
+
+| Attribute        | Present when                                                            |
+| :--------------- | :---------------------------------------------------------------------- |
+| `data-disabled`  | The field is disabled. On a stepper button, also when it is at a bound. |
+| `data-readonly`  | The field is read-only.                                                 |
+| `data-required`  | The field is required.                                                  |
+| `data-scrubbing` | The user drags the scrub area.                                          |
+
+State attributes have an empty value when active and are absent otherwise: use `[data-disabled]`, not `[data-disabled="true"]`.
 For example, `.MuiNumberField-root[data-scrubbing]` matches the field while the user drags its handle.
-For use in JavaScript, import the attribute names from `@mui/material/NumberField`.
-
-| Slot              | Export                                     |
-| :---------------- | :----------------------------------------- |
-| `root`            | `NumberFieldRootDataAttributes`            |
-| `input`           | `NumberFieldGroupDataAttributes`           |
-| `htmlInput`       | `NumberFieldInputDataAttributes`           |
-| `incrementButton` | `NumberFieldIncrementDataAttributes`       |
-| `decrementButton` | `NumberFieldDecrementDataAttributes`       |
-| `scrubArea`       | `NumberFieldScrubAreaDataAttributes`       |
-| `scrubAreaCursor` | `NumberFieldScrubAreaCursorDataAttributes` |
+For focus and error states, use the Material classes, such as `.Mui-focused` and `.Mui-error`.
 
 ## Anatomy
 
