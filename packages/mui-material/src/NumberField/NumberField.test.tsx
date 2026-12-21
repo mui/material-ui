@@ -2941,6 +2941,25 @@ describe('<NumberField />', () => {
       },
     );
 
+    it.each(['', null, undefined, false, true])(
+      'omits the label and the outline notch for label=%j',
+      (label) => {
+        const { container } = render(
+          <NumberField
+            label={label}
+            required
+            defaultValue={5}
+            slotProps={{ htmlInput: { 'aria-label': 'Amount' } }}
+          />,
+        );
+
+        expect(container.querySelector('label')).to.equal(null);
+        // The notch keeps its no-label form, without a gap in the border or a required marker.
+        expect(container.querySelector('legend > span')).to.have.class('notranslate');
+        expect(container.querySelector('legend')?.textContent).not.to.include('*');
+      },
+    );
+
     it('adds and removes label and helper content without leaving dangling associations', async () => {
       function Test() {
         const [showContent, setShowContent] = React.useState(false);
