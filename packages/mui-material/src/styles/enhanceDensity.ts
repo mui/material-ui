@@ -57,7 +57,7 @@ function addStyleOverride<Name extends ThemeComponentName, Slot extends ThemeCom
     ...component,
     styleOverrides: {
       ...component?.styleOverrides,
-      [slot]: existing === undefined ? [overrides] : [overrides, existing],
+      [slot]: existing === undefined ? overrides : [overrides, existing],
     },
   };
 }

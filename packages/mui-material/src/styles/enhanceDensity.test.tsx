@@ -1,4 +1,8 @@
+import * as React from 'react';
 import { describe, test, expect } from 'vitest';
+import { createRenderer, isJsdom, screen } from '@mui/internal-test-utils';
+import Button from '@mui/material/Button';
+import { ThemeProvider } from '@mui/material/styles';
 import createTheme from './createTheme';
 import enhanceDensity from './enhanceDensity';
 
@@ -42,7 +46,7 @@ describe('enhanceDensity', () => {
 
   test('the toolbar mixin matches the regular Toolbar height', () => {
     const theme = enhanceDensity(createTheme());
-    const regular = (theme.components as any).MuiToolbar.styleOverrides.root[0].variants.find(
+    const regular = (theme.components as any).MuiToolbar.styleOverrides.root.variants.find(
       (variant: { props: { variant?: string } }) => variant.props.variant === 'regular',
     ).style;
 
@@ -78,6 +82,38 @@ describe('enhanceDensity', () => {
     expect(JSON.stringify(input)).to.equal(before);
   });
 
+  test('stores a slot the theme does not override as a plain object', () => {
+    const theme = enhanceDensity(createTheme());
+    const root = (theme.components as any).MuiButton.styleOverrides.root;
+
+    expect(Array.isArray(root)).to.equal(false);
+    expect(root).to.include({ gap: '8px', '--_padInline': '16px' });
+  });
+
+  test('puts the theme override of a slot after the density rules', () => {
+    const own = { gap: '2px' };
+    const theme = enhanceDensity(
+      createTheme({ components: { MuiButton: { styleOverrides: { root: own } } } }),
+    );
+    const root = (theme.components as any).MuiButton.styleOverrides.root;
+
+    expect(root).to.have.length(2);
+    expect(root[0]).to.include({ gap: '8px' });
+    expect(root[1]).to.deep.equal(own);
+  });
+
+  test('a later createTheme wrap merges into the density rules of a slot', () => {
+    const theme = createTheme(enhanceDensity(createTheme()), {
+      components: { MuiButton: { styleOverrides: { root: { borderRadius: 12 } } } },
+    });
+
+    expect((theme.components as any).MuiButton.styleOverrides.root).to.include({
+      gap: '8px',
+      '--_padInline': '16px',
+      borderRadius: 12,
+    });
+  });
+
   test('an rtl theme only flips the sign of the inline offsets', () => {
     const ltr = leaves(enhanceDensity(createTheme()).components);
     const rtl = leaves(enhanceDensity(createTheme({ direction: 'rtl' })).components);
@@ -92,5 +128,43 @@ describe('enhanceDensity', () => {
     expect(differing.filter((path) => !isSignFlip(ltr[path] ?? '', rtl[path] ?? ''))).to.deep.equal(
       [],
     );
+  });
+});
+
+describe.skipIf(isJsdom())('enhanceDensity rendered', () => {
+  const { render } = createRenderer();
+
+  test('the theme override wins over the density rule of the same slot', () => {
+    const theme = enhanceDensity(
+      createTheme({ components: { MuiButton: { styleOverrides: { root: { gap: '2px' } } } } }),
+    );
+    render(
+      <ThemeProvider theme={theme}>
+        <Button>Label</Button>
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByRole('button')).toHaveComputedStyle({
+      columnGap: '2px',
+      paddingLeft: '16px',
+    });
+  });
+
+  test('a later createTheme wrap keeps the density rules of a slot', () => {
+    const theme = createTheme(enhanceDensity(createTheme()), {
+      components: { MuiButton: { styleOverrides: { root: { borderRadius: 12 } } } },
+    });
+    render(
+      <ThemeProvider theme={theme}>
+        <Button>Label</Button>
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByRole('button')).toHaveComputedStyle({
+      minHeight: '32px',
+      paddingLeft: '16px',
+      columnGap: '8px',
+      borderTopLeftRadius: '12px',
+    });
   });
 });
