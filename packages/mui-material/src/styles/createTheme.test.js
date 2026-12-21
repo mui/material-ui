@@ -624,10 +624,7 @@ describe('createTheme', () => {
     });
 
     it('does not concatenate arrays outside styleOverrides', () => {
-      const theme = createTheme(
-        { shadows: ['none', 'small'] },
-        { shadows: ['large'] },
-      );
+      const theme = createTheme({ shadows: ['none', 'small'] }, { shadows: ['large'] });
 
       expect(theme.shadows).to.deep.equal(['large']);
     });
