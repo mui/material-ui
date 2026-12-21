@@ -21,6 +21,7 @@ import createMotion from './createMotion';
 import zIndex from './zIndex';
 import { stringifyTheme } from './stringifyTheme';
 import { attachFocusVisible, applyFocusVisible } from './focusVisible';
+import mergeThemeArgument from './mergeThemeArgument';
 
 function coefficientToPercentage(coefficient) {
   if (typeof coefficient === 'number') {
@@ -159,7 +160,7 @@ function createThemeNoVars(options = {}, ...args) {
   });
 
   muiTheme = deepmerge(muiTheme, other);
-  muiTheme = args.reduce((acc, argument) => deepmerge(acc, argument), muiTheme);
+  muiTheme = args.reduce((acc, argument) => mergeThemeArgument(acc, argument), muiTheme);
   // `reducedMotion` is owned by `theme.motion`; remove stale values preserved by systemCreateTheme.
   delete muiTheme.transitions.reducedMotion;
 
