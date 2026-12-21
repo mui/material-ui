@@ -30,7 +30,7 @@
     "docs:typescript:check": "pnpm --filter docs typescript",
     "docs:sync-team": "tsx ./docs/scripts/syncTeamMembers.ts && pnpm prettier",
     "docs:mdicons:synonyms": "tsx ./docs/scripts/updateIconSynonyms.mts && pnpm prettier",
-    "extract-error-codes": "code-infra extract-error-codes --skip @mui/core-downloads-tracker @mui/envinfo @mui/internal-core-docs @mui/codemod @mui/icons-material",
+    "extract-error-codes": "code-infra extract-error-codes --detection opt-in --skip @mui/core-downloads-tracker @mui/envinfo @mui/internal-core-docs @mui/codemod @mui/icons-material",
     "template:screenshot": "tsx ./docs/scripts/generateTemplateScreenshots.ts",
     "eslint": "eslint . --cache --report-unused-disable-directives --max-warnings 0",
     "eslint:ci": "eslint . --report-unused-disable-directives --max-warnings 0",
@@ -77,10 +77,10 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",
-    "@babel/core": "8.1.5",
+    "@babel/core": "8.1.8",
     "@eslint/compat": "2.1.1",
     "@mui/internal-bundle-size-checker": "1.1.1-canary.13",
-    "@mui/internal-code-infra": "https://pkg.pr.new/mui/mui-public/@mui/internal-code-infra@bc483bc",
+    "@mui/internal-code-infra": "https://pkg.pr.new/mui/mui-public/@mui/internal-code-infra@137f3bd",
     "@mui/internal-docs-infra": "catalog:docs",
     "@mui/internal-docs-utils": "workspace:^",
     "@mui/internal-netlify-cache": "0.1.1-canary.4",
@@ -137,14 +137,6 @@
   },
   "config": {
     "valeVersion": "3.31.0"
-  },
-  "code-infra": {
-    "build": {
-      "error-codes": {
-        "path": "docs/data/errors/error-codes.json",
-        "detection": "opt-in"
-      }
-    }
   },
   "packageManager": "pnpm@12.26.0",
   "engines": {

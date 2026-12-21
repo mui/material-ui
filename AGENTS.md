@@ -143,7 +143,7 @@ throw /* minify-error */ new Error(
 
 The minifier works with both `Error` and `TypeError` constructors.
 
-A package that uses the comment must map `#formatErrorMessage` to `@mui/utils/formatMuiErrorMessage` in the `imports` field of its `package.json`.
+A package that uses the comment must map `#formatErrorMessage` to `@mui/utils/formatMuiErrorMessage` in the `imports` field of its `package.json`, and pass `--error-codes-detection opt-in` to `code-infra build-new` in its `build` script.
 
 #### After Adding/Updating Errors
 
