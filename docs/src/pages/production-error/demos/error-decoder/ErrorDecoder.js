@@ -48,7 +48,8 @@ export default function ErrorDecoder() {
       return div.innerHTML;
     });
 
-    return renderMarkdown(readableMessage);
+    // Matches the development message, which starts with the same prefix.
+    return renderMarkdown(`MUI error #${code}: ${readableMessage}`);
   }, [args, code]);
 
   if (errorMessage === undefined) {

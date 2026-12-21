@@ -544,7 +544,7 @@ export interface DemoContainerProps {
   code?: React.ReactNode;
   /** ID assigned to the source region for toolbar `aria-controls`. */
   codeId?: string;
-  /** Slot rendered after the code panel (AI hero, ads, etc.). */
+  /** Slot rendered after the code panel (ads). */
   afterCode?: React.ReactNode;
   /** Optional wrapper around the tabs and source. */
   renderTabsAndCode?: (children: React.ReactNode) => React.ReactNode;
