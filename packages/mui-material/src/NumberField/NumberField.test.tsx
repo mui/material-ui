@@ -2902,6 +2902,30 @@ describe('<NumberField />', () => {
       }
     });
 
+    it.each([
+      ['with', 'Maximum 10'],
+      ['without', undefined],
+    ])('adds input slot aria-describedby IDs %s helper text', (_, helperText) => {
+      render(
+        <React.Fragment>
+          <NumberField
+            label="Quantity"
+            helperText={helperText}
+            slotProps={{ input: { 'aria-describedby': 'quantity-note' } }}
+          />
+          <p id="quantity-note">Sold in packs</p>
+        </React.Fragment>,
+      );
+
+      const input = screen.getByRole('textbox', { name: 'Quantity' });
+      const ids = input.getAttribute('aria-describedby')?.split(' ');
+      expect(ids).to.include('quantity-note');
+      expect(ids).to.have.length(helperText ? 2 : 1);
+      expect(input).toHaveAccessibleDescription(
+        helperText ? `${helperText} Sold in packs` : 'Sold in packs',
+      );
+    });
+
     // A Server Component can pass a `render` element in a lazy wrapper.
     it.skipIf(reactMajor < 19)('links the IDs on lazy render elements', () => {
       function lazy(element: React.ReactElement) {
