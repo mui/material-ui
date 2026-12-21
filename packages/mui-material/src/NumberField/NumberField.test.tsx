@@ -313,6 +313,42 @@ describe('<NumberField />', () => {
       expect(helper).to.have.attribute('data-render-value', '6');
     });
 
+    it.each(['element', 'callback'] as const)(
+      'does not add Base UI state attributes to Material-owned slots with a %s render',
+      (configuration) => {
+        const renderAs = (Tag: 'label' | 'p' | 'div') =>
+          configuration === 'element'
+            ? { render: <Tag /> }
+            : {
+                render: (props: React.HTMLAttributes<HTMLElement>) => <Tag {...props} />,
+              };
+        const { container } = render(
+          <NumberField
+            disabled
+            label="Amount"
+            helperText="Enter an amount"
+            defaultValue={5}
+            slotProps={{
+              inputLabel: renderAs('label'),
+              formHelperText: renderAs('p'),
+              controls: renderAs('div'),
+            }}
+          />,
+        );
+        const input = screen.getByRole('textbox', { name: 'Amount' });
+
+        [
+          screen.getByText('Amount', { selector: 'label' }),
+          screen.getByText('Enter an amount'),
+          container.querySelector(`.${classes.controls}`)!,
+        ].forEach((element) => {
+          expect(element).not.to.have.attribute('data-disabled');
+        });
+        // The parts Base UI owns keep their attributes.
+        expect(input).to.have.attribute('data-disabled');
+      },
+    );
+
     it('uses the replacement label and helper text for the accessible name and description', () => {
       function CustomLabel({ children, htmlFor }: React.ComponentProps<'label'>) {
         return (

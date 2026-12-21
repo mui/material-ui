@@ -11,13 +11,6 @@ interface RenderElementProps extends React.HTMLAttributes<HTMLElement> {
   renderState?: NumberFieldRenderState | undefined;
 }
 
-// Base UI already supplies the state attributes. Keep values available to the
-// callback without generating additional attributes for the input's contents.
-const stateAttributesMapping = {
-  value: () => null,
-  inputValue: () => null,
-};
-
 /**
  * @ignore - internal component.
  */
@@ -26,10 +19,13 @@ const RenderElement = React.forwardRef(function RenderElement(
   ref: React.Ref<HTMLElement>,
 ) {
   const { render, renderState, ...other } = props;
+  // Give the state to a render callback without passing it to useRender, which would add
+  // its flags as data attributes. Base UI already sets them on the parts it owns.
   return useRender({
-    render,
-    state: renderState,
-    stateAttributesMapping,
+    render:
+      typeof render === 'function'
+        ? (renderProps) => render(renderProps, renderState as NumberFieldRenderState)
+        : render,
     props: other,
     ref,
   });
