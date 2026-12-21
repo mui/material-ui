@@ -1,64 +1,35 @@
-import { beforeAll, afterAll, it, expect, describe } from 'vitest';
-import { isJsdom } from '@mui/internal-test-utils/env';
+import { describe, expect, it } from 'vitest';
+import { createRenderer } from '@mui/internal-test-utils';
 import animate from './animate';
 
-const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
-const isJSDOM = isJsdom();
+describe('animate', () => {
+  const { clock } = createRenderer({ clock: 'fake' });
 
-describe.skipIf(isJSDOM || isSafari)('animate', () => {
-  let container;
-
-  beforeAll(function beforeHook() {
-    container = document.createElement('div');
-    container.style.cssText = [
-      'height: 100px',
-      'width: 100px',
-      'overflow: scroll',
-      'border: 1px solid #000',
-    ].join(';');
-    const box = document.createElement('div');
-    box.style.cssText = ['height: 100px', 'width: 1000px'].join(';');
-    container.appendChild(box);
-    document.body.appendChild(container);
+  it('scrolls from the current position to the target over the given duration', () => {
+    const element = { scrollLeft: 200 };
+    animate('scrollLeft', element, 300, 100);
+    clock.tick(64);
+    expect(element.scrollLeft).to.be.above(200).and.below(300);
+    clock.tick(64);
+    expect(element.scrollLeft).to.equal(300);
   });
 
-  afterAll(() => {
-    if (container !== undefined) {
-      document.body.removeChild(container);
-    }
+  it('leaves a subsequent scroll alone when already at the target', () => {
+    const element = { scrollLeft: 200 };
+    animate('scrollLeft', element, 200);
+    element.scrollLeft = 250;
+    clock.tick(500);
+    expect(element.scrollLeft).to.equal(250);
   });
 
-  it('should work', () =>
-    new Promise((done) => {
-      container.scrollLeft = 200;
-      expect(container.scrollLeft).to.equal(200);
-      animate('scrollLeft', container, 300, {}, (err) => {
-        expect(err).to.equal(null);
-        expect(container.scrollLeft).to.equal(300);
-        done();
-      });
-    }));
-
-  it('should work when asking for the current value', () =>
-    new Promise((done) => {
-      container.scrollLeft = 200;
-      expect(container.scrollLeft).to.equal(200);
-      animate('scrollLeft', container, 200, {}, (err) => {
-        expect(err.message).to.equal('Element already at target position');
-        expect(container.scrollLeft).to.equal(200);
-        done();
-      });
-    }));
-
-  it('should be able to cancel the animation', () =>
-    new Promise((done) => {
-      container.scrollLeft = 200;
-      expect(container.scrollLeft).to.equal(200);
-      const cancel = animate('scrollLeft', container, 300, {}, (err) => {
-        expect(err.message).to.equal('Animation cancelled');
-        expect(container.scrollLeft).to.equal(200);
-        done();
-      });
-      cancel();
-    }));
+  it('can cancel an animation after the first frame', () => {
+    const element = { scrollTop: 200 };
+    const cancel = animate('scrollTop', element, 300);
+    clock.tick(64);
+    const position = element.scrollTop;
+    expect(position).to.be.above(200).and.below(300);
+    cancel();
+    clock.tick(500);
+    expect(element.scrollTop).to.equal(position);
+  });
 });

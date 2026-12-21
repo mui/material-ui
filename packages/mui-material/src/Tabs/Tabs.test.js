@@ -988,6 +988,32 @@ describe.skipIf(isSafari)('<Tabs />', () => {
       expect(tablistContainer.scrollLeft).equal(200);
     });
 
+    it('honors a zero duration even when a previous scroll is pending', () => {
+      const tabsWithDuration = (standard) => (
+        <ThemeProvider theme={createTheme({ transitions: { duration: { standard } } })}>
+          <Tabs value={false} variant="scrollable" scrollButtons style={{ width: 200 }}>
+            <Tab style={{ width: 200 }} />
+            <Tab style={{ width: 200 }} />
+            <Tab style={{ width: 200 }} />
+          </Tabs>
+        </ThemeProvider>
+      );
+      const { container, rerender } = render(tabsWithDuration(300));
+      const scroller = screen.getByRole('tablist').parentElement;
+      Object.defineProperty(scroller, 'clientWidth', { value: 200 });
+      Object.defineProperty(screen.getAllByRole('tab')[0], 'clientWidth', { value: 200 });
+
+      scroller.scrollLeft = 200;
+      fireEvent.click(findScrollButton(container, 'right'));
+      expect(scroller.scrollLeft).to.equal(200);
+
+      rerender(tabsWithDuration(0));
+      fireEvent.click(findScrollButton(container, 'left'));
+      expect(scroller.scrollLeft).to.equal(0);
+      clock.tick(1000);
+      expect(scroller.scrollLeft).to.equal(0);
+    });
+
     it('should vertically scroll by width of partially visible item', () => {
       const { container } = render(
         <Tabs
