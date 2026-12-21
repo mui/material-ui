@@ -16,8 +16,8 @@ export function useRovingTabIndexContext() {
   const context = React.useContext(RovingTabIndexContext);
 
   if (context === undefined) {
-    throw /* minify-error-disabled */ new Error(
-      'MUI: RovingTabIndexContext is missing. Roving tab index items must be placed within a roving tab index provider.',
+    throw new Error(
+      'RovingTabIndexContext is missing. Roving tab index items must be placed within a roving tab index provider.',
     );
   }
 

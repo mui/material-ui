@@ -21,8 +21,8 @@ export function useMenuListContext() {
   const context = React.useContext(MenuListContext);
 
   if (context === undefined) {
-    throw /* minify-error-disabled */ new Error(
-      'MUI: MenuListContext is missing. MenuItems must be placed within Menu or MenuList.',
+    throw new Error(
+      'MenuListContext is missing. MenuItems must be placed within Menu or MenuList.',
     );
   }
 

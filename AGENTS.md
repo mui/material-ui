@@ -131,11 +131,11 @@ Format:
 
 #### Error Minifier
 
-Production builds minify every `Error` and `TypeError`. Write the message as a string literal, a template literal or a concatenation of those, so the minifier can extract it:
+Production builds minify every `Error` and `TypeError`. Write the message as a string literal, a template literal or a concatenation of those, so the minifier can extract it. Leave out the `MUI: ` prefix, because the formatter adds `MUI error #<code>: `:
 
 ```tsx
 throw new Error(
-  'MUI: Expected valid input target. ' +
+  'Expected valid input target. ' +
     'Did you use a custom `inputComponent` and forget to forward refs? ' +
     'See https://mui.com/r/input-component-ref-interface for more info.',
 );
