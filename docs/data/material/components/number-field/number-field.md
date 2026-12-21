@@ -194,8 +194,8 @@ In this example, `borderRadius` rounds the outline and `enterKeyHint` changes th
 Set `value`, `defaultValue`, `disabled`, `readOnly`, and `required` on `NumberField` so they apply to the whole field.
 Use `inputRef` to focus the input programmatically. A `ref` on `NumberField` points to the root element.
 
-Event handlers in `slotProps.htmlInput`, `slotProps.incrementButton`, `slotProps.decrementButton`, and `slotProps.scrubArea` run before Base UI's.
-Call `event.preventBaseUIHandler()` to skip Base UI's handling of that event.
+Event handlers in `slotProps.htmlInput`, `slotProps.incrementButton`, `slotProps.decrementButton`, and `slotProps.scrubArea` run before Base UI's.
+Call `event.preventBaseUIHandler()` to skip Base UI's handling of that event.
 For example, call it in `slotProps.htmlInput.onKeyDown` to handle an arrow key yourself.
 
 ## Customization
@@ -229,7 +229,7 @@ In TypeScript, add the size to both `NumberFieldPropsSizeOverrides` and `FormCon
 
 ### State data attributes
 
-Number Field also provides these Base UI `data-*` attributes for CSS selectors and Tailwind CSS.
+Number Field also provides these Base UI `data-*` attributes for CSS selectors and Tailwind CSS.
 The `root`, `input`, `htmlInput`, `incrementButton`, `decrementButton`, `scrubArea`, and `scrubAreaCursor` slots have them:
 
 | Attribute        | Present when                                                            |
