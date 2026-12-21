@@ -5,7 +5,9 @@ import type { BaseUIEvent } from '@base-ui/react/types';
 import NumberField from '@mui/material/NumberField';
 import type {
   NumberFieldChangeEventDetails,
+  NumberFieldChangeEventReason,
   NumberFieldCommitEventDetails,
+  NumberFieldCommitEventReason,
   NumberFieldProps,
   NumberFieldVariants,
   NumberFieldOwnerState,
@@ -200,16 +202,24 @@ function ValueCallbacks(props: NumberFieldProps) {
       onValueChange={(value, details) => {
         expectType<number | null, typeof value>(value);
         expectType<NumberFieldChangeEventDetails, typeof details>(details);
+        expectType<NumberFieldChangeEventReason, typeof details.reason>(details.reason);
       }}
       onValueCommitted={(value, details) => {
         expectType<number | null, typeof value>(value);
         expectType<NumberFieldCommitEventDetails, typeof details>(details);
+        expectType<NumberFieldCommitEventReason, typeof details.reason>(details.reason);
       }}
     />
   );
 }
 
 <ValueCallbacks />;
+
+// Commit reasons are a subset of change reasons. Typing and pasting only change the value.
+const commitReason: NumberFieldCommitEventReason = 'input-blur';
+const changeReason: NumberFieldChangeEventReason = commitReason;
+// @ts-expect-error Pasting changes the value but does not commit it.
+const pasteCommitReason: NumberFieldCommitEventReason = 'input-paste';
 
 <NumberField value={null} defaultValue={0} />;
 // @ts-expect-error Numeric values cannot be strings.
