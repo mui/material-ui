@@ -61,7 +61,7 @@ function toChannelVar(match, name, fallback = '') {
   if (color && !color.startsWith('color(')) {
     try {
       const channel = colorChannel(toRgb(color));
-      // Space-separated syntax like `rgb(0 0 0)` doesn't throw but gives a single value, or `NaN`s for `hsl()`.
+      // A color that isn't fully parsed doesn't always throw: it can give fewer values or `NaN`s.
       if (channel.split(' ').length === 3 && !channel.includes('NaN')) {
         return `var(--${name}Channel, ${channel})`;
       }
@@ -138,7 +138,7 @@ function createThemeNoVars(options = {}, ...args) {
     options.generateThemeVars === undefined
   ) {
     throw /* minify-error */ new Error(
-      'MUI: `vars` is a private field used for CSS variables support.\n' +
+      '`vars` is a private field used for CSS variables support.\n' +
         // #host-reference
         'Please use another name or follow the [docs](https://next.mui.com/material-ui/customization/css-theme-variables/usage/) to enable the feature.',
     );
