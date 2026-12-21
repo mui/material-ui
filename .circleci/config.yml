@@ -1,6 +1,6 @@
 version: 2.1
 orbs:
-  code-infra: https://raw.githubusercontent.com/mui/mui-public/0294c969c2e73735478aed77e328ef98800e4c57/.circleci/orbs/code-infra.yml
+  code-infra: https://raw.githubusercontent.com/mui/mui-public/083f25ce7d1623795ef40ba8a43c63cff02d0f59/.circleci/orbs/code-infra.yml
 
 parameters:
   workflow:
