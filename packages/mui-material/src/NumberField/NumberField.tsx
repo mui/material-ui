@@ -204,8 +204,12 @@ const NumberField = React.forwardRef(function NumberField(
             <BaseNumberField.Input
               // External forms need the visible input for native validation and Enter submission.
               form={form}
-              // Base UI replaces aria-describedby with its Field message IDs, so include the helper text.
-              aria-describedby={helperTextId}
+              // Base UI appends its Field message IDs to this list, so pass the helper text here
+              // together with any IDs from the input slot.
+              aria-describedby={
+                [helperTextId, materialInputProps['aria-describedby']].filter(Boolean).join(' ') ||
+                undefined
+              }
               aria-roledescription={roleDescriptionText}
               {...(nativeInputId != null && { id: nativeInputId })}
               render={(inputBaseProps, inputBaseState) => (
