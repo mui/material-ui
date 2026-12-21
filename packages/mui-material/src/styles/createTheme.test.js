@@ -524,6 +524,113 @@ describe('createTheme', () => {
       );
       expect(Object.keys(theme.components.MuiButton.styleOverrides.disabled).length).to.equal(0);
     });
+
+    it('combines an array slot with a plain object from a later argument', () => {
+      const theme = createTheme(
+        {
+          components: {
+            MuiButton: { styleOverrides: { root: [{ color: 'red' }, { margin: 8 }] } },
+          },
+        },
+        {
+          components: {
+            MuiButton: { styleOverrides: { root: { borderRadius: 12 } } },
+          },
+        },
+      );
+
+      expect(theme.components.MuiButton.styleOverrides.root).to.deep.equal([
+        { color: 'red' },
+        { margin: 8 },
+        { borderRadius: 12 },
+      ]);
+    });
+
+    it('combines a plain object slot with an array from a later argument', () => {
+      const theme = createTheme(
+        {
+          components: {
+            MuiButton: { styleOverrides: { root: { borderRadius: 12 } } },
+          },
+        },
+        {
+          components: {
+            MuiButton: { styleOverrides: { root: [{ color: 'red' }, { margin: 8 }] } },
+          },
+        },
+      );
+
+      expect(theme.components.MuiButton.styleOverrides.root).to.deep.equal([
+        { borderRadius: 12 },
+        { color: 'red' },
+        { margin: 8 },
+      ]);
+    });
+
+    it('joins two array slots and deep merges two plain object slots', () => {
+      const theme = createTheme(
+        {
+          components: {
+            MuiButton: {
+              styleOverrides: {
+                root: [{ color: 'red' }],
+                label: { color: 'red', '&:hover': { color: 'blue' } },
+              },
+            },
+          },
+        },
+        {
+          components: {
+            MuiButton: {
+              styleOverrides: {
+                root: [{ margin: 8 }],
+                label: { margin: 8, '&:hover': { margin: 4 } },
+              },
+            },
+          },
+        },
+      );
+
+      expect(theme.components.MuiButton.styleOverrides.root).to.deep.equal([
+        { color: 'red' },
+        { margin: 8 },
+      ]);
+      expect(theme.components.MuiButton.styleOverrides.label).to.deep.equal({
+        color: 'red',
+        margin: 8,
+        '&:hover': { color: 'blue', margin: 4 },
+      });
+    });
+
+    it('combines array slots when css variables are enabled', () => {
+      const theme = createTheme(
+        {
+          cssVariables: true,
+          components: {
+            MuiButton: { styleOverrides: { root: [{ color: 'red' }] } },
+          },
+        },
+        {
+          components: {
+            MuiButton: { styleOverrides: { root: { borderRadius: 12 } } },
+          },
+        },
+      );
+
+      expect(theme.components.MuiButton.styleOverrides.root).to.deep.equal([
+        { color: 'red' },
+        { borderRadius: 12 },
+      ]);
+    });
+
+    it('does not concatenate arrays outside styleOverrides', () => {
+      const theme = createTheme(
+        { shadows: ['none', 'small'] },
+        { shadows: ['large'] },
+      );
+
+      expect(theme.shadows).to.deep.equal(['large']);
+    });
   });
 
   describe('focusVisible', () => {
