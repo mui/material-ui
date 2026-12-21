@@ -171,10 +171,20 @@ const NumberField = React.forwardRef(function NumberField(
           slotProps,
           resolvedOwnerState,
         );
-        const { id: nativeInputId, ...htmlInputProps } = resolveRenderedSlotProps(
+        const {
+          id: nativeInputId,
+          'aria-describedby': nativeInputDescribedBy,
+          ...htmlInputProps
+        } = resolveRenderedSlotProps(
           nativeSlotProps,
           slots.htmlInput ?? materialInputProps.slots?.input,
         );
+        // Base UI appends its Field message IDs to this list. Keep the helper text with any IDs
+        // from the input slots, which would otherwise replace the whole list.
+        const describedBy =
+          [helperTextId, materialInputProps['aria-describedby'], nativeInputDescribedBy]
+            .filter(Boolean)
+            .join(' ') || undefined;
         const externalForwardedProps = {
           ...other,
           component: undefined,
@@ -204,12 +214,7 @@ const NumberField = React.forwardRef(function NumberField(
             <BaseNumberField.Input
               // External forms need the visible input for native validation and Enter submission.
               form={form}
-              // Base UI appends its Field message IDs to this list, so pass the helper text here
-              // together with any IDs from the input slot.
-              aria-describedby={
-                [helperTextId, materialInputProps['aria-describedby']].filter(Boolean).join(' ') ||
-                undefined
-              }
+              aria-describedby={describedBy}
               aria-roledescription={roleDescriptionText}
               {...(nativeInputId != null && { id: nativeInputId })}
               render={(inputBaseProps, inputBaseState) => (
