@@ -191,7 +191,7 @@ catalogs:
       specifier: ^1.10.0
       version: 1.10.0
     '@docsearch/react':
-      specifier: ^5.3.0
+      specifier: ^5.2.0
       version: 5.3.0
     '@emotion/cache':
       specifier: ^11.14.0
@@ -13138,8 +13138,8 @@ snapshots:
       '@ai-sdk/react': 3.0.323(react@19.3.1)(zod@4.6.7)
       '@algolia/autocomplete-core': 1.19.2(@algolia/client-search@5.56.0)(algoliasearch@5.56.0)(search-insights@2.17.3)
       '@base-ui/react': 1.10.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@docsearch/core': 5.2.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@docsearch/css': 5.2.0
+      '@docsearch/core': 5.3.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@docsearch/css': 5.3.0
       ai: 6.0.320(zod@4.6.7)
       algoliasearch: 5.56.0
       marked: 16.4.2
