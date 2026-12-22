@@ -11,13 +11,13 @@ import memoTheme from '../utils/memoTheme';
 import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import outlinedInputClasses, { getOutlinedInputUtilityClass } from './outlinedInputClasses';
-import selectClasses from '../Select/selectClasses';
 import InputBase, {
   rootOverridesResolver as inputBaseRootOverridesResolver,
   inputOverridesResolver as inputBaseInputOverridesResolver,
   InputBaseRoot,
   InputBaseInput,
 } from '../InputBase/InputBase';
+import { getAdornedRootVariants, getAutofillStyles } from '../InputBase/inputVariantStyles';
 import useSlot from '../utils/useSlot';
 
 const useUtilityClasses = (ownerState) => {
@@ -37,89 +37,68 @@ const useUtilityClasses = (ownerState) => {
   };
 };
 
+function getBorderColor(theme) {
+  if (theme.vars) {
+    return theme.alpha(theme.vars.palette.common.onBackground, 0.23);
+  }
+  return theme.palette.mode === 'light' ? 'rgba(0, 0, 0, 0.23)' : 'rgba(255, 255, 255, 0.23)';
+}
+
 const OutlinedInputRoot = styled(InputBaseRoot, {
   shouldForwardProp: (prop) => rootShouldForwardProp(prop) || prop === 'classes',
   name: 'MuiOutlinedInput',
   slot: 'Root',
   overridesResolver: inputBaseRootOverridesResolver,
 })(
-  memoTheme(({ theme }) => {
-    const borderColor =
-      theme.palette.mode === 'light' ? 'rgba(0, 0, 0, 0.23)' : 'rgba(255, 255, 255, 0.23)';
-    return {
-      position: 'relative',
-      borderRadius: (theme.vars || theme).shape.borderRadius,
+  memoTheme(({ theme }) => ({
+    position: 'relative',
+    borderRadius: (theme.vars || theme).shape.borderRadius,
+    [`&:hover .${outlinedInputClasses.notchedOutline}`]: {
+      borderColor: (theme.vars || theme).palette.text.primary,
+    },
+    // Reset on touch devices, it doesn't add specificity
+    '@media (hover: none)': {
       [`&:hover .${outlinedInputClasses.notchedOutline}`]: {
-        borderColor: (theme.vars || theme).palette.text.primary,
+        borderColor: getBorderColor(theme),
       },
-      // Reset on touch devices, it doesn't add specificity
-      '@media (hover: none)': {
-        [`&:hover .${outlinedInputClasses.notchedOutline}`]: {
-          borderColor: theme.vars
-            ? theme.alpha(theme.vars.palette.common.onBackground, 0.23)
-            : borderColor,
-        },
-      },
-      [`&.${outlinedInputClasses.focused} .${outlinedInputClasses.notchedOutline}`]: {
-        borderWidth: 2,
-      },
-      variants: [
-        ...Object.entries(theme.palette)
-          .filter(createSimplePaletteValueFilter())
-          .map(([color]) => ({
-            props: { color },
-            style: {
-              [`&.${outlinedInputClasses.focused} .${outlinedInputClasses.notchedOutline}`]: {
-                borderColor: (theme.vars || theme).palette[color].main,
-              },
-            },
-          })),
-        {
-          props: {}, // to override the above style
+    },
+    [`&.${outlinedInputClasses.focused} .${outlinedInputClasses.notchedOutline}`]: {
+      borderWidth: 2,
+    },
+    variants: [
+      ...Object.entries(theme.palette)
+        .filter(createSimplePaletteValueFilter())
+        .map(([color]) => ({
+          props: { color },
           style: {
-            [`&.${outlinedInputClasses.error} .${outlinedInputClasses.notchedOutline}`]: {
-              borderColor: (theme.vars || theme).palette.error.main,
-            },
-            [`&.${outlinedInputClasses.disabled} .${outlinedInputClasses.notchedOutline}`]: {
-              borderColor: (theme.vars || theme).palette.action.disabled,
+            [`&.${outlinedInputClasses.focused} .${outlinedInputClasses.notchedOutline}`]: {
+              borderColor: (theme.vars || theme).palette[color].main,
             },
           },
-        },
-        {
-          props: ({ ownerState }) => ownerState.startAdornment,
-          style: {
-            paddingLeft: 14,
+        })),
+      {
+        props: {}, // to override the above style
+        style: {
+          [`&.${outlinedInputClasses.error} .${outlinedInputClasses.notchedOutline}`]: {
+            borderColor: (theme.vars || theme).palette.error.main,
+          },
+          [`&.${outlinedInputClasses.disabled} .${outlinedInputClasses.notchedOutline}`]: {
+            borderColor: (theme.vars || theme).palette.action.disabled,
           },
         },
-        {
-          props: ({ ownerState }) => ownerState.endAdornment,
-          style: {
-            // use CSS variable to keep specificity
-            '--_trailingPad': '14px',
-            paddingRight: 'var(--_trailingPad)',
-            [`&.${selectClasses.root}`]: {
-              '--_trailingPad': '0px',
-            },
-          },
-        },
-      ],
-    };
-  }),
+      },
+      ...getAdornedRootVariants(14),
+    ],
+  })),
 );
 
 const NotchedOutlineRoot = styled(NotchedOutline, {
   name: 'MuiOutlinedInput',
   slot: 'NotchedOutline',
 })(
-  memoTheme(({ theme }) => {
-    const borderColor =
-      theme.palette.mode === 'light' ? 'rgba(0, 0, 0, 0.23)' : 'rgba(255, 255, 255, 0.23)';
-    return {
-      borderColor: theme.vars
-        ? theme.alpha(theme.vars.palette.common.onBackground, 0.23)
-        : borderColor,
-    };
-  }),
+  memoTheme(({ theme }) => ({
+    borderColor: getBorderColor(theme),
+  })),
 );
 
 const OutlinedInputInput = styled(InputBaseInput, {
@@ -130,19 +109,8 @@ const OutlinedInputInput = styled(InputBaseInput, {
   memoTheme(({ theme }) => ({
     padding: '16.5px 14px',
     '&:-webkit-autofill': {
-      ...(!theme.vars && {
-        WebkitBoxShadow: theme.palette.mode === 'light' ? null : '0 0 0 100px #266798 inset',
-        WebkitTextFillColor: theme.palette.mode === 'light' ? null : '#fff',
-        caretColor: theme.palette.mode === 'light' ? null : '#fff',
-      }),
+      ...getAutofillStyles(theme),
       borderRadius: 'inherit',
-      ...(theme.vars && {
-        WebkitBoxShadow: theme.vars.palette.Input.autofillWebkitBoxShadow,
-        ...theme.applyStyles('dark', {
-          WebkitTextFillColor: '#fff',
-          caretColor: '#fff',
-        }),
-      }),
     },
     variants: [
       {

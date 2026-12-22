@@ -11,14 +11,17 @@ import memoTheme from '../utils/memoTheme';
 import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import filledInputClasses, { getFilledInputUtilityClass } from './filledInputClasses';
-import selectClasses from '../Select/selectClasses';
 import {
-  rootOverridesResolver as inputBaseRootOverridesResolver,
   inputOverridesResolver as inputBaseInputOverridesResolver,
   InputBaseRoot,
   InputBaseInput,
 } from '../InputBase/InputBase';
-import { capitalize } from '../utils';
+import {
+  getAdornedRootVariants,
+  getAutofillStyles,
+  getUnderlineVariant,
+  underlineRootOverridesResolver,
+} from '../InputBase/inputVariantStyles';
 import { getTransitionStyles } from '../transitions/utils';
 
 const useUtilityClasses = (ownerState) => {
@@ -31,7 +34,7 @@ const useUtilityClasses = (ownerState) => {
       !disableUnderline && 'underline',
       startAdornment && 'adornedStart',
       endAdornment && 'adornedEnd',
-      size === 'small' && `size${capitalize(size)}`,
+      size === 'small' && 'sizeSmall',
       hiddenLabel && 'hiddenLabel',
       multiline && 'multiline',
     ],
@@ -50,98 +53,43 @@ const FilledInputRoot = styled(InputBaseRoot, {
   shouldForwardProp: (prop) => rootShouldForwardProp(prop) || prop === 'classes',
   name: 'MuiFilledInput',
   slot: 'Root',
-  overridesResolver: (props, styles) => {
-    const { ownerState } = props;
-    return [
-      ...inputBaseRootOverridesResolver(props, styles),
-      !ownerState.disableUnderline && styles.underline,
-    ];
-  },
+  overridesResolver: underlineRootOverridesResolver,
 })(
   memoTheme(({ theme }) => {
     const light = theme.palette.mode === 'light';
-    const bottomLineColor = light ? 'rgba(0, 0, 0, 0.42)' : 'rgba(255, 255, 255, 0.7)';
-    const backgroundColor = light ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.09)';
-    const hoverBackground = light ? 'rgba(0, 0, 0, 0.09)' : 'rgba(255, 255, 255, 0.13)';
-    const disabledBackground = light ? 'rgba(0, 0, 0, 0.12)' : 'rgba(255, 255, 255, 0.12)';
+    let backgroundColor = light ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.09)';
+    let hoverBackground = light ? 'rgba(0, 0, 0, 0.09)' : 'rgba(255, 255, 255, 0.13)';
+    let disabledBackground = light ? 'rgba(0, 0, 0, 0.12)' : 'rgba(255, 255, 255, 0.12)';
+    if (theme.vars) {
+      backgroundColor = theme.vars.palette.FilledInput.bg;
+      hoverBackground = theme.vars.palette.FilledInput.hoverBg;
+      disabledBackground = theme.vars.palette.FilledInput.disabledBg;
+    }
+    const borderRadius = (theme.vars || theme).shape.borderRadius;
     return {
       position: 'relative',
-      backgroundColor: theme.vars ? theme.vars.palette.FilledInput.bg : backgroundColor,
-      borderTopLeftRadius: (theme.vars || theme).shape.borderRadius,
-      borderTopRightRadius: (theme.vars || theme).shape.borderRadius,
+      backgroundColor,
+      borderTopLeftRadius: borderRadius,
+      borderTopRightRadius: borderRadius,
       ...getTransitionStyles(theme, 'background-color', {
         duration: theme.transitions.duration.shorter,
         easing: theme.transitions.easing.easeOut,
       }),
       '&:hover': {
-        backgroundColor: theme.vars ? theme.vars.palette.FilledInput.hoverBg : hoverBackground,
+        backgroundColor: hoverBackground,
         // Reset on touch devices, it doesn't add specificity
         '@media (hover: none)': {
-          backgroundColor: theme.vars ? theme.vars.palette.FilledInput.bg : backgroundColor,
+          backgroundColor,
         },
       },
       [`&.${filledInputClasses.focused}`]: {
-        backgroundColor: theme.vars ? theme.vars.palette.FilledInput.bg : backgroundColor,
+        backgroundColor,
       },
       [`&.${filledInputClasses.disabled}`]: {
-        backgroundColor: theme.vars
-          ? theme.vars.palette.FilledInput.disabledBg
-          : disabledBackground,
+        backgroundColor: disabledBackground,
       },
       variants: [
-        {
-          props: ({ ownerState }) => !ownerState.disableUnderline,
-          style: {
-            '&::after': {
-              left: 0,
-              bottom: 0,
-              content: '""',
-              position: 'absolute',
-              right: 0,
-              transform: 'scaleX(0)',
-              ...getTransitionStyles(theme, 'transform', {
-                duration: theme.transitions.duration.shorter,
-                easing: theme.transitions.easing.easeOut,
-              }),
-              pointerEvents: 'none', // Transparent to the hover style.
-            },
-            [`&.${filledInputClasses.focused}:after`]: {
-              // translateX(0) is a workaround for Safari transform scale bug
-              // See https://github.com/mui/material-ui/issues/31766
-              transform: 'scaleX(1) translateX(0)',
-            },
-            [`&.${filledInputClasses.error}`]: {
-              '&::before, &::after': {
-                borderBottomColor: (theme.vars || theme).palette.error.main,
-              },
-            },
-            '&::before': {
-              borderBottom: `1px solid ${
-                theme.vars
-                  ? theme.alpha(
-                      theme.vars.palette.common.onBackground,
-                      theme.vars.opacity.inputUnderline,
-                    )
-                  : bottomLineColor
-              }`,
-              left: 0,
-              bottom: 0,
-              content: '""',
-              position: 'absolute',
-              right: 0,
-              ...getTransitionStyles(theme, 'border-bottom-color', {
-                duration: theme.transitions.duration.shorter,
-              }),
-              pointerEvents: 'none', // Transparent to the hover style.
-            },
-            [`&:hover:not(.${filledInputClasses.disabled}, .${filledInputClasses.error}):before`]: {
-              borderBottom: `1px solid ${(theme.vars || theme).palette.text.primary}`,
-            },
-            [`&.${filledInputClasses.disabled}:before`]: {
-              borderBottomStyle: 'dotted',
-            },
-          },
-        },
+        getUnderlineVariant(theme, 1),
         ...Object.entries(theme.palette)
           .filter(createSimplePaletteValueFilter()) // check all the used fields in the style below
           .map(([color]) => ({
@@ -155,23 +103,7 @@ const FilledInputRoot = styled(InputBaseRoot, {
               },
             },
           })),
-        {
-          props: ({ ownerState }) => ownerState.startAdornment,
-          style: {
-            paddingLeft: 12,
-          },
-        },
-        {
-          props: ({ ownerState }) => ownerState.endAdornment,
-          style: {
-            // use CSS variable to keep specificity
-            '--_trailingPad': '12px',
-            paddingRight: 'var(--_trailingPad)',
-            [`&.${selectClasses.root}`]: {
-              '--_trailingPad': '0px',
-            },
-          },
-        },
+        ...getAdornedRootVariants(12),
       ],
     };
   }),
@@ -188,20 +120,9 @@ const FilledInputInput = styled(InputBaseInput, {
     paddingBottom: 8,
     paddingLeft: 12,
     '&:-webkit-autofill': {
-      ...(!theme.vars && {
-        WebkitBoxShadow: theme.palette.mode === 'light' ? null : '0 0 0 100px #266798 inset',
-        WebkitTextFillColor: theme.palette.mode === 'light' ? null : '#fff',
-        caretColor: theme.palette.mode === 'light' ? null : '#fff',
-      }),
+      ...getAutofillStyles(theme),
       borderTopLeftRadius: 'inherit',
       borderTopRightRadius: 'inherit',
-      ...(theme.vars && {
-        WebkitBoxShadow: theme.vars.palette.Input.autofillWebkitBoxShadow,
-        ...theme.applyStyles('dark', {
-          WebkitTextFillColor: '#fff',
-          caretColor: '#fff',
-        }),
-      }),
     },
     variants: [
       {
