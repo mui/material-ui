@@ -466,25 +466,30 @@ describe('<OTPField />', () => {
       expect(within(group).getByRole('textbox', { name: 'Character 2 of 2' })).toHaveFocus();
     });
 
-    it('uses getAriaLabel for subsequent inputs unless they provide their own name', () => {
-      render(
-        <OTPField
-          aria-label="Verification code"
-          length={3}
-          getAriaLabel={(position, length) => `Digit ${position} out of ${length}`}
-        >
-          <OTPFieldInput />
-          <OTPFieldInput />
-          <OTPFieldInput aria-label="Check digit" />
-        </OTPField>,
-      );
+    it.each([
+      ['Verification code', 'Verification code'],
+      [undefined, 'Digit 1 out of 3'],
+    ])(
+      'uses getAriaLabel for inputs without their own name when the field aria-label is %s',
+      (fieldLabel, firstName) => {
+        render(
+          <OTPField
+            aria-label={fieldLabel}
+            length={3}
+            getAriaLabel={(position, length) => `Digit ${position} out of ${length}`}
+          >
+            <OTPFieldInput />
+            <OTPFieldInput />
+            <OTPFieldInput aria-label="Check digit" />
+          </OTPField>,
+        );
 
-      const group = screen.getByRole('group', { name: 'Verification code' });
-      const [first, second, third] = within(group).getAllByRole('textbox');
-      expect(first).toHaveAccessibleName('Verification code');
-      expect(second).toHaveAccessibleName('Digit 2 out of 3');
-      expect(third).toHaveAccessibleName('Check digit');
-    });
+        const [first, second, third] = within(screen.getByRole('group')).getAllByRole('textbox');
+        expect(first).toHaveAccessibleName(firstName);
+        expect(second).toHaveAccessibleName('Digit 2 out of 3');
+        expect(third).toHaveAccessibleName('Check digit');
+      },
+    );
 
     it('uses the external aria-labelledby on the first input in place of the Material label', () => {
       render(

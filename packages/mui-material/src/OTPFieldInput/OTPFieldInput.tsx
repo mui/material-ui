@@ -63,14 +63,14 @@ const OTPFieldInput = React.forwardRef(function OTPFieldInput(
       render={(inputProps, state) => {
         const { ownerState } = field;
         const first = state.index === 0;
-        // The first input shares the group's accessible name. The remaining inputs announce their position.
+        // The first input shares the group's accessible name. Inputs without a name announce their position.
         const fieldLabelledBy = first ? field.labelledBy : undefined;
         const labelledBy =
           props['aria-labelledby'] != null ? inputProps['aria-labelledby'] : fieldLabelledBy;
-        const label = first
-          ? field.ariaLabel
-          : (inputProps['aria-label'] ??
-            (labelledBy ? undefined : ownerState.getAriaLabel(state.index + 1, state.length)));
+        const ownLabel = first ? field.ariaLabel : inputProps['aria-label'];
+        const label =
+          ownLabel ??
+          (labelledBy ? undefined : ownerState.getAriaLabel(state.index + 1, state.length));
 
         return (
           <OTPFieldInputElement
