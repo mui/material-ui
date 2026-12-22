@@ -55,6 +55,9 @@
     "length": {
       "description": "The number of characters in the code. When passing children, match the number of OTPFieldInput elements."
     },
+    "margin": {
+      "description": "If <code>dense</code> or <code>normal</code>, will adjust vertical spacing of this and contained components."
+    },
     "mask": { "description": "Mask the characters as they are entered." },
     "name": { "description": "The name used to submit the field value as one string." },
     "normalizeValue": {

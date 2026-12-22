@@ -241,6 +241,11 @@ export interface OTPFieldProps
   /** The label associated with the first character input. */
   label?: React.ReactNode;
   /**
+   * If `dense` or `normal`, will adjust vertical spacing of this and contained components.
+   * @default 'none'
+   */
+  margin?: FormControlProps['margin'] | undefined;
+  /**
    * Replaces the outer field element while preserving its styles and behavior.
    * Pass an element or a `(props, state) => element` callback. Spread the supplied props and ref
    * onto the root element. Read `state.value` for the whole code and `state.complete` for completion.
