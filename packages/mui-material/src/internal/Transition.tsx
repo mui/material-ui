@@ -3,7 +3,6 @@
 import * as React from 'react';
 import PropTypes from 'prop-types';
 import useEnhancedEffect from '@mui/utils/useEnhancedEffect';
-import useValueAsRef from '@mui/utils/useValueAsRef';
 // Material UI transitions must still work inside react-transition-group's TransitionGroup.
 // Import only its context module; do not import its Transition or TransitionGroup components.
 // Use RTG's explicit CJS file for Node ESM/SSR; package.json's `browser` field redirects
@@ -14,17 +13,6 @@ import { reflow } from '../transitions/utils';
 
 type RenderedTransitionStatus = 'entering' | 'entered' | 'exiting' | 'exited';
 type InternalStatus = RenderedTransitionStatus | 'unmounted';
-
-interface ResolvedTimeouts {
-  appear: number | undefined;
-  enter: number | undefined;
-  exit: number | undefined;
-}
-
-interface CancellableCallback {
-  (): void;
-  cancel: () => void;
-}
 
 type TransitionEndListener =
   ((done: () => void) => void) | ((node: HTMLElement, done: () => void) => void);
@@ -58,43 +46,30 @@ interface InternalTransitionProps {
   [key: string]: unknown;
 }
 
-function resolveTimeouts(timeout: InternalTransitionProps['timeout']): ResolvedTimeouts {
-  if (timeout == null) {
-    return { appear: undefined, enter: undefined, exit: undefined };
-  }
-  if (typeof timeout === 'number') {
-    return { appear: timeout, enter: timeout, exit: timeout };
-  }
-  const enter = timeout.enter;
-  const exit = timeout.exit;
-  const appear = timeout.appear !== undefined ? timeout.appear : enter;
-  return { appear, enter, exit };
-}
-
 /**
  * Resolves the authored completion timeout for the current transition phase.
  * Auto durations are read by the caller at scheduling time so Grow/Collapse
  * can pass the latest measured value without storing it in React state.
  */
-function getCompletionTimeout(params: {
-  currentStatus: 'entering' | 'exiting';
-  isAppearing: boolean;
-  timeout: InternalTransitionProps['timeout'];
-  autoTimeout?: number | null | undefined;
-}): number | null {
-  if (params.autoTimeout != null) {
-    return params.autoTimeout;
+function getCompletionTimeout(
+  isEntering: boolean,
+  isAppearing: boolean,
+  timeout: InternalTransitionProps['timeout'],
+  autoTimeout: number | null | undefined,
+): number | null {
+  if (autoTimeout != null) {
+    return autoTimeout;
   }
 
-  const resolved = resolveTimeouts(params.timeout);
-
-  if (params.currentStatus === 'entering') {
-    return params.isAppearing
-      ? (resolved.appear ?? resolved.enter ?? null)
-      : (resolved.enter ?? null);
+  if (timeout == null || typeof timeout === 'number') {
+    return timeout ?? null;
   }
 
-  return resolved.exit ?? null;
+  if (isEntering) {
+    return (isAppearing ? timeout.appear : undefined) ?? timeout.enter ?? null;
+  }
+
+  return timeout.exit ?? null;
 }
 
 function Transition(props: InternalTransitionProps): React.ReactNode {
@@ -102,7 +77,7 @@ function Transition(props: InternalTransitionProps): React.ReactNode {
     in: inProp = false,
     appear = false,
     enter = true,
-    exit = true,
+    exit,
     mountOnEnter = false,
     unmountOnExit = false,
     timeout,
@@ -155,197 +130,151 @@ function Transition(props: InternalTransitionProps): React.ReactNode {
 
   const shouldAppearOnMountRef = React.useRef(inProp && shouldEnterOnMount);
   const mountedRef = React.useRef(false);
-  const nextCallbackRef = React.useRef<CancellableCallback | null>(null);
+  const cancelPendingRef = React.useRef<(() => void) | null>(null);
   // Remember which status already fired lifecycle callbacks. React StrictMode
   // can run effects twice in development; this prevents duplicate callbacks.
   const lastFiredStatusRef = React.useRef<InternalStatus>(status);
-  // Store the isAppearing value for the current enter transition. performEnter
-  // sets it before the status effect later calls onEntering/onEntered.
+  // Store the isAppearing value for the current enter transition so the status
+  // effect later calls onEntering/onEntered with the same value.
   const isAppearingRef = React.useRef(false);
   // Capture reduced motion at the start of each phase so prop updates do not
   // change the completion timing for an active transition.
   const transitionReduceMotionRef = React.useRef(reduceMotion);
 
   // Transition end callbacks can run after props changed. Read props through
-  // this ref so delayed work uses the latest callbacks and timeout settings.
-  const propsRef = useValueAsRef({
-    timeout,
-    addEndListener,
-    reduceMotion,
-    getAutoTimeout,
-    onEnter,
-    onEntering,
-    onEntered,
-    onExit,
-    onExiting,
-    onExited,
-    enter,
-    exit,
-    mountOnEnter,
-    unmountOnExit,
-    nodeRef,
-    parentGroup,
+  // refs updated before the lifecycle effects below so delayed work uses the
+  // latest callbacks and timeout settings.
+  const propsRef = React.useRef(props);
+  const parentGroupRef = React.useRef(parentGroup);
+  useEnhancedEffect(() => {
+    propsRef.current = props;
+    parentGroupRef.current = parentGroup;
   });
 
-  // Effects below depend on these helpers. Keep their identity stable; they read
-  // changing props through propsRef.
-  const cancelPendingCallback = React.useCallback(() => {
-    if (nextCallbackRef.current !== null) {
-      nextCallbackRef.current.cancel();
-      nextCallbackRef.current = null;
-    }
-  }, []);
-
-  const makeCallback = React.useCallback((handler: () => void): CancellableCallback => {
+  const scheduleTransitionEnd = React.useCallback((isEntering: boolean) => {
     let active = true;
-    const wrapped = (() => {
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const clearTimer = () => {
+      if (timeoutId !== undefined) {
+        clearTimeout(timeoutId);
+        timeoutId = undefined;
+      }
+    };
+    const cancel = () => {
+      active = false;
+      clearTimer();
+    };
+    cancelPendingRef.current = cancel;
+
+    const done = () => {
       if (active) {
         active = false;
-        nextCallbackRef.current = null;
-        handler();
-      }
-    }) as CancellableCallback;
-    wrapped.cancel = () => {
-      active = false;
-    };
-    nextCallbackRef.current = wrapped;
-    return wrapped;
-  }, []);
-
-  const scheduleTransitionEnd = React.useCallback(
-    (nextStatus: 'entered' | 'exited', currentStatus: 'entering' | 'exiting') => {
-      let timeoutId: ReturnType<typeof setTimeout> | undefined;
-      const clearTimer = () => {
-        if (timeoutId !== undefined) {
-          clearTimeout(timeoutId);
-          timeoutId = undefined;
-        }
-      };
-      const done = makeCallback(() => {
         clearTimer();
+        if (cancelPendingRef.current === cancel) {
+          cancelPendingRef.current = null;
+        }
+        const nextStatus: RenderedTransitionStatus = isEntering ? 'entered' : 'exited';
         statusRef.current = nextStatus;
         setStatus(nextStatus);
-      });
-      const cancelDone = done.cancel;
-      done.cancel = () => {
-        clearTimer();
-        cancelDone();
-      };
-      const node = propsRef.current.nodeRef.current;
-      const listener = propsRef.current.addEndListener;
-      const hasAutoTimeout = propsRef.current.getAutoTimeout !== undefined;
-      const autoTimeout = propsRef.current.getAutoTimeout?.();
-      const authoredTimeout = getCompletionTimeout({
-        currentStatus,
-        isAppearing: isAppearingRef.current,
-        timeout: propsRef.current.timeout,
-        autoTimeout,
-      });
-      const transitionReduceMotion = transitionReduceMotionRef.current;
+      }
+    };
+
+    const current = propsRef.current;
+    const node = current.nodeRef.current;
+    if (!node) {
+      if (process.env.NODE_ENV !== 'production') {
+        console.warn(
+          [
+            'MUI: The transition child does not expose a DOM element.',
+            'Make sure the child accepts a ref and forwards it to the underlying DOM element.',
+            'The transition animation cannot be observed without a DOM element and will be skipped.',
+          ].join('\n'),
+        );
+      }
+
+      // Match react-transition-group: if there is no DOM node, there is no
+      // transition to observe, so finish on the next tick.
+      timeoutId = setTimeout(done, 0);
+      return;
+    }
+
+    const authoredTimeout = getCompletionTimeout(
+      isEntering,
+      isAppearingRef.current,
+      current.timeout,
+      current.getAutoTimeout?.(),
+    );
+    const listener = current.addEndListener;
+    const transitionReduceMotion = transitionReduceMotionRef.current;
+
+    if (listener) {
       // Auto-duration consumers may skip measurement under reduced motion, but
       // still need a 0ms timeout when they provide addEndListener.
       const fallbackTimeout =
-        authoredTimeout ?? (transitionReduceMotion && hasAutoTimeout ? 0 : null);
-      const scheduleTimer = (value: number) => {
-        timeoutId = setTimeout(done, value);
-      };
-
-      if (!node) {
-        if (process.env.NODE_ENV !== 'production') {
-          console.warn(
-            [
-              'MUI: The transition child does not expose a DOM element.',
-              'Make sure the child accepts a ref and forwards it to the underlying DOM element.',
-              'The transition animation cannot be observed without a DOM element and will be skipped.',
-            ].join('\n'),
-          );
-        }
-
-        // Match react-transition-group: if there is no DOM node, there is no
-        // transition to observe, so finish on the next tick.
-        scheduleTimer(0);
-        return;
-      }
-      if (listener) {
-        if (fallbackTimeout != null) {
-          scheduleTimer(transitionReduceMotion ? 0 : fallbackTimeout);
-        }
-
-        // With nodeRef, react-transition-group calls addEndListener(done).
-        // Material UI has long supported addEndListener(node, done). Keep both call
-        // shapes so existing transition wrappers do not have to change.
-        if (listener.length >= 2) {
-          (listener as (node: HTMLElement, done: () => void) => void)(node, done);
-        } else {
-          (listener as (done: () => void) => void)(done);
-        }
-
-        return;
+        authoredTimeout ??
+        (transitionReduceMotion && current.getAutoTimeout !== undefined ? 0 : null);
+      if (fallbackTimeout != null) {
+        timeoutId = setTimeout(done, transitionReduceMotion ? 0 : fallbackTimeout);
       }
 
-      scheduleTimer(transitionReduceMotion ? 0 : (authoredTimeout ?? 0));
-    },
-    [makeCallback, propsRef],
-  );
+      // With nodeRef, react-transition-group calls addEndListener(done).
+      // Material UI has long supported addEndListener(node, done). Keep both call
+      // shapes so existing transition wrappers do not have to change.
+      if (listener.length >= 2) {
+        (listener as (node: HTMLElement, done: () => void) => void)(node, done);
+      } else {
+        (listener as (done: () => void) => void)(done);
+      }
+      return;
+    }
 
-  const performEnter = React.useCallback(
-    (mounting: boolean) => {
-      const current = propsRef.current;
-      const isAppearing = current.parentGroup ? current.parentGroup.isMounting : mounting;
+    timeoutId = setTimeout(done, transitionReduceMotion ? 0 : (authoredTimeout ?? 0));
+  }, []);
+
+  const updateStatus = React.useCallback((mounting: boolean, isEntering: boolean) => {
+    cancelPendingRef.current?.();
+    cancelPendingRef.current = null;
+    const current = propsRef.current;
+
+    if (isEntering) {
+      // If the node was just mounted, read layout before entering so the
+      // browser applies the starting styles before the animation begins.
+      if (current.mountOnEnter || current.unmountOnExit) {
+        const node = current.nodeRef.current;
+        if (node) {
+          reflow(node);
+        }
+      }
+
+      const isAppearing = parentGroupRef.current ? parentGroupRef.current.isMounting : mounting;
       isAppearingRef.current = isAppearing;
 
       // On updates, enter=false skips the enter animation. Move straight to
       // entered; the status effect will call onEntered, but onEnter/onEntering
       // must not fire.
-      if (!mounting && !current.enter) {
+      if (!mounting && current.enter === false) {
         statusRef.current = 'entered';
         setStatus('entered');
         return;
       }
 
-      transitionReduceMotionRef.current = current.reduceMotion;
+      transitionReduceMotionRef.current = Boolean(current.reduceMotion);
       current.onEnter?.(isAppearing);
       statusRef.current = 'entering';
       setStatus('entering');
-    },
-    [propsRef],
-  );
-
-  const performExit = React.useCallback(() => {
-    const current = propsRef.current;
-
-    if (!current.exit) {
-      statusRef.current = 'exited';
-      setStatus('exited');
-      return;
-    }
-
-    transitionReduceMotionRef.current = current.reduceMotion;
-    current.onExit?.();
-    statusRef.current = 'exiting';
-    setStatus('exiting');
-  }, [propsRef]);
-
-  const updateStatus = React.useCallback(
-    (mounting: boolean, nextStatus: 'entering' | 'exiting') => {
-      cancelPendingCallback();
-      if (nextStatus === 'entering') {
-        const current = propsRef.current;
-        // If the node was just mounted, read layout before entering so the
-        // browser applies the starting styles before the animation begins.
-        if (current.mountOnEnter || current.unmountOnExit) {
-          const node = current.nodeRef.current;
-          if (node) {
-            reflow(node);
-          }
-        }
-        performEnter(mounting);
-      } else {
-        performExit();
+    } else {
+      if (current.exit === false) {
+        statusRef.current = 'exited';
+        setStatus('exited');
+        return;
       }
-    },
-    [cancelPendingCallback, performEnter, performExit, propsRef],
-  );
+
+      transitionReduceMotionRef.current = Boolean(current.reduceMotion);
+      current.onExit?.();
+      statusRef.current = 'exiting';
+      setStatus('exiting');
+    }
+  }, []);
 
   // Runs on mount. useEnhancedEffect is needed because the initial appear
   // transition may read layout before paint. In StrictMode development builds,
@@ -355,13 +284,14 @@ function Transition(props: InternalTransitionProps): React.ReactNode {
     mountedRef.current = true;
     if (shouldAppearOnMountRef.current) {
       shouldAppearOnMountRef.current = false;
-      updateStatus(true, 'entering');
+      updateStatus(true, true);
     }
     return () => {
       mountedRef.current = false;
-      cancelPendingCallback();
+      cancelPendingRef.current?.();
+      cancelPendingRef.current = null;
     };
-  }, [cancelPendingCallback, updateStatus]);
+  }, [updateStatus]);
 
   // Reconcile the rendered status after `in` or status changes:
   // - opening from unmounted is handled during render (see above) so the child
@@ -377,10 +307,10 @@ function Transition(props: InternalTransitionProps): React.ReactNode {
 
     if (inProp) {
       if (current !== 'entering' && current !== 'entered') {
-        updateStatus(false, 'entering');
+        updateStatus(false, true);
       }
     } else if (current === 'entering' || current === 'entered') {
-      updateStatus(false, 'exiting');
+      updateStatus(false, false);
     } else if (current === 'exited' && unmountOnExit) {
       statusRef.current = 'unmounted';
       setStatus('unmounted');
@@ -399,33 +329,32 @@ function Transition(props: InternalTransitionProps): React.ReactNode {
       lastFiredStatusRef.current = status;
       return;
     }
-    const prev = lastFiredStatusRef.current;
-    const statusChanged = prev !== status;
+    const statusChanged = lastFiredStatusRef.current !== status;
     if (statusChanged) {
       lastFiredStatusRef.current = status;
     }
 
     const current = propsRef.current;
-    if (status === 'entering') {
+    if (status === 'entering' || status === 'exiting') {
+      const isEntering = status === 'entering';
       if (statusChanged) {
-        current.onEntering?.(isAppearingRef.current);
+        if (isEntering) {
+          current.onEntering?.(isAppearingRef.current);
+        } else {
+          current.onExiting?.();
+        }
       }
-      if (nextCallbackRef.current === null && statusRef.current === status) {
-        scheduleTransitionEnd('entered', 'entering');
+      if (cancelPendingRef.current === null && statusRef.current === status) {
+        scheduleTransitionEnd(isEntering);
       }
-    } else if (status === 'exiting') {
-      if (statusChanged) {
-        current.onExiting?.();
+    } else if (statusChanged) {
+      if (status === 'entered') {
+        current.onEntered?.(isAppearingRef.current);
+      } else {
+        current.onExited?.();
       }
-      if (nextCallbackRef.current === null && statusRef.current === status) {
-        scheduleTransitionEnd('exited', 'exiting');
-      }
-    } else if (status === 'entered' && statusChanged) {
-      current.onEntered?.(isAppearingRef.current);
-    } else if (status === 'exited' && statusChanged) {
-      current.onExited?.();
     }
-  }, [propsRef, scheduleTransitionEnd, status]);
+  }, [scheduleTransitionEnd, status]);
 
   if (status === 'unmounted') {
     return null;
