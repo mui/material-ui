@@ -177,18 +177,18 @@ OTPField.propTypes /* remove-proptypes */ = {
   // │ To update them, edit the TypeScript types and run `pnpm proptypes`. │
   // └─────────────────────────────────────────────────────────────────────┘
   /**
-   * Identifies the element (or elements) that describes the object.
-   * @see aria-labelledby
+   * The ID of an element that describes the group and each character input.
+   * The helper text description follows it.
    */
   'aria-describedby': PropTypes.string,
   /**
-   * Defines a string value that labels the current element.
-   * @see aria-labelledby.
+   * The accessible name of the group and the first character input, used in place of the visible `label`.
+   * `aria-labelledby` takes precedence.
    */
   'aria-label': PropTypes.string,
   /**
-   * Identifies the element (or elements) that labels the current element.
-   * @see aria-describedby.
+   * The ID of an element that names the group and the first character input.
+   * It takes precedence over `label` and `aria-label`.
    */
   'aria-labelledby': PropTypes.string,
   /**
