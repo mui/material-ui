@@ -261,6 +261,16 @@ export interface OTPFieldProps
    */
   margin?: FormControlProps['margin'] | undefined;
   /**
+   * Called when focus leaves the field. Moving focus between character inputs doesn't call it.
+   * To handle each input, pass `onBlur` to `OTPFieldInput`.
+   */
+  onBlur?: React.FocusEventHandler<HTMLDivElement> | undefined;
+  /**
+   * Called when focus enters the field. Moving focus between character inputs doesn't call it.
+   * To handle each input, pass `onFocus` to `OTPFieldInput`.
+   */
+  onFocus?: React.FocusEventHandler<HTMLDivElement> | undefined;
+  /**
    * Replaces the outer field element while preserving its styles and behavior.
    * Pass an element or a `(props, state) => element` callback. Spread the supplied props and ref
    * onto the root element. Read `state.value` for the whole code and `state.complete` for completion.

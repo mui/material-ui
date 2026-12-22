@@ -151,6 +151,26 @@ describe('<OTPField />', () => {
       expect(first).toHaveFocus();
     });
 
+    it('calls onFocus and onBlur only when focus enters and leaves the field', async () => {
+      const handleFocus = vi.fn();
+      const handleBlur = vi.fn();
+      const { user } = render(
+        <React.Fragment>
+          <OTPField label="Code" length={3} onFocus={handleFocus} onBlur={handleBlur} />
+          <button type="button">Next</button>
+        </React.Fragment>,
+      );
+
+      await user.click(screen.getAllByRole('textbox')[0]);
+      await user.keyboard('12');
+      expect(handleFocus).toHaveBeenCalledTimes(1);
+      expect(handleBlur).toHaveBeenCalledTimes(0);
+
+      await user.tab();
+      expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
+      expect(handleBlur).toHaveBeenCalledTimes(1);
+    });
+
     it('uses the entire code to determine whether the label and helper text are filled', async () => {
       const { user } = render(
         <OTPField label="Code" helperText="Two digits" length={2} defaultValue="1" />,

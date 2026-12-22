@@ -69,6 +69,8 @@ const OTPField = React.forwardRef(function OTPField(
     mask,
     name,
     normalizeValue,
+    onBlur,
+    onFocus,
     onValueChange,
     onValueComplete,
     onValueInvalid,
@@ -102,7 +104,25 @@ const OTPField = React.forwardRef(function OTPField(
         }),
       ]),
     );
-  const externalForwardedProps = { ...other, slots, slotProps, component: undefined };
+  // Focus moves between the character inputs while typing. Report only entering and leaving the field.
+  const handleFocus = (event: React.FocusEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) {
+      onFocus?.(event);
+    }
+  };
+  const handleBlur = (event: React.FocusEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) {
+      onBlur?.(event);
+    }
+  };
+  const externalForwardedProps = {
+    ...other,
+    onBlur: onBlur && handleBlur,
+    onFocus: onFocus && handleFocus,
+    slots,
+    slotProps,
+    component: undefined,
+  };
   const inputs =
     children === undefined && Number.isInteger(length) && length > 0
       ? Array.from({ length }, (_, index) => <OTPFieldInput key={index} />)
@@ -330,6 +350,16 @@ OTPField.propTypes /* remove-proptypes */ = {
    * @returns {string} The normalized text. The field reapplies `validationType` and limits the result to `length` characters.
    */
   normalizeValue: PropTypes.func,
+  /**
+   * Called when focus leaves the field. Moving focus between character inputs doesn't call it.
+   * To handle each input, pass `onBlur` to `OTPFieldInput`.
+   */
+  onBlur: PropTypes.func,
+  /**
+   * Called when focus enters the field. Moving focus between character inputs doesn't call it.
+   * To handle each input, pass `onFocus` to `OTPFieldInput`.
+   */
+  onFocus: PropTypes.func,
   /**
    * Called when the code changes. Call `eventDetails.cancel()` to reject the proposed change.
    *
