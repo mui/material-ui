@@ -2,7 +2,7 @@ import * as React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Field } from '@base-ui/react/field';
 import { act, createRenderer, isJsdom, screen, within } from '@mui/internal-test-utils';
-import { useFormControl } from '@mui/material/FormControl';
+import { formControlClasses, useFormControl } from '@mui/material/FormControl';
 import { formHelperTextClasses } from '@mui/material/FormHelperText';
 import { formLabelClasses } from '@mui/material/FormLabel';
 import { inputBaseClasses } from '@mui/material/InputBase';
@@ -554,7 +554,7 @@ describe('<OTPField />', () => {
       expect(screen.getByText('Verification code')).to.have.class(formLabelClasses.error);
     });
 
-    it('uses the field error state and size when root slot props conflict', () => {
+    it('uses the field error, size, and fullWidth when root slot props conflict', () => {
       render(
         <OTPField
           label="Verification code"
@@ -562,10 +562,13 @@ describe('<OTPField />', () => {
           error
           size="small"
           // @ts-expect-error JavaScript callers can still supply conflicting field state.
-          slotProps={{ root: { error: false, size: 'medium' } }}
+          slotProps={{ root: { error: false, fullWidth: true, size: 'medium' } }}
         />,
       );
 
+      expect(screen.getByRole('group').parentElement).not.to.have.class(
+        formControlClasses.fullWidth,
+      );
       expect(screen.getByText('Verification code')).to.have.class(formLabelClasses.error);
       expect(screen.getByText('Try again'))
         .to.have.class(formHelperTextClasses.error)

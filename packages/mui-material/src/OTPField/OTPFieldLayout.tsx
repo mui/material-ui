@@ -144,7 +144,6 @@ function OTPFieldLayout({
     ref: rootRef,
     additionalProps: formControlState && {
       color: formControlState.color,
-      fullWidth: formControlState.fullWidth,
       focused: formControlState.focused,
     },
     internalForwardedProps: getHostProps(render, slots?.root),
@@ -227,11 +226,15 @@ function OTPFieldLayout({
   return (
     <RootSlot
       {...rootProps}
-      disabled={formControlState?.disabled}
-      error={formControlState?.error}
-      required={formControlState?.required}
-      size={formControlState?.size}
-      variant={formControlState?.variant}
+      // The character inputs read these from the field, so root slot props cannot override them.
+      {...(formControlState && {
+        disabled: formControlState.disabled,
+        error: formControlState.error,
+        fullWidth: formControlState.fullWidth,
+        required: formControlState.required,
+        size: formControlState.size,
+        variant: formControlState.variant,
+      })}
     >
       <OTPFieldFormControlState filled={baseState.filled} focused={baseState.focused}>
         {hasLabel && (

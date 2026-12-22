@@ -162,7 +162,9 @@ export type OTPFieldSlotsAndSlotProps = CreateSlotsAndSlotProps<
     root: LayoutSlotProps<
       FormControlProps,
       OTPFieldRootSlotPropsOverrides &
-        Partial<Record<'disabled' | 'error' | 'required' | 'size' | 'variant', undefined>>
+        Partial<
+          Record<'disabled' | 'error' | 'fullWidth' | 'required' | 'size' | 'variant', undefined>
+        >
     >;
     label: LayoutSlotProps<FormLabelProps, OTPFieldLabelSlotPropsOverrides & LabelRenderProps>;
     /** Props for the input group. Its render callback receives the current field state. */
