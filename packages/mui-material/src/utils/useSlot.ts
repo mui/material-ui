@@ -106,8 +106,9 @@ export default function useSlot<
     shouldForwardComponentProp = false,
     ...useSlotPropsParams
   } = parameters;
-  const { component: rootComponent, slots, slotProps, ...other } = externalForwardedProps;
+  const { component, slots, slotProps, ...other } = externalForwardedProps;
   const isRoot = name === 'root';
+  const rootComponent = isRoot ? component : undefined;
   const slot = slots?.[name];
   const elementType = slot || initialElementType;
 
@@ -127,13 +128,12 @@ export default function useSlot<
 
   const ref = useForkRef(internalRef, resolvedComponentsProps?.ref, parameters.ref);
 
-  const LeafComponent = (isRoot ? slotComponent || rootComponent : slotComponent) as
-    React.ElementType | undefined;
+  const LeafComponent = (slotComponent || rootComponent) as React.ElementType | undefined;
 
   const props = appendOwnerState(
     elementType,
     {
-      ...(!slot && !(isRoot && rootComponent) && internalForwardedProps),
+      ...(!slot && !rootComponent && internalForwardedProps),
       ...mergedProps,
       ...(LeafComponent && {
         [shouldForwardComponentProp ? 'component' : 'as']: LeafComponent,
