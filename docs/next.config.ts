@@ -294,7 +294,7 @@ export default withDeploymentConfig({
     LIB_VERSION: pkg.version,
     SEARCH_INDEX: `material-ui-v${semver.major(pkg.version)}`,
     SOURCE_CODE_REPO: 'https://github.com/mui/material-ui',
-    SOURCE_GITHUB_BRANCH: 'master', // #target-branch-reference
+    SOURCE_GITHUB_BRANCH: 'v10.x', // #target-branch-reference
     GITHUB_TEMPLATE_DOCS_FEEDBACK: '4.docs-feedback.yml',
     // Selects the analytics target (Google Analytics + Apollo). Provided per
     // deployment via the environment; production analytics requires

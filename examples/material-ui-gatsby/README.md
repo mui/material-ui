@@ -7,7 +7,7 @@ Download the example [or clone the repo](https://github.com/mui/material-ui):
 <!-- #target-branch-reference -->
 
 ```bash
-curl https://codeload.github.com/mui/material-ui/tar.gz/master | tar -xz --strip=2  material-ui-master/examples/material-ui-gatsby
+curl https://codeload.github.com/mui/material-ui/tar.gz/v10.x | tar -xz --strip=2  material-ui-10.x/examples/material-ui-gatsby
 cd material-ui-gatsby
 ```
 

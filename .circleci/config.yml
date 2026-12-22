@@ -27,8 +27,8 @@ default-job: &default-job
       type: string
       default: << pipeline.parameters.e2e-base-url >>
   environment: &default-environment
-    BASE_BRANCH: master # #target-branch-reference
-    ARGOS_REFERENCE_BRANCH: master # #target-branch-reference
+    BASE_BRANCH: v10.x # #target-branch-reference
+    ARGOS_REFERENCE_BRANCH: v10.x # #target-branch-reference
     AWS_REGION_ARTIFACTS: eu-central-1
     COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
     DANGER_DISABLE_TRANSPILATION: 'true'
@@ -662,7 +662,7 @@ workflows:
             branches:
               only:
                 # #target-branch-reference
-                - master
+                - v10.x
                 - v5.x
                 - v6.x
                 - v7.x
@@ -675,7 +675,7 @@ workflows:
             branches:
               only:
                 # #target-branch-reference
-                - master
+                - v10.x
       - test_browser:
           <<: *default-context
           react-version: ^17.0.0
@@ -684,7 +684,7 @@ workflows:
             branches:
               only:
                 # #target-branch-reference
-                - master
+                - v10.x
       - test_regressions:
           <<: *default-context
           react-version: ^17.0.0
@@ -693,7 +693,7 @@ workflows:
             branches:
               only:
                 # #target-branch-reference
-                - master
+                - v10.x
       - test_e2e:
           <<: *default-context
           react-version: ^17.0.0
@@ -702,7 +702,7 @@ workflows:
             branches:
               only:
                 # #target-branch-reference
-                - master
+                - v10.x
       - test_unit:
           <<: *default-context
           react-version: ^18.0.0
