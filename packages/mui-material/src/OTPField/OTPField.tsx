@@ -257,7 +257,8 @@ OTPField.propTypes /* remove-proptypes */ = {
    */
   fullWidth: PropTypes.bool,
   /**
-   * Supplies an accessible name for each input after the first that has no explicit accessible name.
+   * Supplies an accessible name for each input that has no explicit accessible name.
+   * The first input uses the field's name instead when the field has one.
    * For localization purposes, you can use the provided [translations](https://mui.com/material-ui/guides/localization/).
    *
    * @param {number} position The one-based position of the character in the code.

@@ -33,7 +33,7 @@
       "description": "If <code>true</code>, the field fills its container and the character inputs share the available width equally."
     },
     "getAriaLabel": {
-      "description": "Supplies an accessible name for each input after the first that has no explicit accessible name. For localization purposes, you can use the provided <a href=\"https://mui.com/material-ui/guides/localization/\">translations</a>.",
+      "description": "Supplies an accessible name for each input that has no explicit accessible name. The first input uses the field&#39;s name instead when the field has one. For localization purposes, you can use the provided <a href=\"https://mui.com/material-ui/guides/localization/\">translations</a>.",
       "typeDescriptions": {
         "position": {
           "name": "position",
