@@ -53,7 +53,7 @@ function Test() {
           expectType<OTPFieldInvalidEventDetails, typeof details>(details);
         }}
         slotProps={{
-          root: { fullWidth: true, sx: { mt: 1 } },
+          root: { sx: { mt: 1 } },
           group: ({ size }) => ({
             id: 'recovery-digits',
             className: size === 'small' ? 'compact' : undefined,
@@ -104,9 +104,11 @@ function Test() {
       {/* @ts-expect-error Use render to change the helper text element. */}
       <OTPField slotProps={{ formHelperText: { component: 'small' } }} />
       {/* @ts-expect-error Slot callbacks use the same render API as slot objects. */}
-      <OTPField slotProps={{ root: () => ({ fullWidth: true, component: 'section' }) }} />
+      <OTPField slotProps={{ root: () => ({ sx: { mt: 1 }, component: 'section' }) }} />
       {/* @ts-expect-error Set the label content with the field's label prop. */}
       <OTPField slotProps={{ label: { children: 'PIN' } }} />
+      {/* @ts-expect-error Set fullWidth on the field so the character inputs fill the width too. */}
+      <OTPField slotProps={{ root: { fullWidth: true } }} />
       {/* @ts-expect-error A code is a string, including in numeric mode. */}
       <OTPField defaultValue={123456} />
       {/* @ts-expect-error The field has no checked state. */}
