@@ -7,7 +7,7 @@ Download the example [or clone the repo](https://github.com/mui/material-ui):
 <!-- #target-branch-reference -->
 
 ```bash
-curl https://codeload.github.com/mui/material-ui/tar.gz/master | tar -xz --strip=2  material-ui-master/examples/material-ui-nextjs-pages-router-ts
+curl https://codeload.github.com/mui/material-ui/tar.gz/v10.x | tar -xz --strip=2  material-ui-10.x/examples/material-ui-nextjs-pages-router-ts
 cd material-ui-nextjs-pages-router-ts
 ```
 
@@ -22,9 +22,9 @@ or:
 
 <!-- #target-branch-reference -->
 
-[![Edit on StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/mui/material-ui/tree/master/examples/material-ui-nextjs-pages-router-ts)
+[![Edit on StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/mui/material-ui/tree/v10.x/examples/material-ui-nextjs-pages-router-ts)
 
-[![Edit on CodeSandbox](https://codesandbox.io/static/img/play-codesandbox.svg)](https://codesandbox.io/p/sandbox/github/mui/material-ui/tree/master/examples/material-ui-nextjs-pages-router-ts)
+[![Edit on CodeSandbox](https://codesandbox.io/static/img/play-codesandbox.svg)](https://codesandbox.io/p/sandbox/github/mui/material-ui/tree/v10.x/examples/material-ui-nextjs-pages-router-ts)
 
 ## The idea behind the example
 
@@ -33,7 +33,7 @@ As of Next.js 13.4, the newer App Router pattern is stable.
 
 <!-- #target-branch-reference -->
 
-We recommend starting new projects with the [Material UI with Next.js (App Router) example](https://github.com/mui/material-ui/tree/master/examples/material-ui-nextjs-ts) unless you need (or prefer) the Pages Router.
+We recommend starting new projects with the [Material UI with Next.js (App Router) example](https://github.com/mui/material-ui/tree/v10.x/examples/material-ui-nextjs-ts) unless you need (or prefer) the Pages Router.
 
 <!-- #host-reference -->
 

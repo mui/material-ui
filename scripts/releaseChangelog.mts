@@ -19,7 +19,7 @@ const { values } = parseArgs({
   options: {
     lastRelease: { type: 'string' },
     // #target-branch-reference
-    release: { type: 'string', default: 'master' },
+    release: { type: 'string', default: 'v10.x' },
     help: { type: 'boolean' },
   },
 });
