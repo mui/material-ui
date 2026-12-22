@@ -49,8 +49,6 @@ export default function MyApp() {
 }
 ```
 
-⚠️ Make sure you import `ScopedCssBaseline` first to avoid box-sizing conflicts as in the above example.
-
 ## Approach
 
 ### Page
