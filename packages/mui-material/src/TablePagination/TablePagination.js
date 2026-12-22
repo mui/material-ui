@@ -430,7 +430,7 @@ TablePagination.propTypes /* remove-proptypes */ = {
 
     const newLastPage = Math.max(0, Math.ceil(count / rowsPerPage) - 1);
     if (page < 0 || page > newLastPage) {
-      return new Error(
+      return /* minify-error-disabled */ new Error(
         'MUI: The page prop of a TablePagination is out of range ' +
           `(0 to ${newLastPage}, but page is ${page}).`,
       );
@@ -486,7 +486,7 @@ TablePagination.propTypes /* remove-proptypes */ = {
     displayedRows: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
     menuItem: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
     root: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
-    select: PropTypes.object,
+    select: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
     selectLabel: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
     spacer: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
     toolbar: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),

@@ -34,7 +34,7 @@
     "build:typings": "node ./scripts/create-typings.mjs",
     "release": "pnpm build && pnpm publish",
     "src:download": "node ./scripts/download.mjs",
-    "src:icons": "cross-env UV_THREADPOOL_SIZE=64 node ./builder.mjs --output-dir src --svg-dir material-icons --renameFilter ./renameFilters/material-design-icons.mjs && pnpm build:lib:clean",
+    "src:icons": "cross-env UV_THREADPOOL_SIZE=64 node ./builder.mjs --output-dir src --svg-dir material-icons --renameFilter ./renameFilters/material-design-icons.mts && pnpm build:lib:clean",
     "test": "pnpm --workspace-root test:unit --project \"*:@mui/icons-material\"",
     "typescript": "tsc -p tsconfig.json",
     "attw": "attw --pack ./build --entrypoints \".\" \"ZoomOutTwoTone\""
@@ -45,7 +45,7 @@
   "devDependencies": {
     "@mui/icons-material": "workspace:*",
     "@mui/material": "workspace:^",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "chalk": "6.0.1",
     "cross-fetch": "4.1.0",
     "es-toolkit": "1.53.2",

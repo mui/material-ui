@@ -34,7 +34,7 @@ export default function requirePropFactory(
       }
 
       if (typeof props[propName] !== 'undefined' && !props[requiredProp]) {
-        return new Error(
+        return /* minify-error-disabled */ new Error(
           `The prop \`${propFullNameSafe}\` of ` +
             `\`${componentNameInError}\` can only be used together with the \`${requiredProp}\` prop.`,
         );

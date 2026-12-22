@@ -13,6 +13,7 @@ import { renderCodeTags, renderMarkdown } from '../buildApi';
 import type { ProjectSettings, SortingStrategiesType } from '../ProjectSettings';
 import { toGitHubPath, writePrettifiedFile } from '../buildApiUtils';
 import muiDefaultPropsHandler from '../utils/defaultPropsHandler';
+import docgenBabelOptions from '../utils/docgenBabelOptions';
 import parseTest from '../utils/parseTest';
 import generatePropTypeDescription, { getChained } from '../utils/generatePropTypeDescription';
 import type {
@@ -22,6 +23,8 @@ import type {
 import createDescribeableProp from '../utils/createDescribeableProp';
 import generatePropDescription from '../utils/generatePropDescription';
 import type { TypeScriptProject } from '../utils/createTypeScriptProject';
+import getComponentImports from '../utils/getComponentImports';
+import getComponentTypeScriptProject from '../utils/getComponentTypeScriptProject';
 import parseSlotsAndClasses from '../utils/parseSlotsAndClasses';
 import { getExternalProps } from '../utils/getPropsFromComponentNode';
 import generateApiTranslations from '../utils/generateApiTranslation';
@@ -89,9 +92,13 @@ async function annotateComponentDefinition(
   const typesAST = await babel.parseAsync(typesSource, {
     configFile: false,
     filename: typesFilename,
-    presets: [require.resolve('@babel/preset-typescript')],
-    // The Babel 8 TypeScript preset does not enable JSX for `.tsx` files.
-    overrides: [{ test: /\.tsx$/, parserOpts: { plugins: ['jsx'] } }],
+    babelrc: false,
+    // `.tsx` sources are passed through unchanged, so they need JSX rather than ambient-declaration parsing.
+    parserOpts: {
+      plugins: typesFilename.endsWith('.tsx')
+        ? ['jsx', 'typescript']
+        : [['typescript', { dts: true }]],
+    },
   });
   if (typesAST === null) {
     throw new Error('No AST returned from babel.');
@@ -421,7 +428,7 @@ const attachTranslations = (
         settings,
         externalProps.has(propName),
       );
-    } catch (error) {
+    } catch {
       // Reported by attachPropsTable.
       prop = null;
     }
@@ -616,42 +623,6 @@ const attachPropsTable = (
   return propErrors;
 };
 
-/**
- * Helper to get the import options
- * @param name The name of the component
- * @param filename The filename where its defined (to infer the package)
- * @returns an array of import command
- */
-const defaultGetComponentImports = (name: string, filename: string) => {
-  const githubPath = toGitHubPath(filename);
-  const rootImportPath = githubPath.replace(
-    /\/packages\/mui(?:-(.+?))?\/src\/.*/,
-    (match, pkg) => `@mui/${pkg}`,
-  );
-
-  const subdirectoryImportPath = githubPath.replace(
-    /\/packages\/mui(?:-(.+?))?\/src\/([^\\/]+)\/.*/,
-    (match, pkg, directory) => `@mui/${pkg}/${directory}`,
-  );
-
-  let namedImportName = name;
-  const defaultImportName = name;
-
-  if (githubPath.includes('Unstable_')) {
-    namedImportName = `Unstable_${name} as ${name}`;
-  }
-
-  const useNamedImports = rootImportPath === '@mui/base';
-
-  const subpathImport = useNamedImports
-    ? `import { ${namedImportName} } from '${subdirectoryImportPath}';`
-    : `import ${defaultImportName} from '${subdirectoryImportPath}';`;
-
-  const rootImport = `import { ${namedImportName} } from '${rootImportPath}';`;
-
-  return [subpathImport, rootImport];
-};
-
 const attachTable = (
   reactApi: ComponentReactApi,
   params: ParsedProperty[],
@@ -738,6 +709,7 @@ export default async function generateComponentApi(
   const handlers = [...defaultHandlers, muiDefaultPropsHandler];
   try {
     const results = docgenParse(src, {
+      babelOptions: docgenBabelOptions,
       handlers,
       filename,
     });
@@ -746,6 +718,7 @@ export default async function generateComponentApi(
     // fallback to default logic if there is no `create*` definition.
     if ((error as Error).message === 'No suitable component definition found.') {
       const results = docgenParse(src, {
+        babelOptions: docgenBabelOptions,
         resolver: {
           resolve(file) {
             const foundPaths: any[] = [];
@@ -806,7 +779,6 @@ export default async function generateComponentApi(
     reactApi.props = {};
   }
 
-  const { getComponentImports = defaultGetComponentImports } = projectSettings;
   const componentJsdoc = parseDoctrine(reactApi.description);
 
   // We override `reactApi.description` with `componentJsdoc.description` because
@@ -827,7 +799,9 @@ export default async function generateComponentApi(
 
   reactApi.filename = filename;
   reactApi.name = componentInfo.name;
-  reactApi.imports = getComponentImports(componentInfo.name, filename);
+  reactApi.imports = projectSettings.getComponentImports
+    ? projectSettings.getComponentImports(componentInfo.name, filename)
+    : getComponentImports(componentInfo.name, filename, project, componentInfo.importName);
   reactApi.muiName = componentInfo.muiName;
   reactApi.apiPathname = componentInfo.apiPathname;
   reactApi.EOL = EOL;
@@ -844,25 +818,29 @@ export default async function generateComponentApi(
     );
   }
 
-  try {
-    const testInfo = await parseTest(reactApi.filename);
+  const testInfo = await parseTest(reactApi.filename);
+  if (testInfo) {
     // no Object.assign to visually check for collisions
     reactApi.forwardsRefTo = testInfo.forwardsRefTo;
     reactApi.spread = testInfo.spread ?? spread;
     reactApi.themeDefaultProps = testInfo.themeDefaultProps;
     reactApi.inheritance = componentInfo.getInheritance(testInfo.inheritComponent);
-  } catch (error: any) {
-    console.error(error.message);
+  } else {
+    console.error(
+      `Could not find any test file next to ${reactApi.filename}. The test filename should end with '.test.{js,ts,tsx}'.`,
+    );
     if (project.name.includes('grid')) {
       // TODO: Use `describeConformance` for the DataGrid components
       reactApi.forwardsRefTo = 'GridRoot';
     }
   }
 
+  // Subpath-only components are missing from the root exports.
+  const componentProject = getComponentTypeScriptProject(project, filename, componentInfo.name);
   const slotsAndClassesErrors: string[] = [];
   if (!projectSettings.skipSlotsAndClasses) {
     const { slots, classes, errors } = parseSlotsAndClasses({
-      typescriptProject: project,
+      typescriptProject: componentProject,
       projectSettings,
       componentName: reactApi.name,
       muiName: reactApi.muiName,
@@ -891,7 +869,7 @@ export default async function generateComponentApi(
     project,
   );
 
-  const externalProps = getExternalProps(project, reactApi.name);
+  const externalProps = getExternalProps(componentProject, reactApi.name);
   const errors = [
     ...attachPropsTable(reactApi, projectSettings.propsSettings, externalProps),
     ...slotsAndClassesErrors,
