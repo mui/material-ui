@@ -55,31 +55,36 @@ export const rowGap = ((props: any) => {
 
 (rowGap as any).filterProps = ['rowGap'];
 
-export const gridColumn = style({
+// Marked as pure so bundlers can drop the style functions an app doesn't use.
+export const gridColumn = /* @__PURE__ */ style({
   prop: 'gridColumn',
 }) as unknown as SimpleStyleFunction<'gridColumn'>;
-export const gridRow = style({ prop: 'gridRow' }) as unknown as SimpleStyleFunction<'gridRow'>;
-export const gridAutoFlow = style({
+export const gridRow = /* @__PURE__ */ style({
+  prop: 'gridRow',
+}) as unknown as SimpleStyleFunction<'gridRow'>;
+export const gridAutoFlow = /* @__PURE__ */ style({
   prop: 'gridAutoFlow',
 }) as unknown as SimpleStyleFunction<'gridAutoFlow'>;
-export const gridAutoColumns = style({
+export const gridAutoColumns = /* @__PURE__ */ style({
   prop: 'gridAutoColumns',
 }) as unknown as SimpleStyleFunction<'gridAutoColumns'>;
-export const gridAutoRows = style({
+export const gridAutoRows = /* @__PURE__ */ style({
   prop: 'gridAutoRows',
 }) as unknown as SimpleStyleFunction<'gridAutoRows'>;
-export const gridTemplateColumns = style({
+export const gridTemplateColumns = /* @__PURE__ */ style({
   prop: 'gridTemplateColumns',
 }) as unknown as SimpleStyleFunction<'gridTemplateColumns'>;
-export const gridTemplateRows = style({
+export const gridTemplateRows = /* @__PURE__ */ style({
   prop: 'gridTemplateRows',
 }) as unknown as SimpleStyleFunction<'gridTemplateRows'>;
-export const gridTemplateAreas = style({
+export const gridTemplateAreas = /* @__PURE__ */ style({
   prop: 'gridTemplateAreas',
 }) as unknown as SimpleStyleFunction<'gridTemplateAreas'>;
-export const gridArea = style({ prop: 'gridArea' }) as unknown as SimpleStyleFunction<'gridArea'>;
+export const gridArea = /* @__PURE__ */ style({
+  prop: 'gridArea',
+}) as unknown as SimpleStyleFunction<'gridArea'>;
 
-const grid = compose(
+const grid = /* @__PURE__ */ compose(
   gap,
   columnGap,
   rowGap,

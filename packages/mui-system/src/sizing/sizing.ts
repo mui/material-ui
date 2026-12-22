@@ -11,7 +11,8 @@ export function sizingTransform(value: any) {
   return value <= 1 && value !== 0 ? `${value * 100}%` : value;
 }
 
-export const width = style({
+// Marked as pure so bundlers can drop the style functions an app doesn't use.
+export const width = /* @__PURE__ */ style({
   prop: 'width',
   transform: sizingTransform,
 }) as unknown as SimpleStyleFunction<'width'>;
@@ -46,43 +47,43 @@ export const maxWidth = ((props: any) => {
 }) as unknown as SimpleStyleFunction<'maxWidth'>;
 (maxWidth as any).filterProps = ['maxWidth'];
 
-export const minWidth = style({
+export const minWidth = /* @__PURE__ */ style({
   prop: 'minWidth',
   transform: sizingTransform,
 }) as unknown as SimpleStyleFunction<'minWidth'>;
 
-export const height = style({
+export const height = /* @__PURE__ */ style({
   prop: 'height',
   transform: sizingTransform,
 }) as unknown as SimpleStyleFunction<'height'>;
 
-export const maxHeight = style({
+export const maxHeight = /* @__PURE__ */ style({
   prop: 'maxHeight',
   transform: sizingTransform,
 }) as unknown as SimpleStyleFunction<'maxHeight'>;
 
-export const minHeight = style({
+export const minHeight = /* @__PURE__ */ style({
   prop: 'minHeight',
   transform: sizingTransform,
 }) as unknown as SimpleStyleFunction<'minHeight'>;
 
-export const sizeWidth = style({
+export const sizeWidth = /* @__PURE__ */ style({
   prop: 'size',
   cssProperty: 'width',
   transform: sizingTransform,
 }) as unknown as SimpleStyleFunction<'sizeWidth'>;
 
-export const sizeHeight = style({
+export const sizeHeight = /* @__PURE__ */ style({
   prop: 'size',
   cssProperty: 'height',
   transform: sizingTransform,
 }) as unknown as SimpleStyleFunction<'sizeHeight'>;
 
-export const boxSizing = style({
+export const boxSizing = /* @__PURE__ */ style({
   prop: 'boxSizing',
 }) as unknown as SimpleStyleFunction<'boxSizing'>;
 
-const sizing = compose(
+const sizing = /* @__PURE__ */ compose(
   width,
   maxWidth,
   minWidth,

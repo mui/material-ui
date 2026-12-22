@@ -10,28 +10,31 @@ export function paletteTransform(value: unknown, userValue: unknown) {
   return value;
 }
 
-export const color = style({
+// Marked as pure so bundlers can drop the style functions an app doesn't use.
+export const color = /* @__PURE__ */ style({
   prop: 'color',
   themeKey: 'palette',
   transform: paletteTransform as any,
 }) as unknown as SimpleStyleFunction<'color'>;
 
-export const bgcolor = style({
+export const bgcolor = /* @__PURE__ */ style({
   prop: 'bgcolor',
   cssProperty: 'backgroundColor',
   themeKey: 'palette',
   transform: paletteTransform as any,
 }) as unknown as SimpleStyleFunction<'bgcolor'>;
 
-export const backgroundColor = style({
+export const backgroundColor = /* @__PURE__ */ style({
   prop: 'backgroundColor',
   themeKey: 'palette',
   transform: paletteTransform as any,
 }) as unknown as SimpleStyleFunction<'backgroundColor'>;
 
-const palette = compose(color, bgcolor, backgroundColor) as unknown as SimpleStyleFunction<
-  'bgcolor' | 'color'
->;
+const palette = /* @__PURE__ */ compose(
+  color,
+  bgcolor,
+  backgroundColor,
+) as unknown as SimpleStyleFunction<'bgcolor' | 'color'>;
 
 export type PaletteProps = PropsFor<typeof palette>;
 
