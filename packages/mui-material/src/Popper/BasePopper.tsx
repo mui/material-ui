@@ -109,6 +109,7 @@ const PopperTooltip = React.forwardRef<HTMLDivElement, PopperTooltipProps>(funct
    * modifiers.flip is essentially a flip for controlled/uncontrolled behavior
    */
   const [placement, setPlacement] = React.useState<Placement | undefined>(rtlPlacement);
+  const placementRef = React.useRef(rtlPlacement);
   const resolvedAnchorElement = React.useMemo<HTMLElement | VirtualElement | null | undefined>(
     () => resolveAnchorEl(anchorEl),
     [anchorEl],
@@ -126,7 +127,10 @@ const PopperTooltip = React.forwardRef<HTMLDivElement, PopperTooltipProps>(funct
     }
 
     const handlePopperUpdate = (data: State) => {
-      setPlacement(data.placement);
+      if (data.placement !== placementRef.current) {
+        placementRef.current = data.placement;
+        setPlacement(data.placement);
+      }
     };
 
     if (process.env.NODE_ENV !== 'production') {
@@ -372,7 +376,7 @@ Popper.propTypes /* remove-proptypes */ = {
               box.right === 0 &&
               box.bottom === 0
             ) {
-              return new Error(
+              return /* minify-error-disabled */ new Error(
                 [
                   'MUI: The `anchorEl` prop provided to the component is invalid.',
                   'The anchor element should be part of the document layout.',
@@ -388,7 +392,7 @@ Popper.propTypes /* remove-proptypes */ = {
             resolvedAnchorEl.contextElement != null &&
             resolvedAnchorEl.contextElement.nodeType !== 1)
         ) {
-          return new Error(
+          return /* minify-error-disabled */ new Error(
             [
               'MUI: The `anchorEl` prop provided to the component is invalid.',
               'It should be an HTML element instance or a virtualElement ',
@@ -404,10 +408,8 @@ Popper.propTypes /* remove-proptypes */ = {
   /**
    * Popper render function or node.
    */
-  children: PropTypes /* @typescript-to-proptypes-ignore */.oneOfType([
-    PropTypes.node,
-    PropTypes.func,
-  ]),
+  children: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([PropTypes.node, PropTypes.func]),
   /**
    * An HTML element or function that returns one.
    * The `container` will have the portal children appended to it.
@@ -418,10 +420,8 @@ Popper.propTypes /* remove-proptypes */ = {
    * By default, it uses the body of the top-level document object,
    * so it's simply `document.body` most of the time.
    */
-  container: PropTypes /* @typescript-to-proptypes-ignore */.oneOfType([
-    HTMLElementType,
-    PropTypes.func,
-  ]),
+  container: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([HTMLElementType, PropTypes.func]),
   /**
    * Direction of the text.
    * @default 'ltr'

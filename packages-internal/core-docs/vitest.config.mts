@@ -1,3 +1,9 @@
-import sharedConfig from '../../vitest.shared.mts';
+import { mergeConfig } from 'vitest/config';
+import sharedConfig, { REACT_MAJOR } from '../../vitest.shared.mts';
 
-export default sharedConfig(import.meta.url, { jsdom: true });
+export default mergeConfig(await sharedConfig(import.meta.url, { jsdom: true }), {
+  test: {
+    // @mui/internal-core-docs requires React 19. DemoContent.client runs in its own browser project.
+    exclude: REACT_MAJOR < 19 ? ['**'] : ['**/DemoContent.client.test.tsx'],
+  },
+});

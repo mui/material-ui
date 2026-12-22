@@ -480,8 +480,6 @@ describe('<Modal />', () => {
             <input data-testid="auto-focus" type="text" autoFocus />
           </div>
         </Modal>,
-        // TODO: https://github.com/reactwg/react-18/discussions/18#discussioncomment-893076
-        { strictEffects: false },
       );
 
       expect(screen.getByTestId('auto-focus')).toHaveFocus();
@@ -592,14 +590,41 @@ describe('<Modal />', () => {
           }, []);
 
           return (
-            <Modal open={open}>
-              {/* TODO: Look into why this test started to fail with React 19 when using a transition component as children. */}
-              {/* See: https://github.com/mui/material-ui/issues/43312 */}
-              <div id="modal-body">hello</div>
+            <Modal open={open} closeAfterTransition>
+              <Fade in={open}>
+                <div id="modal-body">hello</div>
+              </Fade>
             </Modal>
           );
         }
-        render(<TestCase />);
+        const { container } = render(<TestCase />);
+        // React 18 flushes the portal mount before the effect that closes the modal, so the
+        // transition mounts open and fades out. React 19 mounts it after the modal closed.
+        act(() => {
+          clock.runToLast();
+        });
+        expect(document.querySelector('#modal-body')).to.equal(null);
+        expect(container).not.to.have.attribute('aria-hidden');
+        expect(document.body.style.overflow).to.equal('');
+      });
+
+      // Test case for https://github.com/mui/material-ui/pull/35010
+      it('should wait for the exit transition when the transition skipped entering', () => {
+        function TestCase({ open }) {
+          return (
+            <Modal open={open}>
+              <Fade in={open} appear={false} timeout={100}>
+                <div id="modal-body">hello</div>
+              </Fade>
+            </Modal>
+          );
+        }
+        const { setProps } = render(<TestCase open />);
+        setProps({ open: false });
+        expect(document.querySelector('#modal-body')).not.to.equal(null);
+        act(() => {
+          clock.tick(100);
+        });
         expect(document.querySelector('#modal-body')).to.equal(null);
       });
     });

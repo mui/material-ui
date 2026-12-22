@@ -34,7 +34,7 @@ describe('<ButtonBase />', () => {
       const EventConstructor = window.DragEvent || window.Event;
       // eslint-disable-next-line no-new
       new EventConstructor('');
-    } catch (err) {
+    } catch {
       canFireDragEvents = false;
     }
   });
@@ -245,7 +245,7 @@ describe('<ButtonBase />', () => {
       });
       expect(onBlur.callCount).to.equal(1);
 
-      fireEvent.mouseLeave(button);
+      await user.unhover(button);
       expect(onMouseLeave.callCount).to.equal(1);
     });
 

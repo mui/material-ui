@@ -103,7 +103,7 @@ export default function XGridGlobalStyles({
                 },
               },
             },
-            '& .MuiDataGrid-gridMenuList': {
+            '& .MuiDataGrid-menuList': {
               boxShadow: '0px 4px 20px rgb(61 71 82 / 25%)',
               borderRadius: '10px',
               '& .MuiMenuItem-root': {

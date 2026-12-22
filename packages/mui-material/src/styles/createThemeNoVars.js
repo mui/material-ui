@@ -20,7 +20,7 @@ import createTransitions from './createTransitions';
 import createMotion from './createMotion';
 import zIndex from './zIndex';
 import { stringifyTheme } from './stringifyTheme';
-import { resolveFocusVisible } from './focusVisible';
+import { attachFocusVisible, applyFocusVisible } from './focusVisible';
 
 function coefficientToPercentage(coefficient) {
   if (typeof coefficient === 'number') {
@@ -61,7 +61,7 @@ function toChannelVar(match, name, fallback = '') {
   if (color && !color.startsWith('color(')) {
     try {
       const channel = colorChannel(toRgb(color));
-      // Space-separated syntax like `rgb(0 0 0)` doesn't throw but gives a single value, or `NaN`s for `hsl()`.
+      // A color that isn't fully parsed doesn't always throw: it can give fewer values or `NaN`s.
       if (channel.split(' ').length === 3 && !channel.includes('NaN')) {
         return `var(--${name}Channel, ${channel})`;
       }
@@ -137,8 +137,8 @@ function createThemeNoVars(options = {}, ...args) {
     // `generateThemeVars` is the closest identifier for checking that the `options` is a result of `createTheme` with CSS variables so that user can create new theme for nested ThemeProvider.
     options.generateThemeVars === undefined
   ) {
-    throw /* minify-error */ new Error(
-      'MUI: `vars` is a private field used for CSS variables support.\n' +
+    throw new Error(
+      '`vars` is a private field used for CSS variables support.\n' +
         // #host-reference
         'Please use another name or follow the [docs](https://next.mui.com/material-ui/customization/css-theme-variables/usage/) to enable the feature.',
     );
@@ -166,12 +166,7 @@ function createThemeNoVars(options = {}, ...args) {
   // Normalize once so components read a resolved object, never the boolean. The color is a hex off
   // this (default) scheme; `createTheme` attaches a per-scheme copy so dark mode stays reactive.
   // Read the palette off `muiTheme` — a merge argument may have recolored it after `palette` was built.
-  if (muiTheme.focusVisible != null && muiTheme.focusVisible !== false) {
-    muiTheme.focusVisible = resolveFocusVisible(
-      muiTheme.focusVisible,
-      muiTheme.palette.primary.main,
-    );
-  }
+  attachFocusVisible(muiTheme, muiTheme.focusVisible, muiTheme.palette.primary.main);
 
   if (process.env.NODE_ENV !== 'production') {
     // TODO v6: Refactor to use globalStateClassesMapping from @mui/utils once `readOnly` state class is used in Rating component.
@@ -245,6 +240,7 @@ function createThemeNoVars(options = {}, ...args) {
     });
   };
   muiTheme.toRuntimeSource = stringifyTheme; // for Pigment CSS integration
+  muiTheme.applyFocusVisible = applyFocusVisible;
 
   attachColorManipulators(muiTheme);
 

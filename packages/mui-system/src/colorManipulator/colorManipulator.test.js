@@ -73,6 +73,14 @@ describe('utils/colorManipulator', () => {
         }),
       ).to.equal('hsla(100, 50%, 25%, 0.5)');
     });
+
+    it('does not modify the decomposed hsl color object', () => {
+      const color = { type: 'hsl', values: [100, 50, 25] };
+
+      expect(recomposeColor(color)).to.equal('hsl(100, 50%, 25%)');
+      expect(recomposeColor(color)).to.equal('hsl(100, 50%, 25%)');
+      expect(color.values).to.deep.equal([100, 50, 25]);
+    });
   });
 
   describe('hexToRgb', () => {
@@ -101,6 +109,15 @@ describe('utils/colorManipulator', () => {
     it('idempotent', () => {
       expect(rgbToHex('#A94FD3')).to.equal('#A94FD3');
     });
+
+    it('rounds decimal channel values', () => {
+      expect(rgbToHex('rgb(127.5, 79.2, 210.8)')).to.equal('#804fd3');
+      expect(rgbToHex('rgba(169, 79, 211, 1.5)')).to.equal('#a94fd3ff');
+    });
+
+    it('clamps channel values to the 0 - 255 range', () => {
+      expect(rgbToHex('rgb(300, -20, 211)')).to.equal('#ff00d3');
+    });
   });
 
   describe('hslToRgb', () => {
@@ -114,6 +131,11 @@ describe('utils/colorManipulator', () => {
 
     it('allow to convert values only', () => {
       expect(hslToRgb(decomposeColor('hsl(281, 60%, 57%)'))).to.equal('rgb(169, 80, 211)');
+    });
+
+    it('wraps negative hues', () => {
+      expect(hslToRgb('hsl(-240, 100%, 50%)')).to.equal('rgb(0, 255, 0)');
+      expect(hslToRgb('hsla(-480, 100%, 50%, 0.5)')).to.equal('rgba(0, 0, 255, 0.5)');
     });
   });
 
@@ -140,6 +162,29 @@ describe('utils/colorManipulator', () => {
       const { type, values } = decomposeColor('hsla(100, 50%, 25%, 0.5)');
       expect(type).to.equal('hsla');
       expect(values).to.deep.equal([100, 50, 25, 0.5]);
+    });
+
+    it('converts a space-separated rgb color string', () => {
+      const { type, values } = decomposeColor('rgb(255 255 255)');
+      expect(type).to.equal('rgb');
+      expect(values).to.deep.equal([255, 255, 255]);
+    });
+
+    it('converts a space-separated rgb color string with an alpha value', () => {
+      const { type, values } = decomposeColor('rgb(255 255 255 / 0.5)');
+      expect(type).to.equal('rgba');
+      expect(values).to.deep.equal([255, 255, 255, 0.5]);
+    });
+
+    it('converts a space-separated hsl color string with an alpha value', () => {
+      const { type, values } = decomposeColor('hsl(100 50% 25% / 0.5)');
+      expect(type).to.equal('hsla');
+      expect(values).to.deep.equal([100, 50, 25, 0.5]);
+    });
+
+    it('converts a percentage alpha value to a number', () => {
+      expect(decomposeColor('rgb(255 255 255 / 50%)').values).to.deep.equal([255, 255, 255, 0.5]);
+      expect(decomposeColor('rgba(255, 255, 255, 50%)').values).to.deep.equal([255, 255, 255, 0.5]);
     });
 
     it('converts CSS4 color with color space display-3', () => {
@@ -256,7 +301,7 @@ describe('utils/colorManipulator', () => {
     it('throw on invalid colors', () => {
       expect(() => {
         getLuminance('black');
-      }).toThrowMinified('MUI: Unsupported `black` color');
+      }).toThrowMinified('Unsupported `black` color');
     });
   });
 
@@ -318,7 +363,7 @@ describe('utils/colorManipulator', () => {
     it('throw on invalid colors', () => {
       expect(() => {
         alpha('white', 0.4);
-      }).toThrowMinified('MUI: Unsupported `white` color');
+      }).toThrowMinified('Unsupported `white` color');
     });
 
     it('warns if the color contains space at the end', () => {
@@ -516,6 +561,17 @@ describe('utils/colorManipulator', () => {
 
     it('selects only the overlay color with an opacity of 1.0', () => {
       expect(blend('rgb(90, 90, 90)', 'rgb(10, 100, 255)', 1.0)).to.equal('rgb(10, 100, 255)');
+    });
+
+    it('converts hsl colors to rgb before blending', () => {
+      expect(blend('#fff', 'hsl(0, 100%, 50%)', 0.5)).to.equal('rgb(255, 128, 128)');
+      expect(blend('hsl(0, 0%, 100%)', 'rgb(255, 0, 0)', 0.5)).to.equal('rgb(255, 128, 128)');
+      expect(blend('#fff', 'hsla(0, 100%, 50%, 0.4)', 0.5)).to.equal('rgb(255, 128, 128)');
+    });
+
+    it('converts color() colors to rgb before blending', () => {
+      expect(blend('#fff', 'color(srgb 1 0 0)', 0.5)).to.equal('rgb(255, 128, 128)');
+      expect(blend('color(srgb 1 1 1)', 'rgb(255, 0, 0)', 0.5)).to.equal('rgb(255, 128, 128)');
     });
   });
 });

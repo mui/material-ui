@@ -146,7 +146,7 @@ When the `loading` prop is set to `boolean`, the loading wrapper is always prese
 The `loading` value should always be `null` or `boolean`. The pattern below is not recommended as it can cause the Google Translation crash:
 
 ```jsx
-<Button {...(isFetching && { loading: true })}> // ❌ Don't do this
+<Button {...(isFetching && { loading: true })} /> // ❌ Don't do this
 ```
 
 :::
@@ -158,11 +158,11 @@ The `nativeButton` prop can be used to allow buttons to remain keyboard accessib
 ```jsx
 const CustomButton = React.forwardRef(function CustomButton(props, ref) {
   return <div ref={ref} {...props} />;
-})
+});
 
 <Button component={CustomButton} nativeButton={false}>
   OK
-</Button>
+</Button>;
 ```
 
 ## Customization
@@ -172,7 +172,7 @@ You can learn more about this in the [overrides documentation page](/material-ui
 
 {{"component": "file://./demos/customized/index.ts", "collapseToEmpty": true}}
 
-🎨 If you are looking for inspiration, you can check [MUI Treasury's customization examples](https://mui-treasury.com/primitive/button).
+🎨 If you are looking for inspiration, you can check [MUI Treasury's customization examples](https://www.mui-treasury.com/primitive/button).
 
 ## Complex button
 

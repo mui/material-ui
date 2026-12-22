@@ -40,7 +40,7 @@ const turbopackResolveAlias: Record<string, string> = {
   // Bare `@mui/icons-material` → ESM index for namespace interop; deep imports
   // (`@mui/icons-material/Add`) fall through to the installed package.
   '@mui/icons-material': '../packages/mui-icons-material/lib/index.mjs',
-  // Mirrors the `docs` alias from babel.config.mjs / babel-plugin-module-resolver.
+  // Mirrors the `docs/*` path from the root tsconfig.json.
   docs: '.',
 };
 
@@ -240,7 +240,7 @@ export default withDeploymentConfig({
               {
                 loader: '@mui/internal-docs-infra/pipeline/loadPrecomputedCodeHighlighter',
                 options: {
-                  deferPrecompute: true,
+                  deferPrecompute: options.isServer ? true : 'asset',
                   // The CSS in DemoContent.tsx uses `data-frame-indent` to
                   // shift highlighted/focus frames left when collapsed.
                   emphasisOptions: {
@@ -306,8 +306,6 @@ export default withDeploymentConfig({
     NETLIFY_DEPLOY_URL: process.env.DEPLOY_URL,
     // MUI Core related
     GITHUB_AUTH: process.env.GITHUB_AUTH,
-    MUI_CHAT_API_BASE_URL: 'https://chat-backend.mui.com',
-    MUI_CHAT_SCOPES: 'material-ui', // Use comma separated list of `productId` (see `_app.js`) to enable MUI Chat on demos
   },
   // Ensure CSS from the Data Grid packages is included in the build:
   // https://github.com/mui/mui-x/issues/17427#issuecomment-2813967605
