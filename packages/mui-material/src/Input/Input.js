@@ -12,13 +12,15 @@ import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFil
 import { useDefaultProps } from '../DefaultPropsProvider';
 import inputLabelClasses from '../InputLabel/inputLabelClasses';
 import inputClasses, { getInputUtilityClass } from './inputClasses';
-import { getTransitionStyles } from '../transitions/utils';
 import {
-  rootOverridesResolver as inputBaseRootOverridesResolver,
   inputOverridesResolver as inputBaseInputOverridesResolver,
   InputBaseRoot,
   InputBaseInput,
 } from '../InputBase/InputBase';
+import {
+  getUnderlineVariant,
+  underlineRootOverridesResolver,
+} from '../InputBase/inputVariantStyles';
 
 const useUtilityClasses = (ownerState) => {
   const { classes, disableUnderline } = ownerState;
@@ -40,106 +42,40 @@ const InputRoot = styled(InputBaseRoot, {
   shouldForwardProp: (prop) => rootShouldForwardProp(prop) || prop === 'classes',
   name: 'MuiInput',
   slot: 'Root',
-  overridesResolver: (props, styles) => {
-    const { ownerState } = props;
-
-    return [
-      ...inputBaseRootOverridesResolver(props, styles),
-      !ownerState.disableUnderline && styles.underline,
-    ];
-  },
+  overridesResolver: underlineRootOverridesResolver,
 })(
-  memoTheme(({ theme }) => {
-    const light = theme.palette.mode === 'light';
-    let bottomLineColor = light ? 'rgba(0, 0, 0, 0.42)' : 'rgba(255, 255, 255, 0.7)';
-    if (theme.vars) {
-      bottomLineColor = theme.alpha(
-        theme.vars.palette.common.onBackground,
-        theme.vars.opacity.inputUnderline,
-      );
-    }
-    return {
-      position: 'relative',
-      variants: [
-        {
-          props: ({ ownerState }) => ownerState.formControl,
-          style: {
-            [`label + &, .${inputLabelClasses.root} + &`]: {
-              marginTop: 16,
-            },
+  memoTheme(({ theme }) => ({
+    position: 'relative',
+    variants: [
+      {
+        props: ({ ownerState }) => ownerState.formControl,
+        style: {
+          [`label + &, .${inputLabelClasses.root} + &`]: {
+            marginTop: 16,
           },
         },
-        {
-          props: ({ ownerState }) => ownerState.disableUnderline && theme.focusVisible,
-          style: {
-            // prevent indicator too close to the label in TextField
-            [`&.${inputClasses.focused}`]: theme.applyFocusVisible('inset'),
-            paddingInline: 4,
-          },
+      },
+      {
+        props: ({ ownerState }) => ownerState.disableUnderline && theme.focusVisible,
+        style: {
+          // prevent indicator too close to the label in TextField
+          [`&.${inputClasses.focused}`]: theme.applyFocusVisible('inset'),
+          paddingInline: 4,
         },
-        {
-          props: ({ ownerState }) => !ownerState.disableUnderline,
+      },
+      getUnderlineVariant(theme, 2),
+      ...Object.entries(theme.palette)
+        .filter(createSimplePaletteValueFilter())
+        .map(([color]) => ({
+          props: { color, disableUnderline: false },
           style: {
             '&::after': {
-              left: 0,
-              bottom: 0,
-              content: '""',
-              position: 'absolute',
-              right: 0,
-              transform: 'scaleX(0)',
-              ...getTransitionStyles(theme, 'transform', {
-                duration: theme.transitions.duration.shorter,
-                easing: theme.transitions.easing.easeOut,
-              }),
-              pointerEvents: 'none', // Transparent to the hover style.
-            },
-            [`&.${inputClasses.focused}:after`]: {
-              // translateX(0) is a workaround for Safari transform scale bug
-              // See https://github.com/mui/material-ui/issues/31766
-              transform: 'scaleX(1) translateX(0)',
-            },
-            [`&.${inputClasses.error}`]: {
-              '&::before, &::after': {
-                borderBottomColor: (theme.vars || theme).palette.error.main,
-              },
-            },
-            '&::before': {
-              borderBottom: `1px solid ${bottomLineColor}`,
-              left: 0,
-              bottom: 0,
-              content: '""',
-              position: 'absolute',
-              right: 0,
-              ...getTransitionStyles(theme, 'border-bottom-color', {
-                duration: theme.transitions.duration.shorter,
-              }),
-              pointerEvents: 'none', // Transparent to the hover style.
-            },
-            [`&:hover:not(.${inputClasses.disabled}, .${inputClasses.error}):before`]: {
-              borderBottom: `2px solid ${(theme.vars || theme).palette.text.primary}`,
-              // Reset on touch devices, it doesn't add specificity
-              '@media (hover: none)': {
-                borderBottom: `1px solid ${bottomLineColor}`,
-              },
-            },
-            [`&.${inputClasses.disabled}:before`]: {
-              borderBottomStyle: 'dotted',
+              borderBottom: `2px solid ${(theme.vars || theme).palette[color].main}`,
             },
           },
-        },
-        ...Object.entries(theme.palette)
-          .filter(createSimplePaletteValueFilter())
-          .map(([color]) => ({
-            props: { color, disableUnderline: false },
-            style: {
-              '&::after': {
-                borderBottom: `2px solid ${(theme.vars || theme).palette[color].main}`,
-              },
-            },
-          })),
-      ],
-    };
-  }),
+        })),
+    ],
+  })),
 );
 
 const InputInput = styled(InputBaseInput, {

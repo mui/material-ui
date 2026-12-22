@@ -145,16 +145,13 @@ export const InputBaseInput = styled('input', {
   overridesResolver: inputOverridesResolver,
 })(
   memoTheme(({ theme }) => {
-    const light = theme.palette.mode === 'light';
+    const placeholderOpacity = theme.palette.mode === 'light' ? 0.42 : 0.5;
+    const placeholderVisible = {
+      opacity: theme.vars ? theme.vars.opacity.inputPlaceholder : placeholderOpacity,
+    };
     const placeholder = {
       color: 'currentColor',
-      ...(theme.vars
-        ? {
-            opacity: theme.vars.opacity.inputPlaceholder,
-          }
-        : {
-            opacity: light ? 0.42 : 0.5,
-          }),
+      ...placeholderVisible,
       ...getTransitionStyles(theme, 'opacity', {
         duration: theme.transitions.duration.shorter,
       }),
@@ -162,13 +159,6 @@ export const InputBaseInput = styled('input', {
     const placeholderHidden = {
       opacity: '0 !important',
     };
-    const placeholderVisible = theme.vars
-      ? {
-          opacity: theme.vars.opacity.inputPlaceholder,
-        }
-      : {
-          opacity: light ? 0.42 : 0.5,
-        };
 
     return {
       font: 'inherit',
@@ -375,12 +365,9 @@ const InputBase = React.forwardRef(function InputBase(inProps, ref) {
 
   const checkDirty = React.useCallback(
     (obj) => {
-      if (isFilled(obj)) {
-        if (onFilled) {
-          onFilled();
-        }
-      } else if (onEmpty) {
-        onEmpty();
+      const callback = isFilled(obj) ? onFilled : onEmpty;
+      if (callback) {
+        callback();
       }
     },
     [onFilled, onEmpty],
@@ -499,28 +486,17 @@ const InputBase = React.forwardRef(function InputBase(inProps, ref) {
   let inputProps = inputPropsProp;
 
   if (multiline && InputComponent === 'input') {
-    if (rows) {
-      if (process.env.NODE_ENV !== 'production') {
-        if (minRows || maxRows) {
-          console.warn(
-            'MUI: You can not use the `minRows` or `maxRows` props when the input `rows` prop is set.',
-          );
-        }
-      }
-      inputProps = {
-        type: undefined,
-        minRows: rows,
-        maxRows: rows,
-        ...inputProps,
-      };
-    } else {
-      inputProps = {
-        type: undefined,
-        maxRows,
-        minRows,
-        ...inputProps,
-      };
+    if (rows && process.env.NODE_ENV !== 'production' && (minRows || maxRows)) {
+      console.warn(
+        'MUI: You can not use the `minRows` or `maxRows` props when the input `rows` prop is set.',
+      );
     }
+    inputProps = {
+      type: undefined,
+      minRows: rows || minRows,
+      maxRows: rows || maxRows,
+      ...inputProps,
+    };
 
     InputComponent = TextareaAutosize;
   }
@@ -571,6 +547,9 @@ const InputBase = React.forwardRef(function InputBase(inProps, ref) {
     }
   };
 
+  // TODO v6: remove this class as it duplicates with the global state class Mui-readOnly
+  const readOnlyClass = readOnly && 'MuiInputBase-readOnly';
+
   return (
     <Root
       {...rootProps}
@@ -580,15 +559,7 @@ const InputBase = React.forwardRef(function InputBase(inProps, ref) {
       {...(!isHostComponent(Root) && {
         ownerState: { ...ownerState, ...rootProps.ownerState },
       })}
-      className={clsx(
-        classes.root,
-        {
-          // TODO v6: remove this class as it duplicates with the global state class Mui-readOnly
-          'MuiInputBase-readOnly': readOnly,
-        },
-        rootProps.className,
-        className,
-      )}
+      className={clsx(classes.root, readOnlyClass, rootProps.className, className)}
     >
       {startAdornment}
       <FormControlContext.Provider value={null}>
@@ -618,14 +589,7 @@ const InputBase = React.forwardRef(function InputBase(inProps, ref) {
               ownerState: { ...ownerState, ...inputProps.ownerState },
             })}
             ref={handleInputRef}
-            className={clsx(
-              classes.input,
-              {
-                // TODO v6: remove this class as it duplicates with the global state class Mui-readOnly
-                'MuiInputBase-readOnly': readOnly,
-              },
-              inputProps.className,
-            )}
+            className={clsx(classes.input, readOnlyClass, inputProps.className)}
             onBlur={handleBlur}
             onChange={handleChange}
             onFocus={handleFocus}
