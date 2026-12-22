@@ -58,7 +58,7 @@ describe('locale', () => {
       { name: 'bnBD', label: '১,০০১–২,০০০ / ১২,৩৪,৫৬৭' },
       { name: 'isIS', label: '1.001–2.000 af 1.234.567' },
       { name: 'kkKZ', label: '1\u00a0234\u00a0567 қатардың ішінен 1\u00a0001–2\u00a0000' },
-      { name: 'khKH', label: '1,001 - 2,000 នៃ 1,234,567' },
+      { name: 'kmKH', label: '1,001 - 2,000 នៃ 1,234,567' },
       { name: 'kuCKB', label: '١٬٠٠١–٢٬٠٠٠ لە ١٬٢٣٤٬٥٦٧' },
       { name: 'kuLatn', label: '1.001–2.000 of 1.234.567' },
       { name: 'mkMK', label: '1.001–2.000 од 1.234.567' },
