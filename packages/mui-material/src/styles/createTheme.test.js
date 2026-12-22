@@ -591,6 +591,23 @@ describe('createTheme', () => {
       ]);
     });
 
+    it('replaces MuiCssBaseline global styles with a theme argument array', () => {
+      const theme = createTheme(
+        {
+          components: {
+            MuiCssBaseline: {
+              styleOverrides: {
+                '@font-face': [{ fontFamily: 'Brand', src: 'url(brand.woff2)' }],
+              },
+            },
+          },
+        },
+        { components: { MuiCssBaseline: { styleOverrides: { '@font-face': [] } } } },
+      );
+
+      expect(theme.components.MuiCssBaseline.styleOverrides['@font-face']).to.deep.equal([]);
+    });
+
     it('deep merges an object slot with a theme argument object', () => {
       const theme = createTheme(
         { components: { MuiButton: { styleOverrides: { root: { color: 'red', margin: 0 } } } } },
