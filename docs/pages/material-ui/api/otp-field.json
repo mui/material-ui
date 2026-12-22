@@ -60,6 +60,8 @@
         "returned": "string"
       }
     },
+    "onBlur": { "type": { "name": "func" } },
+    "onFocus": { "type": { "name": "func" } },
     "onValueChange": {
       "type": { "name": "func" },
       "signature": {

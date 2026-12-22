@@ -233,6 +233,7 @@ Use `getAriaLabel(position, length)` to customize these labels. Positions start 
 The field is one tab stop. Typing advances focus, and pasting fills consecutive inputs from the current position.
 Use the left and right arrow keys to move in the visual direction, <kbd>Home</kbd> to reach the first character, and <kbd>End</kbd> to reach the first empty input or the last input when the code is complete.
 Press <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd> to leave the field.
+The `onFocus` and `onBlur` callbacks on `OTPField` run when focus enters and leaves the field, not when it moves between characters. To handle focus on each character, pass them to `OTPFieldInput`.
 
 If the code should read left to right in a right-to-left form, set `dir` on the group so arrow-key navigation follows the displayed order.
 
