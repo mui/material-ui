@@ -78,6 +78,13 @@ Use `size="small"` for more compact character inputs. The default size is `mediu
 
 {{"component": "file://./demos/sizes/index.ts"}}
 
+## Margin
+
+The `margin` prop adjusts the vertical spacing of the field.
+The default is `none`. Use `dense` or `normal` to add space above and below the field.
+
+{{"component": "file://./demos/margin/index.ts"}}
+
 ## Color
 
 The `color` prop sets the color of the label and the active character's outline or underline when the field is focused.
@@ -124,7 +131,7 @@ import OTPField, { OTPFieldInput } from '@mui/material/OTPField';
 ```
 
 The field's `ref` points to the outer container. Use `inputRef` to focus the first input programmatically or `autoFocus` to focus it on mount.
-For spacing around the whole field, use `sx` or set the `FormControl` margin with `slotProps.root.margin`.
+For spacing around the whole field, use `margin` or `sx`.
 
 ### Rendering custom elements
 

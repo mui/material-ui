@@ -32,6 +32,7 @@ function Test() {
         color="secondary"
         variant="filled"
         fullWidth
+        margin="dense"
         length={4}
         name="code"
         form="verify"

@@ -43,6 +43,13 @@
     },
     "label": { "type": { "name": "node" } },
     "length": { "type": { "name": "number" }, "default": "6" },
+    "margin": {
+      "type": {
+        "name": "enum",
+        "description": "'dense'<br>&#124;&nbsp;'none'<br>&#124;&nbsp;'normal'"
+      },
+      "default": "'none'"
+    },
     "mask": { "type": { "name": "bool" }, "default": "false" },
     "name": { "type": { "name": "string" } },
     "normalizeValue": {
