@@ -13,7 +13,7 @@ import type { OTPFieldInputClasses } from './otpFieldInputClasses';
 
 export interface OTPFieldInputProps extends Omit<
   BaseOTPField.Input.Props,
-  'id' | 'name' | 'value'
+  'children' | 'id' | 'name' | 'value'
 > {
   /** Override or extend the styles applied to the component. */
   classes?: Partial<OTPFieldInputClasses> | undefined;
@@ -106,7 +106,6 @@ OTPFieldInput.propTypes /* remove-proptypes */ = {
   // │ These PropTypes are generated from the TypeScript type definitions. │
   // │ To update them, edit the TypeScript types and run `pnpm proptypes`. │
   // └─────────────────────────────────────────────────────────────────────┘
-  children: PropTypes.node,
   /**
    * Override or extend the styles applied to the component.
    */

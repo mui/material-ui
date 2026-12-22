@@ -129,6 +129,8 @@ function Test() {
       <OTPField slotProps={{ group: () => ({ style: () => ({ gap: 4 }) }) }} />
       {/* @ts-expect-error The field initializes all character inputs. */}
       <OTPFieldInput defaultValue="1" />
+      {/* @ts-expect-error A character input is a void element. */}
+      <OTPFieldInput>1</OTPFieldInput>
       {/* @ts-expect-error A separator has no initial value. */}
       <OTPFieldSeparator defaultValue="-" />
     </React.Fragment>
