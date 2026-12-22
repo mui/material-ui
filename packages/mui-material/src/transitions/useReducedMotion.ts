@@ -4,77 +4,53 @@ import useEnhancedEffect from '@mui/utils/useEnhancedEffect';
 import type { ReducedMotionMode } from '../styles/createMotion';
 
 const MEDIA_QUERY = '(prefers-reduced-motion: reduce)';
-const REDUCED_MOTION_DURATION = 0;
-const REDUCED_MOTION_DELAY = '0ms';
 const NOOP = () => {};
 const getDefaultSnapshot = () => false;
 const getReducedMotionSnapshot = () => true;
 const subscribeNoop = () => NOOP;
+const NOOP_STORE = [getDefaultSnapshot, subscribeNoop] as const;
 
 interface TransitionTiming {
   duration: string | number;
   delay: string | undefined;
 }
 
-interface MediaQueryState {
-  /**
-   * When `true` the hook will track OS-level `prefers-reduced-motion`.
-   * This means the theme is in `system` mode and unknown media-query state
-   * is treated as reduced-motion safe until resolved. It does not mean that
-   * reduced motion is in effect.
-   */
-  enabled: boolean;
-  matches: boolean | null;
-}
+const REDUCED_MOTION_TIMING: TransitionTiming = {
+  duration: 0,
+  delay: '0ms',
+};
+
+const REDUCED_MOTION_RESULT = {
+  shouldReduceMotion: true,
+  getTransitionTiming: (): TransitionTiming => REDUCED_MOTION_TIMING,
+};
+
+const DEFAULT_MOTION_RESULT = {
+  shouldReduceMotion: false,
+  getTransitionTiming: (timing: TransitionTiming): TransitionTiming => timing,
+};
 
 /**
  * Subscribes to the OS reduced-motion media query only when the theme mode needs it.
  * React 17 reads the media query after mount, matching useMediaQuery's fallback path.
  */
 function useReducedMotionMediaQueryOld(enabled: boolean): boolean | null {
-  const [queryState, setQueryState] = React.useState<MediaQueryState>(() => ({
-    enabled,
-    matches: enabled ? null : false,
-  }));
-
-  let matches = queryState.matches;
-  if (queryState.enabled !== enabled) {
-    matches = null;
-    if (!enabled) {
-      matches = false;
-    }
-  }
+  const [matches, setMatches] = React.useState<boolean | null>(null);
 
   useEnhancedEffect(() => {
-    const setResolvedMatches = (nextMatches: boolean | null) => {
-      setQueryState((previousState) => {
-        if (previousState.enabled === enabled && previousState.matches === nextMatches) {
-          return previousState;
-        }
-
-        return {
-          enabled,
-          matches: nextMatches,
-        };
-      });
-    };
-
     if (!enabled) {
-      if (queryState.enabled) {
-        setResolvedMatches(false);
-      }
-
+      setMatches(null);
       return undefined;
     }
 
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-      setResolvedMatches(false);
+      setMatches(false);
       return undefined;
     }
 
     const mediaQueryList = window.matchMedia(MEDIA_QUERY);
     const update = () => {
-      setResolvedMatches(mediaQueryList.matches);
+      setMatches(mediaQueryList.matches);
     };
 
     update();
@@ -83,9 +59,9 @@ function useReducedMotionMediaQueryOld(enabled: boolean): boolean | null {
     return () => {
       mediaQueryList.removeEventListener('change', update);
     };
-  }, [enabled, queryState.enabled]);
+  }, [enabled]);
 
-  return matches;
+  return enabled ? matches : false;
 }
 
 // See https://github.com/mui/material-ui/issues/41190#issuecomment-2040873379 for why
@@ -100,7 +76,7 @@ function useReducedMotionMediaQueryNew(enabled: boolean): boolean {
   const getServerSnapshot = enabled ? getReducedMotionSnapshot : getDefaultSnapshot;
   const [getSnapshot, subscribe] = React.useMemo(() => {
     if (!enabled || typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-      return [getDefaultSnapshot, subscribeNoop];
+      return NOOP_STORE;
     }
 
     const mediaQueryList = window.matchMedia(MEDIA_QUERY);
@@ -139,20 +115,5 @@ export default function useReducedMotion(
     !disablePrefersReducedMotion &&
     (mode === 'always' || (mode === 'system' && prefersReducedMotion !== false));
 
-  return React.useMemo(
-    () => ({
-      shouldReduceMotion,
-      getTransitionTiming(timing: TransitionTiming): TransitionTiming {
-        if (!shouldReduceMotion) {
-          return timing;
-        }
-
-        return {
-          duration: REDUCED_MOTION_DURATION,
-          delay: REDUCED_MOTION_DELAY,
-        };
-      },
-    }),
-    [shouldReduceMotion],
-  );
+  return shouldReduceMotion ? REDUCED_MOTION_RESULT : DEFAULT_MOTION_RESULT;
 }
