@@ -129,6 +129,18 @@ test.describe('Demo docs', () => {
   });
 
   test.describe('live edit validation', () => {
+    test('hides focus markers after string and regex literals', async ({ page }) => {
+      await page.goto(validationPage);
+      const demo = getDemo(page, 'FocusAfterLiterals');
+      await demo.scrollIntoViewIfNeeded();
+
+      await expect(demo.locator('pre:visible')).toContainText("isQuoted(message) ? 'Quoted'");
+      await demo.locator('button[data-ga-event-action="expand"]').click();
+
+      await expect(demo.locator('pre:visible')).toContainText("const message = 'It\\'s");
+      await expect(demo.locator('pre:visible')).not.toContainText('@focus');
+    });
+
     test('updates focused, extra TypeScript, and CSS module source', async ({ page }) => {
       await page.goto(validationPage);
       const demo = getDemo(page, 'FocusedLiveEdit');

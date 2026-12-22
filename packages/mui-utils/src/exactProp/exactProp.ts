@@ -15,7 +15,7 @@ export default function exactProp<T>(propTypes: ValidationMap<T>): ValidationMap
     [specialProperty]: (props: { [key: string]: unknown }) => {
       const unsupportedProps = Object.keys(props).filter((prop) => !propTypes.hasOwnProperty(prop));
       if (unsupportedProps.length > 0) {
-        return new Error(
+        return /* minify-error-disabled */ new Error(
           `The following props are not supported: ${unsupportedProps
             .map((prop) => `\`${prop}\``)
             .join(', ')}. Please remove them.`,

@@ -7,7 +7,7 @@ describe('demo sandbox dependencies', () => {
       name.endsWith('/AdapterLuxon') ? { luxon: 'latest' } : null,
     );
     const config = buildExportConfig({
-      csbConfig: { primaryPackage: '@mui/x-date-pickers', postProcessImport },
+      csbConfig: { postProcessImport },
       useTypescriptRef: { current: true },
     });
 
@@ -34,7 +34,7 @@ describe('demo sandbox dependencies', () => {
       lodash: 'latest',
     }));
     const config = buildExportConfig({
-      csbConfig: { primaryPackage: '@mui/x-charts', includePeerDependencies },
+      csbConfig: { includePeerDependencies },
       useTypescriptRef: { current: true },
     });
 
@@ -52,5 +52,17 @@ describe('demo sandbox dependencies', () => {
     const config = buildExportConfig({ csbConfig: undefined, useTypescriptRef: { current: true } });
 
     expect(config.resolveDependencies!('@types/node')).to.deep.equal({ '@types/node': 'latest' });
+  });
+});
+
+describe('demo sandbox metadata', () => {
+  it('names the product in the sandbox title', () => {
+    const config = buildExportConfig({
+      csbConfig: undefined,
+      useTypescriptRef: { current: true },
+      productDisplayName: 'MUI X',
+    });
+
+    expect(config.titleSuffix).to.equal(' demo — MUI X');
   });
 });
