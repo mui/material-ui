@@ -72,31 +72,21 @@ export function getSystemMode(mode: undefined | string): SystemMode | undefined 
   return undefined;
 }
 
-function processState<T>(
-  state: { mode: Mode | undefined; systemMode: SystemMode | undefined },
-  callback: (mode: SystemMode) => T,
-) {
-  if (state.mode === 'light' || (state.mode === 'system' && state.systemMode === 'light')) {
-    return callback('light');
-  }
-  if (state.mode === 'dark' || (state.mode === 'system' && state.systemMode === 'dark')) {
-    return callback('dark');
-  }
-  return undefined;
+function getActiveMode(state: State<string>) {
+  return state.mode === 'system' ? state.systemMode : state.mode;
 }
 
 export function getColorScheme<SupportedColorScheme extends string>(
   state: State<SupportedColorScheme>,
 ) {
-  return processState(state, (mode) => {
-    if (mode === 'light') {
-      return state.lightColorScheme;
-    }
-    if (mode === 'dark') {
-      return state.darkColorScheme;
-    }
-    return undefined;
-  });
+  const mode = getActiveMode(state);
+  if (mode === 'light') {
+    return state.lightColorScheme;
+  }
+  if (mode === 'dark') {
+    return state.darkColorScheme;
+  }
+  return undefined;
 }
 
 interface UseCurrentColoSchemeOptions<SupportedColorScheme extends string> {
@@ -181,62 +171,46 @@ export default function useCurrentColorScheme<SupportedColorScheme extends strin
 
   const setColorScheme: Result<SupportedColorScheme>['setColorScheme'] = React.useCallback(
     (value) => {
+      function validate(scheme: SupportedColorScheme | undefined) {
+        if (scheme && !joinedColorSchemes.includes(scheme)) {
+          console.error(`\`${scheme}\` does not exist in \`theme.colorSchemes\`.`);
+          return undefined;
+        }
+        return scheme || undefined;
+      }
+
+      let light: SupportedColorScheme | undefined;
+      let dark: SupportedColorScheme | undefined;
+      let active: SupportedColorScheme | undefined;
       if (!value) {
-        setState((currentState) => {
-          lightStorage?.set(defaultLightColorScheme);
-          darkStorage?.set(defaultDarkColorScheme);
-          return {
-            ...currentState,
-            lightColorScheme: defaultLightColorScheme,
-            darkColorScheme: defaultDarkColorScheme,
-          };
-        });
+        light = defaultLightColorScheme;
+        dark = defaultDarkColorScheme;
       } else if (typeof value === 'string') {
-        if (value && !joinedColorSchemes.includes(value)) {
-          console.error(`\`${value}\` does not exist in \`theme.colorSchemes\`.`);
-        } else {
-          setState((currentState) => {
-            const newState = { ...currentState };
-            processState(currentState, (mode) => {
-              if (mode === 'light') {
-                lightStorage?.set(value);
-                newState.lightColorScheme = value;
-              }
-              if (mode === 'dark') {
-                darkStorage?.set(value);
-                newState.darkColorScheme = value;
-              }
-            });
-            return newState;
-          });
+        active = validate(value);
+        if (!active) {
+          return;
         }
       } else {
-        setState((currentState) => {
-          const newState = { ...currentState };
-          const newLightColorScheme = value.light === null ? defaultLightColorScheme : value.light;
-          const newDarkColorScheme = value.dark === null ? defaultDarkColorScheme : value.dark;
-
-          if (newLightColorScheme) {
-            if (!joinedColorSchemes.includes(newLightColorScheme)) {
-              console.error(`\`${newLightColorScheme}\` does not exist in \`theme.colorSchemes\`.`);
-            } else {
-              newState.lightColorScheme = newLightColorScheme;
-              lightStorage?.set(newLightColorScheme);
-            }
-          }
-
-          if (newDarkColorScheme) {
-            if (!joinedColorSchemes.includes(newDarkColorScheme)) {
-              console.error(`\`${newDarkColorScheme}\` does not exist in \`theme.colorSchemes\`.`);
-            } else {
-              newState.darkColorScheme = newDarkColorScheme;
-              darkStorage?.set(newDarkColorScheme);
-            }
-          }
-
-          return newState;
-        });
+        light = validate(value.light === null ? defaultLightColorScheme : value.light);
+        dark = validate(value.dark === null ? defaultDarkColorScheme : value.dark);
       }
+
+      setState((currentState) => {
+        // A preceding setMode in the same event may have changed the active mode.
+        const mode = getActiveMode(currentState);
+        const nextLight = active && mode === 'light' ? active : light;
+        const nextDark = active && mode === 'dark' ? active : dark;
+        const newState = { ...currentState };
+        if (nextLight !== undefined) {
+          lightStorage?.set(nextLight);
+          newState.lightColorScheme = nextLight;
+        }
+        if (nextDark !== undefined) {
+          darkStorage?.set(nextDark);
+          newState.darkColorScheme = nextDark;
+        }
+        return newState;
+      });
     },
     [
       joinedColorSchemes,
@@ -247,32 +221,19 @@ export default function useCurrentColorScheme<SupportedColorScheme extends strin
     ],
   );
 
-  const handleMediaQuery = React.useCallback(
-    (event?: MediaQueryListEvent) => {
-      if (state.mode === 'system') {
-        setState((currentState) => {
-          const systemMode = event?.matches ? 'dark' : 'light';
-
-          // Early exit, nothing changed.
-          if (currentState.systemMode === systemMode) {
-            return currentState;
-          }
-          return { ...currentState, systemMode };
-        });
-      }
-    },
-    [state.mode],
-  );
-
-  // Ref hack to avoid adding handleMediaQuery as a dep
-  const mediaListener = React.useRef(handleMediaQuery);
-  mediaListener.current = handleMediaQuery;
-
   React.useEffect(() => {
     if (typeof window.matchMedia !== 'function' || !isMultiSchemes) {
       return undefined;
     }
-    const handler = (...args: any) => mediaListener.current(...args);
+    function handler(event: MediaQueryList | MediaQueryListEvent) {
+      const systemMode = event.matches ? 'dark' : 'light';
+      setState((currentState) => {
+        if (currentState.mode !== 'system' || currentState.systemMode === systemMode) {
+          return currentState;
+        }
+        return { ...currentState, systemMode };
+      });
+    }
 
     // Always listen to System preference
     const media = window.matchMedia('(prefers-color-scheme: dark)');
