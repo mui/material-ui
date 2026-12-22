@@ -8,6 +8,7 @@ import getValidReactChildren from '@mui/utils/getValidReactChildren';
 import { useRtl } from '@mui/system/RtlProvider';
 import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
+import getButtonPositionClassName from '../utils/getButtonPositionClassName';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import { useRovingTabIndexRoot, RovingTabIndexContext } from '../utils/useRovingTabIndex';
 import toggleButtonGroupClasses, {
@@ -209,23 +210,6 @@ const ToggleButtonGroup = React.forwardRef(function ToggleButtonGroup(inProps, r
   );
 
   const validChildren = getValidReactChildren(children);
-  const childrenCount = validChildren.length;
-
-  const getButtonPositionClassName = (index) => {
-    const isFirstButton = index === 0;
-    const isLastButton = index === childrenCount - 1;
-
-    if (isFirstButton && isLastButton) {
-      return '';
-    }
-    if (isFirstButton) {
-      return classes.firstButton;
-    }
-    if (isLastButton) {
-      return classes.lastButton;
-    }
-    return classes.middleButton;
-  };
 
   const rovingTabIndexRoot = useRovingTabIndexRoot({
     orientation,
@@ -263,7 +247,7 @@ const ToggleButtonGroup = React.forwardRef(function ToggleButtonGroup(inProps, r
             return (
               <ToggleButtonGroupButtonContext.Provider
                 key={child.key}
-                value={getButtonPositionClassName(index)}
+                value={getButtonPositionClassName(classes, index, validChildren.length)}
               >
                 {child}
               </ToggleButtonGroupButtonContext.Provider>
