@@ -186,6 +186,21 @@ export interface OTPFieldProps
       Pick<RootHTMLProps, keyof RootHTMLProps & keyof RootProps>,
       keyof OTPFieldBehaviorProps | 'children'
     > {
+  /**
+   * The ID of an element that describes the group and each character input.
+   * The helper text description follows it.
+   */
+  'aria-describedby'?: string | undefined;
+  /**
+   * The accessible name of the group and the first character input, used in place of the visible `label`.
+   * `aria-labelledby` takes precedence.
+   */
+  'aria-label'?: string | undefined;
+  /**
+   * The ID of an element that names the group and the first character input.
+   * It takes precedence over `label` and `aria-label`.
+   */
+  'aria-labelledby'?: string | undefined;
   /** Focus the first character input on mount. */
   autoFocus?: boolean | undefined;
   /** Character inputs and optional decorative separators. When omitted, the field renders one OTPFieldInput per character. */
