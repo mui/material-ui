@@ -94,20 +94,20 @@ describe('<OTPField />', () => {
       },
     );
 
-    it('shares the field settings and active character with a custom outline slot', () => {
+    it('shares the FormControl theme defaults and active character with a custom outline slot', () => {
       function CharacterOutline() {
         const field = useFormControl();
         return field?.focused ? <span data-testid="active-outline" data-size={field.size} /> : null;
       }
       const theme = createTheme({
         components: {
-          MuiFormControl: { defaultProps: { focused: true } },
+          MuiFormControl: { defaultProps: { focused: true, size: 'small' } },
           MuiOutlinedInput: { defaultProps: { slots: { notchedOutline: CharacterOutline } } },
         },
       });
       render(
         <ThemeProvider theme={theme}>
-          <OTPField label="Code" size="small" length={2} defaultValue="1" />
+          <OTPField label="Code" length={2} defaultValue="1" />
         </ThemeProvider>,
       );
 

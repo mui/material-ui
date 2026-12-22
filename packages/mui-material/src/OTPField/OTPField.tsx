@@ -75,7 +75,7 @@ const OTPField = React.forwardRef(function OTPField(
     readOnly,
     render,
     required,
-    size = 'medium',
+    size: sizeProp,
     slotProps: slotPropsProp,
     slots,
     validationType,
@@ -83,6 +83,11 @@ const OTPField = React.forwardRef(function OTPField(
     variant = 'outlined',
     ...other
   } = props;
+  const { size = 'medium' } = useDefaultProps({
+    props: { size: sizeProp },
+    // eslint-disable-next-line mui/material-ui-name-matches-component-name -- Inherit FormControl's size default.
+    name: 'MuiFormControl',
+  });
   const id = useId(idProp);
   const classes = useUtilityClasses(classesProp);
   // OTPField uses `render` for host customization, so useSlot must ignore `component`.
