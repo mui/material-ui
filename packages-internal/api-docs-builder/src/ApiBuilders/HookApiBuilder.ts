@@ -11,6 +11,7 @@ import type { ProjectSettings } from '../ProjectSettings';
 import { computeApiDescription } from './ComponentApiBuilder';
 import { toGitHubPath, writePrettifiedFile } from '../buildApiUtils';
 import type { TypeScriptProject } from '../utils/createTypeScriptProject';
+import docgenBabelOptions from '../utils/docgenBabelOptions';
 import generateApiTranslations from '../utils/generateApiTranslation';
 import type { HookApiContent, HookReactApi, ParsedProperty } from '../types/ApiBuilder.types';
 import type { HookInfo } from '../types/utils.types';
@@ -40,9 +41,13 @@ async function annotateHookDefinition(
   const typesAST = await babel.parseAsync(typesSource, {
     configFile: false,
     filename: typesFilename,
-    presets: [require.resolve('@babel/preset-typescript')],
-    // The Babel 8 TypeScript preset does not enable JSX for `.tsx` files.
-    overrides: [{ test: /\.tsx$/, parserOpts: { plugins: ['jsx'] } }],
+    babelrc: false,
+    // `.tsx` sources are passed through unchanged, so they need JSX rather than ambient-declaration parsing.
+    parserOpts: {
+      plugins: typesFilename.endsWith('.tsx')
+        ? ['jsx', 'typescript']
+        : [['typescript', { dts: true }]],
+    },
   });
   if (typesAST === null) {
     throw new Error('No AST returned from babel.');
@@ -433,6 +438,7 @@ export async function generateHookApi(
   }
 
   const results = docgenParse(src, {
+    babelOptions: docgenBabelOptions,
     resolver: {
       resolve(file) {
         const foundPaths: any[] = [];

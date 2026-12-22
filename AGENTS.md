@@ -131,17 +131,25 @@ Format:
 
 #### Error Minifier
 
-Use the `/* minify-error */` comment to activate the babel plugin:
+Production builds minify every `Error` and `TypeError`. Write the message as a string literal, a template literal or a concatenation of those, so the minifier can extract it. Leave out the `MUI: ` prefix, because the formatter adds `MUI error #<code>: `:
 
 ```tsx
-throw /* minify-error */ new Error(
-  'MUI: Expected valid input target. ' +
+throw new Error(
+  'Expected valid input target. ' +
     'Did you use a custom `inputComponent` and forget to forward refs? ' +
     'See https://mui.com/r/input-component-ref-interface for more info.',
 );
 ```
 
-The minifier works with both `Error` and `TypeError` constructors.
+Values interpolated into a template literal become `%s` in the error code. Mark an error with `/* minify-error-disabled */` to keep its message out of the error codes, for example a development-only warning or a message the minifier can't extract, such as one built with `.join()`:
+
+```tsx
+return /* minify-error-disabled */ new Error(
+  ['MUI: The `anchorEl` prop provided to the component is invalid.', details].join('\n'),
+);
+```
+
+`code-infra build-new` minifies errors in every package that maps `#formatErrorMessage` in the `imports` field of its `package.json`, mapped to `@mui/utils/formatMuiErrorMessage`.
 
 #### After Adding/Updating Errors
 

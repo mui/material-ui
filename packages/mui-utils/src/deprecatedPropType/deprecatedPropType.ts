@@ -19,7 +19,7 @@ export default function deprecatedPropType<T>(
     const propFullNameSafe = propFullName || propName;
 
     if (typeof props[propName] !== 'undefined') {
-      return new Error(
+      return /* minify-error-disabled */ new Error(
         `The ${location} \`${propFullNameSafe}\` of ` +
           `\`${componentNameSafe}\` is deprecated. ${reason}`,
       );
