@@ -696,15 +696,9 @@ export function AppSearch(props: AppSearchProps) {
                 margin: 0,
               },
             },
-            // v5 dropped the `svg` from its own hide rule, so `.DocSearch-Hit-action svg` now
-            // outranks it and the arrow shows on every hit instead of the selected one.
             '& .DocSearch-Hit-Select-Icon': {
               height: '14px',
               width: '14px',
-              display: 'none',
-            },
-            '& .DocSearch-Hit[aria-selected="true"] .DocSearch-Hit-Select-Icon': {
-              display: 'block',
             },
             '& .DocSearch-Hit[aria-selected="true"] a': {
               backgroundColor: (theme.vars || theme).palette.primary[50],
