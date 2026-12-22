@@ -1,4 +1,4 @@
-import { beforeAll, describe, it, expect } from 'vitest';
+import { afterAll, beforeAll, describe, it, expect, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import * as React from 'react';
 import type { NextRouter } from 'next/router';
@@ -110,6 +110,9 @@ describe.skipIf(isJsdom())('DemoContent source visibility', () => {
   const { render } = createRenderer();
 
   beforeAll(async () => {
+    // In Vitest, each editor starts a parse worker that loads a 36 MB grammar module, and
+    // Playwright actions wait for that load (longest in WebKit). Run without workers.
+    vi.stubGlobal('Worker', undefined);
     const parse = await createParseSource(['source.tsx', 'source.ts']);
     const start = SOURCE.indexOf(FOCUS);
     const line = SOURCE.slice(0, start).split('\n').length;
@@ -135,6 +138,10 @@ describe.skipIf(isJsdom())('DemoContent source visibility', () => {
         },
       },
     };
+  });
+
+  afterAll(() => {
+    vi.unstubAllGlobals();
   });
 
   it('mounts the source editor on interaction without remounting the preview', async () => {

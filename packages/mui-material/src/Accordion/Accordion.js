@@ -252,14 +252,16 @@ Accordion.propTypes /* remove-proptypes */ = {
   children: chainPropTypes(PropTypes.node.isRequired, (props) => {
     const summary = React.Children.toArray(props.children)[0];
     if (isFragment(summary)) {
-      return new Error(
+      return /* minify-error-disabled */ new Error(
         "MUI: The Accordion doesn't accept a Fragment as a child. " +
           'Consider providing an array instead.',
       );
     }
 
     if (!React.isValidElement(summary)) {
-      return new Error('MUI: Expected the first child of Accordion to be a valid element.');
+      return /* minify-error-disabled */ new Error(
+        'MUI: Expected the first child of Accordion to be a valid element.',
+      );
     }
 
     return null;
@@ -327,6 +329,12 @@ Accordion.propTypes /* remove-proptypes */ = {
     PropTypes.func,
     PropTypes.object,
   ]),
+  /**
+   * The variant to use.
+   * If it's not set, the component uses the default variant of Paper.
+   */
+  variant: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([PropTypes.oneOf(['elevation', 'outlined']), PropTypes.string]),
 };
 
 export default Accordion;

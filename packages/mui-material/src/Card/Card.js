@@ -72,7 +72,9 @@ Card.propTypes /* remove-proptypes */ = {
    */
   raised: chainPropTypes(PropTypes.bool, (props) => {
     if (props.raised && props.variant === 'outlined') {
-      return new Error('MUI: Combining `raised={true}` with `variant="outlined"` has no effect.');
+      return /* minify-error-disabled */ new Error(
+        'MUI: Combining `raised={true}` with `variant="outlined"` has no effect.',
+      );
     }
 
     return null;
@@ -85,6 +87,12 @@ Card.propTypes /* remove-proptypes */ = {
     PropTypes.func,
     PropTypes.object,
   ]),
+  /**
+   * The variant to use.
+   * If it's not set, the component uses the default variant of Paper.
+   */
+  variant: PropTypes /* @typescript-to-proptypes-ignore */
+    .oneOfType([PropTypes.oneOf(['elevation', 'outlined']), PropTypes.string]),
 };
 
 export default Card;

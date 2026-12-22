@@ -165,7 +165,7 @@ Paper.propTypes /* remove-proptypes */ = {
   elevation: chainPropTypes(integerPropType, (props) => {
     const { elevation, variant } = props;
     if (elevation > 0 && variant === 'outlined') {
-      return new Error(
+      return /* minify-error-disabled */ new Error(
         `MUI: Combining \`elevation={${elevation}}\` with \`variant="${variant}"\` has no effect. Either use \`elevation={0}\` or use a different \`variant\`.`,
       );
     }

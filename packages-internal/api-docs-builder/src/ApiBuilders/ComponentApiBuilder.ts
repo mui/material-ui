@@ -13,6 +13,7 @@ import { renderCodeTags, renderMarkdown } from '../buildApi';
 import type { ProjectSettings, SortingStrategiesType } from '../ProjectSettings';
 import { toGitHubPath, writePrettifiedFile } from '../buildApiUtils';
 import muiDefaultPropsHandler from '../utils/defaultPropsHandler';
+import docgenBabelOptions from '../utils/docgenBabelOptions';
 import parseTest from '../utils/parseTest';
 import generatePropTypeDescription, { getChained } from '../utils/generatePropTypeDescription';
 import type {
@@ -91,9 +92,13 @@ async function annotateComponentDefinition(
   const typesAST = await babel.parseAsync(typesSource, {
     configFile: false,
     filename: typesFilename,
-    presets: [require.resolve('@babel/preset-typescript')],
-    // The Babel 8 TypeScript preset does not enable JSX for `.tsx` files.
-    overrides: [{ test: /\.tsx$/, parserOpts: { plugins: ['jsx'] } }],
+    babelrc: false,
+    // `.tsx` sources are passed through unchanged, so they need JSX rather than ambient-declaration parsing.
+    parserOpts: {
+      plugins: typesFilename.endsWith('.tsx')
+        ? ['jsx', 'typescript']
+        : [['typescript', { dts: true }]],
+    },
   });
   if (typesAST === null) {
     throw new Error('No AST returned from babel.');
@@ -423,7 +428,7 @@ const attachTranslations = (
         settings,
         externalProps.has(propName),
       );
-    } catch (error) {
+    } catch {
       // Reported by attachPropsTable.
       prop = null;
     }
@@ -704,6 +709,7 @@ export default async function generateComponentApi(
   const handlers = [...defaultHandlers, muiDefaultPropsHandler];
   try {
     const results = docgenParse(src, {
+      babelOptions: docgenBabelOptions,
       handlers,
       filename,
     });
@@ -712,6 +718,7 @@ export default async function generateComponentApi(
     // fallback to default logic if there is no `create*` definition.
     if ((error as Error).message === 'No suitable component definition found.') {
       const results = docgenParse(src, {
+        babelOptions: docgenBabelOptions,
         resolver: {
           resolve(file) {
             const foundPaths: any[] = [];
@@ -811,15 +818,17 @@ export default async function generateComponentApi(
     );
   }
 
-  try {
-    const testInfo = await parseTest(reactApi.filename);
+  const testInfo = await parseTest(reactApi.filename);
+  if (testInfo) {
     // no Object.assign to visually check for collisions
     reactApi.forwardsRefTo = testInfo.forwardsRefTo;
     reactApi.spread = testInfo.spread ?? spread;
     reactApi.themeDefaultProps = testInfo.themeDefaultProps;
     reactApi.inheritance = componentInfo.getInheritance(testInfo.inheritComponent);
-  } catch (error: any) {
-    console.error(error.message);
+  } else {
+    console.error(
+      `Could not find any test file next to ${reactApi.filename}. The test filename should end with '.test.{js,ts,tsx}'.`,
+    );
     if (project.name.includes('grid')) {
       // TODO: Use `describeConformance` for the DataGrid components
       reactApi.forwardsRefTo = 'GridRoot';
