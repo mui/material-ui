@@ -486,7 +486,9 @@ Transition.propTypes /* remove-proptypes */ = {
         return null;
       }
       if (typeof props[propName] !== 'object' || props[propName].nodeType !== 1) {
-        return new Error(`Expected prop '${propName}' to be of type Element`);
+        return /* minify-error-disabled */ new Error(
+          `Expected prop '${propName}' to be of type Element`,
+        );
       }
       return null;
     },

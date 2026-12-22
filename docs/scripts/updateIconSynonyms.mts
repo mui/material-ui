@@ -1,25 +1,39 @@
 /* eslint-disable no-console */
 import path from 'path';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import fetch from 'cross-fetch';
-import * as mui from '@mui/icons-material';
-import synonyms from 'docs/data/material/components/material-icons/demos/search-icons/synonyms';
 // eslint-disable-next-line import/no-relative-packages
-import myDestRewriter from '../../packages/mui-icons-material/renameFilters/material-design-icons';
+import myDestRewriter from '../../packages/mui-icons-material/renameFilters/material-design-icons.mts';
 
-import { LEGACY_OUTLINE_ICONS } from './legacyOutlineIcons';
+import { LEGACY_OUTLINE_ICONS } from './legacyOutlineIcons.mts';
+
+interface MaterialIcon {
+  name: string;
+  tags: string[];
+}
 
 // The search-icons demo owns the synonyms list since the demos migration.
 const SYNONYMS_FILE = path.join(
-  __dirname,
+  import.meta.dirname,
   '../data/material/components/material-icons/demos/search-icons/synonyms.ts',
 );
 
-function not(a, b) {
+// A default import would return `{ default: synonyms }`, because tsx treats this `.ts` file as CommonJS.
+const require = createRequire(import.meta.url);
+const synonymsModule: {
+  default: Record<string, string>;
+} = require('../data/material/components/material-icons/demos/search-icons/synonyms');
+
+const currentSynonyms = synonymsModule.default;
+
+const ICONS_DIR = path.join(import.meta.dirname, '../../packages/mui-icons-material/lib');
+
+function not(a: string[], b: string) {
   return a.filter((value) => !b.includes(value));
 }
 
-function union(a, b) {
+function union(a: string[], b: string[]) {
   return [...new Set([...a, ...b])];
 }
 
@@ -27,10 +41,10 @@ async function run() {
   try {
     const response = await fetch('https://fonts.google.com/metadata/icons');
     const text = await response.text();
-    const data = JSON.parse(text.replace(")]}'", ''));
+    const data: { icons: MaterialIcon[] } = JSON.parse(text.replace(")]}'", ''));
 
-    const materialIcons = data.icons.reduce((acc, icon) => {
-      icon.tags = not(icon.tags, icon.name.replace('_')) // remove the icon name strings from the tags
+    const materialIcons = data.icons.reduce<Record<string, string[]>>((acc, icon) => {
+      icon.tags = not(icon.tags, icon.name.replace('_', '')) // remove the icon name strings from the tags
         .filter((t) => {
           // remove invalid tags
           if (
@@ -56,14 +70,20 @@ async function run() {
       return acc;
     }, {});
 
-    const npmPackageIcons = Object.keys(mui).reduce((acc, icon) => {
+    // List the files because importing the icons would load `@mui/material` sources,
+    // whose JSX in `.js` files tsx can't compile.
+    const iconNames = fs
+      .readdirSync(ICONS_DIR)
+      .filter((file) => file.endsWith('.mjs') && file !== 'index.mjs')
+      .map((file) => path.basename(file, '.mjs'));
+    const npmPackageIcons = iconNames.reduce<Record<string, boolean>>((acc, icon) => {
       const name = icon.replace(/(Outlined|TwoTone|Rounded|Sharp)$/, '');
       acc[name] = true;
 
       return acc;
     }, {});
 
-    const iconList = union(Object.keys(materialIcons), Object.keys(synonyms))
+    const iconList = union(Object.keys(materialIcons), Object.keys(currentSynonyms))
       .filter((icon) => {
         // The icon is not in @mui/material so no point in having synonyms.
         // Also exclude legacy *Outline duplicates removed in v9.
@@ -73,17 +93,17 @@ async function run() {
 
     let newSynonyms = 'const synonyms = {\n';
     iconList.forEach((icon) => {
-      const synonymsIconStrings = synonyms[icon] ? synonyms[icon].split(' ') : [];
+      const synonymsIconStrings = currentSynonyms[icon] ? currentSynonyms[icon].split(' ') : [];
 
       // Some MD tags have multiple words in a string, so we separate those out to dedupe them
       const materialIconStrings = materialIcons[icon]
-        ? materialIcons[icon].reduce((tags, tag) => tags.concat(tag.split(' ')), [])
+        ? materialIcons[icon].flatMap((tag) => tag.split(' '))
         : [];
 
-      let mergedStrings = union(synonymsIconStrings, materialIconStrings);
-      mergedStrings = mergedStrings
+      const allStrings = union(synonymsIconStrings, materialIconStrings);
+      const mergedStrings = allStrings
         // remove strings that are substrings of others
-        .filter((tag) => !mergedStrings.some((one) => one.includes(tag) && one !== tag))
+        .filter((tag) => !allStrings.some((one) => one.includes(tag) && one !== tag))
         .sort()
         .join(' ');
 

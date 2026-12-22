@@ -351,7 +351,7 @@ Slide.propTypes /* remove-proptypes */ = {
             box.right === 0 &&
             box.bottom === 0
           ) {
-            return new Error(
+            return /* minify-error-disabled */ new Error(
               [
                 'MUI: The `container` prop provided to the component is invalid.',
                 'The anchor element should be part of the document layout.',
@@ -366,7 +366,7 @@ Slide.propTypes /* remove-proptypes */ = {
         (resolvedContainer.contextElement != null &&
           resolvedContainer.contextElement.nodeType !== 1)
       ) {
-        return new Error(
+        return /* minify-error-disabled */ new Error(
           [
             'MUI: The `container` prop provided to the component is invalid.',
             'It should be an HTML element instance.',
