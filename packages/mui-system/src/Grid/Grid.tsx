@@ -83,7 +83,7 @@ Grid.propTypes /* remove-proptypes */ = {
       PropTypes.string,
     ]),
   /**
-   * Defines the size of the the type `item` components.
+   * Defines the size of the type `item` components.
    */
   size: PropTypes /* @typescript-to-proptypes-ignore */
     .oneOfType([
