@@ -18,7 +18,7 @@ export default function animate(property, element, to, options = {}, cb = () => 
 
   const step = (timestamp) => {
     if (cancelled) {
-      cb(new Error('Animation cancelled'));
+      cb(/* minify-error-disabled */ new Error('Animation cancelled'));
       return;
     }
 
@@ -40,7 +40,7 @@ export default function animate(property, element, to, options = {}, cb = () => 
   };
 
   if (from === to) {
-    cb(new Error('Element already at target position'));
+    cb(/* minify-error-disabled */ new Error('Element already at target position'));
     return cancel;
   }
 

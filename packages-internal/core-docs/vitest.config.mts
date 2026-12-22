@@ -1,9 +1,9 @@
 import { mergeConfig } from 'vitest/config';
 import sharedConfig, { REACT_MAJOR } from '../../vitest.shared.mts';
 
-// Docs-infra code needs React 18+ and does not ship, so the React 17 jobs skip its tests.
 export default mergeConfig(await sharedConfig(import.meta.url, { jsdom: true }), {
   test: {
-    exclude: REACT_MAJOR < 18 ? ['**'] : ['**/DemoContent.client.test.tsx'],
+    // @mui/internal-core-docs requires React 19. DemoContent.client runs in its own browser project.
+    exclude: REACT_MAJOR < 19 ? ['**'] : ['**/DemoContent.client.test.tsx'],
   },
 });

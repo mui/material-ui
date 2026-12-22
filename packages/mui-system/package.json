@@ -74,6 +74,9 @@
     "access": "public",
     "directory": "build"
   },
+  "imports": {
+    "#formatErrorMessage": "@mui/utils/formatMuiErrorMessage"
+  },
   "exports": {
     ".": "./src/index.ts",
     "./RtlProvider": "./src/RtlProvider/index.tsx",
