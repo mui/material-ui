@@ -1,5 +1,5 @@
 export default function makeStyles() {
-  throw /* minify-error */ new Error(
+  throw new Error(
     'makeStyles is no longer exported from @mui/material/styles.\n' +
       'You have to import it from @mui/styles.\n' +
       'See https://mui.com/r/migration-v4/#mui-material-styles for more details.',

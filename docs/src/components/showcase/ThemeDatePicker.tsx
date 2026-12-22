@@ -25,12 +25,6 @@ export default function ThemeDatePicker() {
               [`& .${iconButtonClasses.root}`]: {
                 color: 'primary.500',
               },
-              '& .MuiPickerStaticWrapper-root': {
-                bgcolor: '#fff',
-              },
-              '& .MuiPickerStaticWrapper-content': {
-                bgcolor: 'initial',
-              },
               '& .MuiYearCalendar-root': {
                 width: '100%',
               },
@@ -53,16 +47,8 @@ export default function ThemeDatePicker() {
                 '& .MuiPickersSlideTransition-root': {
                   minHeight: 165,
                 },
-                '& .MuiPickersYear-yearButton': {
-                  flexBasis: '20%',
+                '& .MuiYearCalendar-button': {
                   fontSize: '0.875rem',
-                  height: 'auto',
-                  width: 'auto',
-                  padding: '8px 12px',
-                  '&.Mui-selected': {
-                    color: '#fff',
-                    bgcolor: 'primary.main',
-                  },
                 },
                 '& [role="row"]': {
                   justifyContent: 'space-around',

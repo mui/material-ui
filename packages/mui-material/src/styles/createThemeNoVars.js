@@ -138,7 +138,7 @@ function createThemeNoVars(options = {}, ...args) {
     // `generateThemeVars` is the closest identifier for checking that the `options` is a result of `createTheme` with CSS variables so that user can create new theme for nested ThemeProvider.
     options.generateThemeVars === undefined
   ) {
-    throw /* minify-error */ new Error(
+    throw new Error(
       '`vars` is a private field used for CSS variables support.\n' +
         // #host-reference
         'Please use another name or follow the [docs](https://next.mui.com/material-ui/customization/css-theme-variables/usage/) to enable the feature.',
