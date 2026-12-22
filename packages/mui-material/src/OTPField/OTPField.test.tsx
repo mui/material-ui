@@ -18,13 +18,19 @@ import describeConformance from '../../test/describeConformance';
 describe('<OTPField />', () => {
   const { render, renderToString } = createRenderer();
 
-  describeConformance(<OTPField label="PIN" length={2} />, () => ({
+  describeConformance(<OTPField label="PIN" helperText="Six digits" length={2} />, () => ({
     classes,
     render,
     muiName: 'MuiOTPField',
     refInstanceof: window.HTMLDivElement,
     testVariantProps: { mask: true },
     skip: ['componentProp'],
+    slots: {
+      root: { expectedClassName: classes.root, testWithElement: 'div' },
+      label: { expectedClassName: classes.label, testWithElement: 'label' },
+      group: { expectedClassName: classes.group, testWithElement: 'div' },
+      formHelperText: { expectedClassName: classes.formHelperText, testWithElement: 'p' },
+    },
   }));
 
   describe('structure', () => {

@@ -142,10 +142,10 @@ function OTPFieldLayout({
     ownerState,
     className: classes.root,
     ref: rootRef,
-    additionalProps: {
-      color: formControlState?.color,
-      fullWidth: formControlState?.fullWidth,
-      focused: formControlState?.focused,
+    additionalProps: formControlState && {
+      color: formControlState.color,
+      fullWidth: formControlState.fullWidth,
+      focused: formControlState.focused,
     },
     internalForwardedProps: getHostProps(render, slots?.root),
   });
