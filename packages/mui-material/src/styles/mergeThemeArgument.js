@@ -17,32 +17,26 @@ function isStyleValue(value) {
  */
 export default function mergeThemeArgument(theme, argument) {
   const merged = deepmerge(theme, argument);
-
-  const themeComponents = theme?.components;
-  const argumentComponents = argument?.components;
-  if (!isPlainObject(themeComponents) || !isPlainObject(argumentComponents)) {
+  if (!isPlainObject(theme?.components) || !isPlainObject(argument?.components)) {
     return merged;
   }
 
-  Object.keys(argumentComponents).forEach((component) => {
-    // CssBaseline styles are global rather than per-slot component styles,
-    // so keep the plain `deepmerge` behavior for it.
-    if (component === 'MuiCssBaseline') {
-      return;
-    }
-    const themeOverrides = themeComponents[component]?.styleOverrides;
-    const argumentOverrides = argumentComponents[component]?.styleOverrides;
-    if (!isPlainObject(themeOverrides) || !isPlainObject(argumentOverrides)) {
+  Object.keys(argument.components).forEach((component) => {
+    const themeOverrides = theme.components[component]?.styleOverrides;
+    const argumentOverrides = argument.components[component]?.styleOverrides;
+    if (
+      component === 'MuiCssBaseline' ||
+      !isPlainObject(themeOverrides) ||
+      !isPlainObject(argumentOverrides)
+    ) {
       return;
     }
 
     Object.keys(argumentOverrides).forEach((slot) => {
-      if (!Object.prototype.hasOwnProperty.call(themeOverrides, slot)) {
-        return;
-      }
       const themeValue = themeOverrides[slot];
       const argumentValue = argumentOverrides[slot];
       if (
+        Object.prototype.hasOwnProperty.call(themeOverrides, slot) &&
         isStyleValue(themeValue) &&
         isStyleValue(argumentValue) &&
         !(isPlainObject(themeValue) && isPlainObject(argumentValue))
