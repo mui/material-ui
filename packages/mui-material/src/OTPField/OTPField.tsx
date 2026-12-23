@@ -56,7 +56,7 @@ const OTPField = React.forwardRef(function OTPField(
     defaultValue,
     disabled,
     error = false,
-    focused,
+    focused: focusedProp,
     form,
     fullWidth = false,
     getAriaLabel = defaultGetAriaLabel,
@@ -85,9 +85,9 @@ const OTPField = React.forwardRef(function OTPField(
     variant = 'outlined',
     ...other
   } = props;
-  const { size = 'medium' } = useDefaultProps({
-    props: { size: sizeProp },
-    // eslint-disable-next-line mui/material-ui-name-matches-component-name -- Inherit FormControl's size default.
+  const { focused, size = 'medium' } = useDefaultProps({
+    props: { focused: focusedProp, size: sizeProp },
+    // eslint-disable-next-line mui/material-ui-name-matches-component-name -- Inherit FormControl's focused and size defaults.
     name: 'MuiFormControl',
   });
   const id = useId(idProp);
