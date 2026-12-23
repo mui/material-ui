@@ -101,10 +101,100 @@ describe('<SwipeableDrawer />', () => {
     expect(document.querySelector('.MuiPaper-root')).to.have.attribute('data-test', 'foo');
   });
 
+  it('should not add the root classes to a callback backdrop with nested slotProps', () => {
+    render(
+      <SwipeableDrawer
+        open
+        onOpen={() => {}}
+        onClose={() => {}}
+        className="drawer-class"
+        slotProps={{
+          backdrop: () => ({}),
+          root: { slotProps: { backdrop: { 'data-testid': 'nested-backdrop' } } },
+        }}
+      >
+        <div />
+      </SwipeableDrawer>,
+    );
+
+    const backdrop = screen.getByTestId('nested-backdrop');
+    expect(backdrop).to.have.class(backdropClasses.root);
+    expect(backdrop).not.to.have.class(drawerClasses.root);
+    expect(backdrop).not.to.have.class(drawerClasses.modal);
+    expect(backdrop).not.to.have.class('drawer-class');
+  });
+
+  it('should pass transitionDuration to a callback slotProps.backdrop', () => {
+    render(
+      <SwipeableDrawer
+        open
+        onOpen={() => {}}
+        onClose={() => {}}
+        transitionDuration={854}
+        slotProps={{
+          backdrop: (ownerState) => ({
+            'data-testid': 'backdrop',
+            'data-duration': ownerState.transitionDuration,
+          }),
+        }}
+      >
+        <div />
+      </SwipeableDrawer>,
+    );
+
+    expect(screen.getByTestId('backdrop')).to.have.attribute('data-duration', '854');
+  });
+
+  it('should let theme defaultProps disable keepMounted', () => {
+    const theme = createTheme({
+      components: { MuiDrawer: { defaultProps: { slotProps: { root: { keepMounted: false } } } } },
+    });
+
+    render(
+      <ThemeProvider theme={theme}>
+        <SwipeableDrawer open={false} onOpen={() => {}} onClose={() => {}}>
+          <div data-testid="content" />
+        </SwipeableDrawer>
+      </ThemeProvider>,
+    );
+
+    expect(screen.queryByTestId('content')).to.equal(null);
+  });
+
   // only run in supported browsers
   if (!supportsTouch()) {
     return;
   }
+
+  it('should keep swiping the backdrop when it has nested slotProps', () => {
+    render(
+      <SwipeableDrawer
+        open
+        onOpen={() => {}}
+        onClose={() => {}}
+        slotProps={{
+          paper: { component: FakePaper },
+          root: { slotProps: { backdrop: { 'data-testid': 'nested-backdrop' } } },
+        }}
+      >
+        <div />
+      </SwipeableDrawer>,
+    );
+
+    const backdrop = screen.getByTestId('nested-backdrop');
+    fireEvent.touchStart(backdrop, {
+      touches: [new Touch({ identifier: 0, target: backdrop, pageX: 200, clientY: 0 })],
+    });
+    fireEvent.touchMove(backdrop, {
+      touches: [new Touch({ identifier: 0, target: backdrop, pageX: 180, clientY: 0 })],
+    });
+    fireEvent.touchMove(backdrop, {
+      touches: [new Touch({ identifier: 0, target: backdrop, pageX: 10, clientY: 0 })],
+    });
+
+    // The swipe fades the backdrop with the drawer, which only works if its ref is attached.
+    expect(Number(backdrop.style.opacity)).to.be.lessThan(1);
+  });
 
   describe('swipe to open', () => {
     const bodyWidth = document.body.offsetWidth;
@@ -591,13 +681,13 @@ describe('<SwipeableDrawer />', () => {
             onClose={() => {}}
             open={false}
             swipeAreaWidth={20}
-            ModalProps={{
-              keepMounted: true,
-              sx: {
-                transform: `translateY(${handleHeight}px) !important`,
-              },
-            }}
             slotProps={{
+              root: {
+                keepMounted: true,
+                sx: {
+                  transform: `translateY(${handleHeight}px) !important`,
+                },
+              },
               paper: { component: FakePaper },
               swipeArea: {
                 style: {
@@ -664,16 +754,15 @@ describe('<SwipeableDrawer />', () => {
             onClose={() => {}}
             open={false}
             swipeAreaWidth={20}
-            ModalProps={{
-              keepMounted: true,
-              sx: {
-                '& > *': {
-                  pointerEvents: 'auto',
+            slotProps={{
+              root: {
+                keepMounted: true,
+                sx: {
+                  '& > *': {
+                    pointerEvents: 'auto',
+                  },
                 },
               },
-            }}
-            slotProps={{
-              root: {},
               paper: { component: FakePaper },
               swipeArea: {
                 style: {
@@ -766,6 +855,73 @@ describe('<SwipeableDrawer />', () => {
       </SwipeableDrawer>,
     );
     expect(ref.current).not.to.equal(null);
+  });
+
+  describe('prop: slotProps.root', () => {
+    it('should keep the temporary drawer mounted by default', () => {
+      render(
+        <SwipeableDrawer
+          onOpen={() => {}}
+          onClose={() => {}}
+          open={false}
+          slotProps={{ paper: { component: FakePaper } }}
+        >
+          <div data-testid="content" />
+        </SwipeableDrawer>,
+      );
+
+      expect(screen.getByTestId('content')).not.to.equal(null);
+    });
+
+    it('should let slotProps.root.keepMounted override the default', () => {
+      render(
+        <SwipeableDrawer
+          onOpen={() => {}}
+          onClose={() => {}}
+          open={false}
+          slotProps={{ root: { keepMounted: false }, paper: { component: FakePaper } }}
+        >
+          <div data-testid="content" />
+        </SwipeableDrawer>,
+      );
+
+      expect(screen.queryByTestId('content')).to.equal(null);
+    });
+
+    it('should add className only once when slotProps.root is a callback', () => {
+      render(
+        <SwipeableDrawer
+          open
+          onOpen={() => {}}
+          onClose={() => {}}
+          className="my-drawer"
+          slotProps={{
+            root: () => ({ 'data-testid': 'drawer-root' }),
+            paper: { component: FakePaper },
+          }}
+        >
+          <div />
+        </SwipeableDrawer>,
+      );
+
+      const classNames = screen.getByTestId('drawer-root').getAttribute('class').split(' ');
+      expect(classNames.filter((name) => name === 'my-drawer')).to.have.length(1);
+    });
+
+    it('should let keepMounted from a slotProps.root callback override the default', () => {
+      render(
+        <SwipeableDrawer
+          onOpen={() => {}}
+          onClose={() => {}}
+          open={false}
+          slotProps={{ root: () => ({ keepMounted: false }), paper: { component: FakePaper } }}
+        >
+          <div data-testid="content" />
+        </SwipeableDrawer>,
+      );
+
+      expect(screen.queryByTestId('content')).to.equal(null);
+    });
   });
 
   describe('disableSwipeToOpen', () => {
@@ -942,8 +1098,7 @@ describe('<SwipeableDrawer />', () => {
         <SwipeableDrawer
           onOpen={() => {}}
           onClose={() => {}}
-          ModalProps={{ container }}
-          slotProps={{ paper: { component: FakePaper } }}
+          slotProps={{ root: { container }, paper: { component: FakePaper } }}
           {...props}
         >
           {children}

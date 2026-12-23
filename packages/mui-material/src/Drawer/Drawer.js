@@ -4,6 +4,7 @@ import PropTypes from 'prop-types';
 import clsx from 'clsx';
 import integerPropType from '@mui/utils/integerPropType';
 import composeClasses from '@mui/utils/composeClasses';
+import resolveComponentProps from '@mui/utils/resolveComponentProps';
 import { useRtl } from '@mui/system/RtlProvider';
 import Modal from '../Modal';
 import Slide from '../Slide';
@@ -190,7 +191,6 @@ const Drawer = React.forwardRef(function Drawer(inProps, ref) {
     className,
     elevation = 16,
     hideBackdrop = false,
-    ModalProps = {},
     onClose,
     open = false,
     transitionDuration = defaultTransitionDuration,
@@ -231,12 +231,33 @@ const Drawer = React.forwardRef(function Drawer(inProps, ref) {
 
   const externalForwardedProps = {
     slots,
-    slotProps: {
-      ...slotProps,
-      backdrop: mergeSlotProps(slotProps.backdrop, {
-        transitionDuration,
-      }),
-    },
+    slotProps,
+  };
+
+  // The Modal receives the Drawer's own backdrop slot and props. Nested `slotProps.root.slots`
+  // and `slotProps.root.slotProps.backdrop` are merged with them instead of replacing them.
+  const rootSlotPropsWithBackdrop = (rootOwnerState) => {
+    const resolvedRootSlotProps = resolveComponentProps(slotProps.root, rootOwnerState);
+    const nestedBackdrop = resolvedRootSlotProps?.slotProps?.backdrop;
+    return {
+      ...resolvedRootSlotProps,
+      slots: { backdrop: slots.backdrop, ...resolvedRootSlotProps?.slots },
+      slotProps: {
+        ...resolvedRootSlotProps?.slotProps,
+        // Resolve callbacks first: merging one would add the root `className` to the backdrop.
+        backdrop: (backdropOwnerState) =>
+          mergeSlotProps(
+            resolveComponentProps(nestedBackdrop, backdropOwnerState),
+            mergeSlotProps(
+              resolveComponentProps(slotProps.backdrop, {
+                ...backdropOwnerState,
+                transitionDuration,
+              }),
+              { transitionDuration },
+            ),
+          ),
+      },
+    };
   };
 
   const [RootSlot, rootSlotProps] = useSlot('root', {
@@ -247,20 +268,17 @@ const Drawer = React.forwardRef(function Drawer(inProps, ref) {
     ownerState,
     externalForwardedProps: {
       ...externalForwardedProps,
+      slotProps: {
+        ...externalForwardedProps.slotProps,
+        root: rootSlotPropsWithBackdrop,
+      },
       ...other,
-      ...ModalProps,
     },
     additionalProps: {
       closeAfterTransition: true,
       open,
       onClose,
       hideBackdrop,
-      slots: {
-        backdrop: externalForwardedProps.slots.backdrop,
-      },
-      slotProps: {
-        backdrop: externalForwardedProps.slotProps.backdrop,
-      },
     },
   });
 
@@ -355,12 +373,6 @@ Drawer.propTypes /* remove-proptypes */ = {
    * @default false
    */
   hideBackdrop: PropTypes.bool,
-  /**
-   * Props applied to the [`Modal`](https://mui.com/material-ui/api/modal/) element.
-   * @default {}
-   * @deprecated Use `slotProps.root` instead. This prop will be removed in a future major release. See [Migrating from deprecated APIs](/material-ui/migration/migrating-from-deprecated-apis/) for more details.
-   */
-  ModalProps: PropTypes.object,
   /**
    * Callback fired when the component requests to be closed.
    * The `reason` parameter can optionally be used to control the response to `onClose`.
