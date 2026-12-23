@@ -238,6 +238,12 @@ export * from './NoSsr';
 export { default as OTPField } from './OTPField';
 export * from './OTPField';
 
+export { default as OTPFieldInput } from './OTPFieldInput';
+export * from './OTPFieldInput';
+
+export { default as OTPFieldSeparator } from './OTPFieldSeparator';
+export * from './OTPFieldSeparator';
+
 export { default as OutlinedInput } from './OutlinedInput';
 export * from './OutlinedInput';
 

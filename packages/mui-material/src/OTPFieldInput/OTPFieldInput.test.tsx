@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { createRenderer, screen } from '@mui/internal-test-utils';
-import OTPField, { OTPFieldInput } from '@mui/material/OTPField';
-import { otpFieldInputClasses } from '@mui/material/OTPFieldInput';
+import OTPField from '@mui/material/OTPField';
+import OTPFieldInput, { otpFieldInputClasses } from '@mui/material/OTPFieldInput';
 import type { OTPFieldInputProps } from '@mui/material/OTPFieldInput';
 import describeConformance from '../../test/describeConformance';
 

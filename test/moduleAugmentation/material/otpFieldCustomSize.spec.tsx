@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { expectType } from '@mui/types';
-import OTPField, { otpFieldInputClasses } from '@mui/material/OTPField';
+import OTPField from '@mui/material/OTPField';
+import { otpFieldInputClasses } from '@mui/material/OTPFieldInput';
 import { createTheme } from '@mui/material/styles';
 import type { ComponentsOverrides } from '@mui/material/styles';
 

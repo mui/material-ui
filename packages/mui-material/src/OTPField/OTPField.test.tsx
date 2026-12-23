@@ -8,11 +8,9 @@ import { formLabelClasses } from '@mui/material/FormLabel';
 import { inputBaseClasses } from '@mui/material/InputBase';
 import { createTheme, StyledEngineProvider, ThemeProvider } from '@mui/material/styles';
 import type { OTPFieldOwnerState } from '@mui/material/OTPField';
-import OTPField, {
-  OTPFieldInput,
-  OTPFieldSeparator,
-  otpFieldClasses as classes,
-} from '@mui/material/OTPField';
+import OTPField, { otpFieldClasses as classes } from '@mui/material/OTPField';
+import OTPFieldInput from '@mui/material/OTPFieldInput';
+import OTPFieldSeparator from '@mui/material/OTPFieldSeparator';
 import describeConformance from '../../test/describeConformance';
 
 describe('<OTPField />', () => {
