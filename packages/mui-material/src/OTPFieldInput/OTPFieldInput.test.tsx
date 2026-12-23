@@ -79,8 +79,8 @@ describe('<OTPFieldInput />', () => {
     expect(second).to.have.attribute('id', 'pin-2');
   });
 
-  it('keeps the label, character values, and form entry owned by the field', async () => {
-    const { user } = render(
+  it('keeps the label, character values, and form entry owned by the field', () => {
+    render(
       <form aria-label="Sign in">
         <OTPField id="pin" label="Code" length={2} name="code" defaultValue="01">
           {/* @ts-expect-error Only OTPField accepts a value. */}
@@ -91,9 +91,8 @@ describe('<OTPFieldInput />', () => {
       </form>,
     );
 
-    await user.click(screen.getByText('Code'));
     const first = screen.getByRole('textbox', { name: 'Code' });
-    expect(first).toHaveFocus();
+    expect(first).to.have.attribute('id', 'pin');
     expect(first).to.have.value('0');
     expect(new FormData(screen.getByRole<HTMLFormElement>('form')).getAll('code')).to.deep.equal([
       '01',

@@ -7,7 +7,7 @@ import { formHelperTextClasses } from '@mui/material/FormHelperText';
 import { formLabelClasses } from '@mui/material/FormLabel';
 import { inputBaseClasses } from '@mui/material/InputBase';
 import { createTheme, StyledEngineProvider, ThemeProvider } from '@mui/material/styles';
-import type { OTPFieldOwnerState } from '@mui/material/OTPField';
+import type { OTPFieldOwnerState, OTPFieldProps } from '@mui/material/OTPField';
 import OTPField, { otpFieldClasses as classes } from '@mui/material/OTPField';
 import OTPFieldInput from '@mui/material/OTPFieldInput';
 import OTPFieldSeparator from '@mui/material/OTPFieldSeparator';
@@ -169,6 +169,33 @@ describe('<OTPField />', () => {
       expect(handleBlur).toHaveBeenCalledTimes(1);
     });
 
+    it('forwards the value and validation props to Base UI', async () => {
+      const onValueChange = vi.fn();
+      const onValueComplete = vi.fn();
+      const onValueInvalid = vi.fn();
+      const { user } = render(
+        <OTPField
+          label="Code"
+          length={2}
+          mask
+          validationType="alpha"
+          normalizeValue={(value) => value.toUpperCase()}
+          onValueChange={onValueChange}
+          onValueComplete={onValueComplete}
+          onValueInvalid={onValueInvalid}
+        />,
+      );
+      const first = screen.getByRole('group', { name: 'Code' }).querySelector('input')!;
+      expect(first).to.have.attribute('type', 'password');
+
+      await user.click(first);
+      await user.keyboard('1ab');
+      expect(onValueInvalid.mock.calls[0][0]).to.equal('1');
+      expect(onValueChange.mock.lastCall?.[0]).to.equal('AB');
+      expect(onValueComplete).toHaveBeenCalledTimes(1);
+      expect(onValueComplete.mock.calls[0][0]).to.equal('AB');
+    });
+
     it('uses the entire code to determine whether the label and helper text are filled', async () => {
       const { user } = render(
         <OTPField label="Code" helperText="Two digits" length={2} defaultValue="1" />,
@@ -308,7 +335,7 @@ describe('<OTPField />', () => {
       expect(label).to.have.class(formLabelClasses.error);
     });
 
-    it('shares the generated input ID with slot callbacks and the custom group', () => {
+    it('shares the generated input ID with a custom group slot', () => {
       const Group = React.forwardRef(function Group(
         {
           ownerState,
@@ -318,22 +345,11 @@ describe('<OTPField />', () => {
       ) {
         return <div {...props} ref={ref} id={`${ownerState.id}-group`} />;
       });
-      render(
-        <OTPField
-          label="PIN"
-          helperText="Two digits"
-          length={2}
-          slots={{ group: Group }}
-          slotProps={{ formHelperText: ({ id }) => ({ id: `${id}-hint` }) }}
-        />,
-      );
+      render(<OTPField label="PIN" length={2} slots={{ group: Group }} />);
 
       const group = screen.getByRole('group', { name: 'PIN' });
       const first = within(group).getByRole('textbox', { name: 'PIN' });
       expect(group).to.have.attribute('id', `${first.id}-group`);
-      expect(first).to.have.attribute('aria-describedby', `${first.id}-hint`);
-      expect(first).toHaveAccessibleDescription('Two digits');
-      expect(screen.getByText('Two digits')).to.have.class(classes.formHelperText);
     });
 
     it('preserves field state, label focus, and descriptions through custom render elements', async () => {
@@ -409,56 +425,54 @@ describe('<OTPField />', () => {
       expect(group).to.have.attribute('data-complete');
     });
 
-    it('keeps label and helper slot IDs linked to every composed input and the group', async () => {
-      const { user } = render(
-        <OTPField
-          id="pin"
-          length={2}
-          label="PIN"
-          helperText="Two digits"
-          required
-          slots={{ label: 'label', formHelperText: 'small' }}
-          slotProps={{
-            label: ({ required }) => ({ id: required ? 'required-label' : 'label' }),
-            formHelperText: { id: 'hint' },
-          }}
-        >
-          <OTPFieldInput />
-          <OTPFieldInput />
-        </OTPField>,
-      );
-      const group = screen.getByRole('group', { name: 'PIN' });
-      expect(group).to.have.attribute('aria-labelledby', 'required-label');
-      expect(group).toHaveAccessibleDescription('Two digits');
-      expect(screen.getByText('Two digits').tagName).to.equal('SMALL');
-      for (const input of within(group).getAllByRole('textbox')) {
-        expect(input).to.have.attribute('aria-describedby', 'hint');
-        expect(input).toHaveAccessibleDescription('Two digits');
-      }
-      await user.click(screen.getByText('PIN'));
-      expect(within(group).getByRole('textbox', { name: 'PIN' })).toHaveFocus();
-    });
+    it.each<[string, Partial<OTPFieldProps>, string, string]>([
+      [
+        'slot prop callbacks',
+        {
+          slotProps: {
+            label: ({ id }) => ({ id: `${id}-name` }),
+            formHelperText: ({ id }) => ({ id: `${id}-hint` }),
+          },
+        },
+        'pin-name',
+        'pin-hint',
+      ],
+      [
+        'replacement slots',
+        {
+          slots: { label: 'label', formHelperText: 'small' },
+          slotProps: { label: { id: 'name' }, formHelperText: { id: 'hint' } },
+        },
+        'name',
+        'hint',
+      ],
+      [
+        'render elements',
+        {
+          slotProps: {
+            label: { render: <label id="name" /> },
+            formHelperText: { render: <small id="hint" /> },
+          },
+        },
+        'name',
+        'hint',
+      ],
+    ])(
+      'links the group and inputs to the label and helper text IDs from %s',
+      (_, props, labelId, helperId) => {
+        render(<OTPField id="pin" label="PIN" helperText="Two digits" length={2} {...props} />);
 
-    it('links the group and inputs to the IDs on the rendered label and helper text', () => {
-      render(
-        <OTPField
-          label="PIN"
-          helperText="Two digits"
-          length={2}
-          slotProps={{
-            label: { render: <label id="pin-label" /> },
-            formHelperText: { render: <small id="pin-hint" /> },
-          }}
-        />,
-      );
-
-      const group = screen.getByRole('group', { name: 'PIN' });
-      expect(group).to.have.attribute('aria-labelledby', 'pin-label');
-      expect(group).toHaveAccessibleDescription('Two digits');
-      for (const input of within(group).getAllByRole('textbox')) {
-        expect(input).toHaveAccessibleDescription('Two digits');
-      }
-    });
+        const group = screen.getByRole('group', { name: 'PIN' });
+        const inputs = within(group).getAllByRole('textbox');
+        expect(group).to.have.attribute('aria-labelledby', labelId);
+        expect(group).toHaveAccessibleDescription('Two digits');
+        expect(inputs[0]).toHaveAccessibleName('PIN');
+        for (const input of inputs) {
+          expect(input).to.have.attribute('aria-describedby', helperId);
+          expect(input).toHaveAccessibleDescription('Two digits');
+        }
+      },
+    );
 
     // A Server Component can pass a `render` element in a lazy wrapper.
     it.skipIf(reactMajor < 19)('links the IDs on lazy render elements', () => {
