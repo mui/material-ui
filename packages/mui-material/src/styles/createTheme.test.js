@@ -623,6 +623,29 @@ describe('createTheme', () => {
       ]);
     });
 
+    it('does not combine MuiCssBaseline styleOverrides slots', () => {
+      const theme = createTheme(
+        {
+          components: {
+            MuiCssBaseline: { styleOverrides: { body: [{ margin: 0 }] } },
+            MuiButton: { styleOverrides: { root: [{ color: 'red' }] } },
+          },
+        },
+        {
+          components: {
+            MuiCssBaseline: { styleOverrides: { body: { padding: 0 } } },
+            MuiButton: { styleOverrides: { root: { borderRadius: 12 } } },
+          },
+        },
+      );
+
+      expect(theme.components.MuiCssBaseline.styleOverrides.body).to.deep.equal({ padding: 0 });
+      expect(theme.components.MuiButton.styleOverrides.root).to.deep.equal([
+        { color: 'red' },
+        { borderRadius: 12 },
+      ]);
+    });
+
     it('does not concatenate arrays outside styleOverrides', () => {
       const theme = createTheme({ shadows: ['none', 'small'] }, { shadows: ['large'] });
 

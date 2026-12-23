@@ -25,6 +25,11 @@ export default function mergeThemeArgument(theme, argument) {
   }
 
   Object.keys(argumentComponents).forEach((component) => {
+    // CssBaseline styles are global rather than per-slot component styles,
+    // so keep the plain `deepmerge` behavior for it.
+    if (component === 'MuiCssBaseline') {
+      return;
+    }
     const themeOverrides = themeComponents[component]?.styleOverrides;
     const argumentOverrides = argumentComponents[component]?.styleOverrides;
     if (!isPlainObject(themeOverrides) || !isPlainObject(argumentOverrides)) {
