@@ -12,7 +12,9 @@ export default function unsupportedProp(
   const propFullNameSafe = propFullName || propName;
 
   if (typeof props[propName] !== 'undefined') {
-    return new Error(`The prop \`${propFullNameSafe}\` is not supported. Please remove it.`);
+    return /* minify-error-disabled */ new Error(
+      `The prop \`${propFullNameSafe}\` is not supported. Please remove it.`,
+    );
   }
 
   return null;

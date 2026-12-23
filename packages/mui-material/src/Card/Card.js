@@ -72,7 +72,9 @@ Card.propTypes /* remove-proptypes */ = {
    */
   raised: chainPropTypes(PropTypes.bool, (props) => {
     if (props.raised && props.variant === 'outlined') {
-      return new Error('MUI: Combining `raised={true}` with `variant="outlined"` has no effect.');
+      return /* minify-error-disabled */ new Error(
+        'MUI: Combining `raised={true}` with `variant="outlined"` has no effect.',
+      );
     }
 
     return null;

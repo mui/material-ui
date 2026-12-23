@@ -23,7 +23,7 @@ const twoDigitNumbers1 = [
   'Nineteen',
 ];
 
-export default function myDestRewriter(svgPathObj) {
+export default function myDestRewriter(svgPathObj: { base: string }) {
   let fileName = svgPathObj.base;
 
   fileName = fileName
@@ -49,21 +49,21 @@ export default function myDestRewriter(svgPathObj) {
   }
 
   if (/\dFt/.test(fileName)) {
-    return `${singleDigitNumbers[fileName[0]]}${fileName.slice(1)}`;
+    return `${singleDigitNumbers[Number(fileName[0])]}${fileName.slice(1)}`;
   }
 
   if (/\dk/.test(fileName)) {
-    return `${singleDigitNumbers[fileName[0]]}K${fileName.slice(2)}`;
+    return `${singleDigitNumbers[Number(fileName[0])]}K${fileName.slice(2)}`;
   }
 
   if (/^\dmp/.test(fileName)) {
-    return `${singleDigitNumbers[fileName[0]]}M${fileName.slice(2)}`;
+    return `${singleDigitNumbers[Number(fileName[0])]}M${fileName.slice(2)}`;
   }
   if (/^1\dmp/.test(fileName)) {
-    return `${twoDigitNumbers1[fileName[1]]}M${fileName.slice(3)}`;
+    return `${twoDigitNumbers1[Number(fileName[1])]}M${fileName.slice(3)}`;
   }
   if (/^2\dmp/.test(fileName)) {
-    return `Twenty${singleDigitNumbers[fileName[1]]}M${fileName.slice(3)}`;
+    return `Twenty${singleDigitNumbers[Number(fileName[1])]}M${fileName.slice(3)}`;
   }
 
   if (fileName.startsWith('1x')) {
@@ -82,7 +82,7 @@ export default function myDestRewriter(svgPathObj) {
 
   // All other names starting with a number between 10 and 19
   if (/^1\d/.test(fileName)) {
-    return `${twoDigitNumbers1[fileName[1]]}${fileName.slice(2)}`;
+    return `${twoDigitNumbers1[Number(fileName[1])]}${fileName.slice(2)}`;
   }
 
   return fileName;

@@ -51,7 +51,7 @@ function elementTypeAcceptingRef(
 
   if (warningHint !== undefined) {
     // #host-reference
-    return new Error(
+    return /* minify-error-disabled */ new Error(
       `Invalid ${location} \`${safePropName}\` supplied to \`${componentName}\`. ` +
         `Expected an element type that can hold a ref. ${warningHint} ` +
         'For more information see https://next.mui.com/r/caveat-with-refs-guide',

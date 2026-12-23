@@ -94,7 +94,7 @@ CardMedia.propTypes /* remove-proptypes */ = {
    */
   children: chainPropTypes(PropTypes.node, (props) => {
     if (!props.children && !props.image && !props.src && !props.component) {
-      return new Error(
+      return /* minify-error-disabled */ new Error(
         'MUI: Either `children`, `image`, `src` or `component` prop must be specified.',
       );
     }

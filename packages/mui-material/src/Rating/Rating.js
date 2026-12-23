@@ -787,7 +787,7 @@ Rating.propTypes /* remove-proptypes */ = {
    */
   precision: chainPropTypes(PropTypes.number, (props) => {
     if (props.precision < 0.1) {
-      return new Error(
+      return /* minify-error-disabled */ new Error(
         [
           'MUI: The prop `precision` should be above 0.1.',
           'A value below this limit has an imperceptible impact.',
