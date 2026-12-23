@@ -141,7 +141,7 @@ export default function useIsFocusVisible(): UseIsFocusVisibleResult {
     // React wouldn't have time to trigger a re-render so `focusVisible` would be stale.
     // Ideally we would adjust `isFocusVisible(event)` to look at `relatedTarget` for blur events.
     // This doesn't work in IE 11 due to https://github.com/react/react/issues/3751
-    // TODO [react/react#19186]: check again if React releases their internal changes to focus event handling (https://github.com/react/react/pull/19186).
+    // TODO [https://github.com/react/react/pull/19186]: check again if React releases their internal changes to focus event handling.
     if (isFocusVisibleRef.current) {
       // To detect a tab/window switch, we look for a blur event followed
       // rapidly by a visibility change.

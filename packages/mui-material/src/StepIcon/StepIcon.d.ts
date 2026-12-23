@@ -7,7 +7,7 @@ import { StepIconClasses } from './stepIconClasses';
 
 export interface StepIconProps
   // eslint-disable-next-line unicorn/expiring-todo-comments
-  // TODO [>=7]: extend React.HTMLAttributes<SVGSVGElement> as svg is root component of StepIcon not div
+  // TODO [>=10]: extend React.HTMLAttributes<SVGSVGElement> as svg is root component of StepIcon not div
   extends
     StandardProps<React.HTMLAttributes<HTMLDivElement>, 'color' | 'children'>,
     Omit<SvgIconOwnProps, 'children'> {

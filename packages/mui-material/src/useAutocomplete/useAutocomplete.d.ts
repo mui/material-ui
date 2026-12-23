@@ -78,7 +78,7 @@ export interface UseAutocompleteProps<
   /**
    * @internal
    * Temporary for Joy UI because the parent listbox is the document object
-   * TODO [>=6]: Normalize the logic and remove this param.
+   * TODO [>=10]: Normalize the logic and remove this param.
    */
   unstable_isActiveElementInListbox?:
     ((listbox: React.RefObject<HTMLElement | null>) => boolean) | undefined;

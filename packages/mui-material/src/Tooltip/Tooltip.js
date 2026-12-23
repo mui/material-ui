@@ -475,7 +475,7 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
   };
 
   const handleFocus = (event) => {
-    // TODO [react/react#7769]: remove this workaround once https://github.com/react/react/issues/7769 is fixed.
+    // TODO [https://github.com/react/react/issues/7769]: remove this workaround once it is fixed.
     // The autoFocus of React might trigger the event before the componentDidMount.
     // We need to account for this eventuality.
     if (!childNode) {
@@ -485,7 +485,7 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
     openedByDisabledTriggerRef.current = false;
 
     if (isFocusVisible(event.target)) {
-      // TODO [react/react#9142]: remove this workaround once https://github.com/react/react/issues/9142 is fixed.
+      // TODO [https://github.com/react/react/issues/9142]: remove this workaround once it is fixed.
       // React does not fire blur when a focused element becomes disabled.
       const handleNativeBlur = (blurEvent) => {
         if (blurEvent.target.disabled) {

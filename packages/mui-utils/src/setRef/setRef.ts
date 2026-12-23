@@ -2,7 +2,7 @@ import type * as React from 'react';
 
 // eslint-disable-next-line unicorn/expiring-todo-comments
 /**
- * TODO [>=5]: consider making it private
+ * TODO [>=10]: consider making it private
  *
  * passes {value} to {ref}
  *

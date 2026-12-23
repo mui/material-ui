@@ -1568,8 +1568,7 @@ export function getThemedComponents(): ThemeOptions {
         styleOverrides: {
           html: {
             overflowY: 'scroll',
-            // TODO [mui/base-ui#79]: add support for it,
-            // https://github.com/mui/base-ui/issues/79
+            // TODO: replace overflowY with this once the Material UI Modal supports scrollbar-gutter.
             // scrollbarGutter: 'stable',
           },
         },
