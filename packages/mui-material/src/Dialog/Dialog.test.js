@@ -296,6 +296,21 @@ describe('<Dialog />', () => {
       expect(onClose.callCount).to.equal(1);
     });
 
+    it('calls onClose when a backdrop click is simulated without mouseup', () => {
+      const onClose = spy();
+      render(
+        <Dialog onClose={onClose} open>
+          foo
+        </Dialog>,
+      );
+
+      const backdrop = findBackdrop();
+      fireEvent.mouseDown(backdrop);
+      fireEvent.click(backdrop);
+
+      expect(onClose.callCount).to.equal(1);
+    });
+
     it.each([
       ['backdrop', 'dialog'],
       ['dialog', 'backdrop'],
