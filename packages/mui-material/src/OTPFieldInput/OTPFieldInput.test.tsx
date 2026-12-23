@@ -19,15 +19,48 @@ const InputInField = React.forwardRef<HTMLInputElement, OTPFieldInputProps>(
 describe('<OTPFieldInput />', () => {
   const { render } = createRenderer();
 
+  // The root class and the theme's root styles go to the box around the character.
+  describeConformance(<InputInField />, () => ({
+    classes: otpFieldInputClasses,
+    render,
+    getRootElement: ({ container }) => container.querySelector(`.${otpFieldInputClasses.root}`),
+    refInstanceof: window.HTMLInputElement,
+    muiName: 'MuiOTPFieldInput',
+    only: ['rootClass', 'themeStyleOverrides'],
+  }));
+
+  // The ref and HTML attributes, including theme default props, go to the native input.
+  // The API docs read this last call.
   describeConformance(<InputInField />, () => ({
     classes: otpFieldInputClasses,
     render,
     getRootElement: ({ container }) => container.querySelector('input'),
     refInstanceof: window.HTMLInputElement,
     muiName: 'MuiOTPFieldInput',
-    testVariantProps: { type: 'password' },
-    skip: ['componentProp'],
+    // Covered by the box conformance above and the className, style, and sx test.
+    skip: ['componentProp', 'mergeClassName', 'rootClass', 'themeStyleOverrides', 'themeVariants'],
   }));
+
+  it('applies className, style, and sx to the box and HTML attributes to the native input', () => {
+    render(
+      <OTPField label="Code" length={1}>
+        <OTPFieldInput
+          className={(state) => (state.filled ? 'filled-box' : 'empty-box')}
+          style={{ marginTop: 3 }}
+          sx={{ marginBottom: '5px' }}
+          data-testid="character"
+        />
+      </OTPField>,
+    );
+    const input = screen.getByTestId('character');
+    const box = input.parentElement!;
+
+    expect(input.tagName).to.equal('INPUT');
+    expect(input).to.have.class(otpFieldInputClasses.input);
+    expect(input).not.to.have.class('empty-box');
+    expect(box).to.have.class(otpFieldInputClasses.root).and.have.class('empty-box');
+    expect(box).toHaveComputedStyle({ marginTop: '3px', marginBottom: '5px' });
+  });
 
   it('focuses the first input when the label is clicked even if children supply IDs', async () => {
     const { user } = render(

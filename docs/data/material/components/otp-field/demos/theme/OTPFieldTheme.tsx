@@ -1,5 +1,4 @@
 import OTPField from '@mui/material/OTPField';
-import { outlinedInputClasses } from '@mui/material/OutlinedInput';
 import { ThemeProvider, useTheme } from '@mui/material/styles';
 import type { Theme } from '@mui/material/styles';
 
@@ -8,15 +7,11 @@ const customTheme = (outerTheme: Theme): Theme => ({
   components: {
     ...outerTheme.components,
     // @focus-start
-    MuiOTPField: {
-      styleOverrides: {
-        root: {
-          [`& .${outlinedInputClasses.root}`]: { borderRadius: 16 },
-        },
-      },
-    },
     MuiOTPFieldInput: {
-      styleOverrides: { root: { fontWeight: 'bold' } },
+      styleOverrides: {
+        root: { borderRadius: 16 },
+        input: { fontWeight: 'bold' },
+      },
     },
     // @focus-end
   },

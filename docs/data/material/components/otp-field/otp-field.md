@@ -119,7 +119,7 @@ To restore an initial code on reset, use a [controlled field](#controlled-and-un
 
 Set `id`, `name`, and `value` on `OTPField`. The field assigns the first character its `id`, derives an ID for each subsequent character, and submits the whole code under one name. These rules also apply when you pass a JSX element to `OTPFieldInput.render`.
 
-Pass per-character attributes, event handlers, or a ref to an `OTPFieldInput` child. In this example, `aria-label` gives the second input the accessible name "Check digit", and `slotProps.group.sx` adds space between the inputs.
+Pass per-character attributes, event handlers, or a ref to an `OTPFieldInput` child. They apply to the native input, while `className`, `style`, and `sx` apply to the box around it. In this example, `aria-label` gives the second input the accessible name "Check digit", and `slotProps.group.sx` adds space between the inputs.
 
 ```jsx
 import OTPField, { OTPFieldInput } from '@mui/material/OTPField';
@@ -149,14 +149,14 @@ Use `slots` to replace an entire component. A replacement takes precedence over 
 
 ### Using the theme style overrides API
 
-Use `MuiOTPFieldInput.styleOverrides.root` to style the characters. To style the boxes around them, target the input component for the selected variant.
-The example makes the digits bold and rounds the corners of each `OutlinedInput` within `MuiOTPField`. See the [theme style overrides guide](/material-ui/customization/theme-components/#theme-style-overrides) for more details.
+Use `MuiOTPFieldInput.styleOverrides.root` to style the box around each character, and `styleOverrides.input` to style the native input that holds it.
+The example rounds the corners of each box and makes the digits bold. See the [theme style overrides guide](/material-ui/customization/theme-components/#theme-style-overrides) for more details.
 
 {{"component": "file://./demos/theme/index.ts"}}
 
 ### Data attributes
 
-Use data attributes to style the field as the user types. For example, `&[data-filled]` in `MuiOTPFieldInput.styleOverrides.root` selects each filled character, and `.MuiOTPField-group[data-complete]` selects the row once the code is complete.
+Use data attributes to style the field as the user types. For example, `&[data-filled]` in `MuiOTPFieldInput.styleOverrides.input` selects each filled character, and `.MuiOTPField-group[data-complete]` selects the row once the code is complete.
 You can also import the attribute names from `@mui/material/OTPField` for use in JavaScript.
 
 | Element             | Example attribute             | Export                            |
@@ -168,7 +168,7 @@ You can also import the attribute names from `@mui/material/OTPField` for use in
 ## Anatomy
 
 The root `FormControl` contains the optional `FormLabel`, the group of character inputs, and the optional `FormHelperText`.
-Each native character input sits inside an `OutlinedInput`, `FilledInput`, or `Input`.
+Each `OTPFieldInput` renders an `OutlinedInput`, `FilledInput`, or `Input` box with the `MuiOTPFieldInput-root` class. The native character input inside it has the `MuiOTPFieldInput-input` class and the data attributes.
 This simplified HTML shows a four-digit PIN with an `OTPFieldSeparator` between two pairs of outlined inputs.
 
 ```html
@@ -180,27 +180,27 @@ This simplified HTML shows a four-digit PIN with an `OTPFieldSeparator` between 
     aria-labelledby="pin-label"
     aria-describedby="pin-helper-text"
   >
-    <div class="MuiOutlinedInput-root">
-      <input class="MuiOTPFieldInput-root" id="pin" aria-labelledby="pin-label" />
+    <div class="MuiOTPFieldInput-root MuiOutlinedInput-root">
+      <input class="MuiOTPFieldInput-input" id="pin" aria-labelledby="pin-label" />
     </div>
-    <div class="MuiOutlinedInput-root">
+    <div class="MuiOTPFieldInput-root MuiOutlinedInput-root">
       <input
-        class="MuiOTPFieldInput-root"
+        class="MuiOTPFieldInput-input"
         id="pin-2"
         aria-label="Character 2 of 4"
       />
     </div>
     <div class="MuiOTPFieldSeparator-root" aria-hidden="true">-</div>
-    <div class="MuiOutlinedInput-root">
+    <div class="MuiOTPFieldInput-root MuiOutlinedInput-root">
       <input
-        class="MuiOTPFieldInput-root"
+        class="MuiOTPFieldInput-input"
         id="pin-3"
         aria-label="Character 3 of 4"
       />
     </div>
-    <div class="MuiOutlinedInput-root">
+    <div class="MuiOTPFieldInput-root MuiOutlinedInput-root">
       <input
-        class="MuiOTPFieldInput-root"
+        class="MuiOTPFieldInput-input"
         id="pin-4"
         aria-label="Character 4 of 4"
       />

@@ -11,9 +11,12 @@ import Input from '../Input';
 import type { InputBaseProps } from '../InputBase';
 import OutlinedInput from '../OutlinedInput';
 import { styled } from '../zero-styled';
+import type { SxProps, Theme } from '../styles';
+import memoTheme from '../utils/memoTheme';
 import type { OTPFieldOwnerState } from '../OTPField/OTPField.types';
 import { useOTPFieldContext } from '../OTPField/OTPFieldContext';
-import type { OTPFieldInputProps } from './OTPFieldInput';
+import type { OTPFieldInputOwnerState } from './OTPFieldInput';
+import otpFieldInputClasses from './otpFieldInputClasses';
 
 interface RenderInputProps extends React.ComponentPropsWithoutRef<'input'> {
   as?: React.ElementType | undefined;
@@ -42,10 +45,31 @@ const RenderInput = React.forwardRef(function RenderInput(
   });
 });
 
-const InputContainer = styled(Input, { slot: 'Container' })(({ fullWidth }) => ({
-  // Let the Material input root's theme overrides take precedence over the OTP layout defaults.
-  '*:where(&)': { minWidth: 0, flex: fullWidth ? '1 1 0' : undefined },
-}));
+// The root is the box around the character. Its styles reach the native input through the
+// `input` class, which outranks the variant input's own padding.
+const OTPFieldInputRoot = styled(Input, {
+  name: 'MuiOTPFieldInput',
+  slot: 'Root',
+  overridesResolver: (props, styles) => [
+    styles.root,
+    { [`& .${otpFieldInputClasses.input}`]: styles.input },
+  ],
+})<{ ownerState: OTPFieldInputOwnerState }>(
+  memoTheme(({ theme }) => ({
+    // Let the Material input root's theme overrides take precedence over the OTP layout defaults.
+    '*:where(&)': { minWidth: 0, width: theme.spacing(6) },
+    [`& .${otpFieldInputClasses.input}`]: {
+      paddingInline: 0,
+      textAlign: 'center',
+      fontVariantNumeric: 'tabular-nums',
+    },
+    variants: [
+      { props: { size: 'small' }, style: { '*:where(&)': { width: theme.spacing(5) } } },
+      // InputBase sets `width: 100%` for a full-width root.
+      { props: { fullWidth: true }, style: { '*:where(&)': { flex: '1 1 0' } } },
+    ],
+  })),
+);
 
 const variantComponent = {
   standard: { InputComponent: Input, name: 'MuiInput' },
@@ -56,8 +80,12 @@ const variantComponent = {
 interface OTPFieldInputElementProps extends React.ComponentPropsWithoutRef<'input'> {
   fieldState: OTPFieldOwnerState;
   inputRef?: React.Ref<HTMLInputElement> | undefined;
+  ownerState: OTPFieldInputOwnerState;
   render: BaseOTPField.Input.Props['render'];
+  rootClassName: string;
+  rootStyle: React.CSSProperties | undefined;
   state: BaseOTPField.Input.State;
+  sx: SxProps<Theme> | undefined;
 }
 
 // The outer FormControl represents one code. Each character publishes only its index.
@@ -72,8 +100,19 @@ const characterFormControl = {
 };
 
 /** @ignore - internal component. */
-const InputElement = React.forwardRef(function InputElement(
-  { fieldState, inputRef, render, state, onFocus, ...inputProps }: OTPFieldInputElementProps,
+const OTPFieldInputElement = React.forwardRef(function OTPFieldInputElement(
+  {
+    fieldState,
+    inputRef,
+    ownerState,
+    render,
+    rootClassName,
+    rootStyle,
+    state,
+    sx,
+    onFocus,
+    ...inputProps
+  }: OTPFieldInputElementProps,
   ref: React.ForwardedRef<HTMLInputElement>,
 ) {
   const { InputComponent, name } = variantComponent[fieldState.variant];
@@ -110,8 +149,12 @@ const InputElement = React.forwardRef(function InputElement(
 
   return (
     <FormControlContext.Provider value={characterState}>
-      <InputContainer
+      <OTPFieldInputRoot
         as={InputComponent}
+        className={rootClassName}
+        ownerState={ownerState}
+        style={rootStyle}
+        sx={sx}
         disabled={inputProps.disabled}
         error={fieldState.error}
         fullWidth={fieldState.fullWidth}
@@ -128,14 +171,5 @@ const InputElement = React.forwardRef(function InputElement(
     </FormControlContext.Provider>
   );
 });
-
-const OTPFieldInputElement = styled(InputElement, { name: 'MuiOTPFieldInput', slot: 'Root' })<{
-  ownerState: OTPFieldInputProps;
-}>(({ theme, fieldState }) => ({
-  width: fieldState.fullWidth ? '100%' : theme.spacing(fieldState.size === 'small' ? 5 : 6),
-  paddingInline: 0,
-  textAlign: 'center',
-  fontVariantNumeric: 'tabular-nums',
-}));
 
 export default OTPFieldInputElement;

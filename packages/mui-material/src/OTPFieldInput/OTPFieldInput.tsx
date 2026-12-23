@@ -7,6 +7,7 @@ import { OTPField as BaseOTPField } from '@base-ui/react/otp-field';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import type { SxProps, Theme } from '../styles';
 import { useOTPFieldContext } from '../OTPField/OTPFieldContext';
+import type { OTPFieldOwnerState } from '../OTPField/OTPField.types';
 import OTPFieldInputElement from './OTPFieldInputElement';
 import { getOTPFieldInputUtilityClass } from './otpFieldInputClasses';
 import type { OTPFieldInputClasses } from './otpFieldInputClasses';
@@ -18,16 +19,34 @@ export interface OTPFieldInputProps extends Omit<
   /** Override or extend the styles applied to the component. */
   classes?: Partial<OTPFieldInputClasses> | undefined;
   /**
+   * A class for the box around the character, or a function that returns one from the input state.
+   */
+  className?: BaseOTPField.Input.Props['className'] | undefined;
+  /**
    * Pass an input element or a `(props, state) => element` callback to customize the character input.
    * Forward the supplied props and ref to a native `<input>` to preserve focus, typing, and paste.
    */
   render?: BaseOTPField.Input.Props['render'] | undefined;
-  /** System styles for this character input. */
+  /**
+   * Styles for the box around the character, or a function that returns them from the input state.
+   */
+  style?: BaseOTPField.Input.Props['style'] | undefined;
+  /** System styles for the box around the character. */
   sx?: SxProps<Theme> | undefined;
+}
+
+// `size` is the field's size, not the native input attribute.
+export interface OTPFieldInputOwnerState
+  extends
+    Omit<OTPFieldInputProps, 'size'>,
+    Pick<OTPFieldOwnerState, 'error' | 'fullWidth' | 'size' | 'variant'> {
+  disabled: boolean;
 }
 
 /**
  * A single character in an OTPField.
+ * `className`, `style`, and `sx` apply to the box around the character.
+ * `ref`, `render`, and other HTML attributes apply to the native input.
  * In `render(props, state)`, `className(state)`, and `style(state)`, the state includes the
  * zero-based `index`, the character's `value`, and whether that input is `filled`.
  *
@@ -47,10 +66,12 @@ const OTPFieldInput = React.forwardRef(function OTPFieldInput(
   // The field supplies the character IDs, the code, and its form entry.
   const {
     classes,
+    className,
     id,
     name,
     value,
     render,
+    style,
     sx,
     ...other
   }: BaseOTPField.Input.Props & OTPFieldInputProps = props;
@@ -76,10 +97,16 @@ const OTPFieldInput = React.forwardRef(function OTPFieldInput(
           <OTPFieldInputElement
             {...inputProps}
             className={clsx(
-              getOTPFieldInputUtilityClass('root'),
-              classes?.root,
+              getOTPFieldInputUtilityClass('input'),
+              classes?.input,
               inputProps.className,
             )}
+            rootClassName={clsx(
+              getOTPFieldInputUtilityClass('root'),
+              classes?.root,
+              typeof className === 'function' ? className(state) : className,
+            )}
+            rootStyle={typeof style === 'function' ? style(state) : style}
             autoFocus={inputProps.autoFocus ?? (first && ownerState.autoFocus)}
             aria-label={label}
             aria-labelledby={labelledBy}
@@ -90,7 +117,14 @@ const OTPFieldInput = React.forwardRef(function OTPFieldInput(
             aria-invalid={ownerState.error && !state.disabled ? true : inputProps['aria-invalid']}
             inputRef={first ? ownerState.inputRef : undefined}
             fieldState={ownerState}
-            ownerState={props}
+            ownerState={{
+              ...props,
+              disabled: state.disabled,
+              error: ownerState.error,
+              fullWidth: ownerState.fullWidth,
+              size: ownerState.size,
+              variant: ownerState.variant,
+            }}
             render={render}
             state={state}
             sx={sx}
@@ -111,8 +145,7 @@ OTPFieldInput.propTypes /* remove-proptypes */ = {
    */
   classes: PropTypes.object,
   /**
-   * CSS class applied to the element, or a function that
-   * returns a class based on the component's state.
+   * A class for the box around the character, or a function that returns one from the input state.
    */
   className: PropTypes.oneOfType([PropTypes.func, PropTypes.string]),
   /**
@@ -121,12 +154,11 @@ OTPFieldInput.propTypes /* remove-proptypes */ = {
    */
   render: PropTypes.oneOfType([PropTypes.element, PropTypes.func]),
   /**
-   * Style applied to the element, or a function that
-   * returns a style object based on the component's state.
+   * Styles for the box around the character, or a function that returns them from the input state.
    */
   style: PropTypes.oneOfType([PropTypes.func, PropTypes.object]),
   /**
-   * System styles for this character input.
+   * System styles for the box around the character.
    */
   sx: PropTypes.oneOfType([
     PropTypes.arrayOf(PropTypes.oneOfType([PropTypes.func, PropTypes.object, PropTypes.bool])),
