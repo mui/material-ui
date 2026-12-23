@@ -42,6 +42,9 @@ function Menu2(inProps: Menu2Props) {
   } = props;
   const isRtl = useRtl();
   const [hoverOpen, setHoverOpen] = React.useState(false);
+  const triggerRef = React.useRef<HTMLElement>(null);
+  const blockerRef = React.useRef<HTMLDivElement>(null);
+  const modalRefs = React.useMemo(() => ({ triggerRef, blockerRef }), []);
   const customFinalFocusRef = React.useRef(false);
   const openRef = React.useRef(open);
   useEnhancedEffect(() => {
@@ -108,7 +111,7 @@ function Menu2(inProps: Menu2Props) {
         open={open}
       >
         <Menu2FinalFocusContext.Provider value={customFinalFocusRef}>
-          <Menu2ModalContext.Provider value={modal && !hoverOpen}>
+          <Menu2ModalContext.Provider value={modal && !hoverOpen ? modalRefs : null}>
             {children}
           </Menu2ModalContext.Provider>
         </Menu2FinalFocusContext.Provider>
@@ -145,7 +148,7 @@ export interface Menu2Props extends Pick<
   children?: React.ReactNode;
   /**
    * Determines if the menu enters a modal state when open.
-   * - `true`: the page scroll is locked, and an internal popup layer blocks pointer interactions outside the menu.
+   * - `true`: the page scroll is locked, and an internal popup layer blocks pointer interactions outside the menu and its trigger.
    * - `false`: user interaction with the rest of the document is allowed.
    *
    * Nested menus ignore this prop, and menus opened by hover are never modal.
@@ -213,7 +216,7 @@ Menu2.propTypes /* remove-proptypes */ = {
   loopFocus: PropTypes.bool,
   /**
    * Determines if the menu enters a modal state when open.
-   * - `true`: the page scroll is locked, and an internal popup layer blocks pointer interactions outside the menu.
+   * - `true`: the page scroll is locked, and an internal popup layer blocks pointer interactions outside the menu and its trigger.
    * - `false`: user interaction with the rest of the document is allowed.
    *
    * Nested menus ignore this prop, and menus opened by hover are never modal.

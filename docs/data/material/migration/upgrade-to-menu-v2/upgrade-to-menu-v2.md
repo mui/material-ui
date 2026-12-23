@@ -175,8 +175,8 @@ Update any checks of the close reason:
 Tab, Shift+Tab, and other focus changes can report `focus-out`.
 For Tab, `eventDetails.event` is a native `FocusEvent`; for Shift+Tab, it is a native `KeyboardEvent`.
 
-A trigger click that opens the menu reports `trigger-press`.
-On a modal menu, a second trigger click reports `outside-press`, like `backdropClick` in Menu; see [Keep the menu open](/material-ui/react-menu2/#keep-the-menu-open).
+A trigger click reports `trigger-press` when it opens or closes the menu.
+If you ignored `backdropClick` to keep the menu open, cancel both `outside-press` and `trigger-press` when `open` is `false`; see [Keep the menu open](/material-ui/react-menu2/#keep-the-menu-open).
 
 ### 4. Update the positioning props
 

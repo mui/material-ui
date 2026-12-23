@@ -20,6 +20,7 @@ import type { GrowProps } from '../Grow';
 import Grow from '../Grow';
 import type { PaperProps } from '../Paper';
 import { manager as modalManager } from '../Modal/useModal';
+import type { Menu2ModalContextValue } from './Menu2ModalContext';
 import type { Menu2SlotRender, SlotProps, WithCancellableEvents } from './menu2Utils';
 import {
   getMenu2RenderElement,
@@ -76,6 +77,15 @@ function Menu2Transition({
   );
 }
 
+// Like the internal Base UI backdrop, leave the trigger clickable while the menu is open.
+function getTriggerCutout(trigger: HTMLElement) {
+  const { left, top, right, bottom } = trigger.getBoundingClientRect();
+  return `polygon(
+    0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+    ${left}px ${top}px, ${left}px ${bottom}px, ${right}px ${bottom}px, ${right}px ${top}px, ${left}px ${top}px
+  )`;
+}
+
 function Menu2PopupEffects({
   state: { open, nested, transitionStatus },
   modal,
@@ -83,11 +93,11 @@ function Menu2PopupEffects({
   popupRef,
 }: {
   state: BaseMenu.Popup.State;
-  modal: boolean;
+  modal: Menu2ModalContextValue | null;
   onClosingChange?: ((closing: boolean) => void) | undefined;
   popupRef: React.RefObject<HTMLDivElement | null>;
 }) {
-  const locked = modal && open;
+  const locked = modal != null && open;
   const closing = !open && transitionStatus === 'ending';
 
   useEnhancedEffect(() => {
@@ -98,6 +108,16 @@ function Menu2PopupEffects({
     // Body is the default Modal container, so a Modal on the page shares this lock.
     return modalManager.lockScroll(ownerDocument(popupRef.current).body);
   }, [locked, popupRef]);
+
+  // Base UI renders the popup again when it updates the position. The trigger
+  // can move without a change to the open state or the trigger ref.
+  useEnhancedEffect(() => {
+    const trigger = modal?.triggerRef.current;
+    const blocker = modal?.blockerRef.current;
+    if (blocker) {
+      blocker.style.clipPath = open && trigger?.isConnected ? getTriggerCutout(trigger) : '';
+    }
+  });
 
   // Wait for the close to commit. A canceled or ignored request must keep the item focused.
   useEnhancedEffect(() => {
@@ -176,7 +196,7 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
     className,
     classes,
     ownerState,
-    modal = false,
+    modal = null,
     onClosingChange,
     slots,
     slotProps,
@@ -346,6 +366,7 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
       {modal ? (
         // Blocks outside clicks. No slot, class, or theme key reaches this layer.
         <BaseMenu.Backdrop
+          ref={modal.blockerRef}
           // With marked elements on the page, Base UI ignores presses on unmarked layers.
           // The mark makes a press on this layer close the menu.
           data-base-ui-inert=""
@@ -542,7 +563,7 @@ export interface Menu2PopupSharedProps<OwnerState>
   classes?:
     Partial<Record<'root' | 'portal' | 'positioner' | 'backdrop' | 'list', string>> | undefined;
   ownerState: OwnerState;
-  modal?: boolean | undefined;
+  modal?: Menu2ModalContextValue | null | undefined;
   onClosingChange?: ((closing: boolean) => void) | undefined;
   slots?: Menu2PopupSharedSlots | undefined;
   slotProps?: Menu2PopupSharedSlotProps<OwnerState> | undefined;

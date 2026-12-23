@@ -7,6 +7,7 @@ import { Menu as BaseMenu } from '@base-ui/react/menu';
 import type { ComponentRenderFn, HTMLProps } from '@base-ui/react/types';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import menu2TriggerClasses from './menu2TriggerClasses';
+import Menu2ModalContext from '../Unstable_Menu2/Menu2ModalContext';
 import type { Menu2DOMProps } from '../Unstable_Menu2/menu2Utils';
 import {
   suppressButtonBaseKeyboardActivation,
@@ -42,8 +43,9 @@ const Menu2Trigger = React.forwardRef(function Menu2Trigger(
     warnMenu2FragmentTrigger(renderProp);
   }
 
+  const modal = React.useContext(Menu2ModalContext);
   const localRef = React.useRef<HTMLElement | null>(null);
-  const handleRef = useForkRef(ref, localRef);
+  const handleRef = useForkRef(ref, localRef, modal?.triggerRef);
   React.useEffect(() => {
     if (process.env.NODE_ENV !== 'production' && localRef.current == null) {
       warnMenu2TriggerRef(renderProp);

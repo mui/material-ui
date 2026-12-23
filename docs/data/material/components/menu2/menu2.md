@@ -304,9 +304,9 @@ This works for controlled and uncontrolled menus:
 </Menu>
 ```
 
-On a modal menu, the internal click layer covers the trigger, so a second trigger click reports `outside-press`, not `trigger-press`.
-The example above also keeps the menu open on that click.
-In logic that runs only on close, check the `open` argument and both reasons.
+In this example, a second click on the trigger still closes the menu.
+Both trigger clicks report `trigger-press`.
+To prevent the second click from closing the menu, also cancel `trigger-press` when `open` is `false`.
 
 ### Without a trigger
 
@@ -702,7 +702,7 @@ Without it, they unmount.
 
 `modal` on `Menu` defaults to `true`.
 A modal menu locks the page scroll and renders a transparent internal layer inside the portal, behind the menu.
-This layer blocks clicks outside the menu, so the first outside click only closes the menu.
+This layer leaves the trigger clickable but blocks clicks on the rest of the page.
 It has no slot, class, or theme key.
 Menus that open on hover aren't modal, and `modal={false}` removes the scroll lock and the layer, so outside clicks reach the page.
 To keep the menu open on an outside press, see [Keep the menu open](#keep-the-menu-open).

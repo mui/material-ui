@@ -193,7 +193,7 @@ describe.skipIf(isJsdom())('Menu2 inside a Material Dialog', () => {
     expect(onDialogClose).not.toHaveBeenCalled();
   });
 
-  it('closes on a second trigger click through the modal click blocker', async () => {
+  it('keeps the trigger clickable inside a dialog', async () => {
     const onDialogClose = vi.fn();
     const { user } = render(<TestDialog onAction={vi.fn()} onDialogClose={onDialogClose} />);
     const trigger = screen.getByRole('button', { name: 'Options' });
@@ -202,6 +202,7 @@ describe.skipIf(isJsdom())('Menu2 inside a Material Dialog', () => {
     await user.click(trigger);
     const menu = await screen.findByRole('menu');
 
+    expect(getClickTarget(point)).to.equal(trigger);
     await user.click(getClickTarget(point));
     await waitFor(() => expect(menu.isConnected).to.equal(false));
     expect(screen.queryByRole('menu')).to.equal(null);
@@ -704,7 +705,7 @@ describe.skipIf(isJsdom())('Menu2 modal state', () => {
     expect(onOutside).toHaveBeenCalledTimes(1);
   });
 
-  it('closes on a second trigger click and does not open again', async () => {
+  it('reports both clicks on the trigger as trigger presses', async () => {
     const onOpenChange = vi.fn();
     const { user } = render(<TestMenu onOpenChange={onOpenChange} />);
     const trigger = screen.getByRole('button', { name: 'Options' });
@@ -717,8 +718,24 @@ describe.skipIf(isJsdom())('Menu2 modal state', () => {
     expect(screen.queryByRole('menu')).to.equal(null);
     expect(onOpenChange.mock.calls.map(([open, details]) => [open, details.reason])).to.deep.equal([
       [true, 'trigger-press'],
-      [false, 'outside-press'],
+      [false, 'trigger-press'],
     ]);
+  });
+
+  it('moves the cutout with the trigger of a controlled menu', async () => {
+    render(<TestMenu open />);
+    const trigger = screen.getByRole('button', { name: 'Options' });
+    const outside = screen.getByRole('button', { name: 'Outside' });
+    await screen.findByRole('menu');
+    await waitFor(() => expect(getClickTarget(trigger)).to.equal(trigger));
+    expect(getBlocker(outside)).not.to.equal(null);
+
+    // The outside button now occupies the original trigger position.
+    trigger.style.order = '1';
+    await waitFor(() => {
+      expect(getClickTarget(trigger)).to.equal(trigger);
+      expect(getBlocker(outside)).not.to.equal(null);
+    });
   });
 
   it('keeps focus on the item when an outside press close is canceled', async () => {
@@ -749,6 +766,9 @@ describe.skipIf(isJsdom())('Menu2 modal state', () => {
     expect(two).toHaveFocus();
     await user.keyboard('{ArrowDown}');
     expect(screen.getByRole('menuitem', { name: 'Three' })).toHaveFocus();
+
+    await user.click(getClickTarget(screen.getByRole('button', { name: 'Options' })));
+    await waitFor(() => expect(screen.queryByRole('menu')).to.equal(null));
   });
 
   it('does not lock the page or block outside clicks when opened on hover', async () => {

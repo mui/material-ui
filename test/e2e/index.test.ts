@@ -322,12 +322,16 @@ describe('e2e', () => {
         const box = (await page.getByRole('button', { name, exact: true }).boundingBox())!;
         return [box.x + box.width / 2, box.y + box.height / 2] as const;
       };
-      // Real mouse input. The open menu's click blocker covers the trigger and the page.
       const trigger = await center('Open menu');
       const outside = await center('Open dialog');
+      const clicks = page.getByRole('status');
 
-      await page.mouse.click(...trigger);
+      // The blocker mounts between mouse down and mouse up on the trigger.
+      await page.mouse.move(...trigger);
+      await page.mouse.down();
       await expect(menu).toBeVisible();
+      await page.mouse.up();
+      await expect(clicks).toHaveText('Trigger: 1, button: 1');
       expect(await page.evaluate(() => document.body.style.overflow)).toBe('hidden');
 
       await page.mouse.click(...outside);
@@ -339,6 +343,7 @@ describe('e2e', () => {
       await expect(menu).toBeVisible();
       await page.mouse.click(...trigger);
       await expect(menu).toBeHidden();
+      await expect(clicks).toHaveText('Trigger: 3, button: 3');
       await expect(page.getByRole('button', { name: 'Open menu', exact: true })).toBeFocused();
       // Two frames let a release that reopens the menu show its effect.
       await page.evaluate(
