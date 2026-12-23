@@ -15,6 +15,7 @@ import type { SxProps, Theme } from '../styles';
 import memoTheme from '../utils/memoTheme';
 import type { OTPFieldOwnerState } from '../OTPField/OTPField.types';
 import { useOTPFieldContext } from '../OTPField/OTPFieldContext';
+import unwrapRenderElement from '../internal/unwrapRenderElement';
 import type { OTPFieldInputOwnerState } from './OTPFieldInput';
 import otpFieldInputClasses from './otpFieldInputClasses';
 
@@ -31,8 +32,13 @@ const RenderInput = React.forwardRef(function RenderInput(
   ref: React.ForwardedRef<HTMLInputElement>,
 ) {
   // The label, displayed character, and form entry belong to OTPField.
-  const inputRender = React.isValidElement<React.ComponentPropsWithoutRef<'input'>>(render)
-    ? React.cloneElement(render, { id: inputProps.id, value: inputProps.value, name: undefined })
+  const renderElement = unwrapRenderElement<React.ComponentPropsWithoutRef<'input'>>(render);
+  const inputRender = renderElement
+    ? React.cloneElement(renderElement, {
+        id: inputProps.id,
+        value: inputProps.value,
+        name: undefined,
+      })
     : render;
   return useRender({
     defaultTagName: 'input',
