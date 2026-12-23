@@ -49,7 +49,7 @@ function isStyledFunction(node: ts.VariableDeclaration): boolean {
   );
 }
 
-// TODO [https://github.com/DefinitelyTyped/DefinitelyTyped/pull/65135]: update to reflect that function components can return any ReactNode
+// TODO [https://github.com/DefinitelyTyped/DefinitelyTyped/pull/65135]: update to reflect this PR
 function getJSXLikeReturnValueFromFunction(type: ts.Type, project: TypeScriptProject) {
   return type
     .getCallSignatures()

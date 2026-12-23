@@ -1133,7 +1133,7 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
       expect(screen.getByRole('slider')).not.to.have.attribute('tabIndex');
     });
 
-    // TODO [https://github.com/jsdom/jsdom/issues/3029]: Don't skip once a fix is released.
+    // TODO [https://github.com/jsdom/jsdom/issues/3029]: Don't skip once a fix for the issue is released.
     it.skipIf(isJsdom())(
       'should not respond to drag events after becoming disabled',
       function test() {
@@ -1169,7 +1169,7 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
       },
     );
 
-    // TODO [https://github.com/jsdom/jsdom/issues/3029]: Don't skip once a fix is released.
+    // TODO [https://github.com/jsdom/jsdom/issues/3029]: Don't skip once a fix for the issue is released.
     it.skipIf(isJsdom())('is not focused (visibly) after becoming disabled', function test() {
       const { setProps } = render(<Slider defaultValue={0} />);
 

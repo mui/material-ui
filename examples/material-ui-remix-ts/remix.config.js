@@ -5,6 +5,6 @@ module.exports = {
   publicPath: '/build/',
   serverBuildDirectory: 'build',
   devServerPort: 8002,
-  // TODO [https://github.com/mui/material-ui/issues/30671]: remove this, the default is esm
+  // TODO [https://github.com/mui/material-ui/issues/30671]: when mui has esm support, remove this (default is esm)
   serverModuleFormat: 'cjs',
 };
