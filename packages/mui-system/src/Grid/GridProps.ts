@@ -84,7 +84,7 @@ export interface GridBaseProps {
    */
   rowSpacing?: ResponsiveStyleValue<GridSpacing> | undefined;
   /**
-   * Defines the size of the the type `item` components.
+   * Defines the size of the type `item` components.
    */
   size?: ResponsiveStyleValue<GridSize> | undefined;
   /**
