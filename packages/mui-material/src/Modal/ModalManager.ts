@@ -126,92 +126,89 @@ function syncAriaHidden(containerInfo: Container): void {
   containerInfo.hiddenSet = next;
 }
 
-function handleContainer(containerInfo: Container, props: ManagedModalProps) {
-  const restoreStyle: Array<{
-    /**
-     * CSS property name (HYPHEN CASE) to be modified.
-     */
-    property: string;
-    el: HTMLElement | SVGElement;
-    value: string;
-  }> = [];
-  const container = containerInfo.container;
-
-  if (!props.disableScrollLock) {
-    let scrollContainer: HTMLElement;
-
-    if (container.parentNode instanceof DocumentFragment) {
-      scrollContainer = ownerDocument(container).body;
-    } else {
-      // Support html overflow-y: auto for scroll stability between pages
-      // https://css-tricks.com/snippets/css/force-vertical-scrollbar/
-      const parent = container.parentElement;
-      const containerWindow = ownerWindow(container);
-      scrollContainer =
-        parent?.nodeName === 'HTML' &&
-        containerWindow.getComputedStyle(parent).overflowY === 'scroll'
-          ? parent
-          : container;
-    }
-
-    if (isOverflowing(scrollContainer)) {
-      // Compute the size before applying overflow hidden to avoid any scroll jumps.
-      const scrollbarSize = getScrollbarSize(ownerWindow(scrollContainer));
-
-      restoreStyle.push({
-        value: scrollContainer.style.paddingRight,
-        property: 'padding-right',
-        el: scrollContainer,
-      });
-      // Use computed style, here to get the real padding to add our scrollbar width.
-      scrollContainer.style.paddingRight = `${getPaddingRight(scrollContainer) + scrollbarSize}px`;
-
-      // .mui-fixed is a global helper.
-      const fixedElements = ownerDocument(container).querySelectorAll('.mui-fixed');
-      [].forEach.call(fixedElements, (element: HTMLElement | SVGElement) => {
-        restoreStyle.push({
-          value: element.style.paddingRight,
-          property: 'padding-right',
-          el: element,
-        });
-        element.style.paddingRight = `${getPaddingRight(element) + scrollbarSize}px`;
-      });
-    }
-
-    // Block the scroll even if no scrollbar is visible to account for mobile keyboard
-    // screensize shrink.
-    restoreStyle.push(
-      {
-        value: scrollContainer.style.overflow,
-        property: 'overflow',
-        el: scrollContainer,
-      },
-      {
-        value: scrollContainer.style.overflowX,
-        property: 'overflow-x',
-        el: scrollContainer,
-      },
-      {
-        value: scrollContainer.style.overflowY,
-        property: 'overflow-y',
-        el: scrollContainer,
-      },
-    );
-
-    scrollContainer.style.overflow = 'hidden';
+function getScrollContainer(container: HTMLElement): HTMLElement {
+  if (container.parentNode instanceof DocumentFragment) {
+    return ownerDocument(container).body;
   }
 
-  const restore = () => {
-    restoreStyle.forEach(({ value, el, property }) => {
-      if (value) {
-        el.style.setProperty(property, value);
-      } else {
-        el.style.removeProperty(property);
-      }
-    });
-  };
+  // Support html overflow-y: scroll for scroll stability between pages
+  // https://css-tricks.com/snippets/css/force-vertical-scrollbar/
+  const parent = container.parentElement;
+  return parent?.nodeName === 'HTML' &&
+    ownerWindow(container).getComputedStyle(parent).overflowY === 'scroll'
+    ? parent
+    : container;
+}
 
-  return restore;
+interface SharedStyles {
+  count: number;
+  restore: () => void;
+}
+
+// Apply the styles once and restore them when the last container releases them.
+function acquireStyles<Key>(styles: Map<Key, SharedStyles>, key: Key, apply: () => () => void) {
+  let entry = styles.get(key);
+  if (!entry) {
+    entry = { count: 0, restore: apply() };
+    styles.set(key, entry);
+  }
+  entry.count += 1;
+
+  return () => {
+    entry.count -= 1;
+    if (entry.count === 0) {
+      styles.delete(key);
+      entry.restore();
+    }
+  };
+}
+
+function addScrollbarPadding(element: HTMLElement | SVGElement, scrollbarSize: number) {
+  const { paddingRight } = element.style;
+  element.style.paddingRight = `${getPaddingRight(element) + scrollbarSize}px`;
+  return () => {
+    element.style.paddingRight = paddingRight;
+  };
+}
+
+function padFixedElements(doc: Document, scrollbarSize: number) {
+  const fixedElements = doc.querySelectorAll<HTMLElement | SVGElement>('.mui-fixed');
+  const restore = Array.from(fixedElements, (element) =>
+    addScrollbarPadding(element, scrollbarSize),
+  );
+  return () => restore.forEach((reset) => reset());
+}
+
+function lockScroll(scrollContainer: HTMLElement, fixedPaddings: Map<Document, SharedStyles>) {
+  const { style } = scrollContainer;
+  const { overflow, overflowX, overflowY } = style;
+  let restorePadding: (() => void) | undefined;
+  let restoreFixedPadding: (() => void) | undefined;
+
+  if (isOverflowing(scrollContainer)) {
+    // Measure the scrollbar before hiding it.
+    const scrollbarSize = getScrollbarSize(ownerWindow(scrollContainer));
+    restorePadding = addScrollbarPadding(scrollContainer, scrollbarSize);
+
+    // A hidden scrollbar can share existing padding, but must not start a zero-width lock.
+    const doc = ownerDocument(scrollContainer);
+    if (scrollbarSize > 0 || fixedPaddings.has(doc)) {
+      restoreFixedPadding = acquireStyles(fixedPaddings, doc, () =>
+        padFixedElements(doc, scrollbarSize),
+      );
+    }
+  }
+
+  // Block scrolling even without a scrollbar. A mobile keyboard can shrink the viewport.
+  style.overflow = 'hidden';
+
+  return () => {
+    style.overflow = overflow;
+    style.overflowX = overflowX;
+    style.overflowY = overflowY;
+    restorePadding?.();
+    restoreFixedPadding?.();
+  };
 }
 
 interface Modal {
@@ -237,6 +234,12 @@ export class ModalManager {
   private containers: Container[] = [];
 
   private modals: Modal[] = [];
+
+  // Different portal containers can lock the same element, for example in a shadow root.
+  private scrollLocks = new Map<HTMLElement, SharedStyles>();
+
+  // All scroll containers in a document share the padding of its .mui-fixed elements.
+  private fixedPaddings = new Map<Document, SharedStyles>();
 
   add(modal: Modal, container: HTMLElement): number {
     let modalIndex = this.modals.indexOf(modal);
@@ -276,9 +279,20 @@ export class ModalManager {
     const containerIndex = this.containers.findIndex((item) => item.modals.includes(modal));
     const containerInfo = this.containers[containerIndex];
 
-    if (!containerInfo.restore) {
-      containerInfo.restore = handleContainer(containerInfo, props);
+    if (containerInfo.restore) {
+      return;
     }
+
+    // The first modal decides the lock for this container until the last modal closes.
+    if (props.disableScrollLock) {
+      containerInfo.restore = () => {};
+      return;
+    }
+
+    const scrollContainer = getScrollContainer(containerInfo.container);
+    containerInfo.restore = acquireStyles(this.scrollLocks, scrollContainer, () =>
+      lockScroll(scrollContainer, this.fixedPaddings),
+    );
   }
 
   remove(modal: Modal, ariaHiddenState = true): number {

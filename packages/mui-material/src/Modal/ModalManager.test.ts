@@ -179,6 +179,81 @@ describe('ModalManager', () => {
       expect(fixedNode.style.paddingRight).to.equal('');
     });
 
+    function mountModal(container: HTMLElement, disableScrollLock = false) {
+      const modal = getDummyModal();
+      modalManager.add(modal, container);
+      modalManager.mount(modal, { disableScrollLock });
+      return modal;
+    }
+
+    [true, false].forEach((disableScrollLock) => {
+      it(`keeps the scroll lock setting of the first modal (disableScrollLock=${disableScrollLock})`, () => {
+        const first = mountModal(container1, disableScrollLock);
+        const second = mountModal(container1, !disableScrollLock);
+        const overflow = disableScrollLock ? '' : 'hidden';
+        expect(container1.style.overflow).to.equal(overflow);
+
+        modalManager.remove(first);
+        expect(container1.style.overflow).to.equal(overflow);
+        modalManager.remove(second);
+        expect(container1.style.overflow).to.equal('');
+      });
+    });
+
+    it('keeps the same scroll container while the lock is active', () => {
+      document.documentElement.style.overflowY = 'scroll';
+      const first = mountModal(document.body);
+      // The lock sets `overflow: hidden` on html, so a new lookup would return body.
+      const second = mountModal(document.body);
+      expect(document.documentElement.style.overflow).to.equal('hidden');
+      expect(document.body.style.overflow).to.equal('');
+
+      modalManager.remove(first);
+      modalManager.remove(second);
+      expect(document.documentElement.style.overflow).to.equal('');
+      expect(document.documentElement.style.overflowY).to.equal('scroll');
+      document.documentElement.style.removeProperty('overflow-y');
+    });
+
+    [true, false].forEach((scrollbarHidden) => {
+      it(`pads fixed elements once for two overflowing containers (scrollbarHidden=${scrollbarHidden})`, () => {
+        fixedNode.style.paddingRight = '8px';
+        const padded = `${8 + getScrollbarSize(window)}px`;
+        const first = mountModal(document.body);
+
+        // A body lock can hide the scrollbar before the second container measures it.
+        const innerWidth = window.innerWidth;
+        if (scrollbarHidden) {
+          window.innerWidth = document.documentElement.clientWidth;
+        }
+        const second = mountModal(container1);
+        window.innerWidth = innerWidth;
+        expect(fixedNode.style.paddingRight).to.equal(padded);
+
+        modalManager.remove(first);
+        expect(document.body.style.overflow).to.equal('');
+        expect(container1.style.overflow).to.equal('hidden');
+        expect(fixedNode.style.paddingRight).to.equal(padded);
+        modalManager.remove(second);
+        expect(fixedNode.style.paddingRight).to.equal('8px');
+      });
+    });
+
+    it('pads fixed elements when only the second lock measures a scrollbar', () => {
+      fixedNode.style.paddingRight = '8px';
+      const innerWidth = window.innerWidth;
+      window.innerWidth = document.documentElement.clientWidth;
+      const first = mountModal(container1);
+      window.innerWidth = innerWidth;
+      expect(fixedNode.style.paddingRight).to.equal('8px');
+
+      const second = mountModal(document.body);
+      expect(fixedNode.style.paddingRight).to.equal(`${8 + getScrollbarSize(window)}px`);
+      modalManager.remove(second);
+      modalManager.remove(first);
+      expect(fixedNode.style.paddingRight).to.equal('8px');
+    });
+
     describe('shadow dom', () => {
       let shadowContainer: HTMLDivElement;
       let container2: HTMLDivElement;
@@ -216,6 +291,23 @@ describe('ModalManager', () => {
         expect(document.body.style.paddingRight).to.equal('20px');
 
         document.body.style.paddingRight = initialBodyPaddingRight;
+      });
+
+      ['body', 'shadow root'].forEach((firstToClose) => {
+        it(`shares the body lock when the ${firstToClose} modal closes first`, () => {
+          document.body.appendChild(shadowContainer);
+          const body = mountModal(document.body);
+          const shadow = mountModal(container2);
+          const [first, last] = firstToClose === 'body' ? [body, shadow] : [shadow, body];
+          expect(document.body.style.overflow).to.equal('hidden');
+
+          modalManager.remove(first);
+          expect(document.body.style.overflow).to.equal('hidden');
+          modalManager.remove(last);
+          expect(document.body.style.overflow).to.equal('');
+          expect(document.body.style.paddingRight).to.equal('');
+          expect(fixedNode.style.paddingRight).to.equal('');
+        });
       });
     });
 
