@@ -18,16 +18,6 @@ describe('<TableCell />', () => {
     );
   }
 
-  function renderInTableHead(node) {
-    return render(
-      <Table>
-        <TableHead>
-          <TableRow>{node}</TableRow>
-        </TableHead>
-      </Table>,
-    );
-  }
-
   describeConformance(<TableCell />, () => ({
     classes,
     inheritComponent: 'td',
@@ -77,17 +67,17 @@ describe('<TableCell />', () => {
   });
 
   it('should render aria-sort="ascending" when prop sortDirection="asc" provided', () => {
-    const { container } = renderInTableHead(<TableCell sortDirection="asc" />);
+    const { container } = renderInTable(<TableCell component="th" sortDirection="asc" />);
     expect(container.querySelector('th')).to.have.attribute('aria-sort', 'ascending');
   });
 
   it('should render aria-sort="descending" when prop sortDirection="desc" provided', () => {
-    const { container } = renderInTableHead(<TableCell sortDirection="desc" />);
+    const { container } = renderInTable(<TableCell component="th" sortDirection="desc" />);
     expect(container.querySelector('th')).to.have.attribute('aria-sort', 'descending');
   });
 
   it('should not set aria-sort attribute when TableCell is rendered as <td>', () => {
-    const { container } = renderInTableHead(<TableCell component="td" sortDirection="asc" />);
+    const { container } = renderInTable(<TableCell sortDirection="asc" />);
     expect(container.querySelector('td')).not.to.have.attribute('aria-sort');
   });
 
