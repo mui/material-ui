@@ -150,5 +150,27 @@ describe('<Ripple />', () => {
       clock.tick(550);
       expect(handleExited.callCount).to.equal(0);
     });
+
+    it('cancels the exit timer when onExited is removed while leaving', () => {
+      const handleExited = spy();
+      const { setProps } = render(
+        <Ripple
+          classes={classes}
+          timeout={550}
+          in
+          onExited={handleExited}
+          rippleX={0}
+          rippleY={0}
+          rippleSize={11}
+          pulsate
+        />,
+      );
+
+      setProps({ in: false });
+      clock.tick(300);
+      setProps({ in: false, onExited: undefined });
+      clock.tick(300);
+      expect(handleExited.callCount).to.equal(0);
+    });
   });
 });

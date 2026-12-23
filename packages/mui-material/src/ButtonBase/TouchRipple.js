@@ -2,7 +2,6 @@
 import * as React from 'react';
 import PropTypes from 'prop-types';
 import clsx from 'clsx';
-import useOnMount from '@mui/utils/useOnMount';
 import useTimeout from '@mui/utils/useTimeout';
 import { keyframes, css, styled, useTheme } from '../zero-styled';
 import { useDefaultProps } from '../DefaultPropsProvider';
@@ -17,48 +16,6 @@ export const DELAY_RIPPLE = 80;
 const EMPTY_OBJ = {};
 const EMPTY_ARRAY = [];
 const NOOP = () => {};
-
-/**
- * Keep the same DOM order TouchRipple had when it used react-transition-group:
- * exiting ripples stay in place, and new ripples are inserted before the final
- * group of ripples that are waiting for their exit animation to finish.
- *
- * @param {number[]} prevOrder The previous DOM order, including ripples that may be exiting.
- * @param {number[]} nextActiveKeys The ripples that should still be treated as active.
- * @returns {number[]} The next DOM order, preserving the position of exiting ripples where possible.
- */
-function mergeRippleOrder(prevOrder, nextActiveKeys) {
-  const nextKeySet = new Set(nextActiveKeys);
-  const nextKeysPending = new Map();
-  let pendingKeys = [];
-
-  for (const prevKey of prevOrder) {
-    if (nextKeySet.has(prevKey)) {
-      if (pendingKeys.length > 0) {
-        nextKeysPending.set(prevKey, pendingKeys);
-        pendingKeys = [];
-      }
-    } else {
-      pendingKeys.push(prevKey);
-    }
-  }
-
-  const nextOrder = [];
-
-  for (const nextKey of nextActiveKeys) {
-    const pendingBefore = nextKeysPending.get(nextKey);
-
-    if (pendingBefore) {
-      nextOrder.push(...pendingBefore);
-    }
-
-    nextOrder.push(nextKey);
-  }
-
-  nextOrder.push(...pendingKeys);
-
-  return nextOrder;
-}
 
 /**
  * Calculate where the ripple should start and how large it must be to cover the host element.
@@ -264,23 +221,11 @@ const TouchRipple = React.forwardRef(function TouchRipple(inProps, ref) {
   const reducedMotion = useReducedMotion(theme.motion.reducedMotion, false);
 
   const { center: centerProp = false, classes = EMPTY_OBJ, className, ...other } = props;
-  // Store ripples as data so we can keep exiting ripples mounted until their
-  // exit animation ends. Ripple calls onExited when it is safe to remove one.
-  const [rippleState, setRippleState] = React.useState({
-    items: EMPTY_ARRAY,
-    order: EMPTY_ARRAY,
-  });
-  const ripples = rippleState.items;
+  // Store ripples in DOM order so exiting ripples stay mounted until their exit
+  // animation ends. Ripple calls onExited when it is safe to remove one.
+  const [ripples, setRipples] = React.useState(EMPTY_ARRAY);
   const nextKey = React.useRef(0);
   const rippleCallback = React.useRef(null);
-  const mountedRef = React.useRef(false);
-
-  useOnMount(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
-  });
 
   React.useEffect(() => {
     if (rippleCallback.current) {
@@ -299,49 +244,36 @@ const TouchRipple = React.forwardRef(function TouchRipple(inProps, ref) {
   const startTimerCommit = React.useRef(null);
   const container = React.useRef(null);
 
-  const handleExited = useEventCallback((key) => {
-    if (!mountedRef.current) {
-      return;
-    }
-    setRippleState((prevState) => {
-      const nextItems = prevState.items.filter((ripple) => ripple.key !== key);
-      const nextOrder = mergeRippleOrder(
-        prevState.order.filter((rippleKey) => rippleKey !== key),
-        nextItems.filter((ripple) => !ripple.exiting).map((ripple) => ripple.key),
-      );
+  function handleExited(key) {
+    setRipples((prevRipples) => prevRipples.filter((ripple) => ripple.key !== key));
+  }
 
-      return { items: nextItems, order: nextOrder };
-    });
-  });
-
-  const startCommit = useEventCallback((params) => {
+  function startCommit(params) {
     const { pulsate, rippleX, rippleY, rippleSize, cb } = params;
     const key = nextKey.current;
     nextKey.current += 1;
 
-    setRippleState((prevState) => {
-      const nextItems = [
-        ...prevState.items,
-        {
-          key,
-          pulsate,
-          rippleX,
-          rippleY,
-          rippleSize,
-          exiting: false,
-        },
-      ];
+    setRipples((prevRipples) => {
+      // Keep exiting ripples in place and insert new ripples before any trailing
+      // group waiting for its exit animation to finish.
+      let insertIndex = prevRipples.length;
+      while (insertIndex > 0 && prevRipples[insertIndex - 1].exiting) {
+        insertIndex -= 1;
+      }
 
-      return {
-        items: nextItems,
-        order: mergeRippleOrder(
-          prevState.order,
-          nextItems.filter((ripple) => !ripple.exiting).map((ripple) => ripple.key),
-        ),
-      };
+      const nextRipples = prevRipples.slice();
+      nextRipples.splice(insertIndex, 0, {
+        key,
+        pulsate,
+        rippleX,
+        rippleY,
+        rippleSize,
+        exiting: false,
+      });
+      return nextRipples;
     });
     rippleCallback.current = cb;
-  });
+  }
 
   const start = useEventCallback((event = EMPTY_OBJ, options = EMPTY_OBJ, cb = NOOP) => {
     const {
@@ -382,10 +314,6 @@ const TouchRipple = React.forwardRef(function TouchRipple(inProps, ref) {
     }
   });
 
-  const pulsate = useEventCallback(() => {
-    start(EMPTY_OBJ, { pulsate: true });
-  });
-
   const stop = useEventCallback((event, cb) => {
     startTimer.clear();
 
@@ -402,22 +330,15 @@ const TouchRipple = React.forwardRef(function TouchRipple(inProps, ref) {
 
     startTimerCommit.current = null;
 
-    setRippleState((prevState) => {
-      const firstActiveIndex = prevState.items.findIndex((ripple) => !ripple.exiting);
+    setRipples((prevRipples) => {
+      const firstActiveIndex = prevRipples.findIndex((ripple) => !ripple.exiting);
       if (firstActiveIndex === -1) {
-        return prevState;
+        return prevRipples;
       }
 
-      const nextItems = prevState.items.slice();
-      nextItems[firstActiveIndex] = { ...nextItems[firstActiveIndex], exiting: true };
-
-      return {
-        items: nextItems,
-        order: mergeRippleOrder(
-          prevState.order,
-          nextItems.filter((ripple) => !ripple.exiting).map((ripple) => ripple.key),
-        ),
-      };
+      const nextRipples = prevRipples.slice();
+      nextRipples[firstActiveIndex] = { ...nextRipples[firstActiveIndex], exiting: true };
+      return nextRipples;
     });
     rippleCallback.current = cb;
   });
@@ -425,28 +346,22 @@ const TouchRipple = React.forwardRef(function TouchRipple(inProps, ref) {
   React.useImperativeHandle(
     ref,
     () => ({
-      pulsate,
+      pulsate: () => {
+        start(EMPTY_OBJ, { pulsate: true });
+      },
       start,
       stop,
     }),
-    [pulsate, start, stop],
+    [start, stop],
   );
 
-  const rippleByKey = new Map(ripples.map((ripple) => [ripple.key, ripple]));
-  const orderedRipples = rippleState.order
-    .map((rippleKey) => rippleByKey.get(rippleKey))
-    .filter(Boolean);
-
-  // Keep the old react-transition-group DOM order:
-  // exiting ripples stay in place, and new ripples are inserted before the
-  // final group waiting for its exit animation to finish.
   return (
     <TouchRippleRoot
       className={clsx(touchRippleClasses.root, classes.root, className)}
       ref={container}
       {...other}
     >
-      {orderedRipples.map((ripple) => (
+      {ripples.map((ripple) => (
         <TouchRippleRipple
           key={ripple.key}
           classes={{

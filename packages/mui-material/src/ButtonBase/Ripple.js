@@ -3,6 +3,9 @@ import * as React from 'react';
 import PropTypes from 'prop-types';
 import clsx from 'clsx';
 import useTimeout from '@mui/utils/useTimeout';
+import useEventCallback from '../utils/useEventCallback';
+
+const NOOP = () => {};
 
 /**
  * @ignore - internal component.
@@ -19,11 +22,8 @@ function Ripple(props) {
     onExited,
     timeout,
   } = props;
-  const [leaving, setLeaving] = React.useState(false);
   const exitTimer = useTimeout();
-  const exitTimerStartedRef = React.useRef(false);
-  const onExitedRef = React.useRef(onExited);
-  onExitedRef.current = onExited;
+  const handleExited = useEventCallback(onExited ?? NOOP);
   const hasExitedCallback = onExited != null;
 
   const rippleClassName = clsx(className, classes.ripple, classes.rippleVisible, {
@@ -38,27 +38,17 @@ function Ripple(props) {
   };
 
   const childClassName = clsx(classes.child, {
-    [classes.childLeaving]: leaving,
+    [classes.childLeaving]: !inProp,
     [classes.childPulsate]: pulsate,
   });
 
-  if (!inProp && !leaving) {
-    setLeaving(true);
-  }
   React.useEffect(() => {
     if (!inProp && hasExitedCallback) {
-      if (!exitTimerStartedRef.current) {
-        exitTimerStartedRef.current = true;
-        exitTimer.start(timeout, () => {
-          exitTimerStartedRef.current = false;
-          onExitedRef.current?.();
-        });
-      }
+      exitTimer.start(timeout, handleExited);
     } else {
-      exitTimerStartedRef.current = false;
       exitTimer.clear();
     }
-  }, [exitTimer, hasExitedCallback, inProp, timeout]);
+  }, [exitTimer, handleExited, hasExitedCallback, inProp, timeout]);
 
   return (
     <span className={rippleClassName} style={rippleStyles}>

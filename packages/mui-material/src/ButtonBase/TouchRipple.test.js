@@ -291,6 +291,47 @@ describe('<TouchRipple />', () => {
     expect(ripples[1].querySelector('.child')).to.have.class('child-leaving');
   });
 
+  describe('interleaved ripple ordering', () => {
+    clock.withFakeTimers();
+
+    it('preserves DOM order across interleaved starts, stops, and exits', () => {
+      const { instance, queryAllRipples } = renderTouchRipple();
+
+      act(() => {
+        instance.start({ clientX: 1, clientY: 1 }, { fakeElement: true }, cb);
+      });
+      act(() => {
+        instance.stop({ type: 'mouseup' });
+      });
+      act(() => {
+        instance.start({ clientX: 2, clientY: 2 }, { fakeElement: true }, cb);
+        instance.start({ clientX: 3, clientY: 3 }, { fakeElement: true }, cb);
+      });
+      act(() => {
+        instance.stop({ type: 'mouseup' });
+      });
+      act(() => {
+        instance.start({ clientX: 4, clientY: 4 }, { fakeElement: true }, cb);
+      });
+
+      const ripples = queryAllRipples();
+      expect(ripples).to.have.lengthOf(4);
+      expect(ripples[0].querySelector('.child')).to.have.class('child-leaving');
+      expect(ripples[1].querySelector('.child')).not.to.have.class('child-leaving');
+      expect(ripples[2].querySelector('.child')).not.to.have.class('child-leaving');
+      expect(ripples[3].querySelector('.child')).to.have.class('child-leaving');
+
+      act(() => {
+        clock.tick(550);
+      });
+
+      const remaining = queryAllRipples();
+      expect(remaining).to.have.lengthOf(2);
+      expect(remaining[0].querySelector('.child')).not.to.have.class('child-leaving');
+      expect(remaining[1].querySelector('.child')).not.to.have.class('child-leaving');
+    });
+  });
+
   describe('creating unique ripples', () => {
     it('should create a ripple', () => {
       const { instance, queryAllActiveRipples, queryAllStoppingRipples } = renderTouchRipple();
