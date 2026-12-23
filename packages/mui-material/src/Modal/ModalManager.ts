@@ -1,3 +1,4 @@
+import createChainedFunction from '@mui/utils/createChainedFunction';
 import ownerWindow from '@mui/utils/ownerWindow';
 import ownerDocument from '@mui/utils/ownerDocument';
 import getScrollbarSize from '@mui/utils/getScrollbarSize';
@@ -224,6 +225,7 @@ interface Container {
   hiddenSet: Set<Element>;
   modals: Modal[];
   restore: null | (() => void);
+  scrollLocks?: number | undefined;
 }
 
 /**
@@ -297,7 +299,8 @@ export class ModalManager {
     // If that was the last modal in a container, clean up the container.
     if (containerInfo.modals.length === 0) {
       // The modal might be closed before it had the chance to be mounted in the DOM.
-      if (containerInfo.restore) {
+      // A scroll lock keeps the container locked until it is released.
+      if (containerInfo.restore && !containerInfo.scrollLocks) {
         containerInfo.restore();
       }
 
@@ -308,7 +311,9 @@ export class ModalManager {
 
       containerInfo.hiddenSet.forEach((element) => ariaHidden(element, false));
       containerInfo.hiddenSet.clear();
-      this.containers.splice(containerIndex, 1);
+      if (!containerInfo.scrollLocks) {
+        this.containers.splice(containerIndex, 1);
+      }
     } else {
       syncAriaHidden(containerInfo);
 
@@ -318,6 +323,47 @@ export class ModalManager {
     }
 
     return modalIndex;
+  }
+
+  /**
+   * Locks the container scroll without the aria-hidden work. Modals that lock the same
+   * element share the lock. Returns the function that releases it.
+   */
+  lockScroll(container: HTMLElement): () => void {
+    // A modal in a shadow root locks the body, see `handleContainer`.
+    const sharesLock = (item: Container) =>
+      item.container === container ||
+      (item.container.parentNode instanceof DocumentFragment &&
+        ownerDocument(item.container).body === container);
+    let containerInfo = this.containers.find(sharesLock);
+
+    if (!containerInfo) {
+      containerInfo = { modals: [], container, restore: null, hiddenSet: new Set() };
+      this.containers.push(containerInfo);
+    }
+
+    const lockedContainer = containerInfo;
+    lockedContainer.scrollLocks = (lockedContainer.scrollLocks ?? 0) + 1;
+
+    if (!lockedContainer.restore) {
+      lockedContainer.restore = handleContainer(lockedContainer, {});
+    }
+
+    return () => {
+      lockedContainer.scrollLocks! -= 1;
+
+      if (lockedContainer.scrollLocks === 0 && lockedContainer.modals.length === 0) {
+        this.containers.splice(this.containers.indexOf(lockedContainer), 1);
+        const next = this.containers.find(sharesLock);
+
+        if (next) {
+          // This modal opened later and saved the locked styles, so restore the original ones last.
+          next.restore = createChainedFunction(next.restore!, lockedContainer.restore!);
+        } else {
+          lockedContainer.restore!();
+        }
+      }
+    };
   }
 
   isTopModal(modal: Modal): boolean {
