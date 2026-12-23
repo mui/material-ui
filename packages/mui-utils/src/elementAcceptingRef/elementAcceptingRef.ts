@@ -23,7 +23,7 @@ function acceptingRef(
     // When server-side rendering React doesn't warn either.
     // This is not an accurate check for SSR.
     // This is only in place for Emotion compat.
-    // TODO [react/react#20047]: Revisit once https://github.com/react/react/issues/20047 is resolved.
+    // TODO [https://github.com/react/react/issues/20047]: Revisit once the issue is resolved.
     typeof window === 'undefined'
   ) {
     return null;
