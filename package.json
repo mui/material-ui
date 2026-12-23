@@ -80,7 +80,7 @@
     "@babel/core": "8.1.8",
     "@eslint/compat": "2.1.1",
     "@mui/internal-bundle-size-checker": "1.1.1-canary.14",
-    "@mui/internal-code-infra": "0.1.1-canary.58",
+    "@mui/internal-code-infra": "0.1.1-canary.59",
     "@mui/internal-docs-infra": "catalog:docs",
     "@mui/internal-docs-utils": "workspace:^",
     "@mui/internal-netlify-cache": "0.1.1-canary.4",
