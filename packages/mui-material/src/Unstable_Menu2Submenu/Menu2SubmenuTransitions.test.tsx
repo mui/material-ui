@@ -161,8 +161,10 @@ describe.skipIf(isJsdom())('Menu2 submenu transitions', () => {
 
   it('keeps the open tint when a controlled submenu reopens during exit', async () => {
     const onOpenChangeComplete = vi.fn();
+    let updateOpen: React.Dispatch<React.SetStateAction<boolean>>;
     function Demo() {
       const [open, setOpen] = React.useState(false);
+      updateOpen = setOpen;
       return (
         <Menu2 defaultOpen modal={false}>
           <Menu2Trigger render={<button type="button">Options</button>} />
@@ -174,18 +176,7 @@ describe.skipIf(isJsdom())('Menu2 submenu transitions', () => {
             >
               <Menu2SubmenuTrigger openOnHover={false}>More</Menu2SubmenuTrigger>
               <Menu2SubmenuPopup finalFocus={false}>
-                <Menu2Item
-                  onKeyDown={(event) => {
-                    if (event.key === 'F2') {
-                      setOpen(false);
-                    }
-                    if (event.key === 'F3') {
-                      setOpen(true);
-                    }
-                  }}
-                >
-                  Nested
-                </Menu2Item>
+                <Menu2Item>Nested</Menu2Item>
               </Menu2SubmenuPopup>
             </Menu2Submenu>
           </Menu2Popup>
@@ -197,11 +188,11 @@ describe.skipIf(isJsdom())('Menu2 submenu transitions', () => {
     const openBackground = getComputedStyle(trigger).backgroundColor;
     await waitFor(() => expect(onOpenChangeComplete).toHaveBeenCalledWith(true));
     onOpenChangeComplete.mockClear();
-    await user.keyboard('{F2}');
+    await act(async () => updateOpen(false));
     expect(popup).to.have.attribute('data-ending-style');
     expect(trigger).not.to.have.class(classes.open);
     expect(getComputedStyle(trigger).backgroundColor).to.equal(openBackground);
-    await user.keyboard('{F3}');
+    await act(async () => updateOpen(true));
     expect(trigger).to.have.class(classes.open);
     expect(getComputedStyle(trigger).backgroundColor).to.equal(openBackground);
     await waitFor(() => {

@@ -948,6 +948,36 @@ describe('Menu2 popup contract', () => {
         expect(popup).toHaveAccessibleName(submenu ? 'More' : 'Options');
       });
 
+      it.skipIf(isJsdom())('ignores Enter while the popup closes after Escape', async () => {
+        const onSelect = vi.fn();
+        const completed = vi.fn();
+        const { user } = render(
+          <TestMenu transitionDuration={{ enter: 0, exit: 500 }} onOpenChangeComplete={completed}>
+            <Menu2Item onClick={onSelect}>Delete</Menu2Item>
+          </TestMenu>,
+        );
+        const trigger = screen.getByRole('button', { name: 'Options' });
+        await act(async () => trigger.focus());
+        await user.keyboard('{Enter}');
+        if (submenu) {
+          await waitFor(() => expect(screen.getByRole('menuitem', { name: 'More' })).toHaveFocus());
+          await user.keyboard('{ArrowRight}');
+        }
+        const item = await screen.findByRole('menuitem', { name: 'Delete' });
+        await waitFor(() => expect(item).toHaveFocus());
+        await waitFor(() => expect(completed).toHaveBeenCalledWith(true));
+
+        await user.keyboard('{Escape}');
+        expect(item.isConnected).to.equal(true);
+        await user.keyboard('{Enter}');
+
+        expect(onSelect).not.toHaveBeenCalled();
+        await waitFor(() => expect(completed).toHaveBeenCalledWith(false), { timeout: 3000 });
+        await waitFor(() =>
+          expect(submenu ? screen.getByRole('menuitem', { name: 'More' }) : trigger).toHaveFocus(),
+        );
+      });
+
       it('preserves keyboard callbacks and cancellation of navigation and dismissal', async () => {
         const currentTargets: EventTarget[] = [];
         const onKeyDown = vi.fn<NonNullable<Menu2SubmenuPopupProps['onKeyDown']>>((event) => {

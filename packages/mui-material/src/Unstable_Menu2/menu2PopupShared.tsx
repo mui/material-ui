@@ -28,7 +28,6 @@ import {
   isOutsideMenuTree,
   resolveMenu2SlotRender,
 } from './menu2Utils';
-import { Menu2SubmenuClosingState } from './Menu2SubmenuClosingContext';
 import Menu2RenderRoot from '../internal/Menu2RenderRoot';
 
 function Menu2Transition({
@@ -77,13 +76,20 @@ function Menu2Transition({
   );
 }
 
-function Menu2ScrollLock({
-  locked,
+function Menu2PopupEffects({
+  state: { open, nested, transitionStatus },
+  modal,
+  onClosingChange,
   popupRef,
 }: {
-  locked: boolean;
+  state: BaseMenu.Popup.State;
+  modal: boolean;
+  onClosingChange?: ((closing: boolean) => void) | undefined;
   popupRef: React.RefObject<HTMLDivElement | null>;
 }) {
+  const locked = modal && open;
+  const closing = !open && transitionStatus === 'ending';
+
   useEnhancedEffect(() => {
     if (!locked) {
       return undefined;
@@ -92,6 +98,25 @@ function Menu2ScrollLock({
     // Body is the default Modal container, so a Modal on the page shares this lock.
     return modalManager.lockScroll(ownerDocument(popupRef.current).body);
   }, [locked, popupRef]);
+
+  // Wait for the close to commit. A canceled or ignored request must keep the item focused.
+  useEnhancedEffect(() => {
+    const popup = popupRef.current;
+    if (closing && popup) {
+      // The root also owns focus in portaled submenus. A submenu must leave its parent alone.
+      const active = getActiveElement(popup.ownerDocument);
+      const ownsFocus = nested
+        ? popup.contains(active)
+        : active && active !== popup.ownerDocument.body && !isOutsideMenuTree(active, popup);
+      if (ownsFocus && active !== popup) {
+        // Enter must not activate a closing item. Base UI returns focus after the exit.
+        popup.focus({ preventScroll: true });
+      }
+    }
+
+    onClosingChange?.(closing);
+    return () => onClosingChange?.(false);
+  }, [closing, nested, onClosingChange, popupRef]);
 
   return null;
 }
@@ -236,21 +261,6 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
   } = resolvedBackdropProps;
   const popupRef = React.useRef<HTMLDivElement>(null);
   const handleRootRef = useForkRef(ref, rootSlotRef, popupRef);
-  // Keep focus off the body on an outside press, or a Dialog's FocusTrap takes it before
-  // Base UI returns it. Focus leaves the items, so Enter during the exit selects nothing.
-  const handleBlockerMouseDown = (event: React.MouseEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    // The portal also holds the submenu portals.
-    const portal = event.currentTarget.parentElement;
-    // Wait for the close render: a canceled outside press keeps focus on the item.
-    queueMicrotask(() => {
-      const popup = popupRef.current;
-      const active = getActiveElement(ownerDocument(popup));
-      if (popup?.hasAttribute('data-closed') && active !== popup && portal?.contains(active)) {
-        popup.focus({ preventScroll: true });
-      }
-    });
-  };
   // An explicit target must not take focus that already left the menu tree, for example to a Dialog.
   const popupFinalFocus = React.useMemo<typeof finalFocus>(() => {
     if (finalFocus == null || typeof finalFocus === 'boolean') {
@@ -339,7 +349,8 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
           // With marked elements on the page, Base UI ignores presses on unmarked layers.
           // The mark makes a press on this layer close the menu.
           data-base-ui-inert=""
-          onMouseDown={handleBlockerMouseDown}
+          // Keep focus off the body so a Dialog focus trap does not take it.
+          onMouseDown={(event) => event.preventDefault()}
           style={getModalBlockerStyle}
         />
       ) : null}
@@ -393,17 +404,15 @@ export const Menu2PopupBase = React.forwardRef(function Menu2PopupBase<OwnerStat
             ) : (
               root
             );
-            return onClosingChange ? (
-              <Menu2SubmenuClosingState
-                closing={!state.open && state.transitionStatus === 'ending'}
-                onClosingChange={onClosingChange}
-              >
-                {surface}
-              </Menu2SubmenuClosingState>
-            ) : (
+            return (
               <React.Fragment>
                 {surface}
-                <Menu2ScrollLock locked={modal && state.open} popupRef={popupRef} />
+                <Menu2PopupEffects
+                  state={state}
+                  modal={modal}
+                  onClosingChange={onClosingChange}
+                  popupRef={popupRef}
+                />
               </React.Fragment>
             );
           }}
