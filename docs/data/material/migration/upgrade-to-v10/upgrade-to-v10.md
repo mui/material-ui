@@ -34,6 +34,37 @@ The Khmer locale is now exported as `kmKH` instead of `khKH`, to match the ISO 6
 +const theme = createTheme(themeOptions, kmKH);
 ```
 
+### Arabic locales replaced
+
+The Standard Arabic locale `ar` replaces the `arEG`, `arSA` and `arSD` locales:
+
+```diff
+-import { arEG } from '@mui/material/locale';
++import { ar } from '@mui/material/locale';
+
+-const theme = createTheme(themeOptions, arEG);
++const theme = createTheme(themeOptions, ar);
+```
+
+With `ar`, `TablePagination` shows Latin digits (`0123456789`).
+The removed locales showed Arabic-Indic digits (`٠١٢٣٤٥٦٧٨٩`).
+To keep the Arabic-Indic digits, override `labelDisplayedRows` in the theme:
+
+```js
+const formatNumber = new Intl.NumberFormat('ar-EG').format;
+
+const theme = createTheme(themeOptions, ar, {
+  components: {
+    MuiTablePagination: {
+      defaultProps: {
+        labelDisplayedRows: ({ from, to, count }) =>
+          `${formatNumber(from)}–${formatNumber(to)} من ${count !== -1 ? formatNumber(count) : `أكثر من ${formatNumber(to)}`}`,
+      },
+    },
+  },
+});
+```
+
 ### Spacing uses CSS gap
 
 Stack, DialogActions, CardActions and AccordionActions now space their children with the CSS `gap` property instead of a margin on each child after the first.
