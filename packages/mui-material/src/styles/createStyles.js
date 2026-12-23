@@ -1,7 +1,7 @@
 let warnedOnce = false;
 
 // eslint-disable-next-line unicorn/expiring-todo-comments
-// TODO [>=6]: remove in v6
+// TODO [>=10]: remove (planned for v6)
 export default function createStyles(styles) {
   if (!warnedOnce) {
     console.warn(

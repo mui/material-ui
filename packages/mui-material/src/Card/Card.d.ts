@@ -7,7 +7,7 @@ import { PaperOwnProps } from '../Paper';
 import { CardClasses } from './cardClasses';
 
 // eslint-disable-next-line unicorn/expiring-todo-comments
-// TODO [>=6]: remove this interface, it is not used
+// TODO [>=10]: remove this interface, it is not used
 export interface CardPropsColorOverrides {}
 
 export interface CardPropsVariantOverrides {}

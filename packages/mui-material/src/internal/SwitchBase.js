@@ -146,7 +146,7 @@ const SwitchBase = React.forwardRef(function SwitchBase(props, ref) {
 
     if (onChange) {
       // eslint-disable-next-line unicorn/expiring-todo-comments
-      // TODO [>=6]: remove the second argument.
+      // TODO [>=10]: remove the second argument.
       onChange(event, newChecked);
     }
   };

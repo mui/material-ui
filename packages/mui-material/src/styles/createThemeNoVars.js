@@ -170,7 +170,7 @@ function createThemeNoVars(options = {}, ...args) {
 
   if (process.env.NODE_ENV !== 'production') {
     // eslint-disable-next-line unicorn/expiring-todo-comments
-    // TODO [>=6]: Refactor to use globalStateClassesMapping from @mui/utils once `readOnly` state class is used in Rating component.
+    // TODO [>=10]: Refactor to use globalStateClassesMapping from @mui/utils once `readOnly` state class is used in Rating component.
     const stateClasses = [
       'active',
       'checked',
