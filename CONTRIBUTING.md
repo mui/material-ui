@@ -163,7 +163,7 @@ Make sure the following is true:
 
 <!-- #target-branch-reference -->
 
-- The branch is targeted at `v10.x` for ongoing development. All tests are passing. Code that lands in `v10.x` must be compatible with the latest stable release. It may contain additional features but no breaking changes. We should be able to release a new minor version from the tip of `v10.x` at any time.
+- The branch is targeted at `v10.x`, which holds the breaking changes for the next major version. All tests are passing. Changes that are not breaking should target `master` instead.
 - If a feature is being added:
   - If the result was already achievable with the core library, you've explained why this feature needs to be added to the core.
   - If this is a common use case, you've added an example to the documentation.

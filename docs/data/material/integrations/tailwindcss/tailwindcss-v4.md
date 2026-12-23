@@ -47,7 +47,7 @@ export default function RootLayout() {
 
 <!-- #target-branch-reference -->
 
-The [`material-ui-nextjs-tailwind-ts` example](https://github.com/mui/material-ui/tree/master/examples/material-ui-nextjs-tailwind-ts) is a complete Next.js App Router project with this setup.
+The [`material-ui-nextjs-tailwind-ts` example](https://github.com/mui/material-ui/tree/v10.x/examples/material-ui-nextjs-tailwind-ts) is a complete Next.js App Router project with this setup.
 
 ### Next.js Pages Router
 
