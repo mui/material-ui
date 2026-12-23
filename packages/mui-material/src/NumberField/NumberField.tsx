@@ -9,7 +9,7 @@ import useId from '@mui/utils/useId';
 import resolveComponentProps from '@mui/utils/resolveComponentProps';
 
 import { useDefaultProps } from '../DefaultPropsProvider';
-import type { NumberFieldProps } from './NumberField.types';
+import type { NumberFieldOwnerState, NumberFieldProps } from './NumberField.types';
 import RootSlot from './NumberFieldRootSlot';
 import InputSlot from './NumberFieldInputSlot';
 import {
@@ -73,7 +73,7 @@ const NumberField = React.forwardRef(function NumberField(
     scrubAreaPosition = false,
     size: sizeProp,
     slots = {},
-    slotProps = {},
+    slotProps: slotPropsProp = {},
     smallStep,
     step,
     snapOnStep = false,
@@ -89,6 +89,16 @@ const NumberField = React.forwardRef(function NumberField(
     name: 'MuiFormControl',
   });
   const id = useId(idProp);
+  // NumberField uses `render` for host customization, so useSlot must ignore `component`.
+  const slotProps: NonNullable<NumberFieldProps['slotProps']> = Object.fromEntries(
+    Object.entries(slotPropsProp).map(([slotName, slotProp]) => [
+      slotName,
+      (state: NumberFieldOwnerState) => ({
+        ...resolveComponentProps(slotProp, state),
+        component: undefined,
+      }),
+    ]),
+  );
   const hasHelperText = isRenderableNode(helperText);
   const defaultHelperTextId = id ? `${id}-helper-text` : undefined;
 
@@ -180,6 +190,7 @@ const NumberField = React.forwardRef(function NumberField(
             .join(' ') || undefined;
         const externalForwardedProps = {
           ...other,
+          component: undefined,
           slots,
           slotProps: {
             ...slotProps,

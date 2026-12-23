@@ -4,6 +4,7 @@ import { createRenderer, screen } from '@mui/internal-test-utils';
 import FilledInput from '@mui/material/FilledInput';
 import FormControl from '@mui/material/FormControl';
 import type { FormControlProps } from '@mui/material/FormControl';
+import { formLabelClasses } from '@mui/material/FormLabel';
 import OutlinedInput from '@mui/material/OutlinedInput';
 import type { OutlinedInputProps } from '@mui/material/OutlinedInput';
 import NumberField from '@mui/material/NumberField';
@@ -69,6 +70,28 @@ describe('<NumberField /> slots', () => {
       expect(getComputedStyle(root).paddingBottom).to.equal('9px');
       expect(input.closest('.MuiInputBase-root')).to.have.class('Mui-error');
       expect(rootRef.current).to.equal(root);
+    });
+
+    it('preserves the Material root and label when JavaScript passes component', () => {
+      // The spreads pass `component` as a JavaScript caller can.
+      const componentProp = { component: 'aside' };
+      const { container } = render(
+        <NumberField
+          {...componentProp}
+          label="Amount"
+          error
+          data-testid="render-root"
+          render={<section />}
+          slotProps={{
+            inputLabel: () => ({ id: 'amount-label', ...componentProp }),
+          }}
+        />,
+      );
+
+      expect(screen.getByTestId('render-root').tagName).to.equal('SECTION');
+      const label = container.querySelector('#amount-label');
+      expect(label?.tagName).to.equal('LABEL');
+      expect(label).to.have.class(formLabelClasses.error);
     });
 
     it('passes live Base UI state without adding value attributes to the root', async () => {
