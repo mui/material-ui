@@ -23,7 +23,7 @@ function hasContent(node: React.ReactNode) {
   return node != null && node !== '' && node !== false;
 }
 
-const OTPFieldGroup = styled('div', { name: 'MuiOTPField', slot: 'Group' })<{
+const OTPFieldGroup = styled('div', { name: 'MuiOTPField', slot: 'group' })<{
   ownerState: OTPFieldOwnerState;
 }>(({ theme }) => ({
   display: 'flex',
@@ -47,10 +47,10 @@ interface OTPFieldLayoutProps {
     React.HTMLAttributes<HTMLDivElement>;
 }
 
-const OTPFieldRoot = styled(FormControl, { name: 'MuiOTPField', slot: 'Root' })({
+const OTPFieldRoot = styled(FormControl, { name: 'MuiOTPField', slot: 'root' })({
   maxWidth: '100%',
 });
-const OTPFieldLabel = styled(FormLabel, { name: 'MuiOTPField', slot: 'Label' })(({ theme }) =>
+const OTPFieldLabel = styled(FormLabel, { name: 'MuiOTPField', slot: 'label' })(({ theme }) =>
   getTransitionStyles(theme, 'color', {
     duration: theme.transitions.duration.shorter,
     easing: theme.transitions.easing.easeOut,
@@ -58,7 +58,7 @@ const OTPFieldLabel = styled(FormLabel, { name: 'MuiOTPField', slot: 'Label' })(
 );
 const OTPFieldFormHelperText = styled(FormHelperText, {
   name: 'MuiOTPField',
-  slot: 'FormHelperText',
+  slot: 'formHelperText',
 })({ marginLeft: 0, marginRight: 0 });
 
 // useRender gives a JSX element's own attributes precedence. Read those when linking the slots.

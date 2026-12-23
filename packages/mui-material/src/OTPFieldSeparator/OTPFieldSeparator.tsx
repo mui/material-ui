@@ -43,7 +43,7 @@ type OTPFieldSeparatorOwnerState = OTPFieldSeparatorProps & { disabled: boolean 
 
 const SeparatorRoot = styled(BaseOTPField.Separator, {
   name: 'MuiOTPFieldSeparator',
-  slot: 'Root',
+  slot: 'root',
 })<{
   ownerState: OTPFieldSeparatorOwnerState;
 }>(

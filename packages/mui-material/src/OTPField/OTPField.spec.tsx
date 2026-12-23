@@ -1,7 +1,9 @@
 import * as React from 'react';
 import { expectType } from '@mui/types';
 import type { OTPField as BaseOTPField } from '@base-ui/react/otp-field';
-import OTPField, { OTPFieldInput, OTPFieldSeparator } from '@mui/material/OTPField';
+import OTPField from '@mui/material/OTPField';
+import OTPFieldInput from '@mui/material/OTPFieldInput';
+import OTPFieldSeparator from '@mui/material/OTPFieldSeparator';
 import type {
   OTPFieldChangeEventDetails,
   OTPFieldCompleteEventDetails,

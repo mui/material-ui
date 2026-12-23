@@ -1,8 +1,4 @@
 export { default } from './OTPField';
-export { default as OTPFieldInput } from '../OTPFieldInput';
-export * from '../OTPFieldInput';
-export { default as OTPFieldSeparator } from '../OTPFieldSeparator';
-export * from '../OTPFieldSeparator';
 export type * from './OTPField.types';
 
 export { default as otpFieldClasses } from './otpFieldClasses';

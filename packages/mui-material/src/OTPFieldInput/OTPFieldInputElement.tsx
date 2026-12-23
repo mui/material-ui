@@ -55,7 +55,7 @@ const RenderInput = React.forwardRef(function RenderInput(
 // `input` class, which outranks the variant input's own padding.
 const OTPFieldInputRoot = styled(Input, {
   name: 'MuiOTPFieldInput',
-  slot: 'Root',
+  slot: 'root',
   overridesResolver: (props, styles) => [
     styles.root,
     { [`& .${otpFieldInputClasses.input}`]: styles.input },

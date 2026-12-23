@@ -122,7 +122,8 @@ Set `id`, `name`, and `value` on `OTPField`. The field assigns the first charact
 Pass per-character attributes, event handlers, or a ref to an `OTPFieldInput` child. They apply to the native input, while `className`, `style`, and `sx` apply to the box around it. In this example, `aria-label` gives the second input the accessible name "Check digit", and `slotProps.group.sx` adds space between the inputs.
 
 ```jsx
-import OTPField, { OTPFieldInput } from '@mui/material/OTPField';
+import OTPField from '@mui/material/OTPField';
+import OTPFieldInput from '@mui/material/OTPFieldInput';
 
 <OTPField label="Check code" length={2} slotProps={{ group: { sx: { gap: 2 } } }}>
   <OTPFieldInput />
