@@ -8,7 +8,7 @@ import { CodeProviderLazy } from '@mui/internal-docs-infra/CodeProvider';
 import type { Code } from '@mui/internal-docs-infra/CodeHighlighter/types';
 import { createParseSource } from '@mui/internal-docs-infra/pipeline/parseSource';
 import { createEnhanceCodeEmphasis } from '@mui/internal-docs-infra/pipeline/enhanceCodeEmphasis';
-import { act, createRenderer, isJsdom, screen } from '@mui/internal-test-utils';
+import { act, createRenderer, isJsdom, reactMajor, screen } from '@mui/internal-test-utils';
 import { ThemeProvider } from '@mui/material/styles';
 import { brandingLightTheme } from '../branding';
 import { UserLanguageProvider } from '../i18n';
@@ -106,7 +106,9 @@ async function activateEditor() {
   return screen.findByRole('textbox');
 }
 
-describe.skipIf(isJsdom())('DemoContent source visibility', () => {
+// `@mui/internal-docs-infra` (and this package) require React 19: its code view relies on
+// callback ref cleanup functions, which React 18 reports as an unexpected return value.
+describe.skipIf(isJsdom() || reactMajor < 19)('DemoContent source visibility', () => {
   const { render } = createRenderer();
 
   beforeAll(async () => {
