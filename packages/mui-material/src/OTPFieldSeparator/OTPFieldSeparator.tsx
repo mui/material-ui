@@ -6,6 +6,8 @@ import clsx from 'clsx';
 import { OTPField as BaseOTPField } from '@base-ui/react/otp-field';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import { styled } from '../zero-styled';
+import memoTheme from '../utils/memoTheme';
+import { useOTPFieldContext } from '../OTPField/OTPFieldContext';
 import type { SxProps, Theme } from '../styles';
 import { getOTPFieldSeparatorUtilityClass } from './otpFieldSeparatorClasses';
 import type { OTPFieldSeparatorClasses } from './otpFieldSeparatorClasses';
@@ -37,14 +39,26 @@ export interface OTPFieldSeparatorProps extends BaseOTPField.Separator.Props {
   sx?: SxProps<Theme> | undefined;
 }
 
+type OTPFieldSeparatorOwnerState = OTPFieldSeparatorProps & { disabled: boolean };
+
 const SeparatorRoot = styled(BaseOTPField.Separator, {
   name: 'MuiOTPFieldSeparator',
   slot: 'Root',
 })<{
-  ownerState: OTPFieldSeparatorProps;
-}>({
-  alignSelf: 'center',
-});
+  ownerState: OTPFieldSeparatorOwnerState;
+}>(
+  memoTheme(({ theme }) => ({
+    ...theme.typography.body1,
+    alignSelf: 'center',
+    color: (theme.vars || theme).palette.text.secondary,
+    variants: [
+      {
+        props: ({ ownerState }: { ownerState: OTPFieldSeparatorOwnerState }) => ownerState.disabled,
+        style: { color: (theme.vars || theme).palette.text.disabled },
+      },
+    ],
+  })),
+);
 
 /**
  * A decorative separator between OTPField inputs.
@@ -72,10 +86,12 @@ const OTPFieldSeparator = React.forwardRef(function OTPFieldSeparator(
     orientation = 'vertical',
     ...other
   } = props;
+  // The separator follows the field's resolved state, which can come from a Base UI Field.
+  const disabled = useOTPFieldContext()?.ownerState.disabled ?? false;
   return (
     <SeparatorRoot
       {...other}
-      ownerState={{ ...props, 'aria-hidden': ariaHidden, children, orientation }}
+      ownerState={{ ...props, 'aria-hidden': ariaHidden, children, disabled, orientation }}
       ref={ref}
       aria-hidden={ariaHidden}
       className={clsx(

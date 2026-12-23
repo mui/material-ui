@@ -202,6 +202,27 @@ describe('<OTPField />', () => {
       }
     });
 
+    it.skipIf(isJsdom())(
+      'styles the separator like the field text and dims it when disabled',
+      () => {
+        const { setProps } = render(
+          <OTPField label="Code" length={2}>
+            <OTPFieldInput />
+            <OTPFieldSeparator />
+            <OTPFieldInput />
+          </OTPField>,
+        );
+        const separator = screen.getByText('-');
+        const input = screen.getByRole('textbox', { name: 'Code' });
+
+        expect(getComputedStyle(separator).fontFamily).to.equal(getComputedStyle(input).fontFamily);
+        expect(getComputedStyle(separator).color).to.equal('rgba(0, 0, 0, 0.6)');
+
+        setProps({ disabled: true });
+        expect(getComputedStyle(separator).color).to.equal('rgba(0, 0, 0, 0.38)');
+      },
+    );
+
     it.skipIf(isJsdom()).each([false, true])(
       'lets the input theme override the full-width box layout with modularCssLayers=%s',
       (modularCssLayers) => {
