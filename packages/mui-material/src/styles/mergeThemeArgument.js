@@ -1,19 +1,19 @@
 import deepmerge, { isPlainObject } from '@mui/utils/deepmerge';
 
 function isStyleValue(value) {
-  return Array.isArray(value) || isPlainObject(value);
+  return Array.isArray(value) || isPlainObject(value) || typeof value === 'function';
 }
 
 /**
  * Deep merge an extra `createTheme` argument into the theme.
  *
- * A `styleOverrides` slot accepts an array of styles, which the styling
- * engine resolves in order. The generic `deepmerge` replaces any value that
- * is not a plain object, so composing themes where one side stores a slot as
- * an array and the other as a plain object (or an array) silently dropped the
- * earlier styles. Combine those slots into a single array instead, with the
- * later argument last so it wins at the same specificity. Two plain objects
- * keep deep merging, and every other value keeps the `deepmerge` behavior.
+ * A `styleOverrides` slot accepts a plain object, a function or an array of
+ * those, which the styling engine resolves in order. The generic `deepmerge`
+ * replaces any value that is not a plain object, so composing themes where a
+ * slot is an array or a function on either side silently dropped the earlier
+ * styles. Combine those slots into a single array instead, with the later
+ * argument last so it wins at the same specificity. Two plain objects keep
+ * deep merging, and every other value keeps the `deepmerge` behavior.
  */
 export default function mergeThemeArgument(theme, argument) {
   const merged = deepmerge(theme, argument);
@@ -43,9 +43,9 @@ export default function mergeThemeArgument(theme, argument) {
       const themeValue = themeOverrides[slot];
       const argumentValue = argumentOverrides[slot];
       if (
-        (Array.isArray(themeValue) || Array.isArray(argumentValue)) &&
         isStyleValue(themeValue) &&
-        isStyleValue(argumentValue)
+        isStyleValue(argumentValue) &&
+        !(isPlainObject(themeValue) && isPlainObject(argumentValue))
       ) {
         merged.components[component].styleOverrides[slot] = [
           ...(Array.isArray(themeValue) ? themeValue : [themeValue]),

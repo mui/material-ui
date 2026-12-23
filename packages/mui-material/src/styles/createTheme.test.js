@@ -13,7 +13,13 @@ import MenuItem from '@mui/material/MenuItem';
 import GlobalStyles from '@mui/material/GlobalStyles';
 import OutlinedInput, { outlinedInputClasses } from '@mui/material/OutlinedInput';
 import SystemThemeProvider from '@mui/system/ThemeProvider';
-import { ThemeProvider, THEME_ID, createTheme, styled } from '@mui/material/styles';
+import {
+  ThemeProvider,
+  THEME_ID,
+  createTheme,
+  styled,
+  unstable_enhanceDensity,
+} from '@mui/material/styles';
 import { deepOrange, green, grey } from '@mui/material/colors';
 import createPalette from './createPalette';
 
@@ -621,6 +627,58 @@ describe('createTheme', () => {
         { color: 'red' },
         { borderRadius: 12 },
       ]);
+    });
+
+    it('combines a function slot with a plain object, an array or another function', () => {
+      const color = () => ({ color: 'red' });
+      const margin = () => ({ margin: 8 });
+      const compose = (first, second) =>
+        createTheme(
+          { components: { MuiButton: { styleOverrides: { root: first } } } },
+          { components: { MuiButton: { styleOverrides: { root: second } } } },
+        ).components.MuiButton.styleOverrides.root;
+
+      expect(compose(color, { borderRadius: 12 })).to.deep.equal([color, { borderRadius: 12 }]);
+      expect(compose({ borderRadius: 12 }, color)).to.deep.equal([{ borderRadius: 12 }, color]);
+      expect(compose(color, [{ margin: 8 }])).to.deep.equal([color, { margin: 8 }]);
+      expect(compose(color, margin)).to.deep.equal([color, margin]);
+    });
+
+    it('keeps the density styles when a later argument overrides an enhanced slot', () => {
+      const enhanced = unstable_enhanceDensity(createTheme());
+      const borderRadius = (props) => ({ borderRadius: props.theme.shape.borderRadius * 3 });
+
+      [{ borderRadius: 12 }, borderRadius].forEach((override) => {
+        const root = createTheme(enhanced, {
+          components: { MuiButton: { styleOverrides: { root: override } } },
+        }).components.MuiButton.styleOverrides.root;
+
+        expect(root[0]).to.include({ gap: '8px' });
+        expect(root[root.length - 1]).to.deep.equal(override);
+      });
+    });
+
+    it.skipIf(isJSDOM)('renders the density styles with a later function override', () => {
+      const theme = createTheme(unstable_enhanceDensity(createTheme()), {
+        components: {
+          MuiButton: {
+            styleOverrides: {
+              root: (props) => ({ borderRadius: props.theme.shape.borderRadius * 3 }),
+            },
+          },
+        },
+      });
+      render(
+        <ThemeProvider theme={theme}>
+          <Button>Label</Button>
+        </ThemeProvider>,
+      );
+
+      expect(screen.getByRole('button')).toHaveComputedStyle({
+        minHeight: '32px',
+        paddingLeft: '16px',
+        borderTopLeftRadius: '12px',
+      });
     });
 
     it('does not combine MuiCssBaseline styleOverrides slots', () => {
