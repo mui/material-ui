@@ -12,7 +12,6 @@ import FormControlContext from '../FormControl/FormControlContext';
 import FormHelperText from '../FormHelperText';
 import FormLabel from '../FormLabel';
 import { getTransitionStyles } from '../transitions/utils';
-import useEnhancedEffect from '../utils/useEnhancedEffect';
 import useSlot from '../utils/useSlot';
 import { styled } from '../zero-styled';
 import { OTPFieldContextProvider } from './OTPFieldContext';
@@ -88,25 +87,12 @@ function getRenderElement(render: OTPFieldProps['render'], slot: React.ElementTy
 // Each character has its own InputBase. The outer FormControl represents the whole code.
 function OTPFieldFormControlState({
   filled,
-  focused,
   children,
 }: {
   filled: boolean;
-  focused: boolean;
   children: React.ReactNode;
 }) {
   const formControl = React.useContext(FormControlContext);
-  const wasFocused = React.useRef(false);
-  // FormControl types these as DOM handlers, but its context callbacks only toggle state.
-  // InputBase also calls onFocus without an event when it restores focus after hydration.
-  const notifyFocus = (focused ? formControl?.onFocus : formControl?.onBlur) as
-    (() => void) | undefined;
-  useEnhancedEffect(() => {
-    if (focused !== wasFocused.current) {
-      wasFocused.current = focused;
-      notifyFocus?.();
-    }
-  }, [focused, notifyFocus]);
   const value = React.useMemo(
     () => formControl && { ...formControl, filled },
     [formControl, filled],
@@ -144,7 +130,7 @@ function OTPFieldLayout({
     ref: rootRef,
     additionalProps: formControlState && {
       color: formControlState.color,
-      focused: formControlState.focused,
+      focused: formControlState.focused ?? baseState.focused,
     },
     internalForwardedProps: getHostProps(render, slots?.root),
   });
@@ -218,10 +204,14 @@ function OTPFieldLayout({
   const activeIndex = baseState.focused
     ? focusedIndex
     : Math.min(baseState.value.length, baseState.length - 1);
-  const contextValue = React.useMemo(
-    () => ({ ownerState, ariaLabel, labelledBy, describedBy, activeIndex, setFocusedIndex }),
-    [ownerState, ariaLabel, labelledBy, describedBy, activeIndex],
-  );
+  const contextValue = {
+    ownerState,
+    ariaLabel,
+    labelledBy,
+    describedBy,
+    activeIndex,
+    setFocusedIndex,
+  };
 
   return (
     <RootSlot
@@ -236,7 +226,7 @@ function OTPFieldLayout({
         variant: formControlState.variant,
       })}
     >
-      <OTPFieldFormControlState filled={baseState.filled} focused={baseState.focused}>
+      <OTPFieldFormControlState filled={baseState.filled}>
         {hasLabel && (
           <LabelSlot {...labelProps} {...getHostProps(labelRender, slots?.label)} id={labelId}>
             {label}
