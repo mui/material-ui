@@ -1,3 +1,4 @@
+import createChainedFunction from '@mui/utils/createChainedFunction';
 import ownerWindow from '@mui/utils/ownerWindow';
 import ownerDocument from '@mui/utils/ownerDocument';
 import getScrollbarSize from '@mui/utils/getScrollbarSize';
@@ -325,11 +326,16 @@ export class ModalManager {
   }
 
   /**
-   * Locks the container scroll without the aria-hidden work. Modals on the same
-   * container share the lock. Returns the function that releases it.
+   * Locks the container scroll without the aria-hidden work. Modals that lock the same
+   * element share the lock. Returns the function that releases it.
    */
   lockScroll(container: HTMLElement): () => void {
-    let containerInfo = this.containers.find((item) => item.container === container);
+    // A modal in a shadow root locks the body, see `handleContainer`.
+    const sharesLock = (item: Container) =>
+      item.container === container ||
+      (item.container.parentNode instanceof DocumentFragment &&
+        ownerDocument(item.container).body === container);
+    let containerInfo = this.containers.find(sharesLock);
 
     if (!containerInfo) {
       containerInfo = { modals: [], container, restore: null, hiddenSet: new Set() };
@@ -347,8 +353,15 @@ export class ModalManager {
       lockedContainer.scrollLocks! -= 1;
 
       if (lockedContainer.scrollLocks === 0 && lockedContainer.modals.length === 0) {
-        lockedContainer.restore!();
         this.containers.splice(this.containers.indexOf(lockedContainer), 1);
+        const next = this.containers.find(sharesLock);
+
+        if (next) {
+          // This modal opened later and saved the locked styles, so restore the original ones last.
+          next.restore = createChainedFunction(next.restore!, lockedContainer.restore!);
+        } else {
+          lockedContainer.restore!();
+        }
       }
     };
   }

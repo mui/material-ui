@@ -642,6 +642,49 @@ describe('ModalManager', () => {
       expect(restores()).to.equal(1);
     });
 
+    describe('with a modal in a shadow root', () => {
+      let host: HTMLDivElement;
+      let shadowContainer: HTMLDivElement;
+
+      beforeEach(() => {
+        host = document.createElement('div');
+        shadowContainer = document.createElement('div');
+        host.attachShadow({ mode: 'open' }).appendChild(shadowContainer);
+        document.body.appendChild(host);
+      });
+
+      afterEach(() => {
+        document.body.removeChild(host);
+        document.body.style.overflow = '';
+      });
+
+      it('shares the body lock when the modal closes first', () => {
+        const modal = getDummyModal();
+        modalManager.add(modal, shadowContainer);
+        modalManager.mount(modal, {});
+        const release = modalManager.lockScroll(document.body);
+
+        modalManager.remove(modal);
+        expect(document.body.style.overflow).to.equal('hidden');
+
+        release();
+        expect(document.body.style.overflow).to.equal('');
+      });
+
+      it('keeps the body locked for a modal that opened over the lock', () => {
+        const modal = getDummyModal();
+        const release = modalManager.lockScroll(document.body);
+        modalManager.add(modal, shadowContainer);
+        modalManager.mount(modal, {});
+
+        release();
+        expect(document.body.style.overflow).to.equal('hidden');
+
+        modalManager.remove(modal);
+        expect(document.body.style.overflow).to.equal('');
+      });
+    });
+
     it('locks separate containers separately', () => {
       const other = document.createElement('div');
       other.style.overflow = 'auto';

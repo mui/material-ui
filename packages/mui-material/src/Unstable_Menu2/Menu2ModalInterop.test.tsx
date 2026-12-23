@@ -4,8 +4,9 @@ import type { Menu2PopupProps } from '@mui/material/Unstable_Menu2Popup';
 import Menu2Popup, { menu2PopupClasses } from '@mui/material/Unstable_Menu2Popup';
 import Menu2SubmenuPopup from '@mui/material/Unstable_Menu2SubmenuPopup';
 import * as React from 'react';
+import * as ReactDOM from 'react-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, createRenderer, isJsdom, screen, waitFor } from '@mui/internal-test-utils';
+import { act, createRenderer, isJsdom, screen, waitFor, within } from '@mui/internal-test-utils';
 import Dialog from '../Dialog';
 import type { Theme } from '../styles';
 import { createTheme, ThemeProvider } from '../styles';
@@ -480,35 +481,54 @@ describe.skipIf(isJsdom())('Menu2 and Material Modal scroll locking', () => {
     expect(document.body.style.overflow).to.equal(initialOverflow);
   });
 
-  it('restores the page when a dialog closes under its open menu', async () => {
-    const initialOverflow = document.body.style.overflow;
-    let setDialogOpen: (open: boolean) => void = () => {};
+  [
+    { name: 'in the body', inShadowRoot: false, disablePortal: false },
+    { name: 'in a shadow root', inShadowRoot: true, disablePortal: false },
+    { name: 'with disablePortal in a shadow root', inShadowRoot: true, disablePortal: true },
+  ].forEach(({ name, inShadowRoot, disablePortal }) => {
+    it(`restores the page when a dialog ${name} closes under its open menu`, async () => {
+      const initialOverflow = document.body.style.overflow;
+      const host = document.body.appendChild(document.createElement('div'));
+      const container = inShadowRoot
+        ? host.attachShadow({ mode: 'open' }).appendChild(document.createElement('div'))
+        : document.body;
+      const view = within(container);
+      const completed = vi.fn();
+      let setDialogOpen: (open: boolean) => void = () => {};
 
-    function Demo() {
-      const [dialogOpen, setOpen] = React.useState(true);
-      setDialogOpen = setOpen;
+      function Demo() {
+        const [dialogOpen, setOpen] = React.useState(true);
+        setDialogOpen = setOpen;
 
-      return (
-        <Dialog open={dialogOpen} transitionDuration={0}>
-          <Menu2>
-            <Menu2Trigger render={<button type="button">Options</button>} />
-            <Menu2Popup>
-              <Menu2Item>Profile</Menu2Item>
-            </Menu2Popup>
-          </Menu2>
-        </Dialog>
-      );
-    }
+        return ReactDOM.createPortal(
+          <Dialog
+            open={dialogOpen}
+            container={disablePortal ? undefined : container}
+            disablePortal={disablePortal}
+            transitionDuration={0}
+          >
+            <Menu2 onOpenChangeComplete={completed}>
+              <Menu2Trigger render={<button type="button">Options</button>} />
+              <Menu2Popup container={container}>
+                <Menu2Item>Profile</Menu2Item>
+              </Menu2Popup>
+            </Menu2>
+          </Dialog>,
+          container,
+        );
+      }
 
-    const { user } = render(<Demo />);
-    await user.click(screen.getByRole('button', { name: 'Options' }));
-    await screen.findByRole('menu');
-    expect(document.body.style.overflow).to.equal('hidden');
+      const { user } = render(<Demo />);
+      await user.click(view.getByRole('button', { name: 'Options' }));
+      await waitFor(() => expect(completed).toHaveBeenCalledExactlyOnceWith(true));
+      expect(document.body.style.overflow).to.equal('hidden');
 
-    await act(async () => setDialogOpen(false));
-    await waitFor(() => expect(screen.queryByRole('dialog')).to.equal(null));
-    expect(screen.queryByRole('menu')).to.equal(null);
-    expect(document.body.style.overflow).to.equal(initialOverflow);
+      await act(async () => setDialogOpen(false));
+      await waitFor(() => expect(view.queryByRole('dialog')).to.equal(null));
+      expect(view.queryByRole('menu')).to.equal(null);
+      expect(document.body.style.overflow).to.equal(initialOverflow);
+      host.remove();
+    });
   });
 });
 
@@ -649,6 +669,23 @@ describe.skipIf(isJsdom())('Menu2 modal state', () => {
       expect(trigger).to.have.attribute('aria-expanded', 'false');
       expect(document.body.style.overflow).to.equal(initialOverflow);
     });
+  });
+
+  it('locks the page and stays visible in a positioned container', async () => {
+    const container = document.body.appendChild(document.createElement('div'));
+    // A scroll lock on this element would clip the menu.
+    container.style.position = 'relative';
+    const completed = vi.fn();
+    const { user } = render(
+      <TestMenu onOpenChangeComplete={completed} popupProps={{ container }} />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Options' }));
+    await waitFor(() => expect(completed).toHaveBeenCalledExactlyOnceWith(true));
+    const item = screen.getByRole('menuitem', { name: 'Profile' });
+    expect(document.body.style.overflow).to.equal('hidden');
+    expect(item.contains(getClickTarget(item))).to.equal(true);
+    container.remove();
   });
 
   it('does not lock the page or block outside clicks when modal is false', async () => {
