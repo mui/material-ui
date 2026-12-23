@@ -87,7 +87,7 @@ Reference the demo from the page's markdown via the `component` field. Use a `fi
 {{"component": "file://./demos/basic/index.ts"}}
 ```
 
-Demo options (`bg`, `hideToolbar`, `initialExpanded`, `collapseToEmpty`, `isolated`, `iframe`, `maxWidth`, `height`, `disableAd`, `disableLiveEdit`, `hideEditButton`, `aiSuggestion`, `anchorId`; `defaultCodeOpen` is a legacy alias for `initialExpanded`/`collapseToEmpty`) are defined by the `DemoOptions` interface in `packages-internal/core-docs/src/DemoContent/DemoContent.tsx`. Use `{/* @focus-start */}` / `{/* @focus-end */}` JSX comments inside the demo to highlight regions in the rendered code viewer.
+Demo options (`bg`, `hideToolbar`, `initialExpanded`, `collapseToEmpty`, `isolated`, `iframe`, `maxWidth`, `height`, `disableAd`, `disableLiveEdit`, `hideEditButton`, `anchorId`; `defaultCodeOpen` is a legacy alias for `initialExpanded`/`collapseToEmpty`) are defined by the `DemoOptions` interface in `packages-internal/core-docs/src/DemoContent/DemoContent.tsx`. Use `{/* @focus-start */}` / `{/* @focus-end */}` JSX comments inside the demo to highlight regions in the rendered code viewer.
 
 The demo infrastructure itself is documented at <https://mui-internal.netlify.app/docs-infra/>.
 
@@ -131,21 +131,29 @@ Format:
 
 #### Error Minifier
 
-Use the `/* minify-error */` comment to activate the babel plugin:
+Production builds minify every `Error` and `TypeError`. Write the message as a string literal, a template literal or a concatenation of those, so the minifier can extract it. Leave out the `MUI: ` prefix, because the formatter adds `MUI error #<code>: `:
 
 ```tsx
-throw /* minify-error */ new Error(
-  'MUI: Expected valid input target. ' +
+throw new Error(
+  'Expected valid input target. ' +
     'Did you use a custom `inputComponent` and forget to forward refs? ' +
     'See https://mui.com/r/input-component-ref-interface for more info.',
 );
 ```
 
-The minifier works with both `Error` and `TypeError` constructors.
+Values interpolated into a template literal become `%s` in the error code. Mark an error with `/* minify-error-disabled */` to keep its message out of the error codes, for example a development-only warning or a message the minifier can't extract, such as one built with `.join()`:
+
+```tsx
+return /* minify-error-disabled */ new Error(
+  ['MUI: The `anchorEl` prop provided to the component is invalid.', details].join('\n'),
+);
+```
+
+`code-infra build-new` minifies errors in every package that maps `#formatErrorMessage` in the `imports` field of its `package.json`, mapped to `@mui/utils/formatMuiErrorMessage`.
 
 #### After Adding/Updating Errors
 
-Run `pnpm extract-error-codes` to update `docs/public/static/error-codes.json`.
+Run `pnpm extract-error-codes` to update `docs/data/errors/error-codes.json`.
 
 **Important:** If the update created a new error code, but the new and original message have the same number of arguments and semantics haven't changed, update the original error in `error-codes.json` instead of creating a new code.
 

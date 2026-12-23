@@ -62,7 +62,7 @@ describe('typescript-to-proptypes', () => {
       try {
         const optionsModule: any = await import(`./${testName}/options.ts`);
         options = optionsModule.default;
-      } catch (error) {
+      } catch {
         // Assume "Cannot find module" which means "no options".
       }
 
@@ -72,7 +72,7 @@ describe('typescript-to-proptypes', () => {
       if (inputPath.endsWith('.d.ts')) {
         try {
           inputSource = fs.readFileSync(inputJS, 'utf8');
-        } catch (error) {
+        } catch {
           // ignore
         }
       } else {

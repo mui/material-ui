@@ -4,10 +4,6 @@
   "scripts": {
     "check": "NODE_OPTIONS=\"--max-old-space-size=4096\" bundle-size-checker --output ../size-snapshot.json"
   },
-  "devDependencies": {
-    "fast-glob": "3.3.3",
-    "path": "0.12.7"
-  },
   "dependencies": {
     "@mui/material": "workspace:*",
     "@mui/lab": "workspace:*",

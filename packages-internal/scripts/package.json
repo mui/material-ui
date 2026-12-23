@@ -39,9 +39,8 @@
     "es-toolkit": "^1.53.2"
   },
   "devDependencies": {
-    "@babel/register": "8.1.5",
     "@types/doctrine": "0.0.9",
-    "@types/node": "22.20.7",
+    "@types/node": "22.20.8",
     "@types/react": "19.3.3",
     "fast-glob": "3.3.3",
     "prettier": "3.10.2",

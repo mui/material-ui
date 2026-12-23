@@ -16,6 +16,6 @@ export default mergeConfig(await sharedConfig(import.meta.url, { enableScrollbar
   test: {
     name: 'browser:@mui/internal-core-docs-integration',
     include: ['src/DemoContent/DemoContent.client.test.tsx'],
-    exclude: REACT_MAJOR < 18 ? ['**'] : [],
+    exclude: REACT_MAJOR < 19 ? ['**'] : [],
   },
 });
