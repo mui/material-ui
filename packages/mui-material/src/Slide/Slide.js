@@ -6,6 +6,7 @@ import HTMLElementType from '@mui/utils/HTMLElementType';
 import elementAcceptingRef from '@mui/utils/elementAcceptingRef';
 import getReactElementRef from '@mui/utils/getReactElementRef';
 import Transition from '../internal/Transition';
+import { transitionProperty } from '../internal/useStyleTransition';
 import isLayoutSupported from '../utils/isLayoutSupported';
 import debounce from '../utils/debounce';
 import useForkRef from '../utils/useForkRef';
@@ -107,6 +108,8 @@ export function setTranslateValue(direction, node, containerProp, options) {
   }
 }
 
+const setTransformTransition = transitionProperty('transform');
+
 /**
  * The Slide transition is used by the [Drawer](/material-ui/react-drawer/) component.
  */
@@ -147,6 +150,15 @@ const Slide = React.forwardRef(function Slide(props, ref) {
   const preserveInlineTransformRef = React.useRef(false);
   const handleRef = useForkRef(getReactElementRef(children), childrenRef, ref);
 
+  const startTransition = (node, mode) =>
+    setTransformTransition(
+      node,
+      mode,
+      getTransitionProps({ timeout, style, easing: easingProp }, { mode }),
+      reducedMotion,
+      theme,
+    );
+
   const handleEnter = normalizedTransitionCallback(childrenRef, (node, isAppearing) => {
     setTranslateValue(direction, node, containerProp);
     if (!reducedMotion.shouldReduceMotion) {
@@ -159,22 +171,7 @@ const Slide = React.forwardRef(function Slide(props, ref) {
   });
 
   const handleEntering = normalizedTransitionCallback(childrenRef, (node, isAppearing) => {
-    const transitionProps = getTransitionProps(
-      { timeout, style, easing: easingProp },
-      {
-        mode: 'enter',
-      },
-    );
-    const transitionTiming = reducedMotion.getTransitionTiming({
-      duration: transitionProps.duration,
-      delay: transitionProps.delay,
-    });
-
-    node.style.transition = theme.transitions.create('transform', {
-      duration: transitionTiming.duration,
-      easing: transitionProps.easing,
-      delay: transitionTiming.delay,
-    });
+    startTransition(node, 'enter');
 
     node.style.transform = 'none';
     if (onEntering) {
@@ -186,22 +183,7 @@ const Slide = React.forwardRef(function Slide(props, ref) {
   const handleExiting = normalizedTransitionCallback(childrenRef, onExiting);
 
   const handleExit = normalizedTransitionCallback(childrenRef, (node) => {
-    const transitionProps = getTransitionProps(
-      { timeout, style, easing: easingProp },
-      {
-        mode: 'exit',
-      },
-    );
-    const transitionTiming = reducedMotion.getTransitionTiming({
-      duration: transitionProps.duration,
-      delay: transitionProps.delay,
-    });
-
-    node.style.transition = theme.transitions.create('transform', {
-      duration: transitionTiming.duration,
-      easing: transitionProps.easing,
-      delay: transitionTiming.delay,
-    });
+    startTransition(node, 'exit');
 
     const preserveInlineTransform = isGestureTranslate(node.style.transform);
     preserveInlineTransformRef.current = preserveInlineTransform;
