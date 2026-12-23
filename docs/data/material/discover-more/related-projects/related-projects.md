@@ -16,6 +16,10 @@ Feel free to submit a pull request and the maintainers will work with you to wri
 
 - [Material palette generator](https://m2.material.io/inline-tools/color/): The official Material Design 2 palette generator tool.
 
+## Third-party design tools
+
+- [Lofting](https://github.com/Matthew-odea/lofting): A free, open-source browser extension and CLI that copies a page built with Material UI into Figma as editable layers, each named after its Material UI component and variant (for example "Button / contained").
+
 ## Supplementary components
 
 ### Layout
