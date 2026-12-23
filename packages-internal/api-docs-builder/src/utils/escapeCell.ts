@@ -1,9 +1,10 @@
 function escapePipesOutsideBackticks(value: string): string {
   // Split into chunks that are either code spans or normal text.
   // Capturing group keeps the code chunks in the array.
+  // Backslashes are escaped too, otherwise `\|` would cancel the pipe escape.
   return value
     .split(/(`[^`]*`)/g)
-    .map((chunk) => (chunk.startsWith('`') ? chunk : chunk.replace(/\|/g, '\\|')))
+    .map((chunk) => (chunk.startsWith('`') ? chunk : chunk.replace(/[\\|]/g, '\\$&')))
     .join('');
 }
 
