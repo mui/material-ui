@@ -154,16 +154,23 @@ The example rounds the corners of each box and makes the digits bold. See the [t
 
 {{"component": "file://./demos/theme/index.ts"}}
 
-### Data attributes
+### State data attributes
 
-Use data attributes to style the field as the user types. For example, `&[data-filled]` in `MuiOTPFieldInput.styleOverrides.input` selects each filled character, and `.MuiOTPField-group[data-complete]` selects the row once the code is complete.
-You can also import the attribute names from `@mui/material/OTPField` for use in JavaScript.
+OTP Field also provides these Base UI `data-*` attributes for CSS selectors and Tailwind CSS. The `group` slot and the native input of each `OTPFieldInput` carry them.
 
-| Element             | Example attribute             | Export                            |
-| :------------------ | :---------------------------- | :-------------------------------- |
-| `group` slot        | `data-complete`               | `OTPFieldRootDataAttributes`      |
-| `OTPFieldInput`     | `data-filled`                 | `OTPFieldInputDataAttributes`     |
-| `OTPFieldSeparator` | `data-orientation="vertical"` | `OTPFieldSeparatorDataAttributes` |
+| Attribute       | Present when                                                              |
+| :-------------- | :------------------------------------------------------------------------ |
+| `data-complete` | Every character is entered.                                               |
+| `data-filled`   | On the group, at least one character is entered. On an input, it has one. |
+| `data-focused`  | One of the inputs is focused.                                             |
+| `data-disabled` | The field is disabled.                                                    |
+| `data-readonly` | The field is read-only.                                                   |
+| `data-required` | The field is required.                                                    |
+
+`OTPFieldSeparator` carries `data-orientation`, set to `vertical` or `horizontal`.
+
+State attributes have an empty value when active and are absent otherwise: use `[data-filled]`, not `[data-filled="true"]`.
+For example, `&[data-filled]` in `MuiOTPFieldInput.styleOverrides.input` selects each filled character, and `.MuiOTPField-group[data-complete]` selects the row once the code is complete.
 
 ## Anatomy
 

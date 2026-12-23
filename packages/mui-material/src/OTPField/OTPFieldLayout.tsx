@@ -4,13 +4,14 @@ import * as React from 'react';
 import { DirectionProvider, useDirection } from '@base-ui/react/direction-provider';
 import { mergeProps } from '@base-ui/react/merge-props';
 import type { OTPField as BaseOTPField } from '@base-ui/react/otp-field';
-import { useRender } from '@base-ui/react/use-render';
 import resolveComponentProps from '@mui/utils/resolveComponentProps';
 import { useRtl } from '@mui/system/RtlProvider';
 import FormControl from '../FormControl';
 import FormControlContext from '../FormControl/FormControlContext';
 import FormHelperText from '../FormHelperText';
 import FormLabel from '../FormLabel';
+import { getRenderElementProps } from '../internal/RenderElement';
+import unwrapRenderElement from '../internal/unwrapRenderElement';
 import { getTransitionStyles } from '../transitions/utils';
 import useSlot from '../utils/useSlot';
 import { styled } from '../zero-styled';
@@ -60,28 +61,9 @@ const OTPFieldFormHelperText = styled(FormHelperText, {
   slot: 'FormHelperText',
 })({ marginLeft: 0, marginRight: 0 });
 
-interface RenderElementProps extends React.HTMLAttributes<HTMLElement> {
-  render: NonNullable<OTPFieldProps['render']>;
-  renderState: BaseOTPField.Root.State;
-}
-
-const RenderElement = React.forwardRef(function RenderElement(
-  { render, renderState, ...props }: RenderElementProps,
-  ref: React.Ref<HTMLElement>,
-) {
-  return useRender({
-    // Passing state directly to the callback keeps the OTP value out of generated data attributes.
-    render: typeof render === 'function' ? (hostProps) => render(hostProps, renderState) : render,
-    props,
-    ref,
-  });
-});
-
 // useRender gives a JSX element's own attributes precedence. Read those when linking the slots.
-function getRenderElement(render: OTPFieldProps['render'], slot: React.ElementType | undefined) {
-  return !slot && React.isValidElement<React.HTMLAttributes<HTMLElement>>(render)
-    ? render
-    : undefined;
+function getRenderElement(render: unknown, slot: React.ElementType | undefined) {
+  return slot ? undefined : unwrapRenderElement<React.HTMLAttributes<HTMLElement>>(render);
 }
 
 // Each character has its own InputBase. The outer FormControl represents the whole code.
@@ -114,14 +96,6 @@ function OTPFieldLayout({
   const { helperText, id, label, render } = ownerState;
   const formControlState = typeof slots?.root === 'string' ? undefined : ownerState;
 
-  // FormControl, FormLabel, and FormHelperText use component to replace their host
-  // while keeping Material styles and context. An explicit slot supplies its own host.
-  function getHostProps(renderProp: OTPFieldProps['render'], slot: React.ElementType | undefined) {
-    return renderProp && !slot
-      ? { component: RenderElement, render: renderProp, renderState: baseState }
-      : undefined;
-  }
-
   const [RootSlot, rootProps] = useSlot('root', {
     elementType: OTPFieldRoot,
     externalForwardedProps,
@@ -132,7 +106,9 @@ function OTPFieldLayout({
       color: formControlState.color,
       focused: formControlState.focused ?? baseState.focused,
     },
-    internalForwardedProps: getHostProps(render, slots?.root),
+    // FormControl, FormLabel, and FormHelperText use `component` to render `render`
+    // while keeping Material styles and context. An explicit slot supplies its own element.
+    internalForwardedProps: getRenderElementProps('component', render, baseState, slots?.root),
   });
   const [LabelSlot, { render: labelRender, ...labelProps }] = useSlot('label', {
     elementType: OTPFieldLabel,
@@ -169,9 +145,7 @@ function OTPFieldLayout({
     className: classes.group,
     // Base UI runs the consumer's handlers first for cancellation. useSlot combines the refs.
     getSlotProps: (externalHandlers) => mergeProps(groupProps, externalHandlers),
-    internalForwardedProps: groupRender
-      ? { as: RenderElement, render: groupRender, renderState: baseState }
-      : undefined,
+    internalForwardedProps: getRenderElementProps('as', groupRender, baseState, slots?.group),
   });
   const groupRenderElement = getRenderElement(groupRender, slots?.group);
   const groupRenderProps = groupRenderElement?.props;
@@ -228,7 +202,11 @@ function OTPFieldLayout({
     >
       <OTPFieldFormControlState filled={baseState.filled}>
         {hasLabel && (
-          <LabelSlot {...labelProps} {...getHostProps(labelRender, slots?.label)} id={labelId}>
+          <LabelSlot
+            {...labelProps}
+            {...getRenderElementProps('component', labelRender, baseState, slots?.label)}
+            id={labelId}
+          >
             {label}
           </LabelSlot>
         )}
@@ -239,7 +217,7 @@ function OTPFieldLayout({
               {...(groupRenderElement &&
                 helperId && {
                   // useRender applies the element's own props last. Keep its description in sync with the inputs.
-                  render: React.cloneElement(groupRenderElement, {
+                  internalRender: React.cloneElement(groupRenderElement, {
                     'aria-describedby': describedBy,
                   }),
                 })}
@@ -254,7 +232,7 @@ function OTPFieldLayout({
         {hasHelperText && (
           <HelperTextSlot
             {...helperProps}
-            {...getHostProps(helperRender, slots?.formHelperText)}
+            {...getRenderElementProps('component', helperRender, baseState, slots?.formHelperText)}
             id={helperId}
           >
             {helperText}

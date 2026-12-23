@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Field } from '@base-ui/react/field';
-import { act, createRenderer, isJsdom, screen, within } from '@mui/internal-test-utils';
+import { act, createRenderer, isJsdom, reactMajor, screen, within } from '@mui/internal-test-utils';
 import { formControlClasses, useFormControl } from '@mui/material/FormControl';
 import { formHelperTextClasses } from '@mui/material/FormHelperText';
 import { formLabelClasses } from '@mui/material/FormLabel';
@@ -460,6 +460,37 @@ describe('<OTPField />', () => {
       for (const input of within(group).getAllByRole('textbox')) {
         expect(input).toHaveAccessibleDescription('Two digits');
       }
+    });
+
+    // A Server Component can pass a `render` element in a lazy wrapper.
+    it.skipIf(reactMajor < 19)('links the IDs on lazy render elements', () => {
+      function lazy(element: React.ReactElement) {
+        return {
+          $$typeof: Symbol.for('react.lazy'),
+          _payload: element,
+          _init: (payload: React.ReactElement) => payload,
+        } as unknown as React.ReactElement;
+      }
+      render(
+        <OTPField
+          id="pin"
+          label="PIN"
+          helperText="One digit"
+          length={1}
+          slotProps={{
+            label: { render: lazy(<label id="pin-label" />) },
+            formHelperText: { render: lazy(<small id="pin-hint" />) },
+          }}
+        >
+          <OTPFieldInput render={lazy(<input id="digit" />)} />
+        </OTPField>,
+      );
+
+      const group = screen.getByRole('group', { name: 'PIN' });
+      const input = within(group).getByRole('textbox', { name: 'PIN' });
+      expect(group).to.have.attribute('aria-labelledby', 'pin-label');
+      expect(input).to.have.attribute('id', 'pin');
+      expect(input).toHaveAccessibleDescription('One digit');
     });
   });
 
