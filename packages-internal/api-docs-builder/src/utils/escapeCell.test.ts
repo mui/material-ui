@@ -49,4 +49,10 @@ describe('escapeCell', () => {
     const result = escapeCell(input);
     expect(result).to.equal('\\| start \\| and end \\|');
   });
+
+  it('escapes backslashes outside backticks so they cannot cancel a pipe escape', () => {
+    const input = 'a \\| b and `c \\| d`';
+    const result = escapeCell(input);
+    expect(result).to.equal('a \\\\\\| b and `c \\| d`');
+  });
 });
