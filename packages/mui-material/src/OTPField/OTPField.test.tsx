@@ -247,31 +247,45 @@ describe('<OTPField />', () => {
       },
     );
 
-    it('passes input theme defaults to generated inputs and their root style override', () => {
-      let overridePlaceholder: string | undefined;
+    it('passes input theme defaults and the field state to the input theme styles', () => {
+      let overrideOwnerState: Record<string, unknown> | undefined;
       const theme = createTheme({
         components: {
           MuiOTPFieldInput: {
             defaultProps: { placeholder: '·' },
             styleOverrides: {
-              root: ({ placeholder }) => {
-                overridePlaceholder = placeholder;
+              root: ({ ownerState }) => {
+                overrideOwnerState = ownerState;
                 return {};
               },
+              input: { fontWeight: 700 },
             },
+            variants: [
+              // @ts-expect-error The theme types gain the field state with ComponentsOwnerStateList (#49275).
+              { props: { size: 'small' }, style: { letterSpacing: '2px' } },
+            ],
           },
         },
       });
       render(
         <ThemeProvider theme={theme}>
-          <OTPField label="Code" length={2} />
+          <OTPField label="Code" length={2} size="small" error />
         </ThemeProvider>,
       );
 
       for (const input of screen.getAllByRole('textbox')) {
         expect(input).to.have.attribute('placeholder', '·');
+        expect(input).toHaveComputedStyle({ fontWeight: '700' });
+        expect(input.parentElement).toHaveComputedStyle({ letterSpacing: '2px' });
       }
-      expect(overridePlaceholder).to.equal('·');
+      expect(overrideOwnerState).to.include({
+        placeholder: '·',
+        disabled: false,
+        error: true,
+        fullWidth: false,
+        size: 'small',
+        variant: 'outlined',
+      });
     });
 
     it('preserves the Material root and label when JavaScript passes component', () => {

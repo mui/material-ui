@@ -19,6 +19,12 @@
   ],
   "classes": [
     {
+      "key": "input",
+      "className": "MuiOTPFieldInput-input",
+      "description": "Styles applied to the native input element.",
+      "isGlobal": false
+    },
+    {
       "key": "root",
       "className": "MuiOTPFieldInput-root",
       "description": "Styles applied to the root element.",
