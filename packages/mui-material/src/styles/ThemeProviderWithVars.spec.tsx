@@ -1,9 +1,8 @@
 import type { Overlays, StorageManager } from '@mui/material/styles';
-import { createTheme, ThemeProvider, styled, useTheme } from '@mui/material/styles';
+import { extendTheme, ThemeProvider, styled, useTheme } from '@mui/material/styles';
 import type {} from '@mui/material/themeCssVarsAugmentation';
 
-const customTheme = createTheme({
-  cssVariables: true,
+const customTheme = extendTheme({
   colorSchemes: {
     light: {
       opacity: {

@@ -1,19 +1,17 @@
 import * as React from 'react';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { CssVarsProvider, extendTheme } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import CssBaseline from '@mui/material/CssBaseline';
 
-const theme = createTheme({
+const theme = extendTheme({
   colorSchemes: { light: true, dark: true },
-  cssVariables: {
-    colorSchemeSelector: '[data-mui-color-scheme="%s"]',
-    disableCssColorScheme: true,
-  },
+  colorSchemeSelector: '[data-mui-color-scheme="%s"]',
+  disableCssColorScheme: true,
 });
 
 export default function MaterialCssBaseline() {
   return (
-    <ThemeProvider theme={theme}>
+    <CssVarsProvider theme={theme}>
       <CssBaseline enableColorScheme />
       <Box sx={{ p: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
         <Box sx={{ width: 300, height: 100, overflow: 'scroll', bgcolor: 'background.paper' }}>
@@ -28,6 +26,6 @@ export default function MaterialCssBaseline() {
           <Box sx={{ height: 1000 }} />
         </Box>
       </Box>
-    </ThemeProvider>
+    </CssVarsProvider>
   );
 }

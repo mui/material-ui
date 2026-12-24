@@ -619,9 +619,6 @@ const Autocomplete = React.forwardRef(function Autocomplete(inProps, ref) {
     externalForwardedProps,
     ownerState,
     className: classes.paper,
-    additionalProps: {
-      elevation: 8,
-    },
   });
 
   const [StatusSlot, statusProps] = useSlot('status', {
@@ -650,7 +647,7 @@ const Autocomplete = React.forwardRef(function Autocomplete(inProps, ref) {
         // rendered options would pass undefined to selectNewValue.
         pointerEvents: popupOpen ? undefined : 'none',
       },
-      role: 'none',
+      role: 'presentation',
       anchorEl,
       open: popupOpen,
     },

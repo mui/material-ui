@@ -55,7 +55,7 @@ export default function XPlans2() {
           />
         </Grid>
         <Grid size={{ xs: 12, md: 6 }}>
-          <Stack spacing={2}>
+          <Stack spacing={2} useFlexGap>
             {content.map(({ icon, title, description, link }) => (
               <InfoCard
                 key={title}

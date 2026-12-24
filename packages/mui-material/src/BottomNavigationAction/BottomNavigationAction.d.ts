@@ -56,7 +56,7 @@ export interface BottomNavigationActionOwnProps extends BottomNavigationActionSl
    * This prop isn't supported.
    * Use the `component` prop if you need to change the children structure.
    */
-  children?: null | undefined;
+  children?: React.ReactNode;
   /**
    * Override or extend the styles applied to the component.
    */
@@ -105,12 +105,12 @@ export type BottomNavigationActionTypeMap<
  *
  * Demos:
  *
- * - [Bottom Navigation](https://next.mui.com/material-ui/react-bottom-navigation/)
+ * - [Bottom Navigation](https://mui.com/material-ui/react-bottom-navigation/)
  *
  * API:
  *
- * - [BottomNavigationAction API](https://next.mui.com/material-ui/api/bottom-navigation-action/)
- * - inherits [ButtonBase API](https://next.mui.com/material-ui/api/button-base/)
+ * - [BottomNavigationAction API](https://mui.com/material-ui/api/bottom-navigation-action/)
+ * - inherits [ButtonBase API](https://mui.com/material-ui/api/button-base/)
  */
 declare const BottomNavigationAction: ExtendButtonBase<
   BottomNavigationActionTypeMap<{}, ButtonBaseTypeMap['defaultComponent']>

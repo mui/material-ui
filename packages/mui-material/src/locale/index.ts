@@ -27,7 +27,7 @@ export * from './idID';
 export * from './isIS';
 export * from './itIT';
 export * from './jaJP';
-export * from './kmKH';
+export * from './khKH';
 export * from './koKR';
 export * from './kuCKB';
 export * from './kuLatn';

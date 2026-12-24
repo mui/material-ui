@@ -1,4 +1,4 @@
-import { createTheme } from '@mui/material/styles';
+import { extendTheme } from '@mui/material/styles';
 import type {} from '@mui/material/themeCssVarsAugmentation';
 
 declare module '@mui/material/styles' {
@@ -7,6 +7,6 @@ declare module '@mui/material/styles' {
   }
 }
 
-const theme = createTheme({ cssVariables: true });
+const theme = extendTheme();
 
 theme.getCssVar('custom-color');

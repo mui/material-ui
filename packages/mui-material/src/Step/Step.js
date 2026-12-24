@@ -134,7 +134,7 @@ const Step = React.forwardRef(function Step(inProps, ref) {
         className={clsx(classes.root, className)}
         ref={ref}
         ownerState={ownerState}
-        role={isTabList ? 'none' : undefined}
+        role={isTabList ? 'presentation' : undefined}
         {...other}
       >
         {hasConnector ? connector : null}

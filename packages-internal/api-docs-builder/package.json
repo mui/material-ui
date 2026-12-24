@@ -1,13 +1,13 @@
 {
   "name": "@mui/internal-api-docs-builder",
-  "version": "2.0.0",
+  "version": "1.0.7",
   "author": "MUI Team",
   "description": "Generates the API docs for MUI packages. This is an internal package not meant for general use.",
   "license": "MIT",
   "scripts": {
     "test": "pnpm --workspace-root test:unit --project \"*:@mui/internal-api-docs-builder\"",
     "typescript": "tsc -p tsconfig.json",
-    "build": "code-infra build-new"
+    "build": "code-infra build --tsgo --flat --skipBabelRuntimeCheck"
   },
   "repository": {
     "type": "git",

@@ -68,7 +68,7 @@ The [Data Grid and Data Grid Pro](/x/react-data-grid/) components have their own
 | Indonesian              | id-ID               | `idID`      |
 | Italian                 | it-IT               | `itIT`      |
 | Japanese                | ja-JP               | `jaJP`      |
-| Khmer                   | km-KH               | `kmKH`      |
+| Khmer                   | kh-KH               | `khKH`      |
 | Kazakh                  | kk-KZ               | `kkKZ`      |
 | Korean                  | ko-KR               | `koKR`      |
 | Kurdish (Central)       | ckb                 | `kuCKB`     |

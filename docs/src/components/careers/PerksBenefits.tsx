@@ -158,7 +158,7 @@ export default function PerksBenefits() {
           size={{ xs: 12, md: 6 }}
         >
           <RemoteAwardCard />
-          <Stack spacing={2}>
+          <Stack spacing={2} useFlexGap>
             {companyInfo.map(({ title, description, routeUrl }) => (
               <Paper
                 key={title}

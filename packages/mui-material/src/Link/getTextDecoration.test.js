@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createTheme } from '../styles';
+import { createTheme, extendTheme } from '../styles';
 import getTextDecoration from './getTextDecoration';
 
 describe('getTextDecoration', () => {
@@ -64,7 +64,7 @@ describe('getTextDecoration', () => {
   });
 
   describe('CSS variables', () => {
-    const theme = createTheme({ cssVariables: true });
+    const theme = extendTheme();
     theme.palette = theme.colorSchemes.light.palette;
     theme.vars = {
       palette: {

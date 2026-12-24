@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { ThemeProvider, createTheme, useColorScheme } from '@mui/material/styles';
+import { CssVarsProvider, extendTheme, useColorScheme } from '@mui/material/styles';
 import AppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
@@ -13,14 +13,11 @@ function LightMode() {
   return null;
 }
 
-const theme = createTheme({
-  defaultColorScheme: 'dark',
-  cssVariables: { colorSchemeSelector: '.mode-%s' },
-});
+const theme = extendTheme({ defaultColorScheme: 'dark', colorSchemeSelector: '.mode-%s' });
 
 export default function MaterialUIDefaultDark() {
   return (
-    <ThemeProvider theme={theme}>
+    <CssVarsProvider theme={theme}>
       <LightMode />
       <Box
         sx={{
@@ -42,6 +39,6 @@ export default function MaterialUIDefaultDark() {
           </Paper>
         </Box>
       </Box>
-    </ThemeProvider>
+    </CssVarsProvider>
   );
 }

@@ -33,7 +33,9 @@ const CardActionsRoot = styled('div', {
     {
       props: { disableSpacing: false },
       style: {
-        gap: 8,
+        '& > :not(style) ~ :not(style)': {
+          marginLeft: 8,
+        },
       },
     },
   ],

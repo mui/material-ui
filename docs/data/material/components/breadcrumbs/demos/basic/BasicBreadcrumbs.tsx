@@ -10,7 +10,7 @@ function handleClick(event: React.MouseEvent<HTMLDivElement, MouseEvent>) {
 
 export default function BasicBreadcrumbs() {
   return (
-    <div role="none" onClick={handleClick}>
+    <div role="presentation" onClick={handleClick}>
       {/* @focus-start */}
       <Breadcrumbs aria-label="breadcrumb">
         <Link underline="hover" color="inherit" href="/">

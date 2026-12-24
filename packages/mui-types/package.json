@@ -1,6 +1,6 @@
 {
   "name": "@mui/types",
-  "version": "10.0.0-alpha.0",
+  "version": "9.6.0",
   "author": "MUI Team",
   "description": "Utility types for Material UI.",
   "license": "MIT",
@@ -20,7 +20,7 @@
   },
   "homepage": "https://github.com/mui/material-ui/tree/master/packages/mui-types",
   "scripts": {
-    "build": "code-infra build-new",
+    "build": "code-infra build --tsgo --flat",
     "release": "pnpm build && pnpm publish",
     "test": "echo 'No runtime test. Type tests are run with the `typescript` script.'",
     "typescript": "tsc -p tsconfig.json",

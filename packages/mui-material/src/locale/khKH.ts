@@ -1,11 +1,11 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-// Chromium has no km-KH number data. en-US formats numbers the same way.
+// No runtime has kh-KH number data. en-US formats numbers the same way as km-KH.
 // km-KH is the fallback for Intl polyfills.
 const formatNumber = buildFormatNumber(['en-US', 'km-KH']);
 
-export const kmKH: Localization = {
+export const khKH: Localization = {
   components: {
     MuiBreadcrumbs: {
       defaultProps: {

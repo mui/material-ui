@@ -34,7 +34,9 @@ const AccordionActionsRoot = styled('div', {
     {
       props: (props) => !props.disableSpacing,
       style: {
-        gap: 8,
+        '& > :not(style) ~ :not(style)': {
+          marginLeft: 8,
+        },
       },
     },
   ],

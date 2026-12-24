@@ -37,7 +37,7 @@ function handleClick(event: React.MouseEvent<Element, MouseEvent>) {
 
 export default function CustomizedBreadcrumbs() {
   return (
-    <div role="none" onClick={handleClick}>
+    <div role="presentation" onClick={handleClick}>
       {/* @focus-start */}
       <Breadcrumbs aria-label="breadcrumb">
         <StyledBreadcrumb

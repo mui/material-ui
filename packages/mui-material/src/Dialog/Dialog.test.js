@@ -278,10 +278,10 @@ describe('<Dialog />', () => {
   });
 
   describe('backdrop', () => {
-    it('does have `role` `none`', () => {
+    it('does have `role` `presentation`', () => {
       render(<Dialog open>foo</Dialog>);
 
-      expect(findBackdrop()).to.have.attribute('role', 'none');
+      expect(findBackdrop()).to.have.attribute('role', 'presentation');
     });
 
     it('calls onClose when clicked', () => {

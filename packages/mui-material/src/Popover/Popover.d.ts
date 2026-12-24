@@ -93,7 +93,7 @@ export interface PopoverPosition {
 
 export type PopoverReference = 'anchorEl' | 'anchorPosition' | 'none';
 
-export interface PopoverVirtualElement {
+interface PopoverVirtualElement {
   getBoundingClientRect: () => DOMRect;
   nodeType: Node['ELEMENT_NODE'];
 }
@@ -210,9 +210,8 @@ export function getOffsetLeft(
   horizontal: number | 'center' | 'right' | 'left',
 ): number;
 
-export type PopoverRootProps = NonNullable<PopoverProps['slotProps']>['root'];
-
-export type PopoverPaperProps = NonNullable<PopoverProps['slotProps']>['paper'];
+type PopoverRootProps = NonNullable<PopoverProps['slotProps']>['root'];
+type PopoverPaperProps = NonNullable<PopoverProps['slotProps']>['paper'];
 
 export declare const PopoverRoot: React.FC<PopoverRootProps>;
 export declare const PopoverPaper: React.FC<PopoverPaperProps>;
@@ -221,12 +220,12 @@ export declare const PopoverPaper: React.FC<PopoverPaperProps>;
  *
  * Demos:
  *
- * - [Menu](https://next.mui.com/material-ui/react-menu/)
- * - [Popover](https://next.mui.com/material-ui/react-popover/)
+ * - [Menu](https://mui.com/material-ui/react-menu/)
+ * - [Popover](https://mui.com/material-ui/react-popover/)
  *
  * API:
  *
- * - [Popover API](https://next.mui.com/material-ui/api/popover/)
- * - inherits [Modal API](https://next.mui.com/material-ui/api/modal/)
+ * - [Popover API](https://mui.com/material-ui/api/popover/)
+ * - inherits [Modal API](https://mui.com/material-ui/api/modal/)
  */
 export default function Popover(props: PopoverProps): React.JSX.Element;

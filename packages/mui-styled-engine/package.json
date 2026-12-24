@@ -1,6 +1,6 @@
 {
   "name": "@mui/styled-engine",
-  "version": "10.0.0-alpha.0",
+  "version": "9.6.0",
   "author": "MUI Team",
   "description": "styled() API wrapper package for emotion.",
   "license": "MIT",
@@ -24,7 +24,7 @@
     "url": "https://opencollective.com/mui-org"
   },
   "scripts": {
-    "build": "code-infra build-new",
+    "build": "code-infra build --tsgo --flat",
     "release": "pnpm build && pnpm publish",
     "test": "pnpm --workspace-root test:unit --project \"*:@mui/styled-engine\"",
     "typescript": "tsc -p tsconfig.json",

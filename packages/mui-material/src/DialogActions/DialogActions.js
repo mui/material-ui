@@ -35,7 +35,9 @@ const DialogActionsRoot = styled('div', {
     {
       props: ({ ownerState }) => !ownerState.disableSpacing,
       style: {
-        gap: 8,
+        '& > :not(style) ~ :not(style)': {
+          marginLeft: 8,
+        },
       },
     },
   ],

@@ -135,8 +135,10 @@ export { default as makeStyles } from './makeStyles';
 export { default as withStyles } from './withStyles';
 export { default as withTheme } from './withTheme';
 
-export { useColorScheme } from './ThemeProviderWithVars';
+export * from './ThemeProviderWithVars';
 export type { StorageManager } from '@mui/system/cssVars';
+
+export { default as extendTheme } from './createThemeWithVars';
 
 export type {
   ColorSchemeOverrides,

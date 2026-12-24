@@ -1,6 +1,6 @@
 {
   "name": "@mui/internal-docs-utils",
-  "version": "4.0.0",
+  "version": "3.0.9",
   "author": "MUI Team",
   "description": "Utilities for MUI docs. This is an internal package not meant for general use.",
   "license": "MIT",
@@ -11,7 +11,7 @@
   },
   "scripts": {
     "prebuild": "rimraf ./build",
-    "build": "code-infra build-new",
+    "build": "code-infra build --tsgo --flat --skip-babel-runtime-check",
     "typescript": "tsc -p tsconfig.json",
     "release:publish": "pnpm build && pnpm publish --tag latest",
     "release:publish:dry-run": "pnpm build && pnpm publish --tag latest --registry=\"http://localhost:4873/\""

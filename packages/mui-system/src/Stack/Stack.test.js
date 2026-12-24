@@ -29,15 +29,30 @@ describe('<Stack />', () => {
       }),
     ).to.deep.equal({
       '@media (min-width:0px)': {
-        gap: '8px',
+        '& > :not(style):not(style)': {
+          margin: 0,
+        },
+        '& > :not(style) ~ :not(style)': {
+          marginTop: '8px',
+        },
         flexDirection: 'column',
       },
       [`@media (min-width:${theme.breakpoints.values.sm}px)`]: {
-        gap: '16px',
+        '& > :not(style):not(style)': {
+          margin: 0,
+        },
+        '& > :not(style) ~ :not(style)': {
+          marginLeft: '16px',
+        },
         flexDirection: 'row',
       },
       [`@media (min-width:${theme.breakpoints.values.md}px)`]: {
-        gap: '32px',
+        '& > :not(style):not(style)': {
+          margin: 0,
+        },
+        '& > :not(style) ~ :not(style)': {
+          marginLeft: '32px',
+        },
       },
       display: 'flex',
       flexDirection: 'column',
@@ -55,14 +70,25 @@ describe('<Stack />', () => {
       }),
     ).to.deep.equal({
       [`@media (min-width:${theme.breakpoints.values.sm}px)`]: {
+        '& > :not(style):not(style)': {
+          margin: 0,
+        },
+        '& > :not(style) ~ :not(style)': {
+          marginTop: '16px',
+        },
         flexDirection: 'column',
       },
       [`@media (min-width:${theme.breakpoints.values.md}px)`]: {
+        '& > :not(style):not(style)': {
+          margin: 0,
+        },
+        '& > :not(style) ~ :not(style)': {
+          marginLeft: '16px',
+        },
         flexDirection: 'row',
       },
       display: 'flex',
       flexDirection: 'column',
-      gap: '16px',
     });
   });
 
@@ -77,10 +103,20 @@ describe('<Stack />', () => {
       }),
     ).to.deep.equal({
       [`@media (min-width:${theme.breakpoints.values.sm}px)`]: {
-        gap: '16px',
+        '& > :not(style):not(style)': {
+          margin: 0,
+        },
+        '& > :not(style) ~ :not(style)': {
+          marginTop: '16px',
+        },
       },
       [`@media (min-width:${theme.breakpoints.values.md}px)`]: {
-        gap: '32px',
+        '& > :not(style):not(style)': {
+          margin: 0,
+        },
+        '& > :not(style) ~ :not(style)': {
+          marginTop: '32px',
+        },
       },
       display: 'flex',
       flexDirection: 'column',
@@ -98,13 +134,28 @@ describe('<Stack />', () => {
       }),
     ).to.deep.equal({
       [`@media (min-width:${theme.breakpoints.values.sm}px)`]: {
-        gap: '16px',
+        '& > :not(style):not(style)': {
+          margin: 0,
+        },
+        '& > :not(style) ~ :not(style)': {
+          marginTop: '16px',
+        },
       },
       [`@media (min-width:${theme.breakpoints.values.md}px)`]: {
-        gap: '0px',
+        '& > :not(style):not(style)': {
+          margin: 0,
+        },
+        '& > :not(style) ~ :not(style)': {
+          marginTop: '0px',
+        },
       },
       [`@media (min-width:${theme.breakpoints.values.lg}px)`]: {
-        gap: '32px',
+        '& > :not(style):not(style)': {
+          margin: 0,
+        },
+        '& > :not(style) ~ :not(style)': {
+          marginTop: '32px',
+        },
       },
       display: 'flex',
       flexDirection: 'column',
@@ -121,7 +172,12 @@ describe('<Stack />', () => {
         theme,
       }),
     ).to.deep.equal({
-      gap: '24px',
+      '& > :not(style):not(style)': {
+        margin: 0,
+      },
+      '& > :not(style) ~ :not(style)': {
+        marginLeft: '24px',
+      },
       display: 'flex',
       flexDirection: 'row',
     });
@@ -138,11 +194,21 @@ describe('<Stack />', () => {
       }),
     ).to.deep.equal({
       '@media (min-width:0px)': {
-        gap: '8px',
+        '& > :not(style):not(style)': {
+          margin: 0,
+        },
+        '& > :not(style) ~ :not(style)': {
+          marginTop: '8px',
+        },
         flexDirection: 'column',
       },
       [`@media (min-width:${theme.breakpoints.values.lg}px)`]: {
-        gap: '16px',
+        '& > :not(style):not(style)': {
+          margin: 0,
+        },
+        '& > :not(style) ~ :not(style)': {
+          marginTop: '16px',
+        },
       },
       display: 'flex',
       flexDirection: 'column',
@@ -160,7 +226,12 @@ describe('<Stack />', () => {
           theme,
         }),
       ).to.deep.equal({
-        gap: '8px',
+        '& > :not(style):not(style)': {
+          margin: 0,
+        },
+        '& > :not(style) ~ :not(style)': {
+          marginBottom: '8px',
+        },
         display: 'flex',
         flexDirection: 'column-reverse',
       });
@@ -177,15 +248,30 @@ describe('<Stack />', () => {
         }),
       ).to.deep.equal({
         '@media (min-width:0px)': {
-          gap: '8px',
+          '& > :not(style):not(style)': {
+            margin: 0,
+          },
+          '& > :not(style) ~ :not(style)': {
+            marginTop: '8px',
+          },
           flexDirection: 'column',
         },
         [`@media (min-width:${theme.breakpoints.values.sm}px)`]: {
-          gap: '16px',
+          '& > :not(style):not(style)': {
+            margin: 0,
+          },
+          '& > :not(style) ~ :not(style)': {
+            marginLeft: '16px',
+          },
           flexDirection: 'row',
         },
         [`@media (min-width:${theme.breakpoints.values.md}px)`]: {
-          gap: '24px',
+          '& > :not(style):not(style)': {
+            margin: 0,
+          },
+          '& > :not(style) ~ :not(style)': {
+            marginLeft: '24px',
+          },
         },
         display: 'flex',
         flexDirection: 'column',
@@ -209,7 +295,7 @@ describe('<Stack />', () => {
       });
     });
 
-    it('should place correct gap even though breakpoints are not fully provided', () => {
+    it('should place correct margin direction even though breakpoints are not fully provided', () => {
       expect(
         style({
           ownerState: {
@@ -220,16 +306,37 @@ describe('<Stack />', () => {
         }),
       ).to.deep.equal({
         [`@media (min-width:${theme.breakpoints.values.xs}px)`]: {
-          gap: '0px',
+          '& > :not(style):not(style)': {
+            margin: 0,
+          },
+          '& > :not(style) ~ :not(style)': {
+            marginTop: '0px',
+          },
         },
         [`@media (min-width:${theme.breakpoints.values.md}px)`]: {
-          gap: '16px',
+          '& > :not(style):not(style)': {
+            margin: 0,
+          },
+          '& > :not(style) ~ :not(style)': {
+            marginTop: '16px',
+          },
         },
         [`@media (min-width:${theme.breakpoints.values.lg}px)`]: {
+          '& > :not(style):not(style)': {
+            margin: 0,
+          },
+          '& > :not(style) ~ :not(style)': {
+            marginLeft: '16px',
+          },
           flexDirection: 'row',
         },
         [`@media (min-width:${theme.breakpoints.values.xl}px)`]: {
-          gap: '32px',
+          '& > :not(style):not(style)': {
+            margin: 0,
+          },
+          '& > :not(style) ~ :not(style)': {
+            marginLeft: '32px',
+          },
         },
         display: 'flex',
         flexDirection: 'column',
@@ -245,19 +352,46 @@ describe('<Stack />', () => {
         }),
       ).to.deep.equal({
         [`@media (min-width:${theme.breakpoints.values.xs}px)`]: {
-          gap: '0px',
+          '& > :not(style):not(style)': {
+            margin: 0,
+          },
+          '& > :not(style) ~ :not(style)': {
+            marginTop: '0px',
+          },
         },
         [`@media (min-width:${theme.breakpoints.values.sm}px)`]: {
+          '& > :not(style):not(style)': {
+            margin: 0,
+          },
+          '& > :not(style) ~ :not(style)': {
+            marginLeft: '0px',
+          },
           flexDirection: 'row',
         },
         [`@media (min-width:${theme.breakpoints.values.md}px)`]: {
-          gap: '16px',
+          '& > :not(style):not(style)': {
+            margin: 0,
+          },
+          '& > :not(style) ~ :not(style)': {
+            marginLeft: '16px',
+          },
         },
         [`@media (min-width:${theme.breakpoints.values.lg}px)`]: {
+          '& > :not(style):not(style)': {
+            margin: 0,
+          },
+          '& > :not(style) ~ :not(style)': {
+            marginTop: '16px',
+          },
           flexDirection: 'column',
         },
         [`@media (min-width:${theme.breakpoints.values.xl}px)`]: {
-          gap: '32px',
+          '& > :not(style):not(style)': {
+            margin: 0,
+          },
+          '& > :not(style) ~ :not(style)': {
+            marginTop: '32px',
+          },
         },
         display: 'flex',
         flexDirection: 'column',
@@ -277,13 +411,28 @@ describe('<Stack />', () => {
         }),
       ).to.deep.equal({
         '@media (min-width:0px)': {
-          gap: '8px',
+          '& > :not(style):not(style)': {
+            margin: 0,
+          },
+          '& > :not(style) ~ :not(style)': {
+            marginTop: '8px',
+          },
         },
         [`@media (min-width:${theme.breakpoints.values.sm}px)`]: {
-          gap: '16px',
+          '& > :not(style):not(style)': {
+            margin: 0,
+          },
+          '& > :not(style) ~ :not(style)': {
+            marginTop: '16px',
+          },
         },
         [`@media (min-width:${theme.breakpoints.values.md}px)`]: {
-          gap: '24px',
+          '& > :not(style):not(style)': {
+            margin: 0,
+          },
+          '& > :not(style) ~ :not(style)': {
+            marginTop: '24px',
+          },
         },
         display: 'flex',
         flexDirection: 'column',
@@ -312,7 +461,12 @@ describe('<Stack />', () => {
           theme: customTheme,
         }),
       ).to.deep.equal({
-        gap: '32px',
+        '& > :not(style):not(style)': {
+          margin: 0,
+        },
+        '& > :not(style) ~ :not(style)': {
+          marginTop: '32px',
+        },
         display: 'flex',
         flexDirection: 'column',
       });
@@ -341,7 +495,12 @@ describe('<Stack />', () => {
         }),
       ).to.deep.equal({
         [`@media (min-width:${customTheme.breakpoints.values.small}px)`]: {
-          gap: '32px',
+          '& > :not(style):not(style)': {
+            margin: 0,
+          },
+          '& > :not(style) ~ :not(style)': {
+            marginTop: '32px',
+          },
         },
         display: 'flex',
         flexDirection: 'column',

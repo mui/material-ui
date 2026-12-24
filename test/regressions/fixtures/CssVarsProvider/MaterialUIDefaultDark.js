@@ -1,15 +1,11 @@
 import * as React from 'react';
-import { ThemeProvider, createTheme } from '@mui/material/styles';
+import { CssVarsProvider, extendTheme } from '@mui/material/styles';
 import AppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import Toolbar from '@mui/material/Toolbar';
 
-const theme = createTheme({
-  colorSchemes: { dark: true },
-  defaultColorScheme: 'dark',
-  cssVariables: { colorSchemeSelector: '.mode-%s' },
-});
+const theme = extendTheme({ colorSchemes: { dark: true }, colorSchemeSelector: '.mode-%s' });
 
 export default function MaterialUIDefaultDark() {
   const [, rerender] = React.useState(false);
@@ -19,7 +15,7 @@ export default function MaterialUIDefaultDark() {
     rerender(true);
   }, []);
   return (
-    <ThemeProvider theme={theme}>
+    <CssVarsProvider theme={theme}>
       <Box
         sx={{
           display: 'grid',
@@ -40,6 +36,6 @@ export default function MaterialUIDefaultDark() {
           </Paper>
         </Box>
       </Box>
-    </ThemeProvider>
+    </CssVarsProvider>
   );
 }
