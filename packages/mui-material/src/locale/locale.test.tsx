@@ -56,6 +56,7 @@ describe('locale', () => {
     [
       { name: 'beBY', label: '1001–2000 з 1\u00a0234\u00a0567' },
       { name: 'bnBD', label: '১,০০১–২,০০০ / ১২,৩৪,৫৬৭' },
+      { name: 'euES', label: '1.001–2.000 / 1.234.567' },
       { name: 'isIS', label: '1.001–2.000 af 1.234.567' },
       { name: 'kkKZ', label: '1\u00a0234\u00a0567 қатардың ішінен 1\u00a0001–2\u00a0000' },
       { name: 'khKH', label: '1,001 - 2,000 នៃ 1,234,567' },
