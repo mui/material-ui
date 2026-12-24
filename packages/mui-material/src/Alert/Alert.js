@@ -9,7 +9,7 @@ import { useDefaultProps } from '../DefaultPropsProvider';
 import { applyChildrenFocusVisible } from '../styles/focusVisible';
 import useSlot from '../utils/useSlot';
 import capitalize from '../utils/capitalize';
-import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
+import getSimplePaletteEntries from '../utils/getSimplePaletteEntries';
 import Paper from '../Paper';
 import alertClasses, { getAlertUtilityClass } from './alertClasses';
 import IconButton from '../IconButton';
@@ -50,64 +50,58 @@ const AlertRoot = styled(Paper, {
       display: 'flex',
       padding: '6px 16px',
       variants: [
-        ...Object.entries(theme.palette)
-          .filter(createSimplePaletteValueFilter(['light']))
-          .map(([color]) => ({
-            props: { colorSeverity: color, variant: 'standard' },
-            style: {
-              color: theme.vars
-                ? theme.vars.palette.Alert[`${color}Color`]
-                : getColor(theme.palette[color].light, 0.6),
-              backgroundColor: theme.vars
-                ? theme.vars.palette.Alert[`${color}StandardBg`]
-                : getBackgroundColor(theme.palette[color].light, 0.9),
-              [`& .${alertClasses.icon}`]: theme.vars
-                ? { color: theme.vars.palette.Alert[`${color}IconColor`] }
-                : {
-                    color: theme.palette[color].main,
-                  },
-            },
-          })),
-        ...Object.entries(theme.palette)
-          .filter(createSimplePaletteValueFilter(['light']))
-          .map(([color]) => ({
-            props: { colorSeverity: color, variant: 'outlined' },
-            style: {
-              color: theme.vars
-                ? theme.vars.palette.Alert[`${color}Color`]
-                : getColor(theme.palette[color].light, 0.6),
-              border: `1px solid ${(theme.vars || theme).palette[color].light}`,
-              [`& .${alertClasses.icon}`]: theme.vars
-                ? { color: theme.vars.palette.Alert[`${color}IconColor`] }
-                : {
-                    color: theme.palette[color].main,
-                  },
-            },
-          })),
-        ...Object.entries(theme.palette)
-          .filter(createSimplePaletteValueFilter(['dark']))
-          .map(([color]) => ({
-            props: { colorSeverity: color, variant: 'filled' },
-            style: {
-              ...(theme.focusVisible &&
-                applyChildrenFocusVisible(
-                  `0 0 0 4px ${(theme.vars || theme).palette.background.default}`,
-                )),
-              fontWeight: theme.typography.fontWeightMedium,
-              ...(theme.vars
-                ? {
-                    color: theme.vars.palette.Alert[`${color}FilledColor`],
-                    backgroundColor: theme.vars.palette.Alert[`${color}FilledBg`],
-                  }
-                : {
-                    backgroundColor:
-                      theme.palette.mode === 'dark'
-                        ? theme.palette[color].dark
-                        : theme.palette[color].main,
-                    color: theme.palette.getContrastText(theme.palette[color].main),
-                  }),
-            },
-          })),
+        ...getSimplePaletteEntries(theme.palette, 'light').map(([color]) => ({
+          props: { colorSeverity: color, variant: 'standard' },
+          style: {
+            color: theme.vars
+              ? theme.vars.palette.Alert[`${color}Color`]
+              : getColor(theme.palette[color].light, 0.6),
+            backgroundColor: theme.vars
+              ? theme.vars.palette.Alert[`${color}StandardBg`]
+              : getBackgroundColor(theme.palette[color].light, 0.9),
+            [`& .${alertClasses.icon}`]: theme.vars
+              ? { color: theme.vars.palette.Alert[`${color}IconColor`] }
+              : {
+                  color: theme.palette[color].main,
+                },
+          },
+        })),
+        ...getSimplePaletteEntries(theme.palette, 'light').map(([color]) => ({
+          props: { colorSeverity: color, variant: 'outlined' },
+          style: {
+            color: theme.vars
+              ? theme.vars.palette.Alert[`${color}Color`]
+              : getColor(theme.palette[color].light, 0.6),
+            border: `1px solid ${(theme.vars || theme).palette[color].light}`,
+            [`& .${alertClasses.icon}`]: theme.vars
+              ? { color: theme.vars.palette.Alert[`${color}IconColor`] }
+              : {
+                  color: theme.palette[color].main,
+                },
+          },
+        })),
+        ...getSimplePaletteEntries(theme.palette, 'dark').map(([color]) => ({
+          props: { colorSeverity: color, variant: 'filled' },
+          style: {
+            ...(theme.focusVisible &&
+              applyChildrenFocusVisible(
+                `0 0 0 4px ${(theme.vars || theme).palette.background.default}`,
+              )),
+            fontWeight: theme.typography.fontWeightMedium,
+            ...(theme.vars
+              ? {
+                  color: theme.vars.palette.Alert[`${color}FilledColor`],
+                  backgroundColor: theme.vars.palette.Alert[`${color}FilledBg`],
+                }
+              : {
+                  backgroundColor:
+                    theme.palette.mode === 'dark'
+                      ? theme.palette[color].dark
+                      : theme.palette[color].main,
+                  color: theme.palette.getContrastText(theme.palette[color].main),
+                }),
+          },
+        })),
       ],
     };
   }),

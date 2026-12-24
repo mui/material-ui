@@ -8,7 +8,7 @@ import InputBase from '../InputBase';
 import rootShouldForwardProp from '../styles/rootShouldForwardProp';
 import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
-import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
+import getSimplePaletteEntries from '../utils/getSimplePaletteEntries';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import filledInputClasses, { getFilledInputUtilityClass } from './filledInputClasses';
 import selectClasses from '../Select/selectClasses';
@@ -142,8 +142,7 @@ const FilledInputRoot = styled(InputBaseRoot, {
             },
           },
         },
-        ...Object.entries(theme.palette)
-          .filter(createSimplePaletteValueFilter()) // check all the used fields in the style below
+        ...getSimplePaletteEntries(theme.palette) // check all the used fields in the style below
           .map(([color]) => ({
             props: {
               disableUnderline: false,

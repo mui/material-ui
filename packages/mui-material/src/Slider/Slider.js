@@ -14,7 +14,7 @@ import useSlot from '../utils/useSlot';
 import useId from '../utils/useId';
 import slotShouldForwardProp from '../styles/slotShouldForwardProp';
 import capitalize from '../utils/capitalize';
-import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
+import getSimplePaletteEntries from '../utils/getSimplePaletteEntries';
 import BaseSliderValueLabel from './SliderValueLabel';
 import sliderClasses, { getSliderUtilityClass } from './sliderClasses';
 import { getTransitionStyles } from '../transitions/utils';
@@ -62,14 +62,12 @@ export const SliderRoot = styled('span', {
       },
     },
     variants: [
-      ...Object.entries(theme.palette)
-        .filter(createSimplePaletteValueFilter())
-        .map(([color]) => ({
-          props: { color },
-          style: {
-            color: (theme.vars || theme).palette[color].main,
-          },
-        })),
+      ...getSimplePaletteEntries(theme.palette).map(([color]) => ({
+        props: { color },
+        style: {
+          color: (theme.vars || theme).palette[color].main,
+        },
+      })),
       {
         props: { orientation: 'horizontal' },
         style: {
@@ -225,28 +223,26 @@ export const SliderTrack = styled('span', {
             cursor: 'grab',
           },
         },
-        ...Object.entries(theme.palette)
-          .filter(createSimplePaletteValueFilter())
-          .map(([color]) => ({
-            props: { color, track: 'inverted' },
-            style: {
-              ...(theme.vars
-                ? {
-                    backgroundColor: theme.vars.palette.Slider[`${color}Track`],
-                    borderColor: theme.vars.palette.Slider[`${color}Track`],
-                  }
-                : {
-                    backgroundColor: theme.lighten(theme.palette[color].main, 0.62),
-                    borderColor: theme.lighten(theme.palette[color].main, 0.62),
-                    ...theme.applyStyles('dark', {
-                      backgroundColor: theme.darken(theme.palette[color].main, 0.5),
-                    }),
-                    ...theme.applyStyles('dark', {
-                      borderColor: theme.darken(theme.palette[color].main, 0.5),
-                    }),
+        ...getSimplePaletteEntries(theme.palette).map(([color]) => ({
+          props: { color, track: 'inverted' },
+          style: {
+            ...(theme.vars
+              ? {
+                  backgroundColor: theme.vars.palette.Slider[`${color}Track`],
+                  borderColor: theme.vars.palette.Slider[`${color}Track`],
+                }
+              : {
+                  backgroundColor: theme.lighten(theme.palette[color].main, 0.62),
+                  borderColor: theme.lighten(theme.palette[color].main, 0.62),
+                  ...theme.applyStyles('dark', {
+                    backgroundColor: theme.darken(theme.palette[color].main, 0.5),
                   }),
-            },
-          })),
+                  ...theme.applyStyles('dark', {
+                    borderColor: theme.darken(theme.palette[color].main, 0.5),
+                  }),
+                }),
+          },
+        })),
       ],
     };
   }),
@@ -325,30 +321,28 @@ export const SliderThumb = styled('span', {
           transform: 'translate(-50%, 50%)',
         },
       },
-      ...Object.entries(theme.palette)
-        .filter(createSimplePaletteValueFilter())
-        .map(([color]) => ({
-          props: { color },
-          style: {
-            '&:hover': {
+      ...getSimplePaletteEntries(theme.palette).map(([color]) => ({
+        props: { color },
+        style: {
+          '&:hover': {
+            boxShadow: `0px 0px 0px 8px ${theme.alpha((theme.vars || theme).palette[color].main, 0.16)}`,
+            '@media (hover: none)': {
+              boxShadow: 'none',
+            },
+          },
+          ...(!theme.focusVisible && {
+            [`&.${sliderClasses.focusVisible}`]: {
               boxShadow: `0px 0px 0px 8px ${theme.alpha((theme.vars || theme).palette[color].main, 0.16)}`,
               '@media (hover: none)': {
                 boxShadow: 'none',
               },
             },
-            ...(!theme.focusVisible && {
-              [`&.${sliderClasses.focusVisible}`]: {
-                boxShadow: `0px 0px 0px 8px ${theme.alpha((theme.vars || theme).palette[color].main, 0.16)}`,
-                '@media (hover: none)': {
-                  boxShadow: 'none',
-                },
-              },
-            }),
-            [`&.${sliderClasses.active}`]: {
-              boxShadow: `0px 0px 0px 14px ${theme.alpha((theme.vars || theme).palette[color].main, 0.16)}`,
-            },
+          }),
+          [`&.${sliderClasses.active}`]: {
+            boxShadow: `0px 0px 0px 14px ${theme.alpha((theme.vars || theme).palette[color].main, 0.16)}`,
           },
-        })),
+        },
+      })),
     ],
   })),
 );

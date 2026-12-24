@@ -6,7 +6,7 @@ import composeClasses from '@mui/utils/composeClasses';
 import { useRtl } from '@mui/system/RtlProvider';
 import { keyframes, css, styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
-import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
+import getSimplePaletteEntries from '../utils/getSimplePaletteEntries';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import capitalize from '../utils/capitalize';
 import { getReducedMotionStyles, getTransitionStyles } from '../transitions/utils';
@@ -147,14 +147,12 @@ const LinearProgressRoot = styled('span', {
       colorAdjust: 'exact',
     },
     variants: [
-      ...Object.entries(theme.palette)
-        .filter(createSimplePaletteValueFilter())
-        .map(([color]) => ({
-          props: { color },
-          style: {
-            backgroundColor: getColorShade(theme, color),
-          },
-        })),
+      ...getSimplePaletteEntries(theme.palette).map(([color]) => ({
+        props: { color },
+        style: {
+          backgroundColor: getColorShade(theme, color),
+        },
+      })),
       {
         props: ({ ownerState }) =>
           ownerState.color === 'inherit' && ownerState.variant !== 'buffer',
@@ -202,17 +200,15 @@ const LinearProgressDashed = styled('span', {
           backgroundImage: `radial-gradient(currentColor 0%, currentColor 16%, transparent 42%)`,
         },
       },
-      ...Object.entries(theme.palette)
-        .filter(createSimplePaletteValueFilter())
-        .map(([color]) => {
-          const backgroundColor = getColorShade(theme, color);
-          return {
-            props: { color },
-            style: {
-              backgroundImage: `radial-gradient(${backgroundColor} 0%, ${backgroundColor} 16%, transparent 42%)`,
-            },
-          };
-        }),
+      ...getSimplePaletteEntries(theme.palette).map(([color]) => {
+        const backgroundColor = getColorShade(theme, color);
+        return {
+          props: { color },
+          style: {
+            backgroundImage: `radial-gradient(${backgroundColor} 0%, ${backgroundColor} 16%, transparent 42%)`,
+          },
+        };
+      }),
     ],
   })),
   bufferAnimation || {
@@ -257,14 +253,12 @@ const LinearProgressBar1 = styled('span', {
             backgroundColor: 'currentColor',
           },
         },
-        ...Object.entries(theme.palette)
-          .filter(createSimplePaletteValueFilter())
-          .map(([color]) => ({
-            props: { color },
-            style: {
-              backgroundColor: (theme.vars || theme).palette[color].main,
-            },
-          })),
+        ...getSimplePaletteEntries(theme.palette).map(([color]) => ({
+          props: { color },
+          style: {
+            backgroundColor: (theme.vars || theme).palette[color].main,
+          },
+        })),
         {
           props: {
             variant: 'determinate',
@@ -341,14 +335,12 @@ const LinearProgressBar2 = styled('span', {
       }),
       transformOrigin: 'left',
       variants: [
-        ...Object.entries(theme.palette)
-          .filter(createSimplePaletteValueFilter())
-          .map(([color]) => ({
-            props: { color },
-            style: {
-              '--LinearProgressBar2-barColor': (theme.vars || theme).palette[color].main,
-            },
-          })),
+        ...getSimplePaletteEntries(theme.palette).map(([color]) => ({
+          props: { color },
+          style: {
+            '--LinearProgressBar2-barColor': (theme.vars || theme).palette[color].main,
+          },
+        })),
         {
           props: ({ ownerState }) =>
             ownerState.variant !== 'buffer' && ownerState.color !== 'inherit',
@@ -371,18 +363,16 @@ const LinearProgressBar2 = styled('span', {
             opacity: 0.3,
           },
         },
-        ...Object.entries(theme.palette)
-          .filter(createSimplePaletteValueFilter())
-          .map(([color]) => ({
-            props: { color, variant: 'buffer' },
-            style: {
-              backgroundColor: getColorShade(theme, color),
-              ...getTransitionStyles(theme, 'transform', {
-                duration: `.${TRANSITION_DURATION}s`,
-                easing: 'linear',
-              }),
-            },
-          })),
+        ...getSimplePaletteEntries(theme.palette).map(([color]) => ({
+          props: { color, variant: 'buffer' },
+          style: {
+            backgroundColor: getColorShade(theme, color),
+            ...getTransitionStyles(theme, 'transform', {
+              duration: `.${TRANSITION_DURATION}s`,
+              easing: 'linear',
+            }),
+          },
+        })),
         {
           props: ({ ownerState }) =>
             ownerState.variant === 'indeterminate' || ownerState.variant === 'query',

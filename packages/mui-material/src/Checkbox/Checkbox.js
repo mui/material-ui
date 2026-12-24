@@ -13,7 +13,7 @@ import rootShouldForwardProp from '../styles/rootShouldForwardProp';
 import checkboxClasses, { getCheckboxUtilityClass } from './checkboxClasses';
 import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
-import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
+import getSimplePaletteEntries from '../utils/getSimplePaletteEntries';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import { mergeSlotProps } from '../utils';
 import useEnhancedEffect from '../utils/useEnhancedEffect';
@@ -75,32 +75,28 @@ const CheckboxRoot = styled(SwitchBase, {
           },
         },
       },
-      ...Object.entries(theme.palette)
-        .filter(createSimplePaletteValueFilter())
-        .map(([color]) => ({
-          props: { color, disableRipple: false },
-          style: {
-            '&:hover': {
-              backgroundColor: theme.alpha(
-                (theme.vars || theme).palette[color].main,
-                (theme.vars || theme).palette.action.hoverOpacity,
-              ),
-            },
+      ...getSimplePaletteEntries(theme.palette).map(([color]) => ({
+        props: { color, disableRipple: false },
+        style: {
+          '&:hover': {
+            backgroundColor: theme.alpha(
+              (theme.vars || theme).palette[color].main,
+              (theme.vars || theme).palette.action.hoverOpacity,
+            ),
           },
-        })),
-      ...Object.entries(theme.palette)
-        .filter(createSimplePaletteValueFilter())
-        .map(([color]) => ({
-          props: { color },
-          style: {
-            [`&.${checkboxClasses.checked}, &.${checkboxClasses.indeterminate}`]: {
-              color: (theme.vars || theme).palette[color].main,
-            },
-            [`&.${checkboxClasses.disabled}`]: {
-              color: (theme.vars || theme).palette.action.disabled,
-            },
+        },
+      })),
+      ...getSimplePaletteEntries(theme.palette).map(([color]) => ({
+        props: { color },
+        style: {
+          [`&.${checkboxClasses.checked}, &.${checkboxClasses.indeterminate}`]: {
+            color: (theme.vars || theme).palette[color].main,
           },
-        })),
+          [`&.${checkboxClasses.disabled}`]: {
+            color: (theme.vars || theme).palette.action.disabled,
+          },
+        },
+      })),
       {
         // Should be last to override other colors
         props: { disableRipple: false },
