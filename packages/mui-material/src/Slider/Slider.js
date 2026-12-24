@@ -851,7 +851,6 @@ const Slider = React.forwardRef(function Slider(inProps, ref) {
           : thumbInputProps;
 
         return (
-          // eslint-disable-next-line unicorn/expiring-todo-comments
           /* TODO [>=10]: Change component structure. It will help in avoiding the complicated React.cloneElement API added in SliderValueLabel component. Should be: Thumb -> Input, ValueLabel. Follow Joy UI's Slider structure. */
           <ValueLabelComponent
             key={index}

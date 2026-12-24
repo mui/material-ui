@@ -110,7 +110,6 @@ const RatingRoot = styled('span', {
         },
       },
       {
-        // eslint-disable-next-line unicorn/expiring-todo-comments
         // TODO [>=10]: use the .Mui-readOnly global state class
         props: ({ ownerState }) => ownerState.readOnly,
         style: {

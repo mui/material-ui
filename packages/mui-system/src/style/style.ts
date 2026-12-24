@@ -28,7 +28,6 @@ export interface StyleOptions<PropKey> {
   transform?: TransformFunction | undefined;
 }
 
-// eslint-disable-next-line unicorn/expiring-todo-comments
 /**
  * TODO [>=10]: Keep either this one or `getStyleValue2`
  */
@@ -57,7 +56,6 @@ export function getStyleValue(
   return value;
 }
 
-// eslint-disable-next-line unicorn/expiring-todo-comments
 /**
  * HACK: The `alternateProp` logic is there because our theme looks like this:
  * {

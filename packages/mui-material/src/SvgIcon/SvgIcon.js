@@ -71,7 +71,6 @@ const SvgIconRoot = styled('svg', {
         props: { fontSize: 'large' },
         style: { fontSize: theme.typography?.pxToRem?.(35) || '2.1875rem' },
       },
-      // eslint-disable-next-line unicorn/expiring-todo-comments
       // TODO [>=10]: v5 deprecate color prop, v6 remove for sx
       ...Object.entries((theme.vars ?? theme).palette)
         .filter(([, value]) => value && value.main)

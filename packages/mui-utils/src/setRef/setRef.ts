@@ -1,6 +1,5 @@
 import type * as React from 'react';
 
-// eslint-disable-next-line unicorn/expiring-todo-comments
 /**
  * TODO [>=10]: consider making it private
  *

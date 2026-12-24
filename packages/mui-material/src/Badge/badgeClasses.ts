@@ -78,7 +78,6 @@ const badgeClasses: BadgeClasses = generateUtilityClasses('MuiBadge', [
   'colorWarning',
   'overlapRectangular',
   'overlapCircular',
-  // eslint-disable-next-line unicorn/expiring-todo-comments
   // TODO [>=10]: remove the overlap value from these class keys
   'anchorOriginTopLeftCircular',
   'anchorOriginTopLeftRectangular',
