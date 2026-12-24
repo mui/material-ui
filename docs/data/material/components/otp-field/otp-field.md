@@ -157,7 +157,7 @@ The example rounds the corners of each box and makes the digits bold. See the [t
 
 ### State data attributes
 
-OTP Field also provides these Base UI `data-*` attributes for CSS selectors and Tailwind CSS. The `group` slot and the native input of each `OTPFieldInput` carry them.
+OTP Field also provides these Base UI `data-*` attributes for CSS selectors and Tailwind CSS. The `group` slot and the native input of each `OTPFieldInput` carry them.
 
 | Attribute       | Present when                                                              |
 | :-------------- | :------------------------------------------------------------------------ |
