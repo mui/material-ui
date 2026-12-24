@@ -58,22 +58,6 @@ export default function createGrid(
     componentName = 'MuiGrid',
   } = options;
 
-  const useUtilityClasses = (ownerState: GridOwnerState, theme: typeof defaultTheme) => {
-    const { container, direction, spacing, wrap, size } = ownerState;
-    const slots = {
-      root: [
-        'root',
-        container && 'container',
-        wrap !== 'wrap' && `wrap-xs-${String(wrap)}`,
-        ...generateDirectionClasses(direction, theme.breakpoints.keys),
-        ...generateSizeClassNames(size),
-        ...(container ? generateSpacingClassNames(spacing, theme.breakpoints.keys[0]) : []),
-      ],
-    };
-
-    return composeClasses(slots, (slot) => generateUtilityClass(componentName, slot), {});
-  };
-
   function parseResponsiveProp<T extends GridSize | GridOffset>(
     propValue: T | null | ReadonlyArray<T | null> | { [key in Breakpoint]?: T | null },
     breakpoints: Breakpoints,
@@ -163,7 +147,20 @@ export default function createGrid(
       offset,
     };
 
-    const classes = useUtilityClasses(ownerState, theme);
+    const classes = composeClasses(
+      {
+        root: [
+          'root',
+          container && 'container',
+          wrap !== 'wrap' && `wrap-xs-${String(wrap)}`,
+          ...generateDirectionClasses(direction, theme.breakpoints.keys),
+          ...generateSizeClassNames(size),
+          ...(container ? generateSpacingClassNames(spacing, theme.breakpoints.keys[0]) : []),
+        ],
+      },
+      (slot) => generateUtilityClass(componentName, slot),
+      {},
+    );
 
     return (
       <GridRoot
