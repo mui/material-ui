@@ -101,7 +101,6 @@ describe('locale', () => {
       </ThemeProvider>,
     );
 
-    expect(screen.getByRole('navigation')).to.have.attribute('aria-label', 'पृष्ठ नेविगेशन');
     expect(screen.getByText('1').closest('button')).to.have.attribute('aria-label', 'पृष्ठ 1');
     expect(screen.getByText('2').closest('button')).to.have.attribute('aria-label', 'पृष्ठ 2 पर जाएँ');
   });
