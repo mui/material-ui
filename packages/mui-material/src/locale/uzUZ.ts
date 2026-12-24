@@ -42,6 +42,11 @@ export const uzUZ: Localization = {
         openText: 'Ochish',
       },
     },
+    MuiOTPField: {
+      defaultProps: {
+        getAriaLabel: (position, length) => `${length} ta belgidan ${position}-belgi`,
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Yopish',

@@ -1,0 +1,23 @@
+{
+  "componentDescription": "A single character in an OTPField.\n`className`, `style`, and `sx` apply to the box around the character.\n`ref`, `render`, and other HTML attributes apply to the native input.\nIn `render(props, state)`, `className(state)`, and `style(state)`, the state includes the\nzero-based `index`, the character's `value`, and whether that input is `filled`.",
+  "propDescriptions": {
+    "classes": { "description": "Override or extend the styles applied to the component." },
+    "className": {
+      "description": "A class for the box around the character, or a function that returns one from the input state."
+    },
+    "render": {
+      "description": "Pass an input element or a <code>(props, state) =&gt; element</code> callback to customize the character input. Forward the supplied props and ref to a native <code>&lt;input&gt;</code> to preserve focus, typing, and paste."
+    },
+    "style": {
+      "description": "Styles for the box around the character, or a function that returns them from the input state."
+    },
+    "sx": { "description": "System styles for the box around the character." }
+  },
+  "classDescriptions": {
+    "input": {
+      "description": "Styles applied to {{nodeName}}.",
+      "nodeName": "the native input element"
+    },
+    "root": { "description": "Styles applied to the root element." }
+  }
+}

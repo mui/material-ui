@@ -47,6 +47,12 @@ export const kuCKB: Localization = {
         openText: 'کردنەوە',
       },
     },
+    MuiOTPField: {
+      defaultProps: {
+        getAriaLabel: (position, length) =>
+          `پیتی ${formatNumber(position)} لە ${formatNumber(length)}`,
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'داخستن',

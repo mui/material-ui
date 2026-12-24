@@ -58,6 +58,12 @@ export const beBY: Localization = {
         openText: 'Адкрыць',
       },
     },
+    MuiOTPField: {
+      defaultProps: {
+        getAriaLabel: (position, length) =>
+          `Сімвал ${formatNumber(position)} з ${formatNumber(length)}`,
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Закрыць',

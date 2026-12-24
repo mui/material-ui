@@ -47,6 +47,12 @@ export const isIS: Localization = {
         openText: 'Opna',
       },
     },
+    MuiOTPField: {
+      defaultProps: {
+        getAriaLabel: (position, length) =>
+          `Stafur ${formatNumber(position)} af ${formatNumber(length)}`,
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Loka',
