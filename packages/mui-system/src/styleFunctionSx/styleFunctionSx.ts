@@ -125,6 +125,7 @@ export function unstable_createStyleFunctionSx(): StyleFunctionSx {
 
       const css: any = createEmptyBreakpointObject(breakpoints);
 
+      let hasCustomMediaQuery = false;
       for (const styleKey in sxObject) {
         const value = callIfFn(sxObject[styleKey], theme);
         if (value === null || value === undefined) {
@@ -144,18 +145,20 @@ export function unstable_createStyleFunctionSx(): StyleFunctionSx {
             css[mediaKey][styleKey] = finalValue;
           });
         } else {
+          if (styleKey.startsWith('@media (min-width:') && !(styleKey in css)) {
+            hasCustomMediaQuery = true;
+          }
           wrapper.sx = value;
           css[styleKey] = styleFunctionSx(wrapper);
         }
       }
 
-      if (!nested && theme.modularCssLayers) {
-        return {
-          '@layer sx': sortContainerQueries(theme, removeUnusedBreakpoints(breakpoints, css)),
-        };
-      }
-
-      return sortContainerQueries(theme, removeUnusedBreakpoints(breakpoints, css));
+      removeUnusedBreakpoints(breakpoints, css);
+      const result = sortContainerQueries(
+        theme,
+        hasCustomMediaQuery ? sortMediaQueries(css, breakpoints) : css,
+      );
+      return !nested && theme.modularCssLayers ? { '@layer sx': result } : result;
     }
 
     return Array.isArray(sx) ? sx.map(process) : process(sx);
@@ -167,6 +170,38 @@ export function unstable_createStyleFunctionSx(): StyleFunctionSx {
 }
 
 export default unstable_createStyleFunctionSx();
+
+// Only compare simple up() queries in the theme unit. Other media conditions
+// (including ranges) depend on their original cascade order.
+function sortMediaQueries(css: CSSObject, breakpoints: typeof DEFAULT_BREAKPOINTS) {
+  const widths = new Map<string, number>();
+  for (const key in css) {
+    const match = /^@media \(min-width:(\d+(?:\.\d+)?)([a-z]+)\)$/.exec(key);
+    if (match && match[2] === breakpoints.unit) {
+      widths.set(key, Number(match[1]));
+    } else if (typeof css[key] === 'object') {
+      // Don't move a breakpoint across another selector or at-rule.
+      break;
+    }
+  }
+
+  if (widths.size < 2 || !breakpoints.internal_mediaKeys.some((key) => widths.has(key))) {
+    return css;
+  }
+
+  const sorted = Array.from(widths.keys()).sort((a, b) => widths.get(a)! - widths.get(b)!);
+  const result: CSSObject = {};
+  let index = 0;
+  for (const key in css) {
+    let name = key;
+    if (widths.has(key)) {
+      name = sorted[index];
+      index += 1;
+    }
+    result[name] = css[name];
+  }
+  return result;
+}
 
 function setThemeValue(css: any, prop: any, value: any, theme: any, config: any) {
   const options = config[prop];

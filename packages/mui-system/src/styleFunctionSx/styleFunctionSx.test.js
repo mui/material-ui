@@ -452,6 +452,64 @@ describe('styleFunctionSx', () => {
     });
   });
 
+  it('orders numeric breakpoints alongside named breakpoints', () => {
+    const theme = createTheme();
+    const result = styleFunctionSx({
+      theme,
+      sx: (t) => ({
+        [t.breakpoints.up(750)]: { width: '75vw' },
+        [t.breakpoints.up('md')]: { width: '50vw' },
+      }),
+    });
+
+    expect(Object.keys(result)).to.deep.equal([
+      '@media (min-width:750px)',
+      '@media (min-width:900px)',
+    ]);
+  });
+
+  it('interleaves fractional widths with responsive values in the theme unit', () => {
+    const theme = createTheme({ breakpoints: { unit: 'rem', values: { sm: 40, md: 60 } } });
+    const result = styleFunctionSx({
+      theme,
+      sx: {
+        width: { sm: '90vw', md: '50vw' },
+        [theme.breakpoints.up(50.5)]: { width: '75vw' },
+      },
+    });
+
+    expect(Object.keys(result)).to.deep.equal([
+      '@media (min-width:40rem)',
+      '@media (min-width:50.5rem)',
+      '@media (min-width:60rem)',
+    ]);
+  });
+
+  it('keeps author order when no theme breakpoint is used', () => {
+    const sx = {
+      '@media (min-width:850px)': { width: '50vw' },
+      '@media (min-width:750px)': { width: '75vw' },
+    };
+
+    expect(Object.keys(styleFunctionSx({ theme: createTheme(), sx }))).to.deep.equal(
+      Object.keys(sx),
+    );
+  });
+
+  it('preserves the order of other media queries', () => {
+    const sx = {
+      '@media (min-width:900px)': { width: '50vw' },
+      '@media (max-width:800px)': { width: '60vw' },
+      '@media (min-width:30em)': { width: '70vw' },
+      '@media (min-width:400px) and (orientation: landscape)': { width: '80vw' },
+      '@media (min-width:500px)': { width: '90vw' },
+    };
+
+    expect(Object.keys(styleFunctionSx({ theme: createTheme(), sx }))).to.deep.equal(
+      Object.keys(sx),
+    );
+  });
+
   describe('theme callback', () => {
     it('works on CSS properties', () => {
       const result = styleFunctionSx({
