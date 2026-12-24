@@ -39,9 +39,6 @@ const useThemePropsDefault = (inProps: ContainerProps) =>
   useThemePropsSystem({ props: inProps, name: 'MuiContainer', defaultTheme });
 
 const useUtilityClasses = (ownerState: ContainerProps, componentName: string) => {
-  const getContainerUtilityClass = (slot: string) => {
-    return generateUtilityClass(componentName, slot);
-  };
   const { classes, fixed, disableGutters, maxWidth } = ownerState;
 
   const slots = {
@@ -53,7 +50,7 @@ const useUtilityClasses = (ownerState: ContainerProps, componentName: string) =>
     ],
   };
 
-  return composeClasses(slots, getContainerUtilityClass, classes);
+  return composeClasses(slots, (slot) => generateUtilityClass(componentName, slot), classes);
 };
 
 type RequiredThemeStructure = Pick<DefaultTheme, 'breakpoints' | 'spacing'>;
@@ -78,50 +75,49 @@ export default function createContainer<Theme extends RequiredThemeStructure = D
     componentName = 'MuiContainer',
   } = options;
 
-  const ContainerRoot = createStyledComponent(
-    ({ theme, ownerState }: StyleFnProps<Theme>) =>
-      ({
-        width: '100%',
-        marginLeft: 'auto',
-        boxSizing: 'border-box',
-        marginRight: 'auto',
-        ...(!ownerState.disableGutters && {
-          paddingLeft: theme.spacing(2),
-          paddingRight: theme.spacing(2),
-          [theme.breakpoints.up('sm')]: {
-            paddingLeft: theme.spacing(3),
-            paddingRight: theme.spacing(3),
-          },
-        }),
-      }) as Interpolation<StyleFnProps<Theme>>,
-    ({ theme, ownerState }: StyleFnProps<Theme>) =>
-      ownerState.fixed &&
-      Object.keys(theme.breakpoints.values).reduce((acc, breakpointValueKey) => {
-        const breakpoint = breakpointValueKey;
-        const value = theme.breakpoints.values[breakpoint as Breakpoint];
+  const ContainerRoot = createStyledComponent(({ theme, ownerState }: StyleFnProps<Theme>) => {
+    const { breakpoints, spacing } = theme;
+    const { disableGutters, fixed, maxWidth } = ownerState;
+    const styles: Record<string, any> = {
+      width: '100%',
+      marginLeft: 'auto',
+      boxSizing: 'border-box',
+      marginRight: 'auto',
+    };
+
+    if (!disableGutters) {
+      styles.paddingLeft = spacing(2);
+      styles.paddingRight = spacing(2);
+      styles[breakpoints.up('sm')] = {
+        paddingLeft: spacing(3),
+        paddingRight: spacing(3),
+      };
+    }
+
+    if (fixed) {
+      Object.keys(breakpoints.values).forEach((breakpoint) => {
+        const value = breakpoints.values[breakpoint as Breakpoint];
 
         if (value !== 0) {
-          // @ts-expect-error: Object.keys yields string keys, and the accumulator has no string index signature.
-          acc[theme.breakpoints.up(breakpoint)] = {
-            maxWidth: `${value}${theme.breakpoints.unit}`,
-          };
+          const query = breakpoints.up(breakpoint);
+          styles[query] = { ...styles[query], maxWidth: `${value}${breakpoints.unit}` };
         }
-        return acc;
-      }, {}),
-    ({ theme, ownerState }: StyleFnProps<Theme>) => ({
-      ...(ownerState.maxWidth === 'xs' && {
-        [theme.breakpoints.up('xs')]: {
-          maxWidth: Math.max(theme.breakpoints.values.xs, 444),
-        },
-      }),
-      ...(ownerState.maxWidth &&
-        ownerState.maxWidth !== 'xs' && {
-          [theme.breakpoints.up(ownerState.maxWidth)]: {
-            maxWidth: `${theme.breakpoints.values[ownerState.maxWidth]}${theme.breakpoints.unit}`,
-          },
-        }),
-    }),
-  );
+      });
+    }
+
+    if (maxWidth) {
+      const query = breakpoints.up(maxWidth);
+      styles[query] = {
+        ...styles[query],
+        maxWidth:
+          maxWidth === 'xs'
+            ? Math.max(breakpoints.values.xs, 444)
+            : `${breakpoints.values[maxWidth]}${breakpoints.unit}`,
+      };
+    }
+
+    return styles as Interpolation<StyleFnProps<Theme>>;
+  });
 
   const Container = React.forwardRef(function Container(inProps, ref) {
     const props: ContainerProps & { component?: React.ElementType | undefined } =

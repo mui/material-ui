@@ -51,84 +51,67 @@ function useThemePropsDefault<T extends {}>(props: T) {
  */
 function joinChildren(children: React.ReactNode, separator: React.ReactElement<unknown>) {
   const childrenArray = React.Children.toArray(children).filter(Boolean);
+  const output: React.ReactNode[] = [];
 
-  return childrenArray.reduce<React.ReactNode[]>((output, child, index) => {
+  childrenArray.forEach((child, index) => {
     output.push(child);
 
     if (index < childrenArray.length - 1) {
       output.push(React.cloneElement(separator, { key: `separator-${index}` }));
     }
+  });
 
-    return output;
-  }, []);
+  return output;
 }
 
-const getSideFromDirection = (direction: StackOwnerState['direction']) => {
-  return {
-    row: 'Left',
-    'row-reverse': 'Right',
-    column: 'Top',
-    'column-reverse': 'Bottom',
-  }[direction as string];
+const sideFromDirection: Record<string, string> = {
+  row: 'Left',
+  'row-reverse': 'Right',
+  column: 'Top',
+  'column-reverse': 'Bottom',
 };
 
 export const style = ({ ownerState, theme }: StyleFunctionProps) => {
+  const { direction, spacing, useFlexGap } = ownerState;
+  const { breakpoints } = theme;
   let styles = {
     display: 'flex',
     flexDirection: 'column',
     ...handleBreakpoints(
       { theme },
-      resolveBreakpointValues({
-        values: ownerState.direction,
-        breakpoints: theme.breakpoints.values,
-      }),
-      (propValue: string) => ({
-        flexDirection: propValue,
-      }),
+      resolveBreakpointValues({ values: direction, breakpoints: breakpoints.values }),
+      (propValue: string) => ({ flexDirection: propValue }),
     ),
   };
 
-  if (ownerState.spacing) {
+  if (spacing) {
     const transformer = createUnarySpacing(theme);
 
-    const base = Object.keys(theme.breakpoints.values).reduce<Record<string, boolean>>(
-      (acc, breakpoint) => {
-        if (
-          (typeof ownerState.spacing === 'object' &&
-            (ownerState.spacing as any)[breakpoint] != null) ||
-          (typeof ownerState.direction === 'object' &&
-            (ownerState.direction as any)[breakpoint] != null)
-        ) {
-          acc[breakpoint] = true;
-        }
-        return acc;
-      },
-      {},
-    );
-
-    const directionValues = resolveBreakpointValues({
-      values: ownerState.direction,
-      base,
+    const base: Record<string, boolean> = {};
+    Object.keys(breakpoints.values).forEach((breakpoint) => {
+      if (
+        (typeof spacing === 'object' && (spacing as any)[breakpoint] != null) ||
+        (typeof direction === 'object' && (direction as any)[breakpoint] != null)
+      ) {
+        base[breakpoint] = true;
+      }
     });
 
-    const spacingValues = resolveBreakpointValues({
-      values: ownerState.spacing,
-      base,
-    });
+    const directionValues = resolveBreakpointValues({ values: direction, base });
+    const spacingValues = resolveBreakpointValues({ values: spacing, base });
 
     if (typeof directionValues === 'object') {
-      Object.keys(directionValues).forEach((breakpoint, index, breakpoints) => {
-        const directionValue = directionValues[breakpoint];
-        if (!directionValue) {
-          const previousDirectionValue =
-            index > 0 ? directionValues[breakpoints[index - 1]] : 'column';
+      let previousDirectionValue = 'column';
+      Object.keys(directionValues).forEach((breakpoint) => {
+        if (!directionValues[breakpoint]) {
           directionValues[breakpoint] = previousDirectionValue;
         }
+        previousDirectionValue = directionValues[breakpoint];
       });
     }
 
     const styleFromPropValue = (propValue: string | number | null, breakpoint?: Breakpoint) => {
-      if (ownerState.useFlexGap) {
+      if (useFlexGap) {
         return { gap: getValue(transformer, propValue) };
       }
       return {
@@ -138,18 +121,20 @@ export const style = ({ ownerState, theme }: StyleFunctionProps) => {
           margin: 0,
         },
         '& > :not(style) ~ :not(style)': {
-          [`margin${getSideFromDirection(
-            breakpoint && typeof directionValues === 'object'
-              ? directionValues[breakpoint]
-              : ownerState.direction,
-          )}`]: getValue(transformer, propValue),
+          [`margin${
+            sideFromDirection[
+              breakpoint && typeof directionValues === 'object'
+                ? directionValues[breakpoint]
+                : (direction as string)
+            ]
+          }`]: getValue(transformer, propValue),
         },
       };
     };
     styles = deepmerge(styles, handleBreakpoints({ theme }, spacingValues, styleFromPropValue));
   }
 
-  styles = mergeBreakpointsInOrder(theme.breakpoints, styles);
+  styles = mergeBreakpointsInOrder(breakpoints, styles);
 
   return styles;
 };
@@ -168,13 +153,8 @@ export default function createStack(
     componentName = 'MuiStack',
   } = options;
 
-  const useUtilityClasses = () => {
-    const slots = {
-      root: ['root'],
-    };
-
-    return composeClasses(slots, (slot) => generateUtilityClass(componentName, slot), {});
-  };
+  const useUtilityClasses = () =>
+    composeClasses({ root: ['root'] }, (slot) => generateUtilityClass(componentName, slot), {});
 
   const StackRoot = createStyledComponent<{
     ownerState: StackOwnerState;
