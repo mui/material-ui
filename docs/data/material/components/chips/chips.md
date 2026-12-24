@@ -88,9 +88,9 @@ To have them support multiline content, use the `sx` prop to add `height:auto` t
 ## Chip array
 
 An example of rendering multiple chips from an array of values.
-Deleting a chip removes it from the array. Note that since no
-`onClick` prop is defined, the `Chip` can be focused, but does not
-gain depth while clicked or touched.
+Deleting a chip removes it from the array.
+After a keyboard deletion, focus moves to the next deletable chip, or to the previous one when the last chip is deleted.
+Note that since no `onClick` prop is defined, the `Chip` can be focused, but does not gain depth while clicked or touched.
 
 {{"component": "file://./demos/array/index.ts"}}
 
@@ -104,4 +104,5 @@ An enabled Chip with `onClick` or `onDelete` is a tab stop by default. It has th
 If the Chip only has an `onClick` handler, omit `clickable={false}` to keep its default root accessible by keyboard.
 When an enabled deletable Chip has focus, releasing `Backspace` or `Delete` calls `onDelete`.
 After a deletion, move focus to the next chip or to a nearby control, because the deleted chip leaves the page.
+The [Chip array](#chip-array) demo shows one way to do this.
 To remove a disabled deletable Chip from the tab order, set `skipFocusWhenDisabled`.
