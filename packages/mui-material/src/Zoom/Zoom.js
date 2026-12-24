@@ -1,4 +1,5 @@
 'use client';
+import * as React from 'react';
 import PropTypes from 'prop-types';
 import elementAcceptingRef from '@mui/utils/elementAcceptingRef';
 import createSimpleTransition from '../transitions/createSimpleTransition';
@@ -7,7 +8,7 @@ import createSimpleTransition from '../transitions/createSimpleTransition';
  * The Zoom transition can be used for the floating variant of the
  * [Button](/material-ui/react-floating-action-button/#animation) component.
  */
-const Zoom = createSimpleTransition('transform', 'scale(0)', 'none');
+const Zoom = React.forwardRef(createSimpleTransition('transform', 'scale(0)', 'none'));
 
 if (process.env.NODE_ENV !== 'production') {
   Zoom.displayName = 'Zoom';

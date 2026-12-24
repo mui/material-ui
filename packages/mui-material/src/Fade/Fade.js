@@ -1,4 +1,5 @@
 'use client';
+import * as React from 'react';
 import PropTypes from 'prop-types';
 import elementAcceptingRef from '@mui/utils/elementAcceptingRef';
 import createSimpleTransition from '../transitions/createSimpleTransition';
@@ -6,7 +7,7 @@ import createSimpleTransition from '../transitions/createSimpleTransition';
 /**
  * The Fade transition is used by the [Modal](/material-ui/react-modal/) component.
  */
-const Fade = createSimpleTransition('opacity', 0, 1);
+const Fade = React.forwardRef(createSimpleTransition('opacity', 0, 1));
 
 if (process.env.NODE_ENV !== 'production') {
   Fade.displayName = 'Fade';

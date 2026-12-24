@@ -49,6 +49,16 @@ const useExternalPropsFromInputBase = [
   'value',
 ];
 
+const transitionCallbacks = [
+  'onEnter',
+  'onEntered',
+  'onEntering',
+  'onExit',
+  'onExiting',
+  'onExited',
+];
+const simpleTransitionProps = [...transitionCallbacks, 'style'];
+
 /**
  * A map of components and their props that should be documented
  * but are not used directly in their implementation.
@@ -64,6 +74,7 @@ const useExternalDocumentation: Record<string, '*' | readonly string[]> = {
   // In DialogContentText we pass it through
   // Therefore it's considered "unused" in the actual component but we still want to document it.
   DialogContentText: ['classes'],
+  Fade: simpleTransitionProps,
   FilledInput: useExternalPropsFromInputBase,
   IconButton: ['disableRipple'],
   Input: useExternalPropsFromInputBase,
@@ -97,15 +108,9 @@ const useExternalDocumentation: Record<string, '*' | readonly string[]> = {
   Tab: ['disableRipple'],
   TextField: ['margin'],
   ToggleButton: ['disableRipple'],
+  Zoom: simpleTransitionProps,
 };
-const transitionCallbacks = [
-  'onEnter',
-  'onEntered',
-  'onEntering',
-  'onExit',
-  'onExiting',
-  'onExited',
-];
+
 /**
  * These are components that use props implemented by external components.
  * Those props have their own JSDoc which we don't want to emit in our docs
