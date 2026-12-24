@@ -24,12 +24,12 @@ import {
  *
  * Demos:
  *
- * - [Number Field](https://next.mui.com/material-ui/react-number-field/)
+ * - [Number Field](https://mui.com/material-ui/react-number-field/)
  *
  * API:
  *
- * - [NumberField API](https://next.mui.com/material-ui/api/number-field/)
- * - inherits [FormControl API](https://next.mui.com/material-ui/api/form-control/)
+ * - [NumberField API](https://mui.com/material-ui/api/number-field/)
+ * - inherits [FormControl API](https://mui.com/material-ui/api/form-control/)
  */
 const NumberField = React.forwardRef(function NumberField(
   inProps: NumberFieldProps,
