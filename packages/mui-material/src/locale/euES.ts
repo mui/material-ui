@@ -1,7 +1,9 @@
 import type { Localization } from './utils/LocaleTextApi';
 import buildFormatNumber from './utils/buildFormatNumber';
 
-const formatNumber = buildFormatNumber('eu-ES');
+// Chromium has no eu-ES number data. ca-ES formats numbers the same way.
+// eu-ES is the fallback for Intl polyfills.
+const formatNumber = buildFormatNumber(['ca-ES', 'eu-ES']);
 
 export const euES: Localization = {
   components: {
