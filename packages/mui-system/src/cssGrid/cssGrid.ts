@@ -1,59 +1,13 @@
 import style from '../style';
 import type { PropsFor, SimpleStyleFunction } from '../style';
 import compose from '../compose';
-import { createUnaryUnit, getValue } from '../spacing';
-import { handleBreakpoints } from '../breakpoints';
-import responsivePropType from '../responsivePropType';
+import createUnaryStyle from '../spacing/createUnaryStyle';
 
-export const gap = ((props: any) => {
-  if (props.gap !== undefined && props.gap !== null) {
-    const transformer = createUnaryUnit(props.theme, 'spacing', 8, 'gap');
-    const styleFromPropValue = (propValue: any) => ({
-      gap: getValue(transformer as any, propValue),
-    });
-    return handleBreakpoints(props, props.gap, styleFromPropValue);
-  }
-
-  return null;
-}) as unknown as SimpleStyleFunction<'gap'>;
-
-(gap as any).propTypes = process.env.NODE_ENV !== 'production' ? { gap: responsivePropType } : {};
-
-(gap as any).filterProps = ['gap'];
-
-export const columnGap = ((props: any) => {
-  if (props.columnGap !== undefined && props.columnGap !== null) {
-    const transformer = createUnaryUnit(props.theme, 'spacing', 8, 'columnGap');
-    const styleFromPropValue = (propValue: any) => ({
-      columnGap: getValue(transformer as any, propValue),
-    });
-    return handleBreakpoints(props, props.columnGap, styleFromPropValue);
-  }
-
-  return null;
-}) as unknown as SimpleStyleFunction<'columnGap'>;
-
-(columnGap as any).propTypes =
-  process.env.NODE_ENV !== 'production' ? { columnGap: responsivePropType } : {};
-
-(columnGap as any).filterProps = ['columnGap'];
-
-export const rowGap = ((props: any) => {
-  if (props.rowGap !== undefined && props.rowGap !== null) {
-    const transformer = createUnaryUnit(props.theme, 'spacing', 8, 'rowGap');
-    const styleFromPropValue = (propValue: any) => ({
-      rowGap: getValue(transformer as any, propValue),
-    });
-    return handleBreakpoints(props, props.rowGap, styleFromPropValue);
-  }
-
-  return null;
-}) as unknown as SimpleStyleFunction<'rowGap'>;
-
-(rowGap as any).propTypes =
-  process.env.NODE_ENV !== 'production' ? { rowGap: responsivePropType } : {};
-
-(rowGap as any).filterProps = ['rowGap'];
+export const gap = createUnaryStyle('gap', 'spacing', 8, (gap) => ({ gap }));
+export const columnGap = createUnaryStyle('columnGap', 'spacing', 8, (columnGap) => ({
+  columnGap,
+}));
+export const rowGap = createUnaryStyle('rowGap', 'spacing', 8, (rowGap) => ({ rowGap }));
 
 export const gridColumn = style({
   prop: 'gridColumn',

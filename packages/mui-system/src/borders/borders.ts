@@ -1,9 +1,7 @@
-import responsivePropType from '../responsivePropType';
 import style from '../style';
 import type { PropsFor, SimpleStyleFunction, TransformFunction } from '../style';
 import compose from '../compose';
-import { createUnaryUnit, getValue } from '../spacing';
-import { handleBreakpoints } from '../breakpoints';
+import createUnaryStyle from '../spacing/createUnaryStyle';
 
 /** @internal */
 export function borderTransform(value: unknown) {
@@ -38,22 +36,12 @@ export const borderLeftColor = createBorderStyle('borderLeftColor');
 export const outline = createBorderStyle('outline', borderTransform);
 export const outlineColor = createBorderStyle('outlineColor');
 
-export const borderRadius = ((props: any) => {
-  if (props.borderRadius !== undefined && props.borderRadius !== null) {
-    const transformer = createUnaryUnit(props.theme, 'shape.borderRadius', 4, 'borderRadius');
-    const styleFromPropValue = (propValue: any) => ({
-      borderRadius: getValue(transformer as any, propValue),
-    });
-    return handleBreakpoints(props, props.borderRadius, styleFromPropValue);
-  }
-
-  return null;
-}) as unknown as SimpleStyleFunction<'borderRadius'>;
-
-(borderRadius as any).propTypes =
-  process.env.NODE_ENV !== 'production' ? { borderRadius: responsivePropType } : {};
-
-(borderRadius as any).filterProps = ['borderRadius'];
+export const borderRadius = createUnaryStyle(
+  'borderRadius',
+  'shape.borderRadius',
+  4,
+  (borderRadius) => ({ borderRadius }),
+);
 
 const borders = compose(
   border,
