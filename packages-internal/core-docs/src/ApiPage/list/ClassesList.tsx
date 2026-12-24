@@ -46,7 +46,7 @@ type ClassesListProps = {
   classes: ClassDefinition[];
   displayOption: 'collapsed' | 'expanded';
   /**
-   * If `true` the the associated key in the classes object is visible.
+   * If `true` the associated key in the classes object is visible.
    */
   displayClassKeys?: boolean;
 };
