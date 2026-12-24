@@ -56,6 +56,13 @@ export const plPL: Localization = {
         openText: 'Otwórz',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Zwiększ',
+        decrementText: 'Zmniejsz',
+        roleDescriptionText: 'Pole liczbowe',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Zamknij',

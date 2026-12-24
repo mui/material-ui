@@ -53,6 +53,13 @@ export const srRS: Localization = {
         openText: 'Otvori',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Povećaj',
+        decrementText: 'Smanji',
+        roleDescriptionText: 'Brojčano polje',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Zatvori',

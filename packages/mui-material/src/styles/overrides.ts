@@ -1,6 +1,6 @@
 import type { CSSObject, CSSInterpolation, Interpolation } from '@mui/system';
 import type { PopperClassKey } from '../Popper';
-import type { ComponentsPropsList } from './props';
+import type { ComponentsPropsList, ComponentsOwnerStateList } from './props';
 import type { AccordionActionsClassKey } from '../AccordionActions';
 import type { AccordionClassKey } from '../Accordion';
 import type { AccordionDetailsClassKey } from '../AccordionDetails';
@@ -70,6 +70,7 @@ import type { MenuListClassKey } from '../MenuList';
 import type { MobileStepperClassKey } from '../MobileStepper';
 import type { ModalClassKey } from '../Modal';
 import type { NativeSelectClassKey } from '../NativeSelect';
+import type { NumberFieldClassKey } from '../NumberField';
 import type { OutlinedInputClassKey } from '../OutlinedInput';
 import type { PaginationClassKey } from '../Pagination';
 import type { PaginationItemClassKey } from '../PaginationItem';
@@ -124,12 +125,11 @@ export type OverridesStyleRules<
 > = Record<
   ClassKey,
   Interpolation<
-    // Record<string, unknown> is for other props that the slot receive internally
-    // Documenting all ownerStates could be a huge work, let's wait until we have a real needs from developers.
+    // Other internal slot props and owner-state fields can vary by component.
     (ComponentName extends keyof ComponentsPropsList
       ? ComponentsPropsList[ComponentName] &
           Record<string, unknown> & {
-            ownerState: ComponentsPropsList[ComponentName] & Record<string, unknown>;
+            ownerState: ComponentsOwnerStateList[ComponentName] & Record<string, unknown>;
           }
       : {}) & {
       theme: Theme;
@@ -215,6 +215,7 @@ export interface ComponentNameToClassKey {
   MuiMobileStepper: MobileStepperClassKey;
   MuiModal: ModalClassKey;
   MuiNativeSelect: NativeSelectClassKey;
+  MuiNumberField: Exclude<NumberFieldClassKey, 'htmlInput' | 'scrubbing'>;
   MuiOutlinedInput: OutlinedInputClassKey;
   MuiPagination: PaginationClassKey;
   MuiPaginationItem: PaginationItemClassKey;

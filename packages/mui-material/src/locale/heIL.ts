@@ -45,6 +45,13 @@ export const heIL: Localization = {
         openText: 'פתח',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'הגדלה',
+        decrementText: 'הקטנה',
+        roleDescriptionText: 'שדה מספרי',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'סגור',

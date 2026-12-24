@@ -44,6 +44,13 @@ export const zhTW: Localization = {
         openText: '開啟',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: '增加',
+        decrementText: '減少',
+        roleDescriptionText: '數字輸入欄位',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: '關閉',

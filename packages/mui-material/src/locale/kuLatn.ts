@@ -47,6 +47,13 @@ export const kuLatn: Localization = {
         openText: 'Veke',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Zêde bike',
+        decrementText: 'Kêm bike',
+        roleDescriptionText: 'Qada hejmarê',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Bigre',

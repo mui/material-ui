@@ -51,6 +51,13 @@ export const azAZ: Localization = {
         openText: 'Открыть',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Artır',
+        decrementText: 'Azalt',
+        roleDescriptionText: 'Ədəd sahəsi',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Bağlamaq',

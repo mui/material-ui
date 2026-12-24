@@ -46,6 +46,13 @@ export const elGR: Localization = {
         openText: 'Άνοιγμα',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Αύξηση',
+        decrementText: 'Μείωση',
+        roleDescriptionText: 'Αριθμητικό πεδίο',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Κλείσιμο',

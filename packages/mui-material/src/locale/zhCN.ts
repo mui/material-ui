@@ -44,6 +44,13 @@ export const zhCN: Localization = {
         openText: '打开',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: '增加',
+        decrementText: '减少',
+        roleDescriptionText: '数字输入框',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: '关闭',

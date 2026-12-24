@@ -42,6 +42,13 @@ export const huHU: Localization = {
         openText: 'Megnyitás',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Növelés',
+        decrementText: 'Csökkentés',
+        roleDescriptionText: 'Számmező',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Bezárás',

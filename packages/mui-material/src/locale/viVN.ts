@@ -45,6 +45,13 @@ export const viVN: Localization = {
         openText: 'Mở',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Tăng',
+        decrementText: 'Giảm',
+        roleDescriptionText: 'Trường nhập số',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Đóng',

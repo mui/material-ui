@@ -45,6 +45,13 @@ export const esES: Localization = {
         openText: 'Abierto',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Aumentar',
+        decrementText: 'Disminuir',
+        roleDescriptionText: 'Campo numérico',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Cerrar',

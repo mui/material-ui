@@ -45,6 +45,13 @@ export const svSE: Localization = {
         openText: 'Öppna',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Öka',
+        decrementText: 'Minska',
+        roleDescriptionText: 'Talfält',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Stäng',

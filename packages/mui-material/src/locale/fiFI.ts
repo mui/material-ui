@@ -45,6 +45,13 @@ export const fiFI: Localization = {
         openText: 'Avaa',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Suurenna',
+        decrementText: 'Pienennä',
+        roleDescriptionText: 'Numerokenttä',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Sulje',

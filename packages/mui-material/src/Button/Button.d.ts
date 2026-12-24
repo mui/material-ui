@@ -133,7 +133,6 @@ export type ExtendButton<TypeMap extends OverridableTypeMap> = ExtendButtonBase<
  * - [Button Group](https://mui.com/material-ui/react-button-group/)
  * - [Button](https://mui.com/material-ui/react-button/)
  * - [Menubar](https://mui.com/material-ui/react-menubar/)
- * - [Number Field](https://mui.com/material-ui/react-number-field/)
  * - [Transfer List](https://mui.com/material-ui/react-transfer-list/)
  *
  * API:

@@ -51,6 +51,13 @@ export const myMY: Localization = {
         openText: 'ဖွင့်သည်။',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'တိုးရန်',
+        decrementText: 'လျှော့ရန်',
+        roleDescriptionText: 'ကိန်းဂဏန်းထည့်ရန် အကွက်',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'ပိတ်လိုက်',
