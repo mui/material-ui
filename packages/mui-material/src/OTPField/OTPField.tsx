@@ -32,11 +32,11 @@ function defaultGetAriaLabel(position: number, length: number) {
  *
  * Demos:
  *
- * - [OTP Field](https://next.mui.com/material-ui/react-otp-field/)
+ * - [OTP Field](https://mui.com/material-ui/react-otp-field/)
  *
  * API:
  *
- * - [OTPField API](https://next.mui.com/material-ui/api/otp-field/)
+ * - [OTPField API](https://mui.com/material-ui/api/otp-field/)
  */
 const OTPField = React.forwardRef(function OTPField(
   inProps: OTPFieldProps,

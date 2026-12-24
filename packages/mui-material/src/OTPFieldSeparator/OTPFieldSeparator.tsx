@@ -67,11 +67,11 @@ const SeparatorRoot = styled(BaseOTPField.Separator, {
  *
  * Demos:
  *
- * - [OTP Field](https://next.mui.com/material-ui/react-otp-field/)
+ * - [OTP Field](https://mui.com/material-ui/react-otp-field/)
  *
  * API:
  *
- * - [OTPFieldSeparator API](https://next.mui.com/material-ui/api/otp-field-separator/)
+ * - [OTPFieldSeparator API](https://mui.com/material-ui/api/otp-field-separator/)
  */
 const OTPFieldSeparator = React.forwardRef(function OTPFieldSeparator(
   inProps: OTPFieldSeparatorProps,

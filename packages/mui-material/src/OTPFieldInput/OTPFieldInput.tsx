@@ -52,11 +52,11 @@ export interface OTPFieldInputOwnerState
  *
  * Demos:
  *
- * - [OTP Field](https://next.mui.com/material-ui/react-otp-field/)
+ * - [OTP Field](https://mui.com/material-ui/react-otp-field/)
  *
  * API:
  *
- * - [OTPFieldInput API](https://next.mui.com/material-ui/api/otp-field-input/)
+ * - [OTPFieldInput API](https://mui.com/material-ui/api/otp-field-input/)
  */
 const OTPFieldInput = React.forwardRef(function OTPFieldInput(
   inProps: OTPFieldInputProps,
