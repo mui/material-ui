@@ -1,30 +1,15 @@
 'use client';
 import * as React from 'react';
 import PropTypes from 'prop-types';
-import clsx from 'clsx';
-import composeClasses from '@mui/utils/composeClasses';
+import { actionsOverridesResolver, getActionsRootProps } from '../internal/actions';
 import { styled } from '../zero-styled';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import { getAccordionActionsUtilityClass } from './accordionActionsClasses';
 
-const useUtilityClasses = (ownerState) => {
-  const { classes, disableSpacing } = ownerState;
-
-  const slots = {
-    root: ['root', !disableSpacing && 'spacing'],
-  };
-
-  return composeClasses(slots, getAccordionActionsUtilityClass, classes);
-};
-
 const AccordionActionsRoot = styled('div', {
   name: 'MuiAccordionActions',
   slot: 'Root',
-  overridesResolver: (props, styles) => {
-    const { ownerState } = props;
-
-    return [styles.root, !ownerState.disableSpacing && styles.spacing];
-  },
+  overridesResolver: actionsOverridesResolver,
 })({
   display: 'flex',
   alignItems: 'center',
@@ -44,18 +29,9 @@ const AccordionActionsRoot = styled('div', {
 
 const AccordionActions = React.forwardRef(function AccordionActions(inProps, ref) {
   const props = useDefaultProps({ props: inProps, name: 'MuiAccordionActions' });
-  const { className, disableSpacing = false, ...other } = props;
-  const ownerState = { ...props, disableSpacing };
-
-  const classes = useUtilityClasses(ownerState);
 
   return (
-    <AccordionActionsRoot
-      className={clsx(classes.root, className)}
-      ref={ref}
-      ownerState={ownerState}
-      {...other}
-    />
+    <AccordionActionsRoot {...getActionsRootProps(props, ref, getAccordionActionsUtilityClass)} />
   );
 });
 
