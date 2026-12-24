@@ -81,7 +81,7 @@ function interpolateScheme(template: string, variable: string) {
       tokens.push(serializeScriptValue(segments[index]));
     }
   }
-  return tokens.join(' + ') || '""';
+  return tokens.join('+') || '""';
 }
 
 /**
@@ -124,8 +124,7 @@ export function buildInitColorSchemeScript(options?: InitColorSchemeScriptProps)
   }
   if (attribute.startsWith('.')) {
     const selector = attribute.substring(1);
-    setter += `${colorSchemeNode}.classList.remove(${interpolateScheme(selector, 'light')}, ${interpolateScheme(selector, 'dark')});
-      ${colorSchemeNode}.classList.add(${interpolateScheme(selector, 'colorScheme')});`;
+    setter += `${colorSchemeNode}.classList.remove(${interpolateScheme(selector, 'light')},${interpolateScheme(selector, 'dark')});${colorSchemeNode}.classList.add(${interpolateScheme(selector, 'colorScheme')});`;
   }
   const matches = attribute.match(/\[([^[\]]+)\]/); // case [data-color-scheme='%s'] or [data-color-scheme]
   if (matches) {
@@ -133,16 +132,14 @@ export function buildInitColorSchemeScript(options?: InitColorSchemeScriptProps)
     const attr = separator === -1 ? matches[1] : matches[1].slice(0, separator);
     const value = separator === -1 ? undefined : matches[1].slice(separator + 1);
     if (!value) {
-      setter += `${colorSchemeNode}.removeAttribute(${interpolateScheme(attr, 'light')});
-      ${colorSchemeNode}.removeAttribute(${interpolateScheme(attr, 'dark')});`;
+      setter += `${colorSchemeNode}.removeAttribute(${interpolateScheme(attr, 'light')});${colorSchemeNode}.removeAttribute(${interpolateScheme(attr, 'dark')});`;
     }
     const attributeValue = value
       ? interpolateScheme(value.replace(/^(['"])(.*)\1$/, '$2'), 'colorScheme')
       : '""';
-    setter += `
-      ${colorSchemeNode}.setAttribute(${interpolateScheme(attr, 'colorScheme')}, ${attributeValue});`;
+    setter += `${colorSchemeNode}.setAttribute(${interpolateScheme(attr, 'colorScheme')},${attributeValue});`;
   } else if (!attribute.startsWith('.')) {
-    setter += `${colorSchemeNode}.setAttribute(${serializeScriptValue(attribute)}, colorScheme);`;
+    setter += `${colorSchemeNode}.setAttribute(${serializeScriptValue(attribute)},colorScheme);`;
   }
 
   return (
@@ -152,31 +149,17 @@ export function buildInitColorSchemeScript(options?: InitColorSchemeScriptProps)
       nonce={typeof window === 'undefined' ? nonce : ''}
       // eslint-disable-next-line react/no-danger
       dangerouslySetInnerHTML={{
-        __html: `(function() {
-try {
-  let colorScheme = '';
-  const mode = localStorage.getItem(${serializeScriptValue(modeStorageKey)}) || ${serializeScriptValue(defaultMode)};
-  const dark = localStorage.getItem(${serializeScriptValue(`${colorSchemeStorageKey}-dark`)}) || ${serializeScriptValue(defaultDarkColorScheme)};
-  const light = localStorage.getItem(${serializeScriptValue(`${colorSchemeStorageKey}-light`)}) || ${serializeScriptValue(defaultLightColorScheme)};
-  if (mode === 'system') {
-    // handle system mode
-    const mql = window.matchMedia('(prefers-color-scheme: dark)');
-    if (mql.matches) {
-      colorScheme = dark
-    } else {
-      colorScheme = light
-    }
-  }
-  if (mode === 'light') {
-    colorScheme = light;
-  }
-  if (mode === 'dark') {
-    colorScheme = dark;
-  }
-  if (colorScheme) {
-    ${setter}
-  }
-} catch(e){}})();`,
+        // The inline script is minified to reduce both the JS bundle and every
+        // SSR HTML payload. Readable equivalent:
+        //   const mode = localStorage.getItem(modeStorageKey) || defaultMode;
+        //   const dark = localStorage.getItem(`${colorSchemeStorageKey}-dark`) || defaultDarkColorScheme;
+        //   const light = localStorage.getItem(`${colorSchemeStorageKey}-light`) || defaultLightColorScheme;
+        //   const colorScheme = mode === 'dark' ? dark
+        //     : mode === 'light' ? light
+        //     : mode === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? dark : light)
+        //     : '';
+        //   if (colorScheme) { setter }
+        __html: `(function(){try{const mode=localStorage.getItem(${serializeScriptValue(modeStorageKey)})||${serializeScriptValue(defaultMode)};const dark=localStorage.getItem(${serializeScriptValue(`${colorSchemeStorageKey}-dark`)})||${serializeScriptValue(defaultDarkColorScheme)};const light=localStorage.getItem(${serializeScriptValue(`${colorSchemeStorageKey}-light`)})||${serializeScriptValue(defaultLightColorScheme)};const colorScheme=mode==='dark'?dark:mode==='light'?light:mode==='system'?(window.matchMedia('(prefers-color-scheme: dark)').matches?dark:light):'';if(colorScheme){${setter}}}catch(e){}})();`,
       }}
     />
   );
