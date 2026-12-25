@@ -99,7 +99,7 @@ export default function createContainer<Theme extends RequiredThemeStructure = D
         const value = breakpoints.values[breakpoint as Breakpoint];
 
         if (value !== 0) {
-          const query = breakpoints.up(breakpoint);
+          const query = breakpoints.up(breakpoint as Breakpoint);
           styles[query] = { ...styles[query], maxWidth: `${value}${breakpoints.unit}` };
         }
       });
