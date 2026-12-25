@@ -101,13 +101,13 @@ export const style = ({ ownerState, theme }: StyleFunctionProps) => {
     const spacingValues = resolveBreakpointValues({ values: spacing, base });
 
     if (typeof directionValues === 'object') {
-      let previousDirectionValue: 'row' | 'row-reverse' | 'column' | 'column-reverse' =
-        'column';
-      Object.keys(directionValues).forEach((breakpoint) => {
-        if (!directionValues[breakpoint]) {
+      Object.keys(directionValues).forEach((breakpoint, index, breakpoints) => {
+        const directionValue = directionValues[breakpoint];
+        if (!directionValue) {
+          const previousDirectionValue =
+            index > 0 ? directionValues[breakpoints[index - 1]] : 'column';
           directionValues[breakpoint] = previousDirectionValue;
         }
-        previousDirectionValue = directionValues[breakpoint];
       });
     }
 
@@ -125,7 +125,7 @@ export const style = ({ ownerState, theme }: StyleFunctionProps) => {
           [`margin${
             sideFromDirection[
               breakpoint && typeof directionValues === 'object'
-                ? directionValues[breakpoint]
+                ? directionValues[breakpoint as Breakpoint]
                 : (direction as string)
             ]
           }`]: getValue(transformer, propValue),
