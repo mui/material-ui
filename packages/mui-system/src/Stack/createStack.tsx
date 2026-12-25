@@ -117,7 +117,7 @@ export const style = ({ ownerState, theme }: StyleFunctionProps) => {
       }
       let directionValue = direction as string;
       if (breakpoint && typeof directionValues === 'object') {
-        directionValue = directionValues[breakpoint];
+        directionValue = directionValues[breakpoint] as string;
       }
       return {
         // The useFlexGap={false} implement relies on each child to give up control of the margin.
