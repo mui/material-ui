@@ -36,8 +36,8 @@ function emitCurrentTabStorageChange(key: string) {
   }
 }
 
-function subscribe(area: Storage | null, key: string | null, callback: () => void): () => void {
-  if (!key || !area) {
+function subscribe(area: Storage, key: string | null, callback: () => void): () => void {
+  if (!key) {
     return () => {};
   }
   const storageHandler = (event: StorageEvent) => {
@@ -53,8 +53,8 @@ function subscribe(area: Storage | null, key: string | null, callback: () => voi
   };
 }
 
-function getSnapshot(area: Storage | null, key: string | null): string | null {
-  if (!key || !area) {
+function getSnapshot(area: Storage, key: string | null): string | null {
+  if (!key) {
     return null;
   }
   try {
@@ -66,8 +66,8 @@ function getSnapshot(area: Storage | null, key: string | null): string | null {
   }
 }
 
-function setValue(area: Storage | null, key: string | null, value: string | null) {
-  if (!key || !area) {
+function setValue(area: Storage, key: string | null, value: string | null) {
+  if (!key) {
     return;
   }
   try {
@@ -84,12 +84,24 @@ function setValue(area: Storage | null, key: string | null, value: string | null
   emitCurrentTabStorageChange(key);
 }
 
-function getLocalStorage(): Storage | null {
+// Used when the page can't access localStorage, so hooks with the same key still share the value.
+const memoryStorage = new Map<string, string>();
+const memoryArea = {
+  getItem: (key: string) => memoryStorage.get(key) ?? null,
+  setItem: (key: string, value: string) => {
+    memoryStorage.set(key, value);
+  },
+  removeItem: (key: string) => {
+    memoryStorage.delete(key);
+  },
+} as Storage;
+
+function getLocalStorage(): Storage {
   try {
     return window.localStorage;
   } catch {
     // Reading the property throws a SecurityError when site data is blocked.
-    return null;
+    return memoryArea;
   }
 }
 
@@ -194,7 +206,7 @@ function useLocalStorageStateBrowser(
 
   const [nonStoredValue, setNonStoredValue] = React.useState(initialValue);
 
-  if (!key || !area) {
+  if (!key) {
     return [nonStoredValue, setNonStoredValue];
   }
 
