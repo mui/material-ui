@@ -115,6 +115,10 @@ export const style = ({ ownerState, theme }: StyleFunctionProps) => {
       if (useFlexGap) {
         return { gap: getValue(transformer, propValue) };
       }
+      let directionValue = direction as string;
+      if (breakpoint && typeof directionValues === 'object') {
+        directionValue = directionValues[breakpoint];
+      }
       return {
         // The useFlexGap={false} implement relies on each child to give up control of the margin.
         // We need to reset the margin to avoid double spacing.
@@ -122,13 +126,7 @@ export const style = ({ ownerState, theme }: StyleFunctionProps) => {
           margin: 0,
         },
         '& > :not(style) ~ :not(style)': {
-          [`margin${
-            sideFromDirection[
-              breakpoint && typeof directionValues === 'object'
-                ? directionValues[breakpoint as Breakpoint]
-                : (direction as string)
-            ]
-          }`]: getValue(transformer, propValue),
+          [`margin${sideFromDirection[directionValue]}`]: getValue(transformer, propValue),
         },
       };
     };
