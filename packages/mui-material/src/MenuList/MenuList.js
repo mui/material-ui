@@ -268,8 +268,8 @@ const MenuList = React.forwardRef(function MenuList(inProps, ref) {
 
     const isModifierKeyPressed = event.ctrlKey || event.metaKey || event.altKey;
 
-    if (isModifierKeyPressed && onKeyDown) {
-      onKeyDown(event);
+    if (isModifierKeyPressed) {
+      onKeyDown?.(event);
 
       return;
     }
