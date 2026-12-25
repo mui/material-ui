@@ -101,7 +101,8 @@ export const style = ({ ownerState, theme }: StyleFunctionProps) => {
     const spacingValues = resolveBreakpointValues({ values: spacing, base });
 
     if (typeof directionValues === 'object') {
-      let previousDirectionValue = 'column';
+      let previousDirectionValue: 'row' | 'row-reverse' | 'column' | 'column-reverse' =
+        'column';
       Object.keys(directionValues).forEach((breakpoint) => {
         if (!directionValues[breakpoint]) {
           directionValues[breakpoint] = previousDirectionValue;
