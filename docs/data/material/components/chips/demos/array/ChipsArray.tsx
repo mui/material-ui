@@ -23,7 +23,18 @@ export default function ChipsArray() {
     { key: 4, label: 'Vue.js' },
   ]);
 
-  const handleDelete = (chipToDelete: ChipData) => () => {
+  const chipRefs = React.useRef<Record<number, HTMLDivElement | null>>({});
+  const isDeletable = (chip: ChipData) => chip.label !== 'React';
+
+  const handleDelete = (chipToDelete: ChipData) => (event: React.SyntheticEvent) => {
+    // After a keyboard deletion, move focus to a nearby chip before this one leaves the page.
+    const deletableChips = chipData.filter(isDeletable);
+    const index = deletableChips.indexOf(chipToDelete);
+    const chipToFocus = deletableChips[index + 1] ?? deletableChips[index - 1];
+    if (event.type === 'keyup' && chipToFocus) {
+      chipRefs.current[chipToFocus.key]?.focus();
+    }
+
     setChipData((chips) => chips.filter((chip) => chip.key !== chipToDelete.key));
   };
 
@@ -49,9 +60,12 @@ export default function ChipsArray() {
         return (
           <ListItem key={data.key}>
             <Chip
+              ref={(node) => {
+                chipRefs.current[data.key] = node;
+              }}
               icon={icon}
               label={data.label}
-              onDelete={data.label === 'React' ? undefined : handleDelete(data)}
+              onDelete={isDeletable(data) ? handleDelete(data) : undefined}
             />
           </ListItem>
         );
