@@ -228,6 +228,19 @@ describe('<MenuList> integration', () => {
         expect(onKeyDown.firstCall.args[0]).to.have.property('ctrlKey', true);
         expect(onKeyDown.firstCall.args[0]).to.have.property('defaultPrevented', false);
       });
+
+      it('does not intercept Ctrl+R when an item starts with R', () => {
+        render(
+          <MenuList autoFocusItem>
+            <MenuItem>Open</MenuItem>
+            <MenuItem>Rename</MenuItem>
+          </MenuList>,
+        );
+
+        const openItem = screen.getByRole('menuitem', { name: 'Open' });
+        expect(fireEvent.keyDown(openItem, { key: 'r', ctrlKey: true })).to.equal(true);
+        expect(openItem).toHaveFocus();
+      });
     });
   });
 
