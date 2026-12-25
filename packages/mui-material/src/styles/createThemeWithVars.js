@@ -26,9 +26,7 @@ import defaultGetSelector from './createGetSelector';
 import { stringifyTheme } from './stringifyTheme';
 import { light, dark } from './createPalette';
 import { attachFocusVisible, mergeFocusVisibleInput } from './focusVisible';
-
-const alertSeverities = ['error', 'info', 'success', 'warning'];
-const componentColors = ['primary', 'secondary', ...alertSeverities];
+import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
 
 function assignNode(obj, keys) {
   keys.forEach((k) => {
@@ -299,30 +297,40 @@ export default function createThemeWithVars(options = {}, ...args) {
       'TableCell',
       'Tooltip',
     ]);
+    // Includes the custom colors, for example `palette.salmon`.
+    const getPaletteColors = (requiredTokens) =>
+      Object.entries(palette)
+        .filter(createSimplePaletteValueFilter(requiredTokens))
+        .map(([color]) => color);
+
     function setAlertTokens(isLight) {
       const filledShade = isLight ? 'main' : 'dark';
       const lightShade = (color) =>
         nativeColor ? getCssVar(`palette-${color}-light`) : palette[color].light;
-      const setTokens = (suffix, getValue) => {
-        for (const color of alertSeverities) {
+      const setTokens = (suffix, requiredToken, getValue) => {
+        for (const color of getPaletteColors([requiredToken])) {
           setColor(palette.Alert, `${color}${suffix}`, getValue(color));
         }
       };
-      setTokens('Color', (color) =>
+      setTokens('Color', 'light', (color) =>
         colorMix(isLight ? safeDarken : safeLighten, lightShade(color), 0.6),
       );
-      setTokens('FilledBg', (color) => setCssVarColor(`palette-${color}-${filledShade}`));
-      setTokens('FilledColor', (color) =>
+      setTokens('FilledBg', filledShade, (color) =>
+        getCssVar(`palette-${color}-${filledShade}`, palette[color][filledShade]),
+      );
+      setTokens('FilledColor', filledShade, (color) =>
         silent(() => palette.getContrastText(palette[color][filledShade])),
       );
-      setTokens('StandardBg', (color) =>
+      setTokens('StandardBg', 'light', (color) =>
         colorMix(isLight ? safeLighten : safeDarken, lightShade(color), 0.9),
       );
-      setTokens('IconColor', (color) => setCssVarColor(`palette-${color}-main`));
+      setTokens('IconColor', 'light', (color) =>
+        getCssVar(`palette-${color}-main`, palette[color].main),
+      );
     }
 
     function setMixedTokens(component, suffix, method, coefficient) {
-      for (const color of componentColors) {
+      for (const color of getPaletteColors()) {
         const base = nativeColor ? getCssVar(`palette-${color}-main`) : palette[color].main;
         setColor(component, `${color}${suffix}`, colorMix(method, base, coefficient));
       }
