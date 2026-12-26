@@ -69,9 +69,12 @@ export default function createBreakpoints(breakpoints: BreakpointsOptions): Brea
   const sortedValues = sortBreakpointsValues(values as Record<string, number>);
   const keys = Object.keys(sortedValues);
 
+  function getValue(key: Breakpoint | number) {
+    return typeof (values as any)[key as any] === 'number' ? (values as any)[key as any] : key;
+  }
+
   function up(key: Breakpoint | number) {
-    const value =
-      typeof (values as any)[key as any] === 'number' ? (values as any)[key as any] : key;
+    const value = getValue(key);
     // A string that has its own unit, such as `40em`, is used as is.
     if (typeof value === 'string' && Number.isNaN(Number(value))) {
       return `@media (min-width:${value})`;
@@ -80,25 +83,17 @@ export default function createBreakpoints(breakpoints: BreakpointsOptions): Brea
   }
 
   function down(key: Breakpoint | number) {
-    const value =
-      typeof (values as any)[key as any] === 'number' ? (values as any)[key as any] : key;
-    return `@media (max-width:${(value as number) - step / 100}${unit})`;
+    return `@media (max-width:${(getValue(key) as number) - step / 100}${unit})`;
   }
 
   function between(start: Breakpoint | number, end: Breakpoint | number) {
     const endIndex = keys.indexOf(end as string);
+    const endValue =
+      endIndex !== -1 && typeof (values as any)[keys[endIndex]] === 'number'
+        ? (values as any)[keys[endIndex]]
+        : (end as number);
 
-    return (
-      `@media (min-width:${
-        typeof (values as any)[start as any] === 'number' ? (values as any)[start as any] : start
-      }${unit}) and ` +
-      `(max-width:${
-        (endIndex !== -1 && typeof (values as any)[keys[endIndex]] === 'number'
-          ? (values as any)[keys[endIndex]]
-          : (end as number)) -
-        step / 100
-      }${unit})`
-    );
+    return `@media (min-width:${getValue(start)}${unit}) and (max-width:${endValue - step / 100}${unit})`;
   }
 
   function only(key: Breakpoint): string {
@@ -125,10 +120,7 @@ export default function createBreakpoints(breakpoints: BreakpointsOptions): Brea
     );
   }
 
-  const mediaKeys: string[] = [];
-  for (let i = 0; i < keys.length; i += 1) {
-    mediaKeys.push(up(keys[i] as Breakpoint));
-  }
+  const mediaKeys = keys.map((key) => up(key as Breakpoint));
 
   return {
     keys: keys as Breakpoint[],
