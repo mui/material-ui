@@ -738,7 +738,7 @@ root.render(
     <ThemeProvider theme={theme}>
       <App />
     </ThemeProvider>
-  </StyledEngineProvider>;
+  </StyledEngineProvider>
 );
 ```
 
