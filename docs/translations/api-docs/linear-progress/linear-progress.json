@@ -5,6 +5,9 @@
     "color": {
       "description": "The color of the component. It supports both default and custom theme colors, which can be added as shown in the <a href=\"https://mui.com/material-ui/customization/palette/#custom-colors\">palette customization guide</a>."
     },
+    "dir": {
+      "description": "The text direction of the component. When set to <code>&#39;ltr&#39;</code> or <code>&#39;rtl&#39;</code>, it overrides the theme direction for the bar fill of the determinate and buffer variants, for example to keep a bar from being mirrored in a right-to-left app."
+    },
     "max": {
       "description": "The maximum value for the progress indicator for the determinate and buffer variants."
     },
