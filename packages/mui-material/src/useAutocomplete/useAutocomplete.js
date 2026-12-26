@@ -879,7 +879,7 @@ function useAutocomplete(props) {
 
       if (itemIndex === -1) {
         newValue.push(optionValue);
-      } else if (origin !== 'freeSolo') {
+      } else if (origin !== 'freeSolo' && reason !== 'blur') {
         newValue.splice(itemIndex, 1);
         reason = 'removeOption';
       }
