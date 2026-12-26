@@ -429,6 +429,32 @@ describe('<FocusTrap />', () => {
     expect(initialFocus).toHaveFocus();
   });
 
+  it('does not scroll when restoring focus on close', () => {
+    function Test(props: GenericProps) {
+      return (
+        <FocusTrap open {...props}>
+          <div data-testid="focus-root" tabIndex={-1}>
+            <input />
+          </div>
+        </FocusTrap>
+      );
+    }
+    const { setProps } = render(<Test />);
+
+    const trigger = initialFocus as HTMLElement;
+    const originalFocus = trigger.focus;
+    const focusCalls: Array<FocusOptions | undefined> = [];
+    trigger.focus = (options?: FocusOptions) => {
+      focusCalls.push(options);
+      originalFocus.call(trigger, options);
+    };
+
+    setProps({ open: false });
+
+    expect(initialFocus).toHaveFocus();
+    expect(focusCalls).to.deep.equal([{ preventScroll: true }]);
+  });
+
   it('undesired: enabling restore-focus logic when closing has no effect', () => {
     function Test(props: GenericProps) {
       return (
