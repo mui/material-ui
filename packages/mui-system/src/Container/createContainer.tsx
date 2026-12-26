@@ -39,9 +39,6 @@ const useThemePropsDefault = (inProps: ContainerProps) =>
   useThemePropsSystem({ props: inProps, name: 'MuiContainer', defaultTheme });
 
 const useUtilityClasses = (ownerState: ContainerProps, componentName: string) => {
-  const getContainerUtilityClass = (slot: string) => {
-    return generateUtilityClass(componentName, slot);
-  };
   const { classes, fixed, disableGutters, maxWidth } = ownerState;
 
   const slots = {
@@ -53,7 +50,7 @@ const useUtilityClasses = (ownerState: ContainerProps, componentName: string) =>
     ],
   };
 
-  return composeClasses(slots, getContainerUtilityClass, classes);
+  return composeClasses(slots, (slot) => generateUtilityClass(componentName, slot), classes);
 };
 
 type RequiredThemeStructure = Pick<DefaultTheme, 'breakpoints' | 'spacing'>;
