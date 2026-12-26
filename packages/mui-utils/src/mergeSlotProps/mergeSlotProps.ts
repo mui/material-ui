@@ -87,56 +87,20 @@ function mergeSlotProps<
   const { getSlotProps, additionalProps, externalSlotProps, externalForwardedProps, className } =
     parameters;
 
-  if (!getSlotProps) {
-    // The simpler case - getSlotProps is not defined, so no internal event handlers are defined,
-    // so we can simply merge all the props without having to worry about extracting event handlers.
-    const joinedClasses = clsx(
-      additionalProps?.className,
-      className,
-      externalForwardedProps?.className,
-      externalSlotProps?.className,
-    );
+  let internalSlotProps: WithCommonProps<SlotProps> | undefined;
+  let slotProps;
+  let forwardedProps;
 
-    const props = {
-      ...additionalProps,
-      ...externalForwardedProps,
-      ...externalSlotProps,
-    } as MergeSlotPropsResult<
-      SlotProps,
-      ExternalForwardedProps,
-      ExternalSlotProps,
-      AdditionalProps
-    >['props'];
-
-    if (joinedClasses.length > 0) {
-      props.className = joinedClasses;
-    }
-
-    if (additionalProps?.style || externalForwardedProps?.style || externalSlotProps?.style) {
-      const mergedStyle = {
-        ...additionalProps?.style,
-        ...externalForwardedProps?.style,
-        ...externalSlotProps?.style,
-      };
-      if (Object.keys(mergedStyle).length > 0) {
-        props.style = mergedStyle;
-      }
-    }
-
-    return {
-      props,
-      internalRef: undefined,
-    };
+  if (getSlotProps) {
+    // The slot handles external events, so only forward the remaining props.
+    const eventHandlers = extractEventHandlers({ ...externalForwardedProps, ...externalSlotProps });
+    slotProps = omitEventHandlers(externalSlotProps);
+    forwardedProps = omitEventHandlers(externalForwardedProps);
+    internalSlotProps = getSlotProps(eventHandlers);
+  } else {
+    slotProps = externalSlotProps;
+    forwardedProps = externalForwardedProps;
   }
-
-  // In this case, getSlotProps is responsible for calling the external event handlers.
-  // We don't need to include them in the merged props because of this.
-
-  const eventHandlers = extractEventHandlers({ ...externalForwardedProps, ...externalSlotProps });
-  const componentsPropsWithoutEventHandlers = omitEventHandlers(externalSlotProps);
-  const otherPropsWithoutEventHandlers = omitEventHandlers(externalForwardedProps);
-
-  const internalSlotProps = getSlotProps(eventHandlers);
 
   // The order of classes is important here.
   // Emotion (that we use in libraries consuming Base UI) depends on this order
@@ -153,8 +117,8 @@ function mergeSlotProps<
   const props = {
     ...internalSlotProps,
     ...additionalProps,
-    ...otherPropsWithoutEventHandlers,
-    ...componentsPropsWithoutEventHandlers,
+    ...forwardedProps,
+    ...slotProps,
   } as MergeSlotPropsResult<
     SlotProps,
     ExternalForwardedProps,
@@ -185,7 +149,7 @@ function mergeSlotProps<
 
   return {
     props,
-    internalRef: internalSlotProps.ref,
+    internalRef: internalSlotProps?.ref,
   };
 }
 
