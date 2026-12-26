@@ -22,4 +22,14 @@ describe('prepareTypographyVars', () => {
       subtitle2: '500 0.875rem/1.57 "Roboto", "Helvetica", "Arial", sans-serif',
     });
   });
+
+  it('should separate font size and font family when lineHeight is missing', () => {
+    expect(
+      prepareTypographyVars({
+        caption2: { fontWeight: 400, fontSize: '0.75rem', fontFamily: 'Arial' },
+      }),
+    ).to.deep.equal({
+      caption2: '400 0.75rem Arial',
+    });
+  });
 });
