@@ -132,7 +132,7 @@ const openRolesData: RoleCategory[] = [
       },
       {
         title: 'Operations Engineer',
-        description: 'Help up reach operational excellence using engineering skills.',
+        description: 'Help us reach operational excellence using engineering skills.',
         url: '/careers/operations-engineer/',
       },
     ],
