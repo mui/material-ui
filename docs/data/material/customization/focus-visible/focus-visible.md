@@ -74,25 +74,21 @@ createTheme({
 Components with their own focus box-shadow compose both layers — for example, the Button and Fab keep their focus elevation and render the box-shadow above together with it.
 :::
 
-:::warning
-Use a single box-shadow layer. A comma-separated value is not supported: only the first layer is inset on the inner focus indicator components, so every layer after it stays outset and is clipped away. To use several layers on those components, set them in [`insetOverrides`](#customizing-the-inner-focus-indicator).
-
-For a two-color ring, stack `outlineColor` and `boxShadow` as shown above rather than stacking two box-shadow layers.
-:::
-
 {{"component": "file://./demos/box-shadow/index.ts"}}
 
 To draw a different box-shadow on the inner focus indicator components, see [Customizing the inner focus indicator](#customizing-the-inner-focus-indicator).
 
 ### Replace outline with box-shadow
 
-To replace the outline entirely with a box-shadow indicator, hide the outline with `outlineColor: 'transparent'`:
+A single shadow can blend into a colored surface, such as a primary App Bar.
+To draw a two-color ring using only shadows, make the outline transparent and place the narrower shadow first.
+Components with an [inner focus indicator](#inner-focus-indicator) draw both layers inset.
 
 ```js
 createTheme({
   focusVisible: {
     outlineColor: 'transparent',
-    boxShadow: '0 0 0 3px #1976d2',
+    boxShadow: '0 0 0 2px #fff, 0 0 0 4px #1976d2',
   },
 });
 ```
