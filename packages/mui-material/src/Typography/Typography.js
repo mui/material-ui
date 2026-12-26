@@ -7,7 +7,7 @@ import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import capitalize from '../utils/capitalize';
-import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
+import getSimplePaletteEntries from '../utils/getSimplePaletteEntries';
 import { getTypographyUtilityClass } from './typographyClasses';
 
 const useUtilityClasses = (ownerState) => {
@@ -61,14 +61,12 @@ export const TypographyRoot = styled('span', {
           props: { variant },
           style: value,
         })),
-      ...Object.entries(theme.palette)
-        .filter(createSimplePaletteValueFilter())
-        .map(([color]) => ({
-          props: { color },
-          style: {
-            color: (theme.vars || theme).palette[color].main,
-          },
-        })),
+      ...getSimplePaletteEntries(theme.palette).map(([color]) => ({
+        props: { color },
+        style: {
+          color: (theme.vars || theme).palette[color].main,
+        },
+      })),
       ...Object.entries(theme.palette?.text || {})
         .filter(([, value]) => typeof value === 'string')
         .map(([color]) => ({

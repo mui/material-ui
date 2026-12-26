@@ -8,7 +8,7 @@ import isFocusVisible from '@mui/utils/isFocusVisible';
 import capitalize from '../utils/capitalize';
 import { styled, useTheme } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
-import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
+import getSimplePaletteEntries from '../utils/getSimplePaletteEntries';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import Typography from '../Typography';
 import linkClasses, { getLinkUtilityClass } from './linkClasses';
@@ -106,14 +106,12 @@ const LinkRoot = styled(Typography, {
               }
             : null,
         },
-        ...Object.entries(theme.palette)
-          .filter(createSimplePaletteValueFilter())
-          .map(([color]) => ({
-            props: { underline: 'always', color },
-            style: {
-              '--Link-underlineColor': theme.alpha((theme.vars || theme).palette[color].main, 0.4),
-            },
-          })),
+        ...getSimplePaletteEntries(theme.palette).map(([color]) => ({
+          props: { underline: 'always', color },
+          style: {
+            '--Link-underlineColor': theme.alpha((theme.vars || theme).palette[color].main, 0.4),
+          },
+        })),
         {
           props: { underline: 'always', color: 'textPrimary' },
           style: {

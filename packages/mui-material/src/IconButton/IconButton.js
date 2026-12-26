@@ -7,7 +7,7 @@ import composeClasses from '@mui/utils/composeClasses';
 import { unstable_useId as useId } from '../utils';
 import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
-import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
+import getSimplePaletteEntries from '../utils/getSimplePaletteEntries';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import ButtonBase from '../ButtonBase';
 import CircularProgress from '../CircularProgress';
@@ -110,8 +110,7 @@ const IconButtonRoot = styled(ButtonBase, {
           color: 'inherit',
         },
       },
-      ...Object.entries(theme.palette)
-        .filter(createSimplePaletteValueFilter()) // check all the used fields in the style below
+      ...getSimplePaletteEntries(theme.palette) // check all the used fields in the style below
         .map(([color]) => ({
           props: { color },
           style: {

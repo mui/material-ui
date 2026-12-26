@@ -7,7 +7,7 @@ import { useRtl } from '@mui/system/RtlProvider';
 import paginationItemClasses, { getPaginationItemUtilityClass } from './paginationItemClasses';
 import ButtonBase from '../ButtonBase';
 import capitalize from '../utils/capitalize';
-import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
+import getSimplePaletteEntries from '../utils/getSimplePaletteEntries';
 import FirstPageIcon from '../internal/svg-icons/FirstPage';
 import LastPageIcon from '../internal/svg-icons/LastPage';
 import NavigateBeforeIcon from '../internal/svg-icons/NavigateBefore';
@@ -214,65 +214,61 @@ const PaginationItemPage = styled(ButtonBase, {
           },
         },
       },
-      ...Object.entries(theme.palette)
-        .filter(createSimplePaletteValueFilter(['dark', 'contrastText']))
-        .map(([color]) => ({
-          props: { variant: 'text', color },
-          style: {
-            [`&.${paginationItemClasses.selected}`]: {
-              color: (theme.vars || theme).palette[color].contrastText,
-              backgroundColor: (theme.vars || theme).palette[color].main,
-              '&:hover': {
-                backgroundColor: (theme.vars || theme).palette[color].dark,
-                // Reset on touch devices, it doesn't add specificity
-                '@media (hover: none)': {
-                  backgroundColor: (theme.vars || theme).palette[color].main,
-                },
-              },
-              ...(!theme.focusVisible && {
-                [`&.${paginationItemClasses.focusVisible}`]: {
-                  backgroundColor: (theme.vars || theme).palette[color].dark,
-                },
-              }),
-              [`&.${paginationItemClasses.disabled}`]: {
-                color: (theme.vars || theme).palette.action.disabled,
+      ...getSimplePaletteEntries(theme.palette, 'dark', 'contrastText').map(([color]) => ({
+        props: { variant: 'text', color },
+        style: {
+          [`&.${paginationItemClasses.selected}`]: {
+            color: (theme.vars || theme).palette[color].contrastText,
+            backgroundColor: (theme.vars || theme).palette[color].main,
+            '&:hover': {
+              backgroundColor: (theme.vars || theme).palette[color].dark,
+              // Reset on touch devices, it doesn't add specificity
+              '@media (hover: none)': {
+                backgroundColor: (theme.vars || theme).palette[color].main,
               },
             },
+            ...(!theme.focusVisible && {
+              [`&.${paginationItemClasses.focusVisible}`]: {
+                backgroundColor: (theme.vars || theme).palette[color].dark,
+              },
+            }),
+            [`&.${paginationItemClasses.disabled}`]: {
+              color: (theme.vars || theme).palette.action.disabled,
+            },
           },
-        })),
-      ...Object.entries(theme.palette)
-        .filter(createSimplePaletteValueFilter(['light']))
-        .map(([color]) => ({
-          props: { variant: 'outlined', color },
-          style: {
-            [`&.${paginationItemClasses.selected}`]: {
-              color: (theme.vars || theme).palette[color].main,
-              border: `1px solid ${theme.alpha((theme.vars || theme).palette[color].main, 0.5)}`,
+        },
+      })),
+      ...getSimplePaletteEntries(theme.palette, 'light').map(([color]) => ({
+        props: { variant: 'outlined', color },
+        style: {
+          [`&.${paginationItemClasses.selected}`]: {
+            color: (theme.vars || theme).palette[color].main,
+            border: `1px solid ${theme.alpha((theme.vars || theme).palette[color].main, 0.5)}`,
+            backgroundColor: theme.alpha(
+              (theme.vars || theme).palette[color].main,
+              (theme.vars || theme).palette.action.activatedOpacity,
+            ),
+            '&:hover': {
               backgroundColor: theme.alpha(
                 (theme.vars || theme).palette[color].main,
-                (theme.vars || theme).palette.action.activatedOpacity,
+                `${(theme.vars || theme).palette.action.activatedOpacity} + ${(theme.vars || theme).palette.action.focusOpacity}`,
               ),
-              '&:hover': {
+              // Reset on touch devices, it doesn't add specificity
+              '@media (hover: none)': {
+                backgroundColor: 'transparent',
+              },
+            },
+            ...(!theme.focusVisible && {
+              [`&.${paginationItemClasses.focusVisible}`]: {
                 backgroundColor: theme.alpha(
                   (theme.vars || theme).palette[color].main,
                   `${(theme.vars || theme).palette.action.activatedOpacity} + ${(theme.vars || theme).palette.action.focusOpacity}`,
                 ),
-                // Reset on touch devices, it doesn't add specificity
-                '@media (hover: none)': {
-                  backgroundColor: 'transparent',
-                },
               },
-              ...(!theme.focusVisible && {
-                [`&.${paginationItemClasses.focusVisible}`]: {
-                  backgroundColor: theme.alpha(
-                    (theme.vars || theme).palette[color].main,
-                    `${(theme.vars || theme).palette.action.activatedOpacity} + ${(theme.vars || theme).palette.action.focusOpacity}`,
-                  ),
-                },
-              }),
-            },
+            }),
           },
-        })),
+        },
+      })),
     ],
   })),
 );

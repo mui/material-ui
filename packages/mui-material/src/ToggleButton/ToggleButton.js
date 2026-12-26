@@ -9,7 +9,7 @@ import ButtonBase from '../ButtonBase';
 import capitalize from '../utils/capitalize';
 import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
-import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
+import getSimplePaletteEntries from '../utils/getSimplePaletteEntries';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import toggleButtonClasses, { getToggleButtonUtilityClass } from './toggleButtonClasses';
 import ToggleButtonGroupContext from '../ToggleButtonGroup/ToggleButtonGroupContext';
@@ -90,33 +90,31 @@ const ToggleButtonRoot = styled(ButtonBase, {
           },
         },
       },
-      ...Object.entries(theme.palette)
-        .filter(createSimplePaletteValueFilter())
-        .map(([color]) => ({
-          props: { color },
-          style: {
-            [`&.${toggleButtonClasses.selected}`]: {
-              color: (theme.vars || theme).palette[color].main,
+      ...getSimplePaletteEntries(theme.palette).map(([color]) => ({
+        props: { color },
+        style: {
+          [`&.${toggleButtonClasses.selected}`]: {
+            color: (theme.vars || theme).palette[color].main,
+            backgroundColor: theme.alpha(
+              (theme.vars || theme).palette[color].main,
+              (theme.vars || theme).palette.action.selectedOpacity,
+            ),
+            '&:hover': {
               backgroundColor: theme.alpha(
                 (theme.vars || theme).palette[color].main,
-                (theme.vars || theme).palette.action.selectedOpacity,
+                `${(theme.vars || theme).palette.action.selectedOpacity} + ${(theme.vars || theme).palette.action.hoverOpacity}`,
               ),
-              '&:hover': {
+              // Reset on touch devices, it doesn't add specificity
+              '@media (hover: none)': {
                 backgroundColor: theme.alpha(
                   (theme.vars || theme).palette[color].main,
-                  `${(theme.vars || theme).palette.action.selectedOpacity} + ${(theme.vars || theme).palette.action.hoverOpacity}`,
+                  (theme.vars || theme).palette.action.selectedOpacity,
                 ),
-                // Reset on touch devices, it doesn't add specificity
-                '@media (hover: none)': {
-                  backgroundColor: theme.alpha(
-                    (theme.vars || theme).palette[color].main,
-                    (theme.vars || theme).palette.action.selectedOpacity,
-                  ),
-                },
               },
             },
           },
-        })),
+        },
+      })),
       {
         props: { fullWidth: true },
         style: {
