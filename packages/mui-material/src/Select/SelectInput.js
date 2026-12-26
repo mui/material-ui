@@ -542,6 +542,11 @@ const SelectInput = React.forwardRef(function SelectInput(props, ref) {
   const handleItemClick = (child) => (event) => {
     didPointerDownOnItemRef.current = false;
 
+    // The options stay mounted while the menu transitions out.
+    if (!(MenuProps.open ?? openRef.current)) {
+      return;
+    }
+
     let newValue;
 
     // We use the tabindex attribute to signal the available options.

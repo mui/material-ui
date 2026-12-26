@@ -1558,6 +1558,79 @@ describe('<Select />', () => {
     expect(handleClose.callCount).to.equal(1);
   });
 
+  describe('option clicks while the menu is closing', () => {
+    it('should ignore a second option when uncontrolled', () => {
+      const handleChange = spy();
+      const handleClose = spy();
+      render(
+        <Select
+          defaultValue=""
+          MenuProps={{ transitionDuration: 100 }}
+          onChange={handleChange}
+          onClose={handleClose}
+        >
+          <MenuItem value="first">First</MenuItem>
+          <MenuItem value="second">Second</MenuItem>
+        </Select>,
+      );
+      const trigger = screen.getByRole('combobox');
+
+      fireEvent.mouseDown(trigger);
+      const [first, second] = screen.getAllByRole('option');
+      fireEvent.click(first);
+      // The exit transition keeps the options mounted.
+      expect(second.isConnected).to.equal(true);
+      fireEvent.click(second);
+
+      expect(trigger).to.have.text('First');
+      expect(handleChange.callCount).to.equal(1);
+      expect(handleClose.callCount).to.equal(1);
+    });
+
+    it('should ignore a second option when `open` is controlled', () => {
+      const handleChange = spy();
+      function ControlledSelect() {
+        const [open, setOpen] = React.useState(true);
+        return (
+          <Select
+            defaultValue=""
+            MenuProps={{ transitionDuration: 100 }}
+            onChange={handleChange}
+            onClose={() => setOpen(false)}
+            open={open}
+          >
+            <MenuItem value="first">First</MenuItem>
+            <MenuItem value="second">Second</MenuItem>
+          </Select>
+        );
+      }
+      render(<ControlledSelect />);
+
+      const [first, second] = screen.getAllByRole('option');
+      fireEvent.click(first);
+      fireEvent.click(second);
+
+      expect(screen.getByRole('combobox')).to.have.text('First');
+      expect(handleChange.callCount).to.equal(1);
+    });
+
+    it('should keep selecting when `MenuProps.open` keeps the menu open', () => {
+      const handleChange = spy();
+      render(
+        <Select defaultValue="" MenuProps={{ open: true }} onChange={handleChange}>
+          <MenuItem value="first">First</MenuItem>
+          <MenuItem value="second">Second</MenuItem>
+        </Select>,
+      );
+
+      const [first, second] = screen.getAllByRole('option');
+      fireEvent.click(first);
+      fireEvent.click(second);
+
+      expect(handleChange.callCount).to.equal(2);
+    });
+  });
+
   it('should focus select when its label is clicked', () => {
     render(
       <React.Fragment>
