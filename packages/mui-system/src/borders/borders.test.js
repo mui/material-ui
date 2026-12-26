@@ -24,6 +24,18 @@ describe('borders', () => {
     });
   });
 
+  it('scales responsive radii with the shape unit independently of spacing', () => {
+    const output = borders({
+      theme: { shape: { borderRadius: 6 }, spacing: 10 },
+      borderRadius: { xs: 2, sm: '50%' },
+    });
+
+    expect(output).to.deep.equal({
+      '@media (min-width:0px)': { borderRadius: 12 },
+      '@media (min-width:600px)': { borderRadius: '50%' },
+    });
+  });
+
   describe('theme shape as string', () => {
     it('should work', () => {
       const output = borders({
