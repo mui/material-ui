@@ -703,7 +703,7 @@ export default function PlainCssPriority() {
 
 ```jsx
 // For Next.js:
-const rootElement = document.getElementById("__next");
+const rootElement = document.getElementById('__next');
 // For Vite/SPA:
 // const rootElement = document.getElementById("root");
 const root = createRoot(rootElement);
@@ -738,7 +738,7 @@ root.render(
     <ThemeProvider theme={theme}>
       <App />
     </ThemeProvider>
-  </StyledEngineProvider>
+  </StyledEngineProvider>,
 );
 ```
 
