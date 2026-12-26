@@ -53,6 +53,8 @@ Select always needs an accessible name. This can come from an associated visible
 
 ### Auto width
 
+Set the field's width or minimum width on the FormControl with `sx`. By default, the open menu is at least as wide as the field. Set `autoWidth` on the Select to size the menu to its items instead, without changing the field's width.
+
 {{"component": "file://./demos/auto-width/index.ts"}}
 
 ### Small Size
