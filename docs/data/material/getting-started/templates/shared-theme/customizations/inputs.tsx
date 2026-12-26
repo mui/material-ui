@@ -1,6 +1,7 @@
 import type { Theme, Components } from '@mui/material/styles';
 import { alpha } from '@mui/material/styles';
 import { outlinedInputClasses } from '@mui/material/OutlinedInput';
+import { selectClasses } from '@mui/material/Select';
 import { svgIconClasses } from '@mui/material/SvgIcon';
 import { toggleButtonGroupClasses } from '@mui/material/ToggleButtonGroup';
 import { toggleButtonClasses } from '@mui/material/ToggleButton';
@@ -383,6 +384,24 @@ export const inputsCustomizations: Components<Theme> = {
       },
       root: ({ theme }) => ({
         padding: '8px 12px',
+        // Pad the <input> rather than the root, so the browser's autofill
+        // background fills the whole field. Selects keep the root padding.
+        [`&:not(.${selectClasses.root})`]: {
+          padding: 0,
+          [`& .${outlinedInputClasses.input}`]: {
+            boxSizing: 'border-box',
+            height: '100%',
+            padding: '0 12px',
+          },
+          [`&.${outlinedInputClasses.adornedStart}`]: {
+            paddingLeft: '12px',
+            [`& .${outlinedInputClasses.input}`]: { paddingLeft: 0 },
+          },
+          [`&.${outlinedInputClasses.adornedEnd}`]: {
+            paddingRight: '12px',
+            [`& .${outlinedInputClasses.input}`]: { paddingRight: 0 },
+          },
+        },
         color: (theme.vars || theme).palette.text.primary,
         borderRadius: (theme.vars || theme).shape.borderRadius,
         border: `1px solid ${(theme.vars || theme).palette.divider}`,
