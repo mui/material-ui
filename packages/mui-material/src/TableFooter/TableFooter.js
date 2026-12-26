@@ -1,22 +1,11 @@
 'use client';
 import * as React from 'react';
 import PropTypes from 'prop-types';
-import clsx from 'clsx';
-import composeClasses from '@mui/utils/composeClasses';
+import getTableSectionProps from '../Table/getTableSectionProps';
 import Tablelvl2Context from '../Table/Tablelvl2Context';
 import { styled } from '../zero-styled';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import { getTableFooterUtilityClass } from './tableFooterClasses';
-
-const useUtilityClasses = (ownerState) => {
-  const { classes } = ownerState;
-
-  const slots = {
-    root: ['root'],
-  };
-
-  return composeClasses(slots, getTableFooterUtilityClass, classes);
-};
 
 const TableFooterRoot = styled('tfoot', {
   name: 'MuiTableFooter',
@@ -29,29 +18,12 @@ const tablelvl2 = {
   variant: 'footer',
 };
 
-const defaultComponent = 'tfoot';
-
 const TableFooter = React.forwardRef(function TableFooter(inProps, ref) {
   const props = useDefaultProps({ props: inProps, name: 'MuiTableFooter' });
-  const { className, component = defaultComponent, ...other } = props;
-
-  const ownerState = {
-    ...props,
-    component,
-  };
-
-  const classes = useUtilityClasses(ownerState);
 
   return (
     <Tablelvl2Context.Provider value={tablelvl2}>
-      <TableFooterRoot
-        as={component}
-        className={clsx(classes.root, className)}
-        ref={ref}
-        role={component === defaultComponent ? null : 'rowgroup'}
-        ownerState={ownerState}
-        {...other}
-      />
+      <TableFooterRoot {...getTableSectionProps(props, ref, 'tfoot', getTableFooterUtilityClass)} />
     </Tablelvl2Context.Provider>
   );
 });

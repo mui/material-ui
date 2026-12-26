@@ -1,22 +1,11 @@
 'use client';
 import * as React from 'react';
 import PropTypes from 'prop-types';
-import clsx from 'clsx';
-import composeClasses from '@mui/utils/composeClasses';
+import getTableSectionProps from '../Table/getTableSectionProps';
 import Tablelvl2Context from '../Table/Tablelvl2Context';
 import { styled } from '../zero-styled';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import { getTableHeadUtilityClass } from './tableHeadClasses';
-
-const useUtilityClasses = (ownerState) => {
-  const { classes } = ownerState;
-
-  const slots = {
-    root: ['root'],
-  };
-
-  return composeClasses(slots, getTableHeadUtilityClass, classes);
-};
 
 const TableHeadRoot = styled('thead', {
   name: 'MuiTableHead',
@@ -29,29 +18,12 @@ const tablelvl2 = {
   variant: 'head',
 };
 
-const defaultComponent = 'thead';
-
 const TableHead = React.forwardRef(function TableHead(inProps, ref) {
   const props = useDefaultProps({ props: inProps, name: 'MuiTableHead' });
-  const { className, component = defaultComponent, ...other } = props;
-
-  const ownerState = {
-    ...props,
-    component,
-  };
-
-  const classes = useUtilityClasses(ownerState);
 
   return (
     <Tablelvl2Context.Provider value={tablelvl2}>
-      <TableHeadRoot
-        as={component}
-        className={clsx(classes.root, className)}
-        ref={ref}
-        role={component === defaultComponent ? null : 'rowgroup'}
-        ownerState={ownerState}
-        {...other}
-      />
+      <TableHeadRoot {...getTableSectionProps(props, ref, 'thead', getTableHeadUtilityClass)} />
     </Tablelvl2Context.Provider>
   );
 });
