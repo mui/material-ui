@@ -7,6 +7,7 @@ import getValidReactChildren from '@mui/utils/getValidReactChildren';
 import capitalize from '../utils/capitalize';
 import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
+import getButtonPositionClassName from '../utils/getButtonPositionClassName';
 import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import buttonGroupClasses, { getButtonGroupUtilityClass } from './buttonGroupClasses';
@@ -58,6 +59,9 @@ const useUtilityClasses = (ownerState) => {
   return composeClasses(slots, getButtonGroupUtilityClass, classes);
 };
 
+const notFirstButton = `& .${buttonGroupClasses.lastButton},& .${buttonGroupClasses.middleButton}`;
+const notLastButton = `& .${buttonGroupClasses.firstButton},& .${buttonGroupClasses.middleButton}`;
+
 const ButtonGroupRoot = styled('div', {
   name: 'MuiButtonGroup',
   slot: 'Root',
@@ -106,11 +110,11 @@ const ButtonGroupRoot = styled('div', {
         props: { orientation: 'vertical' },
         style: {
           flexDirection: 'column',
-          [`& .${buttonGroupClasses.lastButton},& .${buttonGroupClasses.middleButton}`]: {
+          [notFirstButton]: {
             borderTopRightRadius: 0,
             borderTopLeftRadius: 0,
           },
-          [`& .${buttonGroupClasses.firstButton},& .${buttonGroupClasses.middleButton}`]: {
+          [notLastButton]: {
             borderBottomRightRadius: 0,
             borderBottomLeftRadius: 0,
           },
@@ -119,11 +123,11 @@ const ButtonGroupRoot = styled('div', {
       {
         props: { orientation: 'horizontal' },
         style: {
-          [`& .${buttonGroupClasses.firstButton},& .${buttonGroupClasses.middleButton}`]: {
+          [notLastButton]: {
             borderTopRightRadius: 0,
             borderBottomRightRadius: 0,
           },
-          [`& .${buttonGroupClasses.lastButton},& .${buttonGroupClasses.middleButton}`]: {
+          [notFirstButton]: {
             borderTopLeftRadius: 0,
             borderBottomLeftRadius: 0,
           },
@@ -132,7 +136,7 @@ const ButtonGroupRoot = styled('div', {
       {
         props: { variant: 'text', orientation: 'horizontal' },
         style: {
-          [`& .${buttonGroupClasses.firstButton},& .${buttonGroupClasses.middleButton}`]: {
+          [notLastButton]: {
             borderRight: theme.vars
               ? `1px solid ${theme.alpha(theme.vars.palette.common.onBackground, 0.23)}`
               : `1px solid ${
@@ -149,7 +153,7 @@ const ButtonGroupRoot = styled('div', {
       {
         props: { variant: 'text', orientation: 'vertical' },
         style: {
-          [`& .${buttonGroupClasses.firstButton},& .${buttonGroupClasses.middleButton}`]: {
+          [notLastButton]: {
             borderBottom: theme.vars
               ? `1px solid ${theme.alpha(theme.vars.palette.common.onBackground, 0.23)}`
               : `1px solid ${
@@ -165,20 +169,18 @@ const ButtonGroupRoot = styled('div', {
       },
       ...Object.entries(theme.palette)
         .filter(createSimplePaletteValueFilter())
-        .flatMap(([color]) => [
-          {
-            props: { variant: 'text', color },
-            style: {
-              [`& .${buttonGroupClasses.firstButton},& .${buttonGroupClasses.middleButton}`]: {
-                borderColor: theme.alpha((theme.vars || theme).palette[color].main, 0.5),
-              },
+        .map(([color]) => ({
+          props: { variant: 'text', color },
+          style: {
+            [notLastButton]: {
+              borderColor: theme.alpha((theme.vars || theme).palette[color].main, 0.5),
             },
           },
-        ]),
+        })),
       {
         props: { variant: 'outlined', orientation: 'horizontal' },
         style: {
-          [`& .${buttonGroupClasses.firstButton},& .${buttonGroupClasses.middleButton}`]: {
+          [notLastButton]: {
             borderRightColor: 'transparent',
             '@media (hover: hover)': {
               '&:hover': {
@@ -186,7 +188,7 @@ const ButtonGroupRoot = styled('div', {
               },
             },
           },
-          [`& .${buttonGroupClasses.lastButton},& .${buttonGroupClasses.middleButton}`]: {
+          [notFirstButton]: {
             marginLeft: -1,
           },
         },
@@ -194,7 +196,7 @@ const ButtonGroupRoot = styled('div', {
       {
         props: { variant: 'outlined', orientation: 'vertical' },
         style: {
-          [`& .${buttonGroupClasses.firstButton},& .${buttonGroupClasses.middleButton}`]: {
+          [notLastButton]: {
             borderBottomColor: 'transparent',
             '@media (hover: hover)': {
               '&:hover': {
@@ -202,7 +204,7 @@ const ButtonGroupRoot = styled('div', {
               },
             },
           },
-          [`& .${buttonGroupClasses.lastButton},& .${buttonGroupClasses.middleButton}`]: {
+          [notFirstButton]: {
             marginTop: -1,
           },
         },
@@ -210,7 +212,7 @@ const ButtonGroupRoot = styled('div', {
       {
         props: { variant: 'contained', orientation: 'horizontal' },
         style: {
-          [`& .${buttonGroupClasses.firstButton},& .${buttonGroupClasses.middleButton}`]: {
+          [notLastButton]: {
             borderRight: `1px solid ${(theme.vars || theme).palette.grey[400]}`,
             [`&.${buttonGroupClasses.disabled}`]: {
               borderRight: `1px solid ${(theme.vars || theme).palette.action.disabled}`,
@@ -221,7 +223,7 @@ const ButtonGroupRoot = styled('div', {
       {
         props: { variant: 'contained', orientation: 'vertical' },
         style: {
-          [`& .${buttonGroupClasses.firstButton},& .${buttonGroupClasses.middleButton}`]: {
+          [notLastButton]: {
             borderBottom: `1px solid ${(theme.vars || theme).palette.grey[400]}`,
             [`&.${buttonGroupClasses.disabled}`]: {
               borderBottom: `1px solid ${(theme.vars || theme).palette.action.disabled}`,
@@ -234,7 +236,7 @@ const ButtonGroupRoot = styled('div', {
         .map(([color]) => ({
           props: { variant: 'contained', color },
           style: {
-            [`& .${buttonGroupClasses.firstButton},& .${buttonGroupClasses.middleButton}`]: {
+            [notLastButton]: {
               borderColor: (theme.vars || theme).palette[color].dark,
             },
           },
@@ -306,23 +308,6 @@ const ButtonGroup = React.forwardRef(function ButtonGroup(inProps, ref) {
   );
 
   const validChildren = getValidReactChildren(children);
-  const childrenCount = validChildren.length;
-
-  const getButtonPositionClassName = (index) => {
-    const isFirstButton = index === 0;
-    const isLastButton = index === childrenCount - 1;
-
-    if (isFirstButton && isLastButton) {
-      return '';
-    }
-    if (isFirstButton) {
-      return classes.firstButton;
-    }
-    if (isLastButton) {
-      return classes.lastButton;
-    }
-    return classes.middleButton;
-  };
 
   return (
     <ButtonGroupRoot
@@ -338,7 +323,7 @@ const ButtonGroup = React.forwardRef(function ButtonGroup(inProps, ref) {
           return (
             <ButtonGroupButtonContext.Provider
               key={child.key}
-              value={getButtonPositionClassName(index)}
+              value={getButtonPositionClassName(classes, index, validChildren.length)}
             >
               {child}
             </ButtonGroupButtonContext.Provider>
