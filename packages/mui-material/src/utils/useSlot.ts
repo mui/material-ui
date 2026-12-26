@@ -106,18 +106,15 @@ export default function useSlot<
     shouldForwardComponentProp = false,
     ...useSlotPropsParams
   } = parameters;
-  const {
-    component: rootComponent,
-    slots = { [name]: undefined },
-    slotProps = { [name]: undefined },
-    ...other
-  } = externalForwardedProps;
-
-  const elementType = slots[name] || initialElementType;
+  const { component, slots, slotProps, ...other } = externalForwardedProps;
+  const isRoot = name === 'root';
+  const rootComponent = isRoot ? component : undefined;
+  const slot = slots?.[name];
+  const elementType = slot || initialElementType;
 
   // `slotProps[name]` can be a callback that receives the component's ownerState.
   // `resolvedComponentsProps` is always a plain object.
-  const resolvedComponentsProps = resolveComponentProps(slotProps[name], ownerState);
+  const resolvedComponentsProps = resolveComponentProps(slotProps?.[name], ownerState);
 
   const {
     props: { component: slotComponent, ...mergedProps },
@@ -125,29 +122,22 @@ export default function useSlot<
   } = mergeSlotProps({
     className,
     ...useSlotPropsParams,
-    externalForwardedProps: name === 'root' ? other : undefined,
+    externalForwardedProps: isRoot ? other : undefined,
     externalSlotProps: resolvedComponentsProps,
   });
 
   const ref = useForkRef(internalRef, resolvedComponentsProps?.ref, parameters.ref);
 
-  const LeafComponent = (name === 'root' ? slotComponent || rootComponent : slotComponent) as
-    React.ElementType | undefined;
+  const LeafComponent = (slotComponent || rootComponent) as React.ElementType | undefined;
 
   const props = appendOwnerState(
     elementType,
     {
-      ...(name === 'root' && !rootComponent && !slots[name] && internalForwardedProps),
-      ...(name !== 'root' && !slots[name] && internalForwardedProps),
+      ...(!slot && !rootComponent && internalForwardedProps),
       ...mergedProps,
-      ...(LeafComponent &&
-        !shouldForwardComponentProp && {
-          as: LeafComponent,
-        }),
-      ...(LeafComponent &&
-        shouldForwardComponentProp && {
-          component: LeafComponent,
-        }),
+      ...(LeafComponent && {
+        [shouldForwardComponentProp ? 'component' : 'as']: LeafComponent,
+      }),
       ref,
     },
     ownerState,
