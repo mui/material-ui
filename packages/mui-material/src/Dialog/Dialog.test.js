@@ -4,6 +4,7 @@ import { spy } from 'sinon';
 import { act, createRenderer, fireEvent, screen, isJsdom } from '@mui/internal-test-utils';
 import Modal from '@mui/material/Modal';
 import Dialog, { dialogClasses as classes } from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import Fade from '@mui/material/Fade';
 import describeConformance from '../../test/describeConformance';
@@ -481,6 +482,36 @@ describe('<Dialog />', () => {
       expect(dialog).to.have.attr('aria-labelledby', 'dialog-title');
       const label = document.getElementById(dialog.getAttribute('aria-labelledby'));
       expect(label).to.have.text('Choose either one');
+    });
+
+    it('should set aria-label on the dialog element', () => {
+      render(<Dialog open aria-label="Choose either one" data-testid="root" />);
+
+      const dialog = screen.getByRole('dialog', { name: 'Choose either one' });
+      expect(dialog).to.have.attr('aria-label', 'Choose either one');
+      expect(dialog).not.to.have.attr('aria-labelledby');
+      expect(screen.getByTestId('root')).not.to.have.attr('aria-label');
+    });
+
+    it('should prefer aria-label over the DialogTitle', () => {
+      render(
+        <Dialog open aria-label="Choose either one">
+          <DialogTitle>Title</DialogTitle>
+        </Dialog>,
+      );
+
+      expect(screen.getByRole('dialog', { name: 'Choose either one' })).not.to.equal(null);
+    });
+
+    it('should keep an explicit aria-labelledby when aria-label is set', () => {
+      render(
+        <Dialog open aria-label="Label" aria-labelledby="dialog-title">
+          <h1 id="dialog-title">Choose either one</h1>
+        </Dialog>,
+      );
+
+      const dialog = screen.getByRole('dialog', { name: 'Choose either one' });
+      expect(dialog).to.have.attr('aria-labelledby', 'dialog-title');
     });
 
     it('should be described by another element', () => {
