@@ -25,18 +25,19 @@ function createBorderStyle<P extends string>(
   }) as unknown as SimpleStyleFunction<P>;
 }
 
-export const border = createBorderStyle('border', borderTransform);
-export const borderTop = createBorderStyle('borderTop', borderTransform);
-export const borderRight = createBorderStyle('borderRight', borderTransform);
-export const borderBottom = createBorderStyle('borderBottom', borderTransform);
-export const borderLeft = createBorderStyle('borderLeft', borderTransform);
-export const borderColor = createBorderStyle('borderColor');
-export const borderTopColor = createBorderStyle('borderTopColor');
-export const borderRightColor = createBorderStyle('borderRightColor');
-export const borderBottomColor = createBorderStyle('borderBottomColor');
-export const borderLeftColor = createBorderStyle('borderLeftColor');
-export const outline = createBorderStyle('outline', borderTransform);
-export const outlineColor = createBorderStyle('outlineColor');
+// Marked as pure so bundlers can drop the style functions an app doesn't use.
+export const border = /* @__PURE__ */ createBorderStyle('border', borderTransform);
+export const borderTop = /* @__PURE__ */ createBorderStyle('borderTop', borderTransform);
+export const borderRight = /* @__PURE__ */ createBorderStyle('borderRight', borderTransform);
+export const borderBottom = /* @__PURE__ */ createBorderStyle('borderBottom', borderTransform);
+export const borderLeft = /* @__PURE__ */ createBorderStyle('borderLeft', borderTransform);
+export const borderColor = /* @__PURE__ */ createBorderStyle('borderColor');
+export const borderTopColor = /* @__PURE__ */ createBorderStyle('borderTopColor');
+export const borderRightColor = /* @__PURE__ */ createBorderStyle('borderRightColor');
+export const borderBottomColor = /* @__PURE__ */ createBorderStyle('borderBottomColor');
+export const borderLeftColor = /* @__PURE__ */ createBorderStyle('borderLeftColor');
+export const outline = /* @__PURE__ */ createBorderStyle('outline', borderTransform);
+export const outlineColor = /* @__PURE__ */ createBorderStyle('outlineColor');
 
 export const borderRadius = ((props: any) => {
   if (props.borderRadius !== undefined && props.borderRadius !== null) {
@@ -55,7 +56,7 @@ export const borderRadius = ((props: any) => {
 
 (borderRadius as any).filterProps = ['borderRadius'];
 
-const borders = compose(
+const borders = /* @__PURE__ */ compose(
   border,
   borderTop,
   borderRight,
