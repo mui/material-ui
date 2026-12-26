@@ -395,7 +395,7 @@ const Chip = React.forwardRef(function Chip(inProps, ref) {
     size = 'medium',
     variant = 'filled',
     tabIndex,
-    skipFocusWhenDisabled = false, // TODO v6: Rename to `focusableWhenDisabled`.
+    skipFocusWhenDisabled = false, // TODO [>=10]: Rename to `focusableWhenDisabled`.
     slots = {},
     slotProps = {},
     ...other

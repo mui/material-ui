@@ -51,7 +51,7 @@ overrides:
   '@pigment-css/nextjs-plugin': '0.0.31'
   '@pigment-css/vite-plugin': '0.0.31'
   # Security update: GHSA-3924-r96c-gp9w. lerna, nx and @nx/devkit pin minimatch@11.0.8 exactly.
-  # Drop once they release with minimatch >= 11.0.10.
+  # TODO: drop once they release with minimatch >= 11.0.10.
   'lerna@10.1.3>minimatch': '11.0.10'
   'nx@24.1.1>minimatch': '11.0.10'
   '@nx/devkit@24.1.1>minimatch': '11.0.10'

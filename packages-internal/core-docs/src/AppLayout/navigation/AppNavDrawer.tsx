@@ -205,7 +205,8 @@ function PersistScroll(props: PersistScrollProps) {
     }
 
     return () => {
-      // TODO: uncomment once we enable eslint-plugin-react-compiler // eslint-disable-next-line react-compiler/react-compiler -- useEnhancedEffect uses useEffect under the hood
+      // TODO: uncomment once we enable eslint-plugin-react-compiler
+      // // eslint-disable-next-line react-compiler/react-compiler -- useEnhancedEffect uses useEffect under the hood
       savedScrollTop[slot] = scrollContainer.scrollTop;
     };
   }, [enabled, slot]);
@@ -218,7 +219,7 @@ const ToolbarDiv = styled('div')(({ theme }) => ({
   paddingRight: 0,
   flexShrink: 0,
   height: 'var(--MuiDocs-header-height)',
-  boxSizing: 'border-box', // TODO have CssBaseline in the Next.js layout
+  boxSizing: 'border-box', // TODO: have CssBaseline in the Next.js layout
   display: 'flex',
   flexDirection: 'row',
   alignItems: 'center',
@@ -240,9 +241,9 @@ const AppNavPaperComponent = styled('div')(() => {
   return {
     width: 'var(--MuiDocs-navDrawer-width)',
     boxShadow: 'none',
-    border: '0 !important', // TODO add a Paper slot
-    overflowY: 'unset !important' as 'unset', // TODO add a Paper slot
-    boxSizing: 'border-box', // TODO have CssBaseline in the Next.js layout
+    border: '0 !important', // TODO: add a Paper slot
+    overflowY: 'unset !important' as 'unset', // TODO: add a Paper slot
+    boxSizing: 'border-box', // TODO: have CssBaseline in the Next.js layout
   };
 });
 

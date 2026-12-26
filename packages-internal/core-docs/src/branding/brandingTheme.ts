@@ -79,13 +79,6 @@ declare module '@mui/material/SvgIcon' {
   }
 }
 
-// TODO: enable this once types conflict is fixed
-// declare module '@mui/material/Button' {
-//   interface ButtonPropsVariantOverrides {
-//     code: true;
-//   }
-// }
-
 const defaultTheme = createTheme();
 
 export const blue = {
@@ -1575,8 +1568,9 @@ export function getThemedComponents(): ThemeOptions {
         styleOverrides: {
           html: {
             overflowY: 'scroll',
-            // TODO add support for it,
-            // https://github.com/mui/material-ui/issues/40748
+            // TODO: add support for it in Material UI. https://github.com/mui/material-ui/issues/40748
+            // tracked this, but it moved to Base UI as https://github.com/mui/base-ui/issues/79,
+            // which only covers the Base UI Dialog.
             // scrollbarGutter: 'stable',
           },
         },

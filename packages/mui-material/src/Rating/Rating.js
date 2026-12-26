@@ -110,7 +110,7 @@ const RatingRoot = styled('span', {
         },
       },
       {
-        // TODO v6: use the .Mui-readOnly global state class
+        // TODO [>=10]: use the .Mui-readOnly global state class
         props: ({ ownerState }) => ownerState.readOnly,
         style: {
           pointerEvents: 'none',

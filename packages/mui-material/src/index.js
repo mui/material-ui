@@ -4,7 +4,7 @@ import * as colors from './colors';
 export { colors };
 export * from './styles';
 
-// TODO remove, import directly from Base UI or create one folder per module
+// TODO: remove, import directly from Base UI or create one folder per module
 export * from './utils';
 
 export { default as Accordion } from './Accordion';

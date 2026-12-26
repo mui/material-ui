@@ -16,7 +16,7 @@ export {
   keyframes,
 } from '@mui/system';
 export { unstable_createBreakpoints } from '@mui/system/createBreakpoints';
-// TODO: Remove this function in v6.
+// TODO [>=10]: Remove this function (planned for v6).
 // eslint-disable-next-line @typescript-eslint/naming-convention
 export function experimental_sx() {
   throw new Error(

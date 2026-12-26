@@ -40,7 +40,7 @@ function NoSsr(props: NoSsrProps): React.JSX.Element {
     }
   }, [defer]);
 
-  // TODO casting won't be needed at one point https://github.com/DefinitelyTyped/DefinitelyTyped/pull/65135
+  // TODO [https://github.com/DefinitelyTyped/DefinitelyTyped/pull/65135]: casting won't be needed at one point
   return (mountedState ? children : fallback) as React.JSX.Element;
 }
 

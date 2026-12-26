@@ -203,7 +203,7 @@ async function run(context) {
         fixtureTemplateValues,
       });
       break;
-    // TODO remove, no longer relevant since https://github.com/mui/material-ui/pull/38567
+    // TODO [https://github.com/mui/material-ui/pull/38567]: remove, no longer relevant since this PR
     case 'gatsby':
       await writeGatsbyFixture({
         fixtureUrl: resolveFixtureUrl('gatsby'),
