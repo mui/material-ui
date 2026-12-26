@@ -71,16 +71,13 @@ export const walkObjectDeep = <Value, T = Record<string, any>>(
 ) => {
   function recurse(object: any, parentKeys: Array<string> = [], arrayKeys: Array<string> = []) {
     Object.entries(object).forEach(([key, value]: [string, any]) => {
-      if (!shouldSkipPaths || (shouldSkipPaths && !shouldSkipPaths([...parentKeys, key]))) {
+      const keys = [...parentKeys, key];
+      if (!shouldSkipPaths || !shouldSkipPaths(keys)) {
         if (value !== undefined && value !== null) {
           if (typeof value === 'object' && Object.keys(value).length > 0) {
-            recurse(
-              value,
-              [...parentKeys, key],
-              Array.isArray(value) ? [...arrayKeys, key] : arrayKeys,
-            );
+            recurse(value, keys, Array.isArray(value) ? [...arrayKeys, key] : arrayKeys);
           } else {
-            callback([...parentKeys, key], value, arrayKeys);
+            callback(keys, value, arrayKeys);
           }
         }
       }
@@ -91,13 +88,11 @@ export const walkObjectDeep = <Value, T = Record<string, any>>(
 
 const getCssValue = (keys: string[], value: string | number) => {
   if (typeof value === 'number') {
-    if (['lineHeight', 'fontWeight', 'opacity', 'zIndex'].some((prop) => keys.includes(prop))) {
-      // CSS property that are unitless
-      return value;
-    }
-    const lastKey = keys[keys.length - 1];
-    if (lastKey.toLowerCase().includes('opacity')) {
-      // opacity values are unitless
+    // CSS properties that are unitless, including opacity-like keys
+    if (
+      ['lineHeight', 'fontWeight', 'opacity', 'zIndex'].some((prop) => keys.includes(prop)) ||
+      keys[keys.length - 1].toLowerCase().includes('opacity')
+    ) {
       return value;
     }
     return `${value}px`;
@@ -148,7 +143,7 @@ export default function cssVarsParser<T extends Record<string, any>>(
           // only create css & var if `shouldSkipGeneratingVar` return false
           const cssVar = `--${prefix ? `${prefix}-` : ''}${keys.join('-')}`;
           const resolvedValue = getCssValue(keys, value);
-          Object.assign(css, { [cssVar]: resolvedValue });
+          css[cssVar] = resolvedValue;
 
           assignNestedKeys(vars, keys, `var(${cssVar})`, arrayKeys);
           assignNestedKeys(varsWithDefaults, keys, `var(${cssVar}, ${resolvedValue})`, arrayKeys);
