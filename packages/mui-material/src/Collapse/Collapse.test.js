@@ -183,6 +183,33 @@ describe('<Collapse />', () => {
   describe('prop: timeout', () => {
     clock.withFakeTimers();
 
+    it('switches width and easing when a horizontal transition reverses', () => {
+      const { container, setProps } = render(
+        <Collapse
+          orientation="horizontal"
+          collapsedSize={12}
+          easing={{ enter: 'ease-in', exit: 'ease-out' }}
+          timeout={{ enter: 300, exit: 150 }}
+        >
+          <div />
+        </Collapse>,
+      );
+      const collapse = container.firstChild;
+      const wrapper = collapse.firstChild;
+      stub(wrapper, 'clientWidth').get(() => 240);
+
+      setProps({ in: true });
+      expect(wrapper.style.position).to.equal('');
+      expect(collapse.style.width).to.equal('240px');
+      expect(collapse.style.transitionDuration).to.equal('300ms');
+      expect(collapse.style.transitionTimingFunction).to.equal('ease-in');
+
+      setProps({ in: false });
+      expect(collapse.style.width).to.equal('12px');
+      expect(collapse.style.transitionDuration).to.equal('150ms');
+      expect(collapse.style.transitionTimingFunction).to.equal('ease-out');
+    });
+
     it('should delay based on height when timeout is auto', () => {
       const theme = createTheme({
         transitions: {
