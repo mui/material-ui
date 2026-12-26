@@ -58,6 +58,10 @@ const useExternalPropsFromInputBase = [
  * TODO: typecheck values
  */
 const useExternalDocumentation: Record<string, '*' | readonly string[]> = {
+  // These components read className in getActionsRootProps.
+  AccordionActions: ['className'],
+  CardActions: ['className'],
+  DialogActions: ['className'],
   Button: ['disableRipple'],
   Box: ['component', 'sx'],
   // `classes` is always external since it is applied from a HOC
