@@ -93,8 +93,7 @@ You can learn more about this in the [overrides documentation page](/material-ui
 
 {{"component": "file://./demos/customized/index.ts"}}
 
-The `MenuItem` is a wrapper around `ListItem` with some additional styles.
-You can use the same list composition features with the `MenuItem` component:
+You can compose the content of a `MenuItem` with list components such as `ListItemIcon` and `ListItemText`, as shown in the [Icon menu](#icon-menu) demo.
 
 🎨 If you are looking for inspiration, you can check [MUI Treasury's customization examples](https://www.mui-treasury.com/primitive/menu).
 
