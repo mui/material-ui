@@ -208,6 +208,14 @@ describe('utils/colorManipulator', () => {
       expect(values).to.deep.equal([0, 1, 0, 0.4]);
     });
 
+    it('tolerates whitespace after the opening parenthesis and before the closing parenthesis', () => {
+      const { type, values, colorSpace } = decomposeColor('color( display-p3 0 1 0 / 0.4 )');
+      expect(type).to.equal('color');
+      expect(colorSpace).to.equal('display-p3');
+      expect(values).to.deep.equal([0, 1, 0, 0.4]);
+      expect(decomposeColor('color(display-p3 0 1 0 )').values).to.deep.equal([0, 1, 0]);
+    });
+
     it('should throw error with inexistent color color space', () => {
       const decomposeWithError = () => decomposeColor('color(foo 0 1 0)');
       expect(decomposeWithError).to.throw();
