@@ -774,6 +774,29 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
       expect(document.activeElement).to.have.attribute('data-index', '1');
     });
 
+    [
+      { name: 'passes the other thumb', first: 0, key: 'PageUp', next: 1 },
+      { name: 'meets the other thumb', first: 1, key: 'ArrowLeft', next: 0 },
+    ].forEach(({ name, first, key, next }) => {
+      it(`should show the focus on the focused thumb when a key press ${name}`, async () => {
+        const { container, user } = render(<Slider defaultValue={[20, 21]} />);
+        const sliders = screen.getAllByRole('slider');
+        const thumbs = container.querySelectorAll(`.${classes.thumb}`);
+
+        await user.tab();
+        if (first === 1) {
+          await user.tab();
+        }
+        expect(sliders[first]).toHaveFocus();
+
+        await user.keyboard(`{${key}}`);
+
+        expect(sliders[next]).toHaveFocus();
+        expect(thumbs[next]).to.have.class(classes.focusVisible);
+        expect(thumbs[first]).not.to.have.class(classes.focusVisible);
+      });
+    });
+
     it('custom marks with restricted float values should support keyboard', () => {
       const getMarks = (value) => value.map((val) => ({ value: val, label: val }));
 
