@@ -9,6 +9,7 @@ import Chip from '@mui/material/Chip';
 import Fab from '@mui/material/Fab';
 import IconButton from '@mui/material/IconButton';
 import Radio from '@mui/material/Radio';
+import Slider from '@mui/material/Slider';
 import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
 import ToggleButton from '@mui/material/ToggleButton';
@@ -31,7 +32,7 @@ const theme = createTheme({
 export default function KeyboardRing() {
   return (
     <ThemeProvider theme={theme}>
-      <Stack spacing={3} sx={{ p: 3, maxWidth: 360, alignItems: 'flex-start' }}>
+      <Stack spacing={2} sx={{ p: 3, maxWidth: 360, alignItems: 'flex-start' }}>
         <Accordion sx={{ alignSelf: 'stretch' }}>
           <AccordionSummary>Accordion</AccordionSummary>
           <AccordionDetails>Details</AccordionDetails>
@@ -52,6 +53,7 @@ export default function KeyboardRing() {
           <DeleteIcon />
         </IconButton>
         <Radio />
+        <Slider aria-label="Volume" defaultValue={50} sx={{ width: 120 }} />
         <Switch />
         <ToggleButton value="bold">Toggle</ToggleButton>
       </Stack>
