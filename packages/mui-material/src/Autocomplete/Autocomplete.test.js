@@ -908,6 +908,51 @@ describe('<Autocomplete />', () => {
       expect(handleChange.args[0][1]).to.deep.equal(options);
     });
 
+    it('should not select a disabled option on blur', async () => {
+      const handleChange = spy();
+      const { user } = render(
+        <Autocomplete
+          autoSelect
+          disabledItemsFocusable
+          getOptionDisabled={(option) => option === 'two'}
+          options={['one', 'two']}
+          onChange={handleChange}
+          renderInput={(params) => <TextField {...params} autoFocus />}
+        />,
+      );
+      const textbox = screen.getByRole('combobox');
+
+      await user.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
+      checkHighlightIs(screen.getByRole('listbox'), 'two');
+      await user.tab();
+
+      expect(textbox).not.toHaveFocus();
+      expect(textbox).to.have.property('value', '');
+      expect(handleChange.callCount).to.equal(0);
+    });
+
+    it('should add the typed text when a disabled option is highlighted with freeSolo on blur', async () => {
+      const handleChange = spy();
+      const { user } = render(
+        <Autocomplete
+          autoSelect
+          disabledItemsFocusable
+          freeSolo
+          getOptionDisabled={(option) => option === 'two'}
+          options={['one', 'two']}
+          onChange={handleChange}
+          renderInput={(params) => <TextField {...params} autoFocus />}
+        />,
+      );
+
+      await user.keyboard('tw{ArrowDown}');
+      checkHighlightIs(screen.getByRole('listbox'), 'two');
+      await user.tab();
+
+      expect(handleChange.callCount).to.equal(1);
+      expect(handleChange.args[0][1]).to.equal('tw');
+    });
+
     it('should add new value when autoSelect & multiple & freeSolo on blur', () => {
       const handleChange = spy();
       render(
