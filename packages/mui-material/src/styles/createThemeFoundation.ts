@@ -109,22 +109,32 @@ export interface PaletteTextChannel {
 }
 
 export interface PaletteAlert {
+  primaryColor: string;
+  secondaryColor: string;
   errorColor: string;
   infoColor: string;
   successColor: string;
   warningColor: string;
+  primaryFilledBg: string;
+  secondaryFilledBg: string;
   errorFilledBg: string;
   infoFilledBg: string;
   successFilledBg: string;
   warningFilledBg: string;
+  primaryFilledColor: string;
+  secondaryFilledColor: string;
   errorFilledColor: string;
   infoFilledColor: string;
   successFilledColor: string;
   warningFilledColor: string;
+  primaryStandardBg: string;
+  secondaryStandardBg: string;
   errorStandardBg: string;
   infoStandardBg: string;
   successStandardBg: string;
   warningStandardBg: string;
+  primaryIconColor: string;
+  secondaryIconColor: string;
   errorIconColor: string;
   infoIconColor: string;
   successIconColor: string;
