@@ -25,7 +25,7 @@ export function sortContainerQueries(
   theme: Partial<CssContainerQueries>,
   css: Record<string, any>,
 ) {
-  if (!theme.containerQueries || !hasContainerQuery(css)) {
+  if (!theme.containerQueries) {
     return css;
   }
 
@@ -51,15 +51,6 @@ export function sortContainerQueries(
   }
 
   return result;
-}
-
-function hasContainerQuery(css: Record<string, any>) {
-  for (const key in css) {
-    if (key.startsWith('@container')) {
-      return true;
-    }
-  }
-  return false;
 }
 
 export function isCqShorthand(breakpointKeys: string[], value: string) {
