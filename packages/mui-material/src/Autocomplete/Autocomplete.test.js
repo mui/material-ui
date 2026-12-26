@@ -908,6 +908,49 @@ describe('<Autocomplete />', () => {
       expect(handleChange.args[0][1]).to.deep.equal(options);
     });
 
+    it('should not remove a selected value when autoSelect & multiple on blur', async () => {
+      const handleChange = spy();
+      const { user } = render(
+        <Autocomplete
+          autoSelect
+          multiple
+          defaultValue={['one', 'two']}
+          options={['one', 'two', 'three']}
+          onChange={handleChange}
+          renderInput={(params) => <TextField {...params} autoFocus />}
+        />,
+      );
+
+      // Opening the popup highlights the first selected value.
+      await user.keyboard('{ArrowDown}');
+      await user.tab();
+
+      expect(screen.getByRole('combobox')).not.toHaveFocus();
+      expect(handleChange.callCount).to.equal(0);
+    });
+
+    it('should keep the option chosen with Enter when autoSelect & multiple & disableCloseOnSelect on blur', async () => {
+      const handleChange = spy();
+      const { user } = render(
+        <Autocomplete
+          autoSelect
+          multiple
+          disableCloseOnSelect
+          options={['one', 'two', 'three']}
+          onChange={handleChange}
+          renderInput={(params) => <TextField {...params} autoFocus />}
+        />,
+      );
+
+      await user.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+      expect(handleChange.callCount).to.equal(1);
+      expect(handleChange.args[0][1]).to.deep.equal(['one']);
+
+      await user.tab();
+      expect(screen.getByRole('combobox')).not.toHaveFocus();
+      expect(handleChange.callCount).to.equal(1);
+    });
+
     it('should add new value when autoSelect & multiple & freeSolo on blur', () => {
       const handleChange = spy();
       render(
