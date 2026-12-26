@@ -251,6 +251,22 @@ describe('useAutocomplete', () => {
           options[2],
         ]);
       });
+
+      it('ignores Arabic marks by default', () => {
+        const filterOptions = createFilterOptions();
+        const getOptionLabel = (option) => option;
+        const options = ['مُحَمَّد', 'أحمد', 'هٰذا'];
+
+        expect(filterOptions(options, { inputValue: 'محمد', getOptionLabel })).to.deep.equal([
+          'مُحَمَّد',
+        ]);
+        expect(filterOptions(options, { inputValue: 'احمد', getOptionLabel })).to.deep.equal([
+          'أحمد',
+        ]);
+        expect(filterOptions(options, { inputValue: 'هذا', getOptionLabel })).to.deep.equal([
+          'هٰذا',
+        ]);
+      });
     });
 
     describe('option: ignoreCase', () => {
