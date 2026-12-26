@@ -83,10 +83,10 @@ yarn add stylis @mui/stylis-plugin-rtl
 If you're using Emotion, use the [CacheProvider](https://emotion.sh/docs/cache-provider) to create a new cache instance that uses `rtlPlugin` from `@mui/stylis-plugin-rtl` and add that to the top of your application tree:
 
 :::warning
-  Install the version of `stylis` that `@emotion/cache` uses (currently `4.2.0`): `npm install stylis@4.2.0`.
-  The `prefixer` from `stylis` 4.3 and later throws `Cannot read properties of undefined (reading 'push')` on styles compiled by Emotion's `stylis`, for
-  example when a component has `&::placeholder` styles.
-  :::
+Install the version of `stylis` that `@emotion/cache` uses (currently `4.2.0`): `npm install stylis@4.2.0`.
+The `prefixer` from `stylis` 4.3 and later throws `Cannot read properties of undefined (reading 'push')` on styles compiled by Emotion's `stylis`, for
+example when a component has `&::placeholder` styles.
+:::
 
 ```jsx
 import { CacheProvider } from '@emotion/react';
