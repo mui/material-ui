@@ -14,6 +14,17 @@ describe('cssContainerQueries', () => {
     expect(isCqShorthand(['xs', 'sm', 'md'], '@support (display: flex)')).to.equal(false);
   });
 
+  it('should return false if an at-rule starts with a breakpoint key', () => {
+    const keys = ['s', 'm', 'l', 'c'];
+
+    expect(isCqShorthand(keys, '@supports (display: grid)')).to.equal(false);
+    expect(isCqShorthand(keys, '@media (min-width:600px)')).to.equal(false);
+    expect(isCqShorthand(keys, '@layer base')).to.equal(false);
+    expect(isCqShorthand(keys, '@container (min-width:600px)')).to.equal(false);
+    expect(isCqShorthand(keys, '@m')).to.equal(true);
+    expect(isCqShorthand(keys, '@m/sidebar')).to.equal(true);
+  });
+
   it('should return true if the shorthand is a container query', () => {
     expect(isCqShorthand(['xs', 'sm', 'md'], '@')).to.equal(true);
     expect(isCqShorthand(['xs', 'sm', 'md'], '@xs')).to.equal(true);

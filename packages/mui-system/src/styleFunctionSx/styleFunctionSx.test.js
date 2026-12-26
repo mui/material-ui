@@ -434,6 +434,31 @@ describe('styleFunctionSx', () => {
       });
     });
 
+    it('keeps nested at-rules that start with a custom breakpoint key', () => {
+      const customTheme = createTheme({ breakpoints: { values: { s: 0, m: 600, l: 900 } } });
+
+      const result = styleFunctionSx({
+        theme: customTheme,
+        sx: {
+          '& .item': {
+            color: 'red',
+            opacity: { '@m': 0.5 },
+            '@media (hover: hover)': { color: 'blue' },
+            '@supports (display: grid)': { display: 'grid' },
+          },
+        },
+      });
+
+      expect(result).to.deep.equal({
+        '& .item': {
+          color: 'red',
+          '@container (min-width:600px)': { opacity: 0.5 },
+          '@media (hover: hover)': { color: 'blue' },
+          '@supports (display: grid)': { display: 'grid' },
+        },
+      });
+    });
+
     it('resolves container query shorthands for non-system CSS properties', () => {
       const result = styleFunctionSx({
         theme,
