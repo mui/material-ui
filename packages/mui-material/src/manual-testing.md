@@ -18,14 +18,14 @@ the component (○ Author).
 
 Run the rows matching what you touched, for the component you touched.
 
-| If your change touches…              | Re-check                                                                                                                                        |
-| :----------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Styling, theme, or palette           | 1.4.1 Use of Color; 1.4.3 Contrast (Minimum); 1.4.5 Images of Text; 1.4.10 Reflow; 1.4.11 Non-text Contrast; 1.4.12 Text Spacing                |
-| DOM structure, roles, or ARIA        | 1.1.1 Non-text Content; 1.3.1 Info and Relationships; 1.3.2 Meaningful Sequence; 4.1.2 Name, Role, Value; 4.1.3 Status Messages                 |
-| Keyboard, focus, or pointer handling | 2.1.1 Keyboard; 2.4.3 Focus Order; 2.4.4 Link Purpose (In Context); 2.4.6 Headings and Labels; 2.4.7 Focus Visible; 2.5.8 Target Size (Minimum) |
-| Labels, errors, or validation        | 3.3.2 Labels or Instructions                                                                                                                    |
-| Motion or timing                     | 2.2.2 Pause, Stop, Hide                                                                                                                         |
-| Other                                | 2.3.1 Three Flashes or Below Threshold                                                                                                          |
+| If your change touches…              | Re-check                                                                                                                                                                              |
+| :----------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Styling, theme, or palette           | 1.4.1 Use of Color; 1.4.3 Contrast (Minimum); 1.4.4 Resize Text; 1.4.5 Images of Text; 1.4.10 Reflow; 1.4.11 Non-text Contrast; 1.4.12 Text Spacing; 1.4.13 Content on Hover or Focus |
+| DOM structure, roles, or ARIA        | 1.1.1 Non-text Content; 1.3.1 Info and Relationships; 1.3.2 Meaningful Sequence; 4.1.2 Name, Role, Value; 4.1.3 Status Messages                                                       |
+| Keyboard, focus, or pointer handling | 2.1.1 Keyboard; 2.4.3 Focus Order; 2.4.4 Link Purpose (In Context); 2.4.6 Headings and Labels; 2.4.7 Focus Visible; 2.5.7 Dragging Movements; 2.5.8 Target Size (Minimum)             |
+| Labels, errors, or validation        | 3.3.2 Labels or Instructions                                                                                                                                                          |
+| Motion or timing                     | 2.2.2 Pause, Stop, Hide                                                                                                                                                               |
+| Other                                | 2.3.1 Three Flashes or Below Threshold                                                                                                                                                |
 
 ## Accordion
 
@@ -252,6 +252,27 @@ Run the rows matching what you touched, for the component you touched.
 - [ ] 🔁 **2.4.6 Headings and Labels** — every group label describes the question it asks.
 - [ ] 🔁 **3.3.2 Labels or Instructions** — every group has a visible label or instruction. A group with no visible label fails.
 - [ ] 🔁 **4.1.2 Name, Role, Value** — the group exposes its `radiogroup` role, an author-supplied name, and the current selected value with change notification.
+
+## Slider
+
+16 checks · full procedures in [`Slider/accessibility.md`](./Slider/accessibility.md)
+
+- [ ] 🔁 **1.3.1 Info and Relationships** — each thumb announces its group label, thumb name, role, orientation, and value without duplicate mark-label noise.
+- [ ] 🔁 **1.3.2 Meaningful Sequence** — DOM and Tab order progress from the lower-value thumb to the higher-value thumb and match the visual sequence.
+- [ ] 🔁 **1.4.1 Use of Color** — selected values, thumb positions, and disabled states remain understandable in grayscale.
+- [ ] 🔁 **1.4.3 Contrast (Minimum)** — value label text and both active and inactive mark labels measure at least `4.5:1` in light and dark modes.
+- [ ] 🔁 **1.4.4 Resize Text** — value labels and mark labels remain readable without overlap or clipping at 200% zoom and 200% text size. Closely spaced mark labels fail with the default styles.
+- [ ] 🔁 **1.4.10 Reflow** — sliders reflow at 320 CSS px with no horizontal scrolling, no clipped edge or vertical value labels, and no overlapping mark labels. Dense mark labels, unpadded edge labels, and left-aligned vertical value labels fail with the default styles.
+- [ ] 🔁 **1.4.11 Non-text Contrast** — the thumb, track, rail, marks, and focus indicator each reach at least `3:1` against adjacent colors. Disabled sliders are exempt. The default rail, inverted track, light track-to-rail boundary (except `secondary`, and `success` at 8-bit rounding), light active `warning`/`info` marks, and default 16% focus halo fail; `theme.focusVisible` fixes the focus indicator.
+- [ ] 🔁 **1.4.12 Text Spacing** — mark labels and value labels remain legible without overlapping or clipping under WCAG text spacing. Closely spaced mark labels fail with the default styles.
+- [ ] 🔁 **1.4.13 Content on Hover or Focus** — an open `valueLabelDisplay="auto"` bubble is hoverable, persistent, and dismissible with Escape without moving focus or pointer. Dismissal with Escape fails with the default implementation.
+- [ ] 🔁 **2.1.1 Keyboard** — every slider value and range endpoint is reachable using the keyboard alone across LTR, RTL, vertical, discrete, and range configurations.
+- [ ] 🔁 **2.4.6 Headings and Labels** — each thumb has a clear label describing its setting and, for range sliders, which endpoint it controls.
+- [ ] 🔁 **2.4.7 Focus Visible** — every keyboard-focused thumb displays a visible focus indicator, including after range thumb swaps, under `@media (hover: none)`, and in `forced-colors: active`. Range thumb swap fails in all themes; `@media (hover: none)` and `forced-colors: active` fail under the default theme and pass with `theme.focusVisible`.
+- [ ] 🔁 **2.5.7 Dragging Movements** — every selectable single value and range interval can be achieved by single-pointer clicks without dragging, or an equivalent single-pointer alternative (such as paired numeric inputs or stepper buttons) is provided. Single-thumb sliders pass; range sliders fail on equal pairs, `[max - step, max]`, and non-overlapping `draggableTrack` mark slots without an accompanying non-drag input.
+- [ ] 🔁 **2.5.8 Target Size (Minimum)** — each thumb target and slider rail track is at least `24×24 CSS px` and clear of neighboring controls.
+- [ ] 🔁 **3.3.2 Labels or Instructions** — each slider has a clear visible label and unit or constraint instructions where needed.
+- [ ] 🔁 **4.1.2 Name, Role, Value** — each thumb exposes the slider role, accessible name, orientation, bounds, disabled state, and valid numeric value updates. Values with magnitude below `1e-6` fail `aria-valid-attr-value` due to scientific notation.
 
 ## Switch
 

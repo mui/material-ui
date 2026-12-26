@@ -360,6 +360,46 @@ describe('getConfig', () => {
     ).to.deep.include({ enabled: false });
   });
 
+  it('asserts every rule on the enrolled Slider demos and fixtures', () => {
+    expect(
+      getConfig(A11Y_RULES, 'docs/data/material/components/slider/ContinuousSlider'),
+    ).to.deep.include({ enabled: true, assertions: 'all' });
+    expect(
+      getConfig(A11Y_RULES, 'docs/data/material/components/slider/DiscreteSliderLabel'),
+    ).not.to.have.property('skipAssertions');
+    expect(
+      getConfig(A11Y_RULES, 'docs/data/material/components/slider/DraggableTrackSlider'),
+    ).to.deep.include({ enabled: true, assertions: 'all', skipAssertions: ['color-contrast'] });
+    expect(
+      getConfig(A11Y_RULES, 'docs/data/material/components/slider/DiscreteSliderSteps'),
+    ).to.deep.include({
+      enabled: true,
+      assertions: 'all',
+      skipAssertions: ['aria-valid-attr-value', 'color-contrast'],
+    });
+    expect(
+      getConfig(A11Y_RULES, 'test/regressions/a11y/fixtures/slider/SliderA11ySemanticStates'),
+    ).to.deep.include({ enabled: true, assertions: 'all' });
+    expect(
+      getConfig(A11Y_RULES, 'test/regressions/a11y/fixtures/slider/SliderA11yColorMatrix'),
+    ).to.deep.include({ enabled: true, assertions: 'all' });
+    expect(
+      getConfig(A11Y_RULES, 'test/regressions/a11y/fixtures/slider/SliderA11yDenseMarks'),
+    ).to.deep.include({ enabled: true, assertions: 'all' });
+  });
+
+  it('leaves the CustomMarks, DiscreteSlider, and MusicPlayerSlider demos unenrolled', () => {
+    expect(getConfig(A11Y_RULES, 'docs/data/material/components/slider/CustomMarks')).to.equal(
+      undefined,
+    );
+    expect(getConfig(A11Y_RULES, 'docs/data/material/components/slider/DiscreteSlider')).to.equal(
+      undefined,
+    );
+    expect(
+      getConfig(A11Y_RULES, 'docs/data/material/components/slider/MusicPlayerSlider'),
+    ).to.equal(undefined);
+  });
+
   it('asserts every rule on the enrolled Switch demos', () => {
     expect(
       getConfig(A11Y_RULES, 'docs/data/material/components/switches/BasicSwitches'),

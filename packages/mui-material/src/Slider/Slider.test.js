@@ -15,6 +15,8 @@ import {
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import Slider, { sliderClasses as classes } from '@mui/material/Slider';
 import describeConformance from '../../test/describeConformance';
+import { blend, contrastRatio, requiredRatio, WCAG_NON_TEXT_RATIO } from '../../test/contrast';
+import { PALETTE_CONTRAST_COLORS } from '../../test/contrastContract';
 
 function createTouches(touches) {
   return {
@@ -2785,6 +2787,960 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
         outlineStyle: 'solid',
         outlineWidth: '2px',
         outlineOffset: '2px',
+      });
+    });
+  });
+
+  describe('WCAG 2.2 conformance', () => {
+    describe('1.3.1 Info and Relationships', () => {
+      it('combines aria-labelledby with per-thumb getAriaLabel on a range slider', () => {
+        render(
+          <React.Fragment>
+            <span id="price-range-label">Price</span>
+            <Slider
+              aria-labelledby="price-range-label"
+              defaultValue={[20, 80]}
+              getAriaLabel={(index) => (index === 0 ? 'Minimum' : 'Maximum')}
+            />
+          </React.Fragment>,
+        );
+
+        const [minThumb, maxThumb] = screen.getAllByRole('slider');
+        expect(minThumb).toHaveAccessibleName('Price Minimum');
+        expect(maxThumb).toHaveAccessibleName('Price Maximum');
+      });
+
+      it('exposes horizontal and vertical aria-orientation', () => {
+        const { setProps } = render(<Slider aria-label="Volume" defaultValue={30} />);
+        expect(screen.getByRole('slider')).to.have.attribute('aria-orientation', 'horizontal');
+
+        setProps({ orientation: 'vertical' });
+        expect(screen.getByRole('slider')).to.have.attribute('aria-orientation', 'vertical');
+      });
+
+      it('hides mark labels and value labels from assistive technology', () => {
+        const { container } = render(
+          <Slider
+            aria-label="Temperature"
+            defaultValue={50}
+            valueLabelDisplay="on"
+            marks={[
+              { value: 0, label: '0°C' },
+              { value: 100, label: '100°C' },
+            ]}
+          />,
+        );
+
+        const markLabels = container.querySelectorAll(`.${classes.markLabel}`);
+        expect(markLabels).to.have.length(2);
+        markLabels.forEach((label) => {
+          expect(label).to.have.attribute('aria-hidden', 'true');
+        });
+        expect(container.querySelector(`.${classes.valueLabel}`)).to.have.attribute(
+          'aria-hidden',
+          'true',
+        );
+      });
+    });
+
+    describe('1.3.2 Meaningful Sequence', () => {
+      it.each([
+        ['ltr', 'horizontal'],
+        ['rtl', 'horizontal'],
+        ['ltr', 'vertical'],
+      ])('renders range thumbs in ascending value order in %s %s', (direction, orientation) => {
+        render(
+          <ThemeProvider theme={createTheme({ direction })}>
+            <Slider
+              orientation={orientation}
+              defaultValue={[80, 20]}
+              getAriaLabel={(index) => (index === 0 ? 'Minimum' : 'Maximum')}
+            />
+          </ThemeProvider>,
+        );
+
+        const thumbs = screen.getAllByRole('slider');
+        expect(thumbs.map((thumb) => thumb.getAttribute('aria-valuenow'))).to.deep.equal([
+          '20',
+          '80',
+        ]);
+        expect(thumbs.map((thumb) => thumb.getAttribute('data-index'))).to.deep.equal(['0', '1']);
+      });
+    });
+
+    describe('1.4.3 Contrast (Minimum)', () => {
+      it.skipIf(isJsdom()).each(['light', 'dark'])(
+        'meets 4.5:1 for value labels and mark labels in %s mode',
+        (mode) => {
+          const theme = createTheme({ palette: { mode } });
+          const { container } = render(
+            <ThemeProvider theme={theme}>
+              <Slider
+                aria-label="Temperature"
+                defaultValue={50}
+                valueLabelDisplay="on"
+                marks={[
+                  { value: 0, label: '0°C' },
+                  { value: 100, label: '100°C' },
+                ]}
+              />
+            </ThemeProvider>,
+          );
+
+          const valueLabel = container.querySelector(`.${classes.valueLabel}`);
+          const valueLabelStyle = window.getComputedStyle(valueLabel);
+          expect(
+            contrastRatio(valueLabelStyle.color, valueLabelStyle.backgroundColor),
+          ).to.be.at.least(requiredRatio(valueLabelStyle), `valueLabel (${mode})`);
+
+          const markLabels = container.querySelectorAll(`.${classes.markLabel}`);
+          expect(markLabels).to.have.length(2);
+          markLabels.forEach((markLabel, index) => {
+            const style = window.getComputedStyle(markLabel);
+            const threshold = requiredRatio(style);
+            expect(contrastRatio(style.color, theme.palette.background.paper)).to.be.at.least(
+              threshold,
+              `markLabel[${index}] on paper (${mode})`,
+            );
+            expect(contrastRatio(style.color, theme.palette.background.default)).to.be.at.least(
+              threshold,
+              `markLabel[${index}] on default (${mode})`,
+            );
+          });
+        },
+      );
+    });
+
+    describe('1.4.11 Non-text Contrast', () => {
+      it.skipIf(isJsdom()).each(['light', 'dark'])(
+        'reaches 3:1 for the thumb and normal track in every palette color in %s mode',
+        (mode) => {
+          const theme = createTheme({ palette: { mode } });
+          const { container } = render(
+            <ThemeProvider theme={theme}>
+              {PALETTE_CONTRAST_COLORS.map((color) => (
+                <Slider key={color} aria-label={color} color={color} defaultValue={50} />
+              ))}
+            </ThemeProvider>,
+          );
+
+          const roots = container.querySelectorAll(`.${classes.root}`);
+          PALETTE_CONTRAST_COLORS.forEach((color, index) => {
+            const thumbBg = window.getComputedStyle(
+              roots[index].querySelector(`.${classes.thumb}`),
+            ).backgroundColor;
+            const trackBg = window.getComputedStyle(
+              roots[index].querySelector(`.${classes.track}`),
+            ).backgroundColor;
+            expect(contrastRatio(thumbBg, theme.palette.background.paper)).to.be.at.least(
+              WCAG_NON_TEXT_RATIO,
+              `thumb ${color} on paper (${mode})`,
+            );
+            expect(contrastRatio(trackBg, theme.palette.background.paper)).to.be.at.least(
+              WCAG_NON_TEXT_RATIO,
+              `track ${color} on paper (${mode})`,
+            );
+          });
+        },
+      );
+
+      it.skipIf(isJsdom()).each(['light', 'dark'])(
+        'falls short of 3:1 on the 0.38-opacity rail in every palette color in %s mode (documented gap)',
+        (mode) => {
+          const theme = createTheme({ palette: { mode } });
+          const { container } = render(
+            <ThemeProvider theme={theme}>
+              {PALETTE_CONTRAST_COLORS.map((color) => (
+                <Slider key={color} aria-label={color} color={color} defaultValue={50} />
+              ))}
+            </ThemeProvider>,
+          );
+
+          const roots = container.querySelectorAll(`.${classes.root}`);
+          PALETTE_CONTRAST_COLORS.forEach((color, index) => {
+            const railStyle = window.getComputedStyle(
+              roots[index].querySelector(`.${classes.rail}`),
+            );
+            const compositedRail = blend(
+              railStyle.backgroundColor,
+              Number(railStyle.opacity),
+              theme.palette.background.paper,
+            );
+            // When this fails, the rail reaches 3:1: update Slider/accessibility.md and knownGaps.json.
+            expect(contrastRatio(compositedRail, theme.palette.background.paper)).to.be.below(
+              WCAG_NON_TEXT_RATIO,
+              `rail ${color} (${mode})`,
+            );
+          });
+        },
+      );
+
+      it.skipIf(isJsdom())(
+        'falls short of 3:1 between the normal track and composited rail in four light palette colors (documented gap)',
+        () => {
+          const theme = createTheme();
+          const { container } = render(
+            <ThemeProvider theme={theme}>
+              {PALETTE_CONTRAST_COLORS.map((color) => (
+                <Slider key={color} aria-label={color} color={color} defaultValue={50} />
+              ))}
+            </ThemeProvider>,
+          );
+
+          const roots = container.querySelectorAll(`.${classes.root}`);
+          const failing = PALETTE_CONTRAST_COLORS.filter((color, index) => {
+            const trackBg = window.getComputedStyle(
+              roots[index].querySelector(`.${classes.track}`),
+            ).backgroundColor;
+            const railStyle = window.getComputedStyle(
+              roots[index].querySelector(`.${classes.rail}`),
+            );
+            const compositedRail = blend(
+              railStyle.backgroundColor,
+              Number(railStyle.opacity),
+              theme.palette.background.paper,
+            );
+            return contrastRatio(trackBg, compositedRail) < WCAG_NON_TEXT_RATIO;
+          });
+          // `success` sits right on the 3:1 boundary (2.99:1 unrounded, 3.01:1 at 8-bit `#b0ceb1`).
+          // When this changes, update Slider/accessibility.md and knownGaps.json.
+          expect(failing).to.deep.equal(['primary', 'error', 'info', 'warning']);
+        },
+      );
+
+      it.skipIf(isJsdom())(
+        'falls short of 3:1 on the active mark dot in light warning and 8-bit info (documented gap)',
+        () => {
+          const theme = createTheme();
+          const { container } = render(
+            <ThemeProvider theme={theme}>
+              {PALETTE_CONTRAST_COLORS.map((color) => (
+                <Slider
+                  key={color}
+                  aria-label={color}
+                  color={color}
+                  defaultValue={50}
+                  marks={[{ value: 25 }, { value: 75 }]}
+                />
+              ))}
+            </ThemeProvider>,
+          );
+
+          const roots = container.querySelectorAll(`.${classes.root}`);
+          const failing = PALETTE_CONTRAST_COLORS.filter((color, index) => {
+            const trackBg = window.getComputedStyle(
+              roots[index].querySelector(`.${classes.track}`),
+            ).backgroundColor;
+            const markStyle = window.getComputedStyle(
+              roots[index].querySelector(`.${classes.markActive}`),
+            );
+            const compositedMark = blend(
+              markStyle.backgroundColor,
+              Number(markStyle.opacity),
+              trackBg,
+            );
+            return contrastRatio(compositedMark, trackBg) < WCAG_NON_TEXT_RATIO;
+          });
+          // `info` sits on the 3:1 boundary (2.9989:1 at 8-bit `#cce7f6`, 3.0046:1 unrounded);
+          // `warning` is 2.50:1 at 8-bit `#fbe2cc` (2.49:1 unrounded).
+          // When this changes, update Slider/accessibility.md and knownGaps.json.
+          expect(failing).to.deep.equal(['info', 'warning']);
+        },
+      );
+
+      it.skipIf(isJsdom()).each([
+        ['light', ['primary', 'secondary', 'error', 'info', 'success', 'warning']],
+        ['dark', ['secondary', 'error', 'info', 'success', 'warning']],
+      ])(
+        'falls short of 3:1 on an inverted track in documented %s palette colors (documented gap)',
+        (mode, expectedFailing) => {
+          const theme = createTheme({ palette: { mode } });
+          const { container } = render(
+            <ThemeProvider theme={theme}>
+              {PALETTE_CONTRAST_COLORS.map((color) => (
+                <Slider
+                  key={color}
+                  aria-label={color}
+                  color={color}
+                  track="inverted"
+                  defaultValue={50}
+                />
+              ))}
+            </ThemeProvider>,
+          );
+
+          const roots = container.querySelectorAll(`.${classes.root}`);
+          const failing = PALETTE_CONTRAST_COLORS.filter((color, index) => {
+            const trackBg = window.getComputedStyle(
+              roots[index].querySelector(`.${classes.track}`),
+            ).backgroundColor;
+            return contrastRatio(trackBg, theme.palette.background.paper) < WCAG_NON_TEXT_RATIO;
+          });
+          // When this changes, update Slider/accessibility.md and knownGaps.json.
+          expect(failing).to.deep.equal(expectedFailing);
+        },
+      );
+
+      it.skipIf(isJsdom()).each(['light', 'dark'])(
+        'falls short of 3:1 on the default 16% focus halo and passes with theme.focusVisible in %s mode (documented gap)',
+        (mode) => {
+          const defaultModeTheme = createTheme({
+            palette: { mode },
+            motion: { reducedMotion: 'always' },
+          });
+          const { container, unmount } = render(
+            <ThemeProvider theme={defaultModeTheme}>
+              <Slider aria-label="Volume" defaultValue={50} />
+            </ThemeProvider>,
+          );
+
+          focusVisible(screen.getByRole('slider'));
+          const defaultThumb = container.querySelector(`.${classes.thumb}`);
+          const boxShadow = window.getComputedStyle(defaultThumb).boxShadow;
+          const haloColor = boxShadow.match(/rgba?\([^)]+\)/)?.[0];
+          expect(haloColor).not.to.equal(undefined);
+          // When this fails, the default halo reaches 3:1: update Slider/accessibility.md and knownGaps.json.
+          expect(contrastRatio(haloColor, defaultModeTheme.palette.background.paper)).to.be.below(
+            WCAG_NON_TEXT_RATIO,
+          );
+
+          unmount();
+
+          const ringTheme = createTheme({
+            palette: { mode },
+            focusVisible: true,
+            motion: { reducedMotion: 'always' },
+          });
+          const { container: ringContainer } = render(
+            <ThemeProvider theme={ringTheme}>
+              <Slider aria-label="Volume" defaultValue={50} />
+            </ThemeProvider>,
+          );
+
+          focusVisible(screen.getByRole('slider'));
+          const ringThumb = ringContainer.querySelector(`.${classes.thumb}`);
+          const { outlineColor } = window.getComputedStyle(ringThumb);
+          expect(contrastRatio(outlineColor, ringTheme.palette.background.paper)).to.be.at.least(
+            WCAG_NON_TEXT_RATIO,
+          );
+        },
+      );
+    });
+
+    describe('1.4.13 Content on Hover or Focus', () => {
+      it('does not dismiss an open auto value label when Escape is pressed (documented gap)', async () => {
+        const { container, user } = render(
+          <Slider aria-label="Temperature" defaultValue={30} valueLabelDisplay="auto" />,
+        );
+
+        await user.tab();
+        const valueLabel = container.querySelector(`.${classes.valueLabel}`);
+        expect(valueLabel).to.have.class(classes.valueLabelOpen);
+
+        await user.keyboard('{Escape}');
+        // When this fails, Escape dismisses the value label: update Slider/accessibility.md and knownGaps.json.
+        expect(valueLabel).to.have.class(classes.valueLabelOpen);
+      });
+    });
+
+    describe('2.1.1 Keyboard', () => {
+      it('operates single-thumb sliders with Arrow, Shift+Arrow, PageUp/PageDown, and Home/End keys', async () => {
+        const { user } = render(
+          <Slider
+            aria-label="Volume"
+            defaultValue={50}
+            min={0}
+            max={100}
+            step={2}
+            shiftStep={10}
+          />,
+        );
+        const slider = screen.getByRole('slider');
+
+        await user.tab();
+        expect(slider).toHaveFocus();
+
+        await user.keyboard('{ArrowRight}');
+        expect(slider).to.have.attribute('aria-valuenow', '52');
+
+        await user.keyboard('{ArrowUp}');
+        expect(slider).to.have.attribute('aria-valuenow', '54');
+
+        await user.keyboard('{ArrowLeft}');
+        expect(slider).to.have.attribute('aria-valuenow', '52');
+
+        await user.keyboard('{ArrowDown}');
+        expect(slider).to.have.attribute('aria-valuenow', '50');
+
+        await user.keyboard('{Shift>}{ArrowRight}{/Shift}');
+        expect(slider).to.have.attribute('aria-valuenow', '60');
+
+        await user.keyboard('{Shift>}{ArrowLeft}{/Shift}');
+        expect(slider).to.have.attribute('aria-valuenow', '50');
+
+        await user.keyboard('{PageUp}');
+        expect(slider).to.have.attribute('aria-valuenow', '60');
+
+        await user.keyboard('{PageDown}');
+        expect(slider).to.have.attribute('aria-valuenow', '50');
+
+        await user.keyboard('{End}');
+        expect(slider).to.have.attribute('aria-valuenow', '100');
+
+        await user.keyboard('{Home}');
+        expect(slider).to.have.attribute('aria-valuenow', '0');
+      });
+
+      it('reverses horizontal Arrow keys in RTL and supports vertical orientation', async () => {
+        const { user, unmount } = render(
+          <ThemeProvider theme={createTheme({ direction: 'rtl' })}>
+            <Slider aria-label="RTL volume" defaultValue={50} />
+          </ThemeProvider>,
+        );
+        const rtlSlider = screen.getByRole('slider');
+
+        await user.tab();
+        await user.keyboard('{ArrowLeft}');
+        expect(rtlSlider).to.have.attribute('aria-valuenow', '51');
+        await user.keyboard('{ArrowRight}');
+        expect(rtlSlider).to.have.attribute('aria-valuenow', '50');
+
+        unmount();
+
+        const { user: verticalUser } = render(
+          <Slider aria-label="Vertical volume" orientation="vertical" defaultValue={50} />,
+        );
+        const verticalSlider = screen.getByRole('slider');
+
+        await verticalUser.tab();
+        await verticalUser.keyboard('{ArrowUp}');
+        expect(verticalSlider).to.have.attribute('aria-valuenow', '51');
+        await verticalUser.keyboard('{ArrowDown}');
+        expect(verticalSlider).to.have.attribute('aria-valuenow', '50');
+      });
+
+      it('steps between restricted marks with step={null} and operates both range thumbs', async () => {
+        const { user } = render(
+          <React.Fragment>
+            <Slider
+              aria-label="Preset"
+              defaultValue={20}
+              step={null}
+              marks={[{ value: 0 }, { value: 20 }, { value: 37 }, { value: 100 }]}
+            />
+            <Slider
+              defaultValue={[20, 60]}
+              getAriaLabel={(index) => (index === 0 ? 'Min' : 'Max')}
+            />
+          </React.Fragment>,
+        );
+
+        const [preset, minThumb, maxThumb] = screen.getAllByRole('slider');
+        await user.tab();
+        expect(preset).toHaveFocus();
+        await user.keyboard('{ArrowRight}');
+        expect(preset).to.have.attribute('aria-valuenow', '37');
+        await user.keyboard('{End}');
+        expect(preset).to.have.attribute('aria-valuenow', '100');
+        await user.keyboard('{Home}');
+        expect(preset).to.have.attribute('aria-valuenow', '0');
+
+        await user.tab();
+        expect(minThumb).toHaveFocus();
+        await user.keyboard('{ArrowRight}');
+        expect(minThumb).to.have.attribute('aria-valuenow', '21');
+
+        await user.tab();
+        expect(maxThumb).toHaveFocus();
+        await user.keyboard('{ArrowLeft}');
+        expect(maxThumb).to.have.attribute('aria-valuenow', '59');
+      });
+    });
+
+    it('2.1.2 No Keyboard Trap: Tab and Shift+Tab move focus in and out of single and range sliders', async () => {
+      const { user } = render(
+        <React.Fragment>
+          <button type="button">Before</button>
+          <Slider aria-label="Single" defaultValue={30} />
+          <Slider
+            defaultValue={[20, 80]}
+            getAriaLabel={(index) => (index === 0 ? 'Minimum' : 'Maximum')}
+          />
+          <button type="button">After</button>
+        </React.Fragment>,
+      );
+
+      await user.tab();
+      expect(screen.getByRole('button', { name: 'Before' })).toHaveFocus();
+
+      await user.tab();
+      expect(screen.getByRole('slider', { name: 'Single' })).toHaveFocus();
+
+      await user.tab();
+      expect(screen.getByRole('slider', { name: 'Minimum' })).toHaveFocus();
+
+      await user.tab();
+      expect(screen.getByRole('slider', { name: 'Maximum' })).toHaveFocus();
+
+      await user.tab();
+      expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+
+      await user.tab({ shift: true });
+      expect(screen.getByRole('slider', { name: 'Maximum' })).toHaveFocus();
+
+      await user.tab({ shift: true });
+      expect(screen.getByRole('slider', { name: 'Minimum' })).toHaveFocus();
+
+      await user.tab({ shift: true });
+      expect(screen.getByRole('slider', { name: 'Single' })).toHaveFocus();
+
+      await user.tab({ shift: true });
+      expect(screen.getByRole('button', { name: 'Before' })).toHaveFocus();
+    });
+
+    describe('2.4.3 Focus Order', () => {
+      it('skips a disabled slider and tabs across range thumbs in ascending order', async () => {
+        const { user } = render(
+          <React.Fragment>
+            <button type="button">Before</button>
+            <Slider aria-label="Disabled" defaultValue={30} disabled />
+            <Slider
+              defaultValue={[20, 60]}
+              getAriaLabel={(index) => (index === 0 ? 'Minimum' : 'Maximum')}
+            />
+            <button type="button">After</button>
+          </React.Fragment>,
+        );
+
+        await user.tab();
+        expect(screen.getByRole('button', { name: 'Before' })).toHaveFocus();
+        await user.tab();
+        expect(screen.getByRole('slider', { name: 'Minimum' })).toHaveFocus();
+        await user.tab();
+        expect(screen.getByRole('slider', { name: 'Maximum' })).toHaveFocus();
+        await user.tab();
+        expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+      });
+
+      it('moves DOM focus to the swapped thumb when range thumbs cross via keyboard', async () => {
+        const { user } = render(
+          <Slider
+            defaultValue={[20, 21]}
+            getAriaLabel={(index) => (index === 0 ? 'Minimum' : 'Maximum')}
+          />,
+        );
+
+        await user.tab();
+        expect(document.activeElement).to.have.attribute('data-index', '0');
+
+        await user.keyboard('{ArrowRight}{ArrowRight}');
+        expect(document.activeElement).to.have.attribute('data-index', '1');
+      });
+    });
+
+    describe('2.4.7 Focus Visible', () => {
+      it('leaves Mui-focusVisible on the pre-swap thumb when range thumbs swap via keyboard (documented gap)', async () => {
+        const { container, user } = render(
+          <Slider
+            defaultValue={[20, 21]}
+            getAriaLabel={(index) => (index === 0 ? 'Minimum' : 'Maximum')}
+          />,
+        );
+
+        await user.tab();
+        await user.keyboard('{ArrowRight}{ArrowRight}');
+
+        const thumbs = container.querySelectorAll(`.${classes.thumb}`);
+        expect(document.activeElement).to.have.attribute('data-index', '1');
+        // When this fails, thumb swap updates focusedThumbIndex (#50252):
+        // update Slider/accessibility.md and knownGaps.json.
+        expect(thumbs[0]).to.have.class(classes.focusVisible);
+        expect(thumbs[1]).not.to.have.class(classes.focusVisible);
+      });
+    });
+
+    describe('2.5.2 Pointer Cancellation', () => {
+      it('fires onChange on rail pointerdown and still commits on off-slider release (documented gap)', async () => {
+        const handleChange = spy();
+        const handleChangeCommitted = spy();
+        const { container, user } = render(
+          <React.Fragment>
+            <Slider
+              aria-label="Volume"
+              defaultValue={20}
+              onChange={handleChange}
+              onChangeCommitted={handleChangeCommitted}
+            />
+            <div data-testid="outside" />
+          </React.Fragment>,
+        );
+        const root = container.firstChild;
+        stub(root, 'getBoundingClientRect').returns(new DOMRect(0, 0, 100, 10));
+
+        await user.pointer({ keys: '[MouseLeft>]', target: root, coords: { clientX: 80 } });
+        // When this fails, rail press no longer mutates value on down-event:
+        // update Slider/accessibility.md and knownGaps.json.
+        expect(handleChange.callCount).to.equal(1);
+        expect(handleChange.firstCall.args[1]).to.equal(80);
+        expect(handleChangeCommitted.callCount).to.equal(0);
+
+        await user.pointer({ target: screen.getByTestId('outside'), coords: { clientX: 80 } });
+        await user.pointer({ keys: '[/MouseLeft]', target: screen.getByTestId('outside') });
+        expect(handleChangeCommitted.callCount).to.equal(1);
+        expect(handleChangeCommitted.firstCall.args[1]).to.equal(80);
+      });
+
+      it('does not fire onChange on thumb pointerdown at the current value and defers draggableTrack taps to pointerup', async () => {
+        const singleChange = spy();
+        const { container: singleContainer, user: singleUser } = render(
+          <Slider aria-label="Volume" defaultValue={20} onChange={singleChange} />,
+        );
+        const singleRoot = singleContainer.firstChild;
+        stub(singleRoot, 'getBoundingClientRect').returns(new DOMRect(0, 0, 100, 10));
+
+        await singleUser.pointer({
+          keys: '[MouseLeft>]',
+          target: singleRoot,
+          coords: { clientX: 20 },
+        });
+        expect(singleChange.callCount).to.equal(0);
+        await singleUser.pointer({ keys: '[/MouseLeft]', target: singleRoot });
+
+        const dragChange = spy();
+        const { container: dragContainer, user: dragUser } = render(
+          <Slider
+            draggableTrack
+            defaultValue={[20, 60]}
+            getAriaLabel={(index) => (index === 0 ? 'Minimum' : 'Maximum')}
+            onChange={dragChange}
+          />,
+        );
+        const dragRoot = dragContainer.firstChild;
+        stub(dragRoot, 'getBoundingClientRect').returns(new DOMRect(0, 0, 100, 10));
+        const track = dragRoot.querySelector(`.${classes.track}`);
+
+        await dragUser.pointer({ keys: '[MouseLeft>]', target: track, coords: { clientX: 35 } });
+        expect(dragChange.callCount).to.equal(0);
+        await dragUser.pointer({ keys: '[/MouseLeft]', target: track, coords: { clientX: 35 } });
+        expect(dragChange.callCount).to.equal(1);
+        expect(dragChange.firstCall.args[1]).to.deep.equal([35, 60]);
+      });
+    });
+
+    it('2.5.3 Label in Name: accessible names include the visible label text', () => {
+      render(
+        <React.Fragment>
+          <span id="volume-visible-label">Volume</span>
+          <Slider aria-labelledby="volume-visible-label" defaultValue={40} />
+          <span id="price-visible-label">Price</span>
+          <Slider
+            aria-labelledby="price-visible-label"
+            defaultValue={[10, 90]}
+            getAriaLabel={(index) => (index === 0 ? 'Minimum' : 'Maximum')}
+          />
+        </React.Fragment>,
+      );
+
+      const [volume, priceMin, priceMax] = screen.getAllByRole('slider');
+      expect(volume).toHaveAccessibleName('Volume');
+      expect(priceMin).toHaveAccessibleName('Price Minimum');
+      expect(priceMax).toHaveAccessibleName('Price Maximum');
+    });
+
+    describe('2.5.7 Dragging Movements', () => {
+      it('updates single-thumb horizontal, vertical, and standard range values via single-pointer clicks', async () => {
+        const { container, user, unmount } = render(
+          <Slider aria-label="Horizontal" defaultValue={20} />,
+        );
+        const hRoot = container.firstChild;
+        stub(hRoot, 'getBoundingClientRect').returns(new DOMRect(0, 0, 100, 10));
+
+        await user.pointer([
+          { keys: '[MouseLeft>]', target: hRoot, coords: { clientX: 70 } },
+          { keys: '[/MouseLeft]', target: hRoot, coords: { clientX: 70 } },
+        ]);
+        expect(screen.getByRole('slider')).to.have.attribute('aria-valuenow', '70');
+
+        unmount();
+
+        const {
+          container: vContainer,
+          user: vUser,
+          unmount: unmountV,
+        } = render(<Slider aria-label="Vertical" orientation="vertical" defaultValue={20} />);
+        const vRoot = vContainer.firstChild;
+        stub(vRoot, 'getBoundingClientRect').returns(new DOMRect(0, 0, 10, 100));
+
+        await vUser.pointer([
+          { keys: '[MouseLeft>]', target: vRoot, coords: { clientY: 25 } },
+          { keys: '[/MouseLeft]', target: vRoot, coords: { clientY: 25 } },
+        ]);
+        expect(screen.getByRole('slider')).to.have.attribute('aria-valuenow', '75');
+
+        unmountV();
+
+        const { container: rContainer, user: rUser } = render(
+          <Slider
+            defaultValue={[20, 80]}
+            getAriaLabel={(index) => (index === 0 ? 'Minimum' : 'Maximum')}
+          />,
+        );
+        const rRoot = rContainer.firstChild;
+        stub(rRoot, 'getBoundingClientRect').returns(new DOMRect(0, 0, 100, 10));
+
+        await rUser.pointer([
+          { keys: '[MouseLeft>]', target: rRoot, coords: { clientX: 35 } },
+          { keys: '[/MouseLeft]', target: rRoot, coords: { clientX: 35 } },
+        ]);
+        expect(
+          screen.getAllByRole('slider').map((thumb) => thumb.getAttribute('aria-valuenow')),
+        ).to.deep.equal(['35', '80']);
+      });
+
+      it('cannot reach equal-value pairs (v, v) from separated thumbs via single-pointer clicks (documented gap)', async () => {
+        const { container, user } = render(
+          <Slider
+            defaultValue={[20, 50]}
+            min={0}
+            max={100}
+            step={1}
+            getAriaLabel={(index) => (index === 0 ? 'Min' : 'Max')}
+          />,
+        );
+        const root = container.firstChild;
+        stub(root, 'getBoundingClientRect').returns(new DOMRect(0, 0, 100, 10));
+
+        // Clicking at an existing thumb's value selects that same thumb (distance 0),
+        // so single-pointer clicks cannot collapse [20, 50] to [50, 50] or [20, 20].
+        await user.pointer([
+          { keys: '[MouseLeft>]', target: root, coords: { clientX: 50 } },
+          { keys: '[/MouseLeft]', target: root, coords: { clientX: 50 } },
+        ]);
+        // When this fails, single-pointer clicks can select equal endpoints:
+        // update Slider/accessibility.md and knownGaps.json.
+        expect(
+          screen.getAllByRole('slider').map((thumb) => thumb.getAttribute('aria-valuenow')),
+        ).to.deep.equal(['20', '50']);
+
+        await user.pointer([
+          { keys: '[MouseLeft>]', target: root, coords: { clientX: 20 } },
+          { keys: '[/MouseLeft]', target: root, coords: { clientX: 20 } },
+        ]);
+        expect(
+          screen.getAllByRole('slider').map((thumb) => thumb.getAttribute('aria-valuenow')),
+        ).to.deep.equal(['20', '50']);
+      });
+
+      it('cannot reach [99, 100] from [98, 100] or [12, 13] in the DraggableTrackSlider marks via single-pointer clicks (documented gap)', async () => {
+        const { container, user, unmount } = render(
+          <Slider
+            defaultValue={[98, 100]}
+            min={0}
+            max={100}
+            step={1}
+            getAriaLabel={(index) => (index === 0 ? 'Min' : 'Max')}
+          />,
+        );
+        const root = container.firstChild;
+        stub(root, 'getBoundingClientRect').returns(new DOMRect(0, 0, 100, 10));
+
+        // Midpoint 99 ties between 98 and 100; findClosest picks index 1, yielding [98, 99] instead of [99, 100].
+        await user.pointer([
+          { keys: '[MouseLeft>]', target: root, coords: { clientX: 99 } },
+          { keys: '[/MouseLeft]', target: root, coords: { clientX: 99 } },
+        ]);
+        // When this fails, single-pointer clicks can select [99, 100]: update Slider/accessibility.md and knownGaps.json.
+        expect(
+          screen.getAllByRole('slider').map((thumb) => thumb.getAttribute('aria-valuenow')),
+        ).to.deep.equal(['98', '99']);
+
+        unmount();
+
+        const marks = [9, 10, 12, 13, 15, 16].map((value) => ({ value }));
+        const { container: meetingContainer, user: meetingUser } = render(
+          <Slider
+            draggableTrack
+            defaultValue={[9, 10]}
+            min={9}
+            max={16}
+            step={null}
+            marks={marks}
+            getAriaLabel={(index) => (index === 0 ? 'Start time' : 'End time')}
+          />,
+        );
+        const meetingRoot = meetingContainer.firstChild;
+        // 70px wide across [9, 16] so each hour is 10px: hour h sits at x = (h - 9) * 10.
+        stub(meetingRoot, 'getBoundingClientRect').returns(new DOMRect(0, 0, 70, 10));
+
+        await meetingUser.pointer([
+          { keys: '[MouseLeft>]', target: meetingRoot, coords: { clientX: 30 } },
+          { keys: '[/MouseLeft]', target: meetingRoot, coords: { clientX: 30 } },
+        ]);
+        expect(
+          screen.getAllByRole('slider').map((thumb) => thumb.getAttribute('aria-valuenow')),
+        ).to.deep.equal(['9', '12']);
+
+        await meetingUser.pointer([
+          { keys: '[MouseLeft>]', target: meetingRoot, coords: { clientX: 40 } },
+          { keys: '[/MouseLeft]', target: meetingRoot, coords: { clientX: 40 } },
+        ]);
+        expect(
+          screen.getAllByRole('slider').map((thumb) => thumb.getAttribute('aria-valuenow')),
+        ).to.deep.equal(['9', '13']);
+
+        // Clicking mark 12 (x=30) from [9, 13] picks index 1 (distance 1 vs 3), returning to [9, 12] instead of [12, 13].
+        await meetingUser.pointer([
+          { keys: '[MouseLeft>]', target: meetingRoot, coords: { clientX: 30 } },
+          { keys: '[/MouseLeft]', target: meetingRoot, coords: { clientX: 30 } },
+        ]);
+        expect(
+          screen.getAllByRole('slider').map((thumb) => thumb.getAttribute('aria-valuenow')),
+        ).to.deep.equal(['9', '12']);
+      });
+    });
+
+    describe('2.5.8 Target Size (Minimum)', () => {
+      it.skipIf(isJsdom()).each(['medium', 'small'])(
+        'provides at least a 24x24px hit area on %s horizontal and vertical sliders',
+        (size) => {
+          const { container, unmount } = render(
+            <Slider aria-label="Horizontal" size={size} defaultValue={50} style={{ width: 200 }} />,
+          );
+
+          const root = container.firstChild;
+          const thumb = container.querySelector(`.${classes.thumb}`);
+          const afterStyle = window.getComputedStyle(thumb, '::after');
+          expect(parseFloat(afterStyle.width)).to.be.at.least(42);
+          expect(parseFloat(afterStyle.height)).to.be.at.least(42);
+          expect(root.getBoundingClientRect().height).to.be.at.least(24);
+
+          unmount();
+
+          const { container: vContainer } = render(
+            <Slider
+              aria-label="Vertical"
+              orientation="vertical"
+              size={size}
+              defaultValue={50}
+              style={{ height: 200 }}
+            />,
+          );
+          const vRoot = vContainer.firstChild;
+          const vThumb = vContainer.querySelector(`.${classes.thumb}`);
+          const vAfterStyle = window.getComputedStyle(vThumb, '::after');
+          expect(parseFloat(vAfterStyle.width)).to.be.at.least(42);
+          expect(parseFloat(vAfterStyle.height)).to.be.at.least(42);
+          expect(vRoot.getBoundingClientRect().width).to.be.at.least(24);
+        },
+      );
+    });
+
+    it('3.2.1 On Focus: focusing a thumb does not change the value or fire callbacks', async () => {
+      const handleChange = spy();
+      const handleChangeCommitted = spy();
+      const { user } = render(
+        <Slider
+          aria-label="Volume"
+          defaultValue={40}
+          onChange={handleChange}
+          onChangeCommitted={handleChangeCommitted}
+        />,
+      );
+
+      await user.tab();
+      expect(screen.getByRole('slider')).toHaveFocus();
+      expect(screen.getByRole('slider')).to.have.attribute('aria-valuenow', '40');
+      expect(handleChange.callCount).to.equal(0);
+      expect(handleChangeCommitted.callCount).to.equal(0);
+    });
+
+    it('3.2.2 On Input: changing the value via keyboard updates aria-valuenow and keeps focus on the thumb', async () => {
+      const handleChange = spy();
+      const handleChangeCommitted = spy();
+      const { user } = render(
+        <Slider
+          aria-label="Volume"
+          defaultValue={40}
+          onChange={handleChange}
+          onChangeCommitted={handleChangeCommitted}
+        />,
+      );
+      const slider = screen.getByRole('slider');
+
+      await user.tab();
+      await user.keyboard('{ArrowRight}');
+      expect(slider).toHaveFocus();
+      expect(slider).to.have.attribute('aria-valuenow', '41');
+      expect(handleChange.callCount).to.equal(1);
+      expect(handleChangeCommitted.callCount).to.equal(1);
+    });
+
+    describe('4.1.2 Name, Role, Value', () => {
+      it('exposes native range input role, bounds, value, valuetext, orientation, and disabled state', () => {
+        const { setProps } = render(
+          <Slider
+            aria-label="Temperature"
+            defaultValue={30}
+            min={10}
+            max={110}
+            getAriaValueText={(value) => `${value}°C`}
+          />,
+        );
+
+        const slider = screen.getByRole('slider', { name: 'Temperature' });
+        expect(slider).to.have.tagName('INPUT');
+        expect(slider).to.have.attribute('type', 'range');
+        expect(slider).to.have.attribute('aria-valuenow', '30');
+        expect(slider).to.have.attribute('aria-valuemin', '10');
+        expect(slider).to.have.attribute('aria-valuemax', '110');
+        expect(slider).to.have.attribute('aria-valuetext', '30°C');
+        expect(slider).to.have.attribute('aria-orientation', 'horizontal');
+        expect(slider).to.have.property('disabled', false);
+
+        setProps({ disabled: true, orientation: 'vertical' });
+        expect(slider).to.have.property('disabled', true);
+        expect(slider).to.have.attribute('aria-orientation', 'vertical');
+      });
+
+      it('exposes per-thumb accessible names and valuetext on a range slider', () => {
+        render(
+          <React.Fragment>
+            <span id="temp-range-label">Temperature</span>
+            <Slider
+              aria-labelledby="temp-range-label"
+              defaultValue={[20, 37]}
+              getAriaLabel={(index) => (index === 0 ? 'Minimum' : 'Maximum')}
+              getAriaValueText={(value) => `${value}°C`}
+            />
+          </React.Fragment>,
+        );
+
+        const [minThumb, maxThumb] = screen.getAllByRole('slider');
+        expect(minThumb).toHaveAccessibleName('Temperature Minimum');
+        expect(minThumb).to.have.attribute('aria-valuenow', '20');
+        expect(minThumb).to.have.attribute('aria-valuetext', '20°C');
+        expect(maxThumb).toHaveAccessibleName('Temperature Maximum');
+        expect(maxThumb).to.have.attribute('aria-valuenow', '37');
+        expect(maxThumb).to.have.attribute('aria-valuetext', '37°C');
+      });
+
+      it('emits scientific notation in ARIA numeric attributes for very small values (documented gap)', () => {
+        render(
+          <Slider
+            aria-label="Small steps"
+            defaultValue={0.00000005}
+            step={0.00000001}
+            min={-0.00000005}
+            max={0.0000001}
+          />,
+        );
+
+        const slider = screen.getByRole('slider', { name: 'Small steps' });
+        // WAI-ARIA numeric attributes require decimal syntax without exponent notation (axe `aria-valid-attr-value`).
+        // When this fails, Slider formats small numbers as decimals: update Slider/accessibility.md and knownGaps.json.
+        expect(slider).to.have.attribute('aria-valuenow', '5e-8');
+        expect(slider).to.have.attribute('aria-valuemin', '-5e-8');
+        expect(slider).to.have.attribute('aria-valuemax', '1e-7');
       });
     });
   });
