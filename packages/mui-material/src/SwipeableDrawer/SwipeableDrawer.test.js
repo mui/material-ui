@@ -90,22 +90,30 @@ describe('<SwipeableDrawer />', () => {
       </SwipeableDrawer>,
     );
     const area = document.querySelector('[class*=PrivateSwipeArea-root]');
-    function point(pageX) {
-      const init = { identifier: 0, target: area, pageX, clientX: pageX, clientY: 0 };
-      return isJsdom() ? init : new Touch(init);
+    // WebKit does not expose a constructible Touch.
+    function dispatchTouch(target, type, pageX) {
+      const touch = { identifier: 0, target, pageX, clientX: pageX, clientY: 0 };
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      fireEvent(
+        target,
+        Object.assign(event, {
+          touches: type === 'touchend' || type === 'touchcancel' ? [] : [touch],
+          changedTouches: [touch],
+        }),
+      );
     }
     function swipe() {
-      fireEvent.touchStart(area, { touches: [point(0)] });
-      fireEvent.touchMove(area, { touches: [point(20)] });
-      fireEvent.touchMove(area, { touches: [point(200)] });
+      dispatchTouch(area, 'touchstart', 0);
+      dispatchTouch(area, 'touchmove', 20);
+      dispatchTouch(area, 'touchmove', 200);
     }
     swipe();
-    fireEvent.touchCancel(area, { changedTouches: [point(200)] });
-    fireEvent.touchEnd(document.body, { changedTouches: [point(200)] });
+    dispatchTouch(area, 'touchcancel', 200);
+    dispatchTouch(document.body, 'touchend', 200);
     expect(handleOpen.callCount).to.equal(0);
     expect(handleClose.callCount).to.equal(0);
     swipe();
-    fireEvent.touchEnd(area, { changedTouches: [point(200)] });
+    dispatchTouch(area, 'touchend', 200);
     expect(handleOpen.callCount).to.equal(1);
   });
 
