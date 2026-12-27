@@ -39,6 +39,28 @@ describe('<Select />', () => {
     skip: ['componentProp', 'themeVariants', 'themeStyleOverrides'],
   }));
 
+  it('leaves candidate selection keys to the IME and handles Enter after composition', () => {
+    const onOpen = spy();
+    const onKeyDown = spy();
+    render(
+      <Select open={false} value="a" onOpen={onOpen} onKeyDown={onKeyDown}>
+        <MenuItem value="a">A</MenuItem>
+      </Select>,
+    );
+    const trigger = screen.getByRole('combobox');
+    act(() => {
+      trigger.focus();
+    });
+    for (const key of ['Enter', ' ', 'ArrowDown', 'ArrowUp']) {
+      fireEvent.keyDown(trigger, { key, isComposing: true });
+    }
+    expect(onKeyDown.callCount).to.equal(4);
+    expect(onOpen.callCount).to.equal(0);
+    expect(trigger).to.have.attribute('aria-expanded', 'false');
+    fireEvent.keyDown(trigger, { key: 'Enter' });
+    expect(onOpen.callCount).to.equal(1);
+  });
+
   describe('pointer interactions', () => {
     beforeEach(() => {
       clock.restore();

@@ -683,7 +683,13 @@ const SelectInput = React.forwardRef(function SelectInput(props, ref) {
         event.key === ARROW_DOWN ||
         event.key === ENTER;
 
-      if (!isClosedTypeaheadHandled && isOpenKey) {
+      if (
+        !isClosedTypeaheadHandled &&
+        isOpenKey &&
+        !event.defaultPrevented &&
+        !event.nativeEvent?.isComposing &&
+        !disabled
+      ) {
         event.preventDefault();
         update(true, event);
       }
