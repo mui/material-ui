@@ -131,8 +131,9 @@ const TextField = React.forwardRef(function TextField(inProps, ref) {
   }
 
   const id = useId(idOverride);
-  const helperTextId = helperText && id ? `${id}-helper-text` : undefined;
-  const inputLabelId = label && id ? `${id}-label` : undefined;
+  const hasHelperText = Boolean(helperText) || helperText === 0;
+  const helperTextId = hasHelperText && id ? `${id}-helper-text` : undefined;
+  const inputLabelId = (label || label === 0) && id ? `${id}-label` : undefined;
   const InputComponent = variantComponent[variant];
 
   const externalForwardedProps = {
@@ -265,7 +266,7 @@ const TextField = React.forwardRef(function TextField(inProps, ref) {
         InputElement
       )}
 
-      {helperText && (
+      {hasHelperText && (
         <FormHelperTextSlot id={helperTextId} {...formHelperTextProps}>
           {helperText}
         </FormHelperTextSlot>

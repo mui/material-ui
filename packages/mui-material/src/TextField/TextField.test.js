@@ -82,6 +82,26 @@ describe('<TextField />', () => {
     }),
   );
 
+  it('links a numeric zero label and helper count to a select', () => {
+    render(
+      <TextField id="quantity" label={0} helperText={0} select value="one">
+        <MenuItem value="one">One</MenuItem>
+      </TextField>,
+    );
+    const select = screen.getByRole('combobox');
+    expect(select.getAttribute('aria-labelledby').split(' ')).to.include('quantity-label');
+    expect(document.getElementById('quantity-label')).to.have.text('0');
+    expect(select).to.have.attribute('aria-describedby', 'quantity-helper-text');
+    expect(document.getElementById('quantity-helper-text')).to.have.text('0');
+  });
+  it('removes the zero helper count and description together', () => {
+    const { setProps } = render(<TextField id="limit" helperText={0} />);
+    expect(screen.getByRole('textbox')).to.have.attribute('aria-describedby', 'limit-helper-text');
+    setProps({ helperText: false });
+    expect(screen.getByRole('textbox')).not.to.have.attribute('aria-describedby');
+    expect(document.getElementById('limit-helper-text')).to.equal(null);
+  });
+
   describe('structure', () => {
     it('should have an input as the only child', () => {
       render(<TextField variant="standard" />);
