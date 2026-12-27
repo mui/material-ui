@@ -46,6 +46,25 @@ describe('<Tab />', () => {
     skip: ['componentProp'],
   }));
 
+  it('keeps the icon and label layout as a count reaches zero', () => {
+    function Test({ label }) {
+      return (
+        <Tabs value={0}>
+          <Tab icon={<span className="custom" data-testid="icon" />} label={label} />
+        </Tabs>
+      );
+    }
+    const { setProps } = render(<Test label={1} />);
+    setProps({ label: 0 });
+    const tab = screen.getByRole('tab', { name: '0' });
+    expect(tab).to.have.class(classes.labelIcon);
+    expect(screen.getByTestId('icon')).to.have.class(classes.icon);
+    expect(screen.getByTestId('icon')).to.have.class('custom');
+    setProps({ label: null });
+    expect(tab).not.to.have.class(classes.labelIcon);
+    expect(screen.getByTestId('icon')).not.to.have.class(classes.icon);
+  });
+
   it('should have a ripple', async () => {
     const { container } = render(
       <Tabs value={0}>
