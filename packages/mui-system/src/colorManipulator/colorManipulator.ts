@@ -112,6 +112,17 @@ export function decomposeColor(color: string): ColorObject {
       type += 'a';
     }
   }
+  if (type === 'hsl' || type === 'hsla') {
+    const hue = values[0].trim().toLowerCase();
+    const angle = parseFloat(hue);
+    if (hue.endsWith('turn')) {
+      values[0] = angle * 360;
+    } else if (hue.endsWith('grad')) {
+      values[0] = angle * 0.9;
+    } else if (hue.endsWith('rad')) {
+      values[0] = (angle * 180) / Math.PI;
+    }
+  }
   values = values.map((value: string, index: number) =>
     // The alpha can be a percentage, e.g. `rgb(0 0 0 / 50%)`
     index === 3 && value.includes('%') ? parseFloat(value) / 100 : parseFloat(value),
