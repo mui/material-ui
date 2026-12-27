@@ -43,6 +43,37 @@ describe('<Avatar />', () => {
     only: ['slotsProp', 'slotPropsProp'],
   }));
 
+  it('uses the current sizes for a srcSet-only loading probe', () => {
+    const OriginalImage = globalThis.Image;
+    const probes = [];
+    globalThis.Image = function Image() {
+      const probe = {};
+      probes.push(probe);
+      return probe;
+    };
+    try {
+      const candidates = '/small.png 48w, /large.png 96w';
+      const { setProps, container } = render(<Avatar srcSet={candidates} sizes="48px" alt="Sam" />);
+      const original = probes[probes.length - 1];
+      expect(original.sizes).to.equal('48px');
+      expect(original.srcset).to.equal(candidates);
+      expect(original).not.to.have.property('src');
+      setProps({ sizes: '96px' });
+      const latest = probes[probes.length - 1];
+      expect(latest.sizes).to.equal('96px');
+      act(() => {
+        original.onerror();
+      });
+      expect(container.querySelector('img')).not.to.equal(null);
+      act(() => {
+        latest.onerror();
+      });
+      expect(container.firstChild).to.have.text('S');
+    } finally {
+      globalThis.Image = OriginalImage;
+    }
+  });
+
   describe('image avatar', () => {
     it('should render a div containing an img', () => {
       const { container } = render(
