@@ -251,6 +251,10 @@ const SpeedDial = React.forwardRef(function SpeedDial(inProps, ref) {
       onKeyDown(event);
     }
 
+    if (event.defaultPrevented) {
+      return;
+    }
+
     const key = event.key.replace('Arrow', '').toLowerCase();
     const { current: nextItemArrowKeyCurrent = key } = nextItemArrowKey;
 
