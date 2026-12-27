@@ -175,7 +175,8 @@ const StepLabel = React.forwardRef(function StepLabel(inProps, ref) {
 
   const { alternativeLabel, orientation } = useStepperContext();
   const { active, disabled, completed, icon: iconContext } = React.useContext(StepContext);
-  const icon = iconProp || iconContext;
+  const icon = iconProp === 0 ? iconProp : iconProp || iconContext;
+  const hasIcon = Boolean(icon) || icon === 0;
 
   const ownerState = {
     ...props,
@@ -212,14 +213,14 @@ const StepLabel = React.forwardRef(function StepLabel(inProps, ref) {
   });
 
   const [StepIconSlot, stepIconProps] = useSlot('stepIcon', {
-    elementType: icon ? StepIcon : undefined,
+    elementType: hasIcon ? StepIcon : undefined,
     externalForwardedProps,
     ownerState,
   });
 
   return (
     <RootSlot {...rootProps}>
-      {icon || StepIconSlot ? (
+      {hasIcon || StepIconSlot ? (
         <StepLabelIconContainer className={classes.iconContainer} ownerState={ownerState}>
           <StepIconSlot
             completed={completed}
@@ -231,7 +232,7 @@ const StepLabel = React.forwardRef(function StepLabel(inProps, ref) {
         </StepLabelIconContainer>
       ) : null}
       <StepLabelLabelContainer className={classes.labelContainer} ownerState={ownerState}>
-        {children ? (
+        {children || children === 0 ? (
           <LabelSlot {...labelProps} className={clsx(classes.label, labelProps?.className)}>
             {children}
           </LabelSlot>

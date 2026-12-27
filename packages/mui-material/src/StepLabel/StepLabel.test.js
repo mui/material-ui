@@ -24,6 +24,23 @@ describe('<StepLabel />', () => {
     skip: ['componentProp'],
   }));
 
+  it('keeps zero as the explicit icon and label inside a numbered step', () => {
+    function Test({ icon }) {
+      return (
+        <Stepper>
+          <Step>
+            <StepLabel icon={icon}>{0}</StepLabel>
+          </Step>
+        </Stepper>
+      );
+    }
+    const { container, setProps } = render(<Test icon={0} />);
+    expect(container.querySelector(`.${classes.label}`)).to.have.text('0');
+    expect(container.querySelector(`.${iconClasses.text}`)).to.have.text('0');
+    setProps({ icon: undefined });
+    expect(container.querySelector(`.${iconClasses.text}`)).to.have.text('1');
+  });
+
   describe('label content', () => {
     it('renders the label from children', () => {
       render(<StepLabel>Step One</StepLabel>);
