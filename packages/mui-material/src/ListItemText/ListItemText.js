@@ -88,8 +88,8 @@ const ListItemText = React.forwardRef(function ListItemText(inProps, ref) {
     ...props,
     disableTypography,
     inset,
-    primary: !!primary,
-    secondary: !!secondary,
+    primary: !!primary || primary === 0,
+    secondary: !!secondary || secondary === 0,
     dense,
   };
 

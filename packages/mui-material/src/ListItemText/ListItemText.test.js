@@ -29,6 +29,18 @@ describe('<ListItemText />', () => {
     skip: ['componentProp'],
   }));
 
+  it('preserves multiline layout for a zero in either line', () => {
+    const { container, setProps } = render(<ListItemText primary="Unread" secondary={1} />);
+    setProps({ secondary: 0 });
+    expect(container.firstChild).to.have.class(classes.multiline);
+    expect(screen.getByText('0')).to.have.class(classes.secondary);
+    setProps({ primary: 0, secondary: 'Unread' });
+    expect(container.firstChild).to.have.class(classes.multiline);
+    expect(screen.getByText('0')).to.have.class(classes.primary);
+    setProps({ secondary: null });
+    expect(container.firstChild).not.to.have.class(classes.multiline);
+  });
+
   it('should render with inset class', () => {
     const { container } = render(<ListItemText inset />);
     expect(container.querySelector('div')).to.have.class(classes.inset);
