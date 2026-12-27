@@ -17,6 +17,17 @@ describe('<Divider />', () => {
     testVariantProps: { orientation: 'vertical', flexItem: true, textAlign: 'left' },
   }));
 
+  it('keeps a zero count in the wrapper and restores the empty separator when removed', () => {
+    const { container, setProps } = render(<Divider>{0}</Divider>);
+    const root = container.firstChild;
+    expect(root).to.have.attribute('role', 'separator');
+    expect(root).to.have.class(classes.withChildren);
+    expect(container.querySelector(`.${classes.wrapper}`)).to.have.text('0');
+    setProps({ children: false });
+    expect(container.firstChild.nodeName).to.equal('HR');
+    expect(container.firstChild).not.to.have.class(classes.withChildren);
+  });
+
   it('should set the absolute class', () => {
     const { container } = render(<Divider absolute />);
     expect(container.firstChild).to.have.class(classes.absolute);

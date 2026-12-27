@@ -9,7 +9,7 @@ import { useDefaultProps } from '../DefaultPropsProvider';
 import { getDividerUtilityClass } from './dividerClasses';
 
 const useUtilityClasses = (ownerState) => {
-  const { absolute, children, classes, flexItem, orientation, textAlign, variant } = ownerState;
+  const { absolute, hasChildren, classes, flexItem, orientation, textAlign, variant } = ownerState;
 
   const slots = {
     root: [
@@ -18,7 +18,7 @@ const useUtilityClasses = (ownerState) => {
       variant,
       orientation === 'vertical' && 'vertical',
       flexItem && 'flexItem',
-      children && 'withChildren',
+      hasChildren && 'withChildren',
       textAlign === 'right' && orientation !== 'vertical' && 'textAlignRight',
       textAlign === 'left' && orientation !== 'vertical' && 'textAlignLeft',
     ],
@@ -40,7 +40,7 @@ const DividerRoot = styled('div', {
       styles[ownerState.variant],
       ownerState.orientation === 'vertical' && styles.vertical,
       ownerState.flexItem && styles.flexItem,
-      ownerState.children && styles.withChildren,
+      ownerState.hasChildren && styles.withChildren,
       ownerState.textAlign === 'right' &&
         ownerState.orientation !== 'vertical' &&
         styles.textAlignRight,
@@ -117,7 +117,7 @@ const DividerRoot = styled('div', {
         },
       },
       {
-        props: ({ ownerState }) => !!ownerState.children,
+        props: ({ ownerState }) => ownerState.hasChildren,
         style: {
           display: 'flex',
           textAlign: 'center',
@@ -131,7 +131,7 @@ const DividerRoot = styled('div', {
         },
       },
       {
-        props: ({ ownerState }) => ownerState.children && ownerState.orientation !== 'vertical',
+        props: ({ ownerState }) => ownerState.hasChildren && ownerState.orientation !== 'vertical',
         style: {
           '&::before, &::after': {
             width: '100%',
@@ -141,7 +141,7 @@ const DividerRoot = styled('div', {
         },
       },
       {
-        props: ({ ownerState }) => ownerState.orientation === 'vertical' && ownerState.children,
+        props: ({ ownerState }) => ownerState.orientation === 'vertical' && ownerState.hasChildren,
         style: {
           flexDirection: 'column',
           '&::before, &::after': {
@@ -209,12 +209,13 @@ const DividerWrapper = styled('span', {
 
 const Divider = React.forwardRef(function Divider(inProps, ref) {
   const props = useDefaultProps({ props: inProps, name: 'MuiDivider' });
+  const hasChildren = Boolean(props.children) || props.children === 0;
   const {
     absolute = false,
     children,
     className,
     orientation = 'horizontal',
-    component = children || orientation === 'vertical' ? 'div' : 'hr',
+    component = hasChildren || orientation === 'vertical' ? 'div' : 'hr',
     flexItem = false,
     role = component !== 'hr' ? 'separator' : undefined,
     textAlign = 'center',
@@ -226,6 +227,7 @@ const Divider = React.forwardRef(function Divider(inProps, ref) {
     ...props,
     absolute,
     component,
+    hasChildren,
     flexItem,
     orientation,
     role,
@@ -249,7 +251,7 @@ const Divider = React.forwardRef(function Divider(inProps, ref) {
       }
       {...other}
     >
-      {children ? (
+      {hasChildren ? (
         <DividerWrapper className={classes.wrapper} ownerState={ownerState}>
           {children}
         </DividerWrapper>
