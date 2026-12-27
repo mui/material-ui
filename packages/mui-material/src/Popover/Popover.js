@@ -301,11 +301,13 @@ const Popover = React.forwardRef(function Popover(inProps, ref) {
   }, [getPositioningStyle]);
 
   React.useEffect(() => {
-    if (disableScrollLock) {
-      window.addEventListener('scroll', setPositioningStyles);
+    if (!open || !disableScrollLock) {
+      return undefined;
     }
-    return () => window.removeEventListener('scroll', setPositioningStyles);
-  }, [anchorEl, disableScrollLock, setPositioningStyles]);
+    const containerWindow = ownerWindow(resolveAnchorEl(anchorEl));
+    containerWindow.addEventListener('scroll', setPositioningStyles);
+    return () => containerWindow.removeEventListener('scroll', setPositioningStyles);
+  }, [anchorEl, disableScrollLock, open, setPositioningStyles]);
 
   const handleEntering = () => {
     setPositioningStyles();
