@@ -1,7 +1,7 @@
 import { describe, beforeAll, afterAll, it, expect, beforeEach, afterEach } from 'vitest';
 import * as React from 'react';
 import { spy, stub, match } from 'sinon';
-import { act, createRenderer, screen } from '@mui/internal-test-utils';
+import { act, createRenderer, isJsdom, screen } from '@mui/internal-test-utils';
 import PropTypes from 'prop-types';
 import Modal, { modalClasses } from '@mui/material/Modal';
 import Paper, { paperClasses } from '@mui/material/Paper';
@@ -496,19 +496,21 @@ describe('<Popover />', () => {
   describe('positioning on an anchor', () => {
     let anchorEl;
 
-    function openPopover(anchorOrigin) {
-      render(
+    function openPopover(anchorOrigin, props = {}) {
+      const view = render(
         <Popover
           anchorEl={anchorEl}
           anchorOrigin={anchorOrigin}
           open
           transitionDuration={0}
           slotProps={{ paper: { 'data-testid': 'paper' } }}
+          {...props}
         >
           <div />
         </Popover>,
       );
       clock.tick(0);
+      return view;
     }
 
     beforeEach(() => {
@@ -534,6 +536,120 @@ describe('<Popover />', () => {
       const top = anchorRect.top <= 16 ? 16 : anchorRect.top;
       const left = anchorRect.left <= 16 ? 16 : anchorRect.left;
       expect(screen.getByTestId('paper')).toHaveInlineStyle({ top: `${top}px`, left: `${left}px` });
+    });
+
+    it.skipIf(isJsdom()).each([
+      ['transform', 'scale(0.5)'],
+      ['scale', '0.5'],
+    ])('ignores the opening %s animation of the root', (property, value) => {
+      const action = React.createRef();
+      openPopover(undefined, { action, style: { transformOrigin: '0 0' } });
+
+      const paper = screen.getByTestId('paper');
+      const animation = paper.parentElement.animate({ [property]: [value, 'none'] }, 1000);
+      animation.pause();
+      action.current.updatePosition();
+      animation.finish();
+
+      const anchor = anchorEl.getBoundingClientRect();
+      const rect = paper.getBoundingClientRect();
+      expect(rect.top).to.equal(anchor.top);
+      expect(rect.left).to.equal(anchor.left);
+    });
+
+    describe.skipIf(isJsdom())('CSS zoom', () => {
+      let originalZoom;
+
+      beforeEach(() => {
+        originalZoom = document.body.style.zoom;
+        document.body.style.zoom = '0.5';
+      });
+
+      afterEach(() => {
+        document.body.style.zoom = originalZoom;
+      });
+
+      it('aligns the paper with the anchor when the body is zoomed', () => {
+        openPopover({ vertical: 'bottom', horizontal: 'left' });
+
+        const anchor = anchorEl.getBoundingClientRect();
+        const paper = screen.getByTestId('paper').getBoundingClientRect();
+        expect(paper.top).to.equal(anchor.bottom);
+        expect(paper.left).to.equal(anchor.left);
+      });
+
+      it('measures numeric origins in local CSS pixels', () => {
+        openPopover({ vertical: 50, horizontal: 25 });
+
+        const anchor = anchorEl.getBoundingClientRect();
+        const paper = screen.getByTestId('paper').getBoundingClientRect();
+        expect(paper.top).to.equal(anchor.bottom);
+        expect(paper.left).to.equal(anchor.left + anchor.width / 2);
+      });
+
+      it('aligns the transform origin with a point in the viewport', () => {
+        openPopover(undefined, {
+          anchorReference: 'anchorPosition',
+          anchorPosition: { top: 300, left: 200 },
+          transformOrigin: { vertical: 20, horizontal: 10 },
+        });
+
+        const paper = screen.getByTestId('paper').getBoundingClientRect();
+        expect(paper.top).to.equal(290);
+        expect(paper.left).to.equal(195);
+      });
+
+      it('keeps the margin inside the zoomed viewport', () => {
+        document.body.style.zoom = '2';
+        const { innerWidth, innerHeight } = window;
+        openPopover(undefined, {
+          anchorReference: 'anchorPosition',
+          anchorPosition: { top: innerHeight, left: innerWidth },
+        });
+
+        const paper = screen.getByTestId('paper').getBoundingClientRect();
+        expect(paper.bottom).to.be.closeTo(innerHeight - 32, 1);
+        expect(paper.right).to.be.closeTo(innerWidth - 32, 1);
+      });
+
+      it('does not correct zoom twice when getBoundingClientRect already accounts for it', () => {
+        const { getBoundingClientRect } = Element.prototype;
+        const rect = stub(Element.prototype, 'getBoundingClientRect').callsFake(function unzoom() {
+          const { x, y, width, height } = getBoundingClientRect.call(this);
+          return new DOMRect(x * 2, y * 2, width * 2, height * 2);
+        });
+        try {
+          openPopover({ vertical: 'bottom', horizontal: 'left' });
+        } finally {
+          rect.restore();
+        }
+
+        const anchor = anchorEl.getBoundingClientRect();
+        const paper = screen.getByTestId('paper').getBoundingClientRect();
+        expect(paper.top).to.equal(anchor.bottom);
+        expect(paper.left).to.equal(anchor.left);
+      });
+
+      it('positions an inline submenu while its parent is entering', () => {
+        const { setProps } = openPopover(undefined, { transitionDuration: 1000 });
+        const parent = screen.getByTestId('paper');
+        setProps({
+          children: (
+            <Popover
+              open
+              disablePortal
+              anchorEl={parent}
+              transitionDuration={0}
+              slotProps={{ paper: { 'data-testid': 'submenu' } }}
+            />
+          ),
+        });
+
+        expect(screen.getByTestId('submenu')).toHaveInlineStyle({
+          top: parent.style.top,
+          left: parent.style.left,
+        });
+      });
     });
 
     it('should be positioned over the center left of the anchor', () => {
