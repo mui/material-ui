@@ -8,7 +8,6 @@ import Typography from '@mui/material/Typography';
 import Section from 'docs/src/layouts/Section';
 import GradientText from 'docs/src/components/typography/GradientText';
 import ProductsSwitcher from 'docs/src/components/home/ProductsSwitcher';
-import { PrefetchStoreTemplateImages } from 'docs/src/components/home/StoreTemplatesBanner';
 import { PrefetchDesignKitImages } from 'docs/src/components/home/DesignKits';
 import SectionHeadline from '@mui/internal-core-docs/SectionHeadline';
 
@@ -39,7 +38,6 @@ const AdvancedShowcase = dynamic(() => import('./AdvancedShowcase'), {
   loading: createLoading({ height: 630 }),
 });
 
-const StoreTemplatesBanner = dynamic(() => import('./StoreTemplatesBanner'));
 const DesignKits = dynamic(() => import('./DesignKits'));
 
 export default function ProductSuite() {
@@ -75,12 +73,10 @@ export default function ProductSuite() {
         >
           {inView ? (
             <React.Fragment>
-              <PrefetchStoreTemplateImages />
               <PrefetchDesignKitImages />
               {productIndex === 0 && <CoreShowcase />}
               {productIndex === 1 && <AdvancedShowcase />}
-              {productIndex === 2 && <StoreTemplatesBanner />}
-              {productIndex === 3 && <DesignKits />}
+              {productIndex === 2 && <DesignKits />}
             </React.Fragment>
           ) : (
             <Box sx={{ height: { xs: 0, md: 690 } }} />

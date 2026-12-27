@@ -56,7 +56,7 @@ export default function MaterialDesignKits({ gradient }: MaterialDesignKitsProps
               <Item
                 icon={<DrawRoundedIcon color="primary" />}
                 title="Design Kit"
-                description="Get many Material UI components with states, variations, colors, typography, and icons on your preferred design tool."
+                description="Get many Material UI components with states, variations, colors, typography, and icons in Figma."
               />
             </Highlighter>
             <Highlighter disableBorder selected={!customized} onClick={() => setCustomized(false)}>

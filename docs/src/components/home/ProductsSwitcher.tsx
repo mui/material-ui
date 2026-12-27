@@ -98,13 +98,8 @@ export default function ProductsSwitcher(props: {
       icon={<IconImage name="product-advanced" height={32} width={32} />}
     />,
     <ProductItem
-      name="Templates"
-      description="Professionally built UIs to jumpstart your next project."
-      icon={<IconImage name="product-templates" height={32} width={32} />}
-    />,
-    <ProductItem
       name="Design kits"
-      description="The core components available on your favorite design tool."
+      description="The core components, available in Figma."
       icon={<IconImage name="product-designkits" height={32} width={32} />}
     />,
   ];

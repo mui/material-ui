@@ -143,46 +143,6 @@ export const DESIGNKITS_CUSTOMERS: Array<IconImageProps> = [
   },
 ];
 
-export const TEMPLATES_CUSTOMERS: Array<IconImageProps> = [
-  {
-    alt: 'Ebay logo',
-    name: 'companies/ebay',
-    width: 73,
-    height: 52,
-  },
-  {
-    alt: 'Amazon logo',
-    name: 'companies/amazon',
-    width: 80,
-    height: 52,
-  },
-  {
-    alt: 'Samsung logo',
-    name: 'companies/samsung',
-    mode: '',
-    width: 88,
-    height: 52,
-  },
-  {
-    alt: 'Patreon logo',
-    name: 'companies/patreon',
-    width: 103,
-    height: 52,
-  },
-  {
-    alt: 'AT&T logo',
-    name: 'companies/atandt',
-    width: 71,
-    height: 52,
-  },
-  {
-    alt: 'Verizon logo',
-    name: 'companies/verizon',
-    width: 91,
-    height: 52,
-  },
-];
-
 export default function CompaniesGrid({ data }: { data: Array<IconImageProps> }) {
   return (
     <Grid container spacing={4}>

@@ -1,4 +1,3 @@
-import * as React from 'react';
 import { alpha } from '@mui/material/styles';
 import { Link } from '../../Link';
 import { FEATURE_TOGGLE } from '../../constants';
@@ -6,28 +5,10 @@ import { FEATURE_TOGGLE } from '../../constants';
 const showSurveyMessage = false;
 const newVersion = true;
 
-function isBlackFriday() {
-  const today = Date.now();
-  const start = new Date('2024-11-25').getTime();
-  const end = new Date('2024-12-07T23:59:59Z').getTime();
-  return today > start && today < end;
-}
-
-let hadHydrated = false;
-
 export function AppFrameBanner() {
   if (!FEATURE_TOGGLE.enable_docsnav_banner) {
     return null;
   }
-
-  // eslint-disable-next-line react-hooks/rules-of-hooks
-  const [mounted, setMounted] = React.useState(hadHydrated);
-  // eslint-disable-next-line react-hooks/rules-of-hooks
-  React.useEffect(() => {
-    hadHydrated = true;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true);
-  }, []);
 
   let message = '';
   let href = '';
@@ -35,9 +16,6 @@ export function AppFrameBanner() {
   if (showSurveyMessage) {
     message = `🚀 Influence MUI's 2026 roadmap! Take our latest Developer Survey`;
     href = 'https://tally.so/r/3jOKG1?source=docs-banner';
-  } else if (mounted && isBlackFriday()) {
-    message = `Black Friday is here! Don't miss out on the best offers of the year.`;
-    href = 'https://mui.com/store/bundles/?deal=black-friday&from=docs';
   } else if (newVersion) {
     message = `🚀 Material UI and MUI X v9 are out! Check out the announcement blogpost.`;
     href = '/blog/introducing-mui-v9/';

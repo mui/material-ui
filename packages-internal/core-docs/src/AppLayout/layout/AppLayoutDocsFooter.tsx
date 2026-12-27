@@ -452,7 +452,7 @@ export function AppLayoutDocsFooter(props: AppLayoutDocsFooterProps) {
               Blog <ArrowOutwardRoundedIcon />
             </FooterLink>
             <Typography sx={{ color: 'grey.500', fontSize: 13, opacity: '70%' }}>&bull;</Typography>
-            <FooterLink href="https://mui.com/store/" target="_blank">
+            <FooterLink href="https://console.mui.com/products/mui-x" target="_blank">
               Store <ArrowOutwardRoundedIcon />
             </FooterLink>
           </Stack>

@@ -40,16 +40,15 @@ export default function TemplateHero() {
           </Typography>
           <Typography variant="h1" sx={{ my: 2, maxWidth: 500 }}>
             Material UI
-            <br /> in your favorite
-            <br /> <GradientText>design tool</GradientText>
+            <br /> in <GradientText>Figma</GradientText>
           </Typography>
           <Typography sx={{ color: 'text.secondary', mb: 3, maxWidth: 450 }}>
-            Pick your favorite design tool to enjoy and use Material UI components. Boost
-            consistency and facilitate communication when working with developers.
+            Design with the same Material UI components your developers use. Boost consistency and
+            make handoff easier.
           </Typography>
           <GetStartedButtons
             primaryLabel="Buy now"
-            primaryUrl="https://mui.com/store/?utm_source=marketing&utm_medium=referral&utm_campaign=design-cta#design"
+            primaryUrl="https://console.mui.com/products/design-kits?utm_source=marketing&utm_medium=referral&utm_campaign=design-cta"
             secondaryLabel="Figma preview"
             secondaryUrl="https://www.figma.com/community/file/912837788133317724/material-ui-for-figma-and-mui-x"
           />

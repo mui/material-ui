@@ -71,7 +71,7 @@
 /api/expansion-panel-summary/ /material-ui/api/accordion-summary/ 301
 /:lang/api/expansion-panel-summary/ /:lang/material-ui/api/accordion-summary/ 301
 # 2020
-/premium-themes* https://mui.com/store/ 301
+/premium-themes* /material-ui/getting-started/templates/ 301
 /customization/themes/ /material-ui/customization/theming/ 301
 https://v1-5-0.mui.com/* https://v1.mui.com/:splat 301!
 https://v3-9-0.mui.com/* https://v3.mui.com/:splat 301!
@@ -532,6 +532,7 @@ https://v4.material-ui.com/* https://v4.mui.com/:splat 301!
 # 2026
 /joy-ui/* https://v7.mui.com/joy-ui/:splat 301
 /versions/ /material-ui/getting-started/versions/ 301
+/templates/ /material-ui/getting-started/templates/ 301
 /material-ui/react-grid-legacy/ https://v7.mui.com/material-ui/react-grid-legacy/ 301
 
 # Proxies

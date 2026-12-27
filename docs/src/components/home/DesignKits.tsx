@@ -65,54 +65,44 @@ const Anchor = styled('a')(({ theme }) => [
   }),
 ]);
 
-const DesignToolLink = React.forwardRef<
-  HTMLAnchorElement,
-  React.PropsWithChildren<{ brand: 'figma' | 'sketch' }>
->(function DesignToolLink(props, ref) {
-  const { brand, ...other } = props;
-  return (
-    <Anchor
-      ref={ref}
-      aria-label="Go to MUI Store"
-      href={
-        {
-          figma:
-            'https://mui.com/store/items/figma-react/?utm_source=marketing&utm_medium=referral&utm_campaign=home-products',
-          sketch:
-            'https://mui.com/store/items/sketch-react/?utm_source=marketing&utm_medium=referral&utm_campaign=home-products',
-        }[brand]
-      }
-      target="_blank"
-      {...other}
-    />
-  );
-});
-
-const DesignToolLogo = React.forwardRef<
-  HTMLImageElement,
-  { brand: 'figma' | 'sketch' } & AvatarProps
->(function DesignToolLogo({ brand, ...props }, ref) {
-  return (
-    <Box
-      ref={ref}
-      {...props}
-      sx={{
-        display: 'flex',
-        p: 2,
-        borderRadius: '50%',
-        ...(Array.isArray(props.sx) ? props.sx : [props.sx]),
-      }}
-    >
-      <img
-        src={`/static/branding/design-kits/${brand}-logo.svg`}
-        alt=""
-        loading="lazy"
-        width="60"
-        height="60"
+const DesignToolLink = React.forwardRef<HTMLAnchorElement, React.PropsWithChildren>(
+  function DesignToolLink(props, ref) {
+    return (
+      <Anchor
+        ref={ref}
+        aria-label="Buy the MUI Design Kit for Figma"
+        href="https://console.mui.com/products/design-kits?utm_source=marketing&utm_medium=referral&utm_campaign=home-products"
+        target="_blank"
+        {...props}
       />
-    </Box>
-  );
-});
+    );
+  },
+);
+
+const DesignToolLogo = React.forwardRef<HTMLImageElement, AvatarProps>(
+  function DesignToolLogo(props, ref) {
+    return (
+      <Box
+        ref={ref}
+        {...props}
+        sx={{
+          display: 'flex',
+          p: 2,
+          borderRadius: '50%',
+          ...(Array.isArray(props.sx) ? props.sx : [props.sx]),
+        }}
+      >
+        <img
+          src="/static/branding/design-kits/figma-logo.svg"
+          alt=""
+          loading="lazy"
+          width="60"
+          height="60"
+        />
+      </Box>
+    );
+  },
+);
 
 export function PrefetchDesignKitImages() {
   return (
@@ -135,8 +125,6 @@ export function PrefetchDesignKitImages() {
       <img src="/static/branding/design-kits/designkits5.jpeg" alt="" loading="lazy" />
       <img src="/static/branding/design-kits/designkits6.jpeg" alt="" loading="lazy" />
       <img src="/static/branding/design-kits/designkits-figma.png" alt="" loading="lazy" />
-      <img src="/static/branding/design-kits/designkits-sketch.png" alt="" loading="lazy" />
-      <img src="/static/branding/design-kits/designkits-xd.png" alt="" loading="lazy" />
     </Box>
   );
 }
@@ -196,16 +184,6 @@ export function DesignKitImagesSet2({
 }
 
 export function DesignKitTools({ disableLink, ...props }: { disableLink?: boolean } & BoxProps) {
-  function renderTool(brand: 'figma' | 'sketch') {
-    if (disableLink) {
-      return <DesignToolLogo brand={brand} />;
-    }
-    return (
-      <DesignToolLink brand={brand}>
-        <DesignToolLogo brand={brand} />
-      </DesignToolLink>
-    );
-  }
   return (
     <Box
       {...props}
@@ -216,9 +194,7 @@ export function DesignKitTools({ disableLink, ...props }: { disableLink?: boolea
         transform: 'translate(-50%, -50%)',
         zIndex: 10,
         display: 'grid',
-        gap: { xs: 3, lg: 6 },
         py: 4,
-        gridTemplateColumns: '1fr 1fr',
         '& .MuiAvatar-root': {
           width: { xs: 80, sm: 100 },
           height: { xs: 80, sm: 100 },
@@ -226,8 +202,15 @@ export function DesignKitTools({ disableLink, ...props }: { disableLink?: boolea
         ...props.sx,
       }}
     >
-      <FadeDelay delay={200}>{renderTool('figma')}</FadeDelay>
-      <FadeDelay delay={400}>{renderTool('sketch')}</FadeDelay>
+      <FadeDelay delay={200}>
+        {disableLink ? (
+          <DesignToolLogo />
+        ) : (
+          <DesignToolLink>
+            <DesignToolLogo />
+          </DesignToolLink>
+        )}
+      </FadeDelay>
     </Box>
   );
 }

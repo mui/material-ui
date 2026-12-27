@@ -37,20 +37,6 @@ const disableAd =
   process.env.NODE_ENV !== 'production' && process.env.ENABLE_AD_IN_DEV_MODE !== 'true';
 const inHouseAds = [
   {
-    name: 'templates',
-    link: 'https://mui.com/store/?utm_source=docs&utm_medium=referral&utm_campaign=in-house-templates',
-    img: '/static/ads-in-house/themes-2.jpg',
-    descriptionHeader: 'Premium Templates',
-    description: 'Start your project with the best templates for admins, dashboards, and more.',
-  },
-  {
-    name: 'themes',
-    link: 'https://mui.com/store/?utm_source=docs&utm_medium=referral&utm_campaign=in-house-themes',
-    img: '/static/ads-in-house/themes.png',
-    descriptionHeader: 'Premium Themes',
-    description: 'Kickstart your application development with a ready-made theme.',
-  },
-  {
     name: 'tidelift',
     link: 'https://tidelift.com/',
     img: '/static/ads-in-house/tidelift.png',
@@ -59,7 +45,7 @@ const inHouseAds = [
   },
   {
     name: 'figma',
-    link: 'https://mui.com/store/items/figma-react/?utm_source=docs&utm_medium=referral&utm_campaign=in-house-figma',
+    link: 'https://console.mui.com/products/design-kits?utm_source=docs&utm_medium=referral&utm_campaign=in-house-figma',
     img: '/static/ads-in-house/figma.png',
     descriptionHeader: 'For Figma',
     description:

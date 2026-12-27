@@ -22,7 +22,3 @@ See [Creating a React App](https://react.dev/learn/creating-a-react-app) from th
 ## Free templates
 
 Once you've chosen your preferred scaffold above, you could move on to our collection of [free templates](/material-ui/getting-started/templates/) and install a readymade user interface to get started even faster.
-
-## Premium themes and templates
-
-For more complex prebuilt UIs, check out our [premium themes and templates](https://mui.com/store/?utm_source=docs&utm_medium=referral&utm_campaign=example-projects-store) in the MUI Store.

@@ -6,7 +6,6 @@ import MaterialHero from 'docs/src/components/productMaterial/MaterialHero';
 import MaterialComponents from 'docs/src/components/productMaterial/MaterialComponents';
 import MaterialTheming from 'docs/src/components/productMaterial/MaterialTheming';
 import MaterialStyling from 'docs/src/components/productMaterial/MaterialStyling';
-import MaterialTemplates from 'docs/src/components/productMaterial/MaterialTemplates';
 import MaterialDesignKits from 'docs/src/components/productMaterial/MaterialDesignKits';
 import MaterialEnd from 'docs/src/components/productMaterial/MaterialEnd';
 import References, { CORE_CUSTOMERS } from 'docs/src/components/home/References';
@@ -32,8 +31,6 @@ export default function MaterialUI() {
         <MaterialTheming />
         <Divider />
         <MaterialStyling />
-        <Divider />
-        <MaterialTemplates />
         <Divider />
         <MaterialDesignKits />
         <Divider />

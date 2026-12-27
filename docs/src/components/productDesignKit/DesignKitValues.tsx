@@ -13,7 +13,7 @@ const content = [
     icon: <Palette fontSize="small" color="primary" />,
     title: 'For designers',
     description:
-      'Save time getting the Material UI components all setup, leveraging the latest features from your favorite design tool.',
+      'Save time getting the Material UI components all setup, leveraging the latest features from Figma.',
   },
   {
     icon: <LibraryBooks fontSize="small" color="primary" />,
