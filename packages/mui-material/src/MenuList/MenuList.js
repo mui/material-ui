@@ -268,19 +268,17 @@ const MenuList = React.forwardRef(function MenuList(inProps, ref) {
 
     const isModifierKeyPressed = event.ctrlKey || event.metaKey || event.altKey;
 
-    if (isModifierKeyPressed) {
+    if (isModifierKeyPressed || event.defaultPrevented || event.nativeEvent?.isComposing) {
       onKeyDown?.(event);
 
       return;
     }
 
     const criteria = textCriteriaRef.current;
-    if (!event.defaultPrevented) {
-      rovingContainerProps.onKeyDown(event);
-      // Handling ArrowUp, ArrowDown, Home, or End ends the current typeahead query.
-      if (event.defaultPrevented) {
-        criteria.keys = [];
-      }
+    rovingContainerProps.onKeyDown(event);
+    // Handling ArrowUp, ArrowDown, Home, or End ends the current typeahead query.
+    if (event.defaultPrevented) {
+      criteria.keys = [];
     }
 
     const currTime = performance.now();
