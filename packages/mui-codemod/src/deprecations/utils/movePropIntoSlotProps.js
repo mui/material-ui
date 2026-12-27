@@ -2,6 +2,7 @@ import findComponentJSX from '../../util/findComponentJSX';
 import findComponentDefaultProps from '../../util/findComponentDefaultProps';
 import assignObject from '../../util/assignObject';
 import appendAttribute from '../../util/appendAttribute';
+import toObjectExpression from '../../util/toObjectExpression';
 
 function moveJsxPropIntoSlotProps(j, element, propName, slotName, slotPropName) {
   const propIndex = element.openingElement.attributes.findIndex(
@@ -19,7 +20,8 @@ function moveJsxPropIntoSlotProps(j, element, propName, slotName, slotPropName) 
     element.openingElement.attributes.forEach((attr) => {
       if (attr.name?.name === 'slotProps') {
         hasSlotProps = true;
-        const slots = attr.value.expression;
+        const slots = toObjectExpression(j, attr.value.expression);
+        attr.value.expression = slots;
         const slotIndex = slots.properties.findIndex((prop) => prop?.key?.name === slotName);
 
         if (slotIndex === -1) {
@@ -86,6 +88,7 @@ function moveDefaultPropsPropIntoslotProps(
     defaultProps.properties.forEach((property) => {
       if (property.key?.name === 'slotProps') {
         hasSlotProps = true;
+        property.value = toObjectExpression(j, property.value);
         const slotIndex = property.value.properties.findIndex(
           (prop) => prop?.key?.name === slotName,
         );

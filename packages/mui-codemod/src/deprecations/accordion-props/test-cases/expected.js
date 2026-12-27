@@ -35,6 +35,24 @@ import { Accordion as MyAccordion } from '@mui/material';
     ...{ unmountOnExit: true },
     ...{ id: 'test' }
   } }} />;
+<Accordion
+  slots={{
+    ...slots,
+    transition: CustomTransition
+  }}
+  slotProps={{
+    ...slotProps,
+    transition: { unmountOnExit: true }
+  }} />;
+<Accordion
+  slots={{
+    ...props.slots,
+    transition: CustomTransition
+  }}
+  slotProps={{
+    ...getSlotProps(),
+    transition: { unmountOnExit: true }
+  }} />;
 // should skip non MUI components
 <NonMuiAccordion
   TransitionComponent={CustomTransition}

@@ -30,3 +30,19 @@ fn({
     },
   },
 });
+
+fn({
+  MuiAccordion: {
+    defaultProps: {
+      slots: {
+        ...slots,
+        transition: CustomTransition
+      },
+
+      slotProps: {
+        ...slotProps,
+        transition: { unmountOnExit: true }
+      }
+    },
+  },
+});
