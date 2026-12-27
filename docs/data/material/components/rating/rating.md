@@ -69,6 +69,12 @@ The accessibility of this component relies on:
 
 The read only rating has a role of "img", and an aria-label that describes the displayed rating.
 
+:::warning
+When a read-only rating has no value, it calls `getLabelText` with `null`.
+The [included locales](/material-ui/guides/localization/) then put "null" in the label.
+Pass a `getLabelText` function that handles `null`, or set `value` to `0`.
+:::
+
 ### Keyboard
 
 Because the rating component uses radio buttons, keyboard interaction follows the native browser behavior. Tab will focus the current rating, and cursor keys control the selected rating.
