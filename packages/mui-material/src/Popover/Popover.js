@@ -63,11 +63,19 @@ function getScale(element, rect) {
 }
 
 function getPaperScale(element) {
-  // Grow can transform both the paper and the parent paper of an inline submenu.
-  const container = element.parentElement?.offsetParent;
-  const root = container?.classList.contains(getPopoverUtilityClass('paper'))
-    ? container.parentElement
-    : element.parentElement;
+  const win = ownerWindow(element);
+  let root = element.parentElement;
+
+  // While Grow transforms the parent paper, the root of an inline submenu is positioned inside it.
+  const paperClass = getPopoverUtilityClass('paper');
+  let parentPaper = root?.parentElement;
+  while (parentPaper && !parentPaper.classList.contains(paperClass)) {
+    parentPaper = parentPaper.parentElement;
+  }
+  if (parentPaper && win.getComputedStyle(parentPaper).transform !== 'none') {
+    root = parentPaper.parentElement;
+  }
+
   const rect = root?.getBoundingClientRect();
   const scale = rect && rect.left === 0 && rect.top === 0 ? getScale(root, rect) : 1;
   if (scale === 1) {
@@ -75,7 +83,6 @@ function getPaperScale(element) {
   }
 
   // Don't mistake the root's opening animation for CSS zoom.
-  const win = ownerWindow(element);
   const { transform, scale: rootScale = 'none' } = win.getComputedStyle(root);
   if (transform !== 'none' || rootScale !== 'none') {
     return 1;
