@@ -138,6 +138,9 @@ const SvgIcon = React.forwardRef(function SvgIcon(inProps, ref) {
       color={htmlColor}
       aria-hidden={titleAccess ? undefined : true}
       role={titleAccess ? 'img' : undefined}
+      // A custom component may render its own children and drop the <title> below,
+      // so name it with aria-label as well.
+      aria-label={titleAccess && typeof component !== 'string' ? titleAccess : undefined}
       ref={ref}
       {...more}
       {...other}
