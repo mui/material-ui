@@ -19,7 +19,7 @@ const NODE_TESTS = [
   {
     test: {
       name: 'node:scripts',
-      include: ['scripts/*.test.mts'],
+      include: ['scripts/*.test.mts', 'scripts/a11yScorecard/*.test.mjs'],
     },
   },
 ];
