@@ -353,6 +353,29 @@ describe('<SpeedDial />', () => {
     );
   });
 
+  it('skips disabled actions in both directions without moving past the last enabled action', async () => {
+    render(
+      <SpeedDial {...defaultProps}>
+        <SpeedDialAction slotProps={{ fab: { disabled: true }, tooltip: { title: 'Save' } }} />
+        <SpeedDialAction slotProps={{ tooltip: { title: 'Share' } }} />
+        <SpeedDialAction slotProps={{ fab: { disabled: true }, tooltip: { title: 'Print' } }} />
+      </SpeedDial>,
+    );
+
+    const fab = screen.getByRole('button');
+    const share = screen.getAllByRole('menuitem')[1];
+    await act(async () => {
+      fab.focus();
+    });
+
+    fireEvent.keyDown(fab, { key: 'ArrowUp' });
+    expect(share).toHaveFocus();
+    fireEvent.keyDown(share, { key: 'ArrowUp' });
+    expect(share).toHaveFocus();
+    fireEvent.keyDown(share, { key: 'ArrowDown' });
+    expect(fab).toHaveFocus();
+  });
+
   describe('dial focus', () => {
     let actionButtons;
     let fabButton;

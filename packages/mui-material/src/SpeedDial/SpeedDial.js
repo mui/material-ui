@@ -5,7 +5,6 @@ import PropTypes from 'prop-types';
 import clsx from 'clsx';
 import composeClasses from '@mui/utils/composeClasses';
 import useTimeout from '@mui/utils/useTimeout';
-import clamp from '@mui/utils/clamp';
 import setRef from '@mui/utils/setRef';
 import { styled, useTheme } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
@@ -272,11 +271,17 @@ const SpeedDial = React.forwardRef(function SpeedDial(inProps, ref) {
 
       const actionStep = key === nextItemArrowKeyCurrent ? 1 : -1;
 
-      // stay within array indices
-      const nextAction = clamp(focusedAction.current + actionStep, 0, actions.current.length - 1);
-      actions.current[nextAction].focus();
-      focusedAction.current = nextAction;
-      nextItemArrowKey.current = nextItemArrowKeyCurrent;
+      let nextAction = focusedAction.current + actionStep;
+      while (nextAction >= 0 && nextAction < actions.current.length) {
+        const action = actions.current[nextAction];
+        if (action && !action.disabled && action.getAttribute('aria-disabled') !== 'true') {
+          action.focus();
+          focusedAction.current = nextAction;
+          nextItemArrowKey.current = nextItemArrowKeyCurrent;
+          break;
+        }
+        nextAction += actionStep;
+      }
     }
   };
 
