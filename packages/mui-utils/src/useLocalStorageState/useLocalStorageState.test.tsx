@@ -69,6 +69,27 @@ describe('useLocalStorageState', () => {
     expect(screen.getByTestId('value')).to.have.text('initial');
   });
 
+  it('restores the initial value when another tab clears this storage area', () => {
+    window.localStorage.setItem(STORAGE_KEY, 'stored');
+    render(<TestComponent storageKey={STORAGE_KEY} initialValue="initial" />);
+    window.localStorage.removeItem(STORAGE_KEY);
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent('storage', { key: null, storageArea: window.sessionStorage }),
+      );
+      window.dispatchEvent(
+        new StorageEvent('storage', { key: 'unrelated', storageArea: window.localStorage }),
+      );
+    });
+    expect(screen.getByTestId('value')).to.have.text('stored');
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent('storage', { key: null, storageArea: window.localStorage }),
+      );
+    });
+    expect(screen.getByTestId('value')).to.have.text('initial');
+  });
+
   it('updates when another tab changes the stored value', () => {
     render(<TestComponent storageKey={STORAGE_KEY} initialValue="initial" />);
 
