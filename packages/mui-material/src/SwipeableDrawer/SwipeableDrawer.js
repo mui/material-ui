@@ -268,6 +268,15 @@ const SwipeableDrawer = React.forwardRef(function SwipeableDrawer(inProps, ref) 
 
     swipeInstance.current.isSwiping = null;
 
+    if (nativeEvent.type === 'touchcancel') {
+      if (paperRef.current) {
+        setPosition(open ? 0 : getMaxTranslate(isHorizontal(anchor), paperRef.current), {
+          mode: open ? 'exit' : 'enter',
+        });
+      }
+      return;
+    }
+
     const anchorRtl = getAnchor(theme, anchor);
     const horizontal = isHorizontal(anchor);
     let current;
@@ -576,11 +585,13 @@ const SwipeableDrawer = React.forwardRef(function SwipeableDrawer(inProps, ref) 
       // When closed, the overlay prevents scrolling.
       doc.addEventListener('touchmove', handleBodyTouchMove, { passive: !open });
       doc.addEventListener('touchend', handleBodyTouchEnd);
+      doc.addEventListener('touchcancel', handleBodyTouchEnd);
 
       return () => {
         doc.removeEventListener('touchstart', handleBodyTouchStart);
         doc.removeEventListener('touchmove', handleBodyTouchMove, { passive: !open });
         doc.removeEventListener('touchend', handleBodyTouchEnd);
+        doc.removeEventListener('touchcancel', handleBodyTouchEnd);
       };
     }
 

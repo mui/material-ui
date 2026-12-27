@@ -75,6 +75,40 @@ describe('<SwipeableDrawer />', () => {
     skip: ['componentProp', 'themeDefaultProps', 'themeStyleOverrides', 'themeVariants'],
   }));
 
+  it('discards a canceled swipe and accepts a fresh one', () => {
+    const handleOpen = spy();
+    const handleClose = spy();
+    render(
+      <SwipeableDrawer
+        disableSwipeToOpen={false}
+        onOpen={handleOpen}
+        onClose={handleClose}
+        open={false}
+        slotProps={{ paper: { component: FakePaper } }}
+      >
+        <div>Panel</div>
+      </SwipeableDrawer>,
+    );
+    const area = document.querySelector('[class*=PrivateSwipeArea-root]');
+    function point(pageX) {
+      const init = { identifier: 0, target: area, pageX, clientX: pageX, clientY: 0 };
+      return isJsdom() ? init : new Touch(init);
+    }
+    function swipe() {
+      fireEvent.touchStart(area, { touches: [point(0)] });
+      fireEvent.touchMove(area, { touches: [point(20)] });
+      fireEvent.touchMove(area, { touches: [point(200)] });
+    }
+    swipe();
+    fireEvent.touchCancel(area, { changedTouches: [point(200)] });
+    fireEvent.touchEnd(document.body, { changedTouches: [point(200)] });
+    expect(handleOpen.callCount).to.equal(0);
+    expect(handleClose.callCount).to.equal(0);
+    swipe();
+    fireEvent.touchEnd(area, { changedTouches: [point(200)] });
+    expect(handleOpen.callCount).to.equal(1);
+  });
+
   it('should render a Drawer and a SwipeArea', () => {
     render(<SwipeableDrawer open onOpen={() => {}} onClose={() => {}} />);
     expect(document.querySelector('.MuiDrawer-root')).not.to.equal(null);
