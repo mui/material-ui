@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import * as React from 'react';
 import { act, createRenderer, screen, isJsdom } from '@mui/internal-test-utils';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
+import FormControl from '@mui/material/FormControl';
+import InputLabel from '@mui/material/InputLabel';
 import OutlinedInput, { outlinedInputClasses as classes } from '@mui/material/OutlinedInput';
 import InputBase from '@mui/material/InputBase';
 import describeConformance from '../../test/describeConformance';
@@ -56,6 +58,25 @@ describe('<OutlinedInput />', () => {
     );
     const notchOutlined = container.querySelector('.notched-outlined legend');
     expect(notchOutlined).to.have.text('label\u2009*');
+  });
+
+  it.skipIf(isJsdom())('should follow the shrunk label unless `notched` is set', () => {
+    const { container } = render(
+      <React.Fragment>
+        <FormControl>
+          <InputLabel shrink>Label</InputLabel>
+          <OutlinedInput label="Label" />
+        </FormControl>
+        <FormControl>
+          <InputLabel shrink>Label</InputLabel>
+          <OutlinedInput label="Label" notched={false} />
+        </FormControl>
+      </React.Fragment>,
+    );
+    const [automatic, closed] = container.querySelectorAll('legend');
+
+    expect(automatic).toHaveComputedStyle({ maxWidth: '100%' });
+    expect(closed).toHaveComputedStyle({ maxWidth: '0.01px' });
   });
 
   it('should forward classes to InputBase', () => {

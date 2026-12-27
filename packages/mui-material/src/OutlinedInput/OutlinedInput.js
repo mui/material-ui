@@ -130,6 +130,18 @@ const NotchedOutlineRoot = styled(NotchedOutline, {
       borderColor: theme.vars
         ? theme.alpha(theme.vars.palette.common.onBackground, 0.23)
         : borderColor,
+      variants: [
+        {
+          // The theme can set `shrink` on the label, which this component can't read.
+          props: ({ ownerState }) => ownerState.notched === undefined,
+          style: {
+            [`[data-shrink=true] ~ .${outlinedInputClasses.formControl} > &`]: {
+              // use CSS variable to keep specificity
+              '--_notchMaxWidth': '100%',
+            },
+          },
+        },
+      ],
     };
   }),
 );

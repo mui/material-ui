@@ -56,7 +56,7 @@ const NotchedOutlineLegend = styled('legend', {
           height: 11, // sync with `lineHeight` in `legend` styles
           fontSize: '0.75em',
           visibility: 'hidden',
-          maxWidth: 0.01,
+          maxWidth: 'var(--_notchMaxWidth, 0.01px)',
           ...getTransitionStyles(theme, 'max-width', {
             duration: 50,
             easing: theme.transitions.easing.easeOut,
