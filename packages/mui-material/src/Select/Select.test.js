@@ -1417,6 +1417,29 @@ describe('<Select />', () => {
       expect(screen.queryByRole('listbox', { hidden: false })).to.equal(null);
     });
 
+    it('skips aria-disabled options when matching a typed character', async () => {
+      const { user } = render(
+        <Select defaultValue="banana">
+          <MenuItem aria-disabled value="apple">
+            Apple
+          </MenuItem>
+          <MenuItem aria-disabled="true" value="apricot">
+            Apricot
+          </MenuItem>
+          <MenuItem aria-disabled="false" value="avocado">
+            Avocado
+          </MenuItem>
+          <MenuItem value="banana">Banana</MenuItem>
+        </Select>,
+      );
+      const trigger = await focusTrigger(user);
+
+      await user.keyboard('a');
+
+      expect(trigger).to.have.text('Avocado');
+      expect(screen.queryByRole('listbox', { hidden: false })).to.equal(null);
+    });
+
     it('skips disabled Select during keyboard navigation', async () => {
       const { user } = render(
         <React.Fragment>

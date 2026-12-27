@@ -52,7 +52,13 @@ export function getTypeaheadOptions(childrenArray, value) {
   for (let index = 0; index < childrenArray.length; index += 1) {
     const child = childrenArray[index];
 
-    if (!React.isValidElement(child) || !hasOwnValueProp(child) || child.props.disabled) {
+    if (
+      !React.isValidElement(child) ||
+      !hasOwnValueProp(child) ||
+      child.props.disabled ||
+      child.props['aria-disabled'] === true ||
+      child.props['aria-disabled'] === 'true'
+    ) {
       continue;
     }
 
