@@ -19,8 +19,8 @@ const useUtilityClasses = (ownerState) => {
       variant,
       animation,
       hasChildren && 'withChildren',
-      hasChildren && !width && 'fitContent',
-      hasChildren && !height && 'heightAuto',
+      hasChildren && width == null && 'fitContent',
+      hasChildren && height == null && 'heightAuto',
     ],
   };
 
@@ -86,8 +86,8 @@ const SkeletonRoot = styled('span', {
       styles[ownerState.variant],
       ownerState.animation !== false && styles[ownerState.animation],
       ownerState.hasChildren && styles.withChildren,
-      ownerState.hasChildren && !ownerState.width && styles.fitContent,
-      ownerState.hasChildren && !ownerState.height && styles.heightAuto,
+      ownerState.hasChildren && ownerState.width == null && styles.fitContent,
+      ownerState.hasChildren && ownerState.height == null && styles.heightAuto,
     ];
   },
 })(
@@ -153,13 +153,13 @@ const SkeletonRoot = styled('span', {
           },
         },
         {
-          props: ({ ownerState }) => ownerState.hasChildren && !ownerState.width,
+          props: ({ ownerState }) => ownerState.hasChildren && ownerState.width == null,
           style: {
             maxWidth: 'fit-content',
           },
         },
         {
-          props: ({ ownerState }) => ownerState.hasChildren && !ownerState.height,
+          props: ({ ownerState }) => ownerState.hasChildren && ownerState.height == null,
           style: {
             height: 'auto',
           },
