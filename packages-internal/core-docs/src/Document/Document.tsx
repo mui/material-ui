@@ -119,7 +119,7 @@ gtag('config', '${analytics.google}', {
   send_page_view: false,
 });
 
-${/* Apollo initialization - called by AnalyticsProvider when consent is granted */ ''}
+${/* Apollo initialization - called by AnalyticsProvider when all the cookies are accepted */ ''}
 window.initApollo = function() {
   if (window.apolloInitialized) return;
   window.apolloInitialized = true;
@@ -133,16 +133,6 @@ window.initApollo = function() {
   };
   document.head.appendChild(o);
 };
-
-${/* Check localStorage for existing consent and initialize if already granted */ ''}
-(function() {
-  try {
-    var consent = localStorage.getItem('docs-cookie-consent');
-    if (consent === 'analytics') {
-      window.initApollo();
-    }
-  } catch (e) {}
-})();
 `,
           }}
         />

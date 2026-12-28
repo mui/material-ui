@@ -120,6 +120,20 @@ describe('AnalyticsProvider', () => {
     });
   });
 
+  it.each([
+    ['starts', 'all', '0', true],
+    ['does not start', 'essential', '0', false],
+    ['does not start', 'all', '1', false],
+  ])('%s Apollo on page load with "%s" and Do Not Track %s', (_, choice, doNotTrack, started) => {
+    const initApollo = vi.fn();
+    vi.stubGlobal('initApollo', initApollo);
+    Object.defineProperty(navigator, 'doNotTrack', { configurable: true, value: doNotTrack });
+    saveCookie(choice);
+    renderProvider();
+    // Strict Mode calls it twice. The script itself starts once.
+    expect(initApollo.mock.calls.length > 0).to.equal(started);
+  });
+
   it('denies everything and does not ask with Do Not Track', async () => {
     Object.defineProperty(navigator, 'doNotTrack', { configurable: true, value: '1' });
     saveCookie('all');
