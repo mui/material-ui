@@ -70,4 +70,10 @@ import { borders } from '@mui/system';
 | `borderRightColor`  | `borderRightColor`  | `border-right-color`  | [`palette`](/material-ui/customization/default-theme/?expand-path=$.palette) |
 | `borderBottomColor` | `borderBottomColor` | `border-bottom-color` | [`palette`](/material-ui/customization/default-theme/?expand-path=$.palette) |
 | `borderLeftColor`   | `borderLeftColor`   | `border-left-color`   | [`palette`](/material-ui/customization/default-theme/?expand-path=$.palette) |
+| `borderBlockColor`       | `borderBlockColor`       | `border-block-color`        | [`palette`](/material-ui/customization/default-theme/?expand-path=$.palette) |
+| `borderBlockStartColor`  | `borderBlockStartColor`  | `border-block-start-color`  | [`palette`](/material-ui/customization/default-theme/?expand-path=$.palette) |
+| `borderBlockEndColor`    | `borderBlockEndColor`    | `border-block-end-color`    | [`palette`](/material-ui/customization/default-theme/?expand-path=$.palette) |
+| `borderInlineColor`      | `borderInlineColor`      | `border-inline-color`       | [`palette`](/material-ui/customization/default-theme/?expand-path=$.palette) |
+| `borderInlineStartColor` | `borderInlineStartColor` | `border-inline-start-color` | [`palette`](/material-ui/customization/default-theme/?expand-path=$.palette) |
+| `borderInlineEndColor`   | `borderInlineEndColor`   | `border-inline-end-color`   | [`palette`](/material-ui/customization/default-theme/?expand-path=$.palette) |
 | `borderRadius`      | `borderRadius`      | `border-radius`       | [`shape`](/material-ui/customization/default-theme/?expand-path=$.shape)     |
