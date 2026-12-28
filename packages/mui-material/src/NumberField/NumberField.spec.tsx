@@ -585,6 +585,16 @@ createTheme({
           },
           style: { opacity: 0.8 },
         },
+        {
+          // At runtime the owner state is also merged into the top level of the argument.
+          props: ({ scrubbing, readOnly }) => {
+            expectType<boolean | undefined, typeof scrubbing>(scrubbing);
+            return scrubbing === true && readOnly !== true;
+          },
+          style: { opacity: 0.8 },
+        },
+        // @ts-expect-error Owner state keeps its field types.
+        { props: ({ scrubbing }) => scrubbing === 'yes', style: { opacity: 0.8 } },
         // @ts-expect-error Owner state keeps its field types.
         { props: { scrubbing: 'yes' }, style: { opacity: 0.8 } },
       ],
