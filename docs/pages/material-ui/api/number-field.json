@@ -197,6 +197,12 @@
       "isGlobal": false
     },
     {
+      "key": "scrubAreaAdornment",
+      "className": "MuiNumberField-scrubAreaAdornment",
+      "description": "Styles applied to the adornment that wraps the scrub area.",
+      "isGlobal": false
+    },
+    {
       "key": "startAdornment",
       "className": "MuiNumberField-startAdornment",
       "description": "Styles applied to the wrapper around the start adornment content.",

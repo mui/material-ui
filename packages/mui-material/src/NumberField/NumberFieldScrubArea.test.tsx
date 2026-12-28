@@ -52,6 +52,30 @@ describe('<NumberField /> scrub area', () => {
       },
     );
 
+    it('lets classes and theme style overrides target the scrub area adornment', () => {
+      const theme = createTheme({
+        components: {
+          MuiNumberField: {
+            styleOverrides: { scrubAreaAdornment: { marginInlineEnd: 13 } },
+          },
+        },
+      });
+      const { container } = render(
+        <ThemeProvider theme={theme}>
+          <NumberField
+            label="Quantity"
+            scrubAreaPosition="start"
+            classes={{ scrubAreaAdornment: 'custom-adornment' }}
+          />
+        </ThemeProvider>,
+      );
+      const adornment = container.querySelector(`.${classes.scrubArea}`)!.parentElement!;
+
+      expect(adornment).to.have.class(classes.scrubAreaAdornment);
+      expect(adornment).to.have.class('custom-adornment');
+      expect(adornment).toHaveComputedStyle({ marginInlineEnd: '13px' });
+    });
+
     it('resolves scrub slot props only when a scrub area is enabled', () => {
       const slotProps = {
         scrubArea: vi.fn(() => ({})),

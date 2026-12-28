@@ -334,7 +334,7 @@ This example also includes a drag handle, added with `scrubAreaPosition="start"`
 <div class="MuiNumberField-root">
   <label class="MuiNumberField-inputLabel" for="quantity">Quantity</label>
   <div class="MuiNumberField-input" role="group">
-    <div class="MuiInputAdornment-root">
+    <div class="MuiNumberField-scrubAreaAdornment">
       <span class="MuiNumberField-scrubArea"><!-- Drag handle icon --></span>
     </div>
     <input

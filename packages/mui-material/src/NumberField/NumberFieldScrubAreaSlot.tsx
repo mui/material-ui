@@ -17,11 +17,14 @@ interface NumberFieldScrubAreaSlotProps {
   position: 'start' | 'end';
   baseState: BaseNumberField.Root.State;
   ownerState: NumberFieldOwnerState;
-  classes: Pick<NumberFieldClasses, 'scrubArea' | 'scrubAreaCursor'>;
+  classes: Pick<NumberFieldClasses, 'scrubAreaAdornment' | 'scrubArea' | 'scrubAreaCursor'>;
   externalForwardedProps: Pick<NumberFieldProps, 'slots' | 'slotProps'>;
 }
 
-const ScrubAreaContainer = styled(InputAdornment)<{ ownerState: NumberFieldOwnerState }>({
+const NumberFieldScrubAreaAdornment = styled(InputAdornment, {
+  name: 'MuiNumberField',
+  slot: 'scrubAreaAdornment',
+})<{ ownerState: NumberFieldOwnerState }>({
   variants: [filledSplitEndAdornmentOffset],
 });
 
@@ -152,7 +155,11 @@ function NumberFieldScrubAreaSlot(props: NumberFieldScrubAreaSlotProps) {
   const scrubAreaProps = omitNullishEventHandlers(restScrubAreaProps);
 
   return (
-    <ScrubAreaContainer position={position} ownerState={ownerState}>
+    <NumberFieldScrubAreaAdornment
+      position={position}
+      className={classes.scrubAreaAdornment}
+      ownerState={ownerState}
+    >
       <BaseNumberField.ScrubArea
         direction={direction}
         pixelSensitivity={pixelSensitivity}
@@ -174,7 +181,7 @@ function NumberFieldScrubAreaSlot(props: NumberFieldScrubAreaSlotProps) {
           }
         />
       </BaseNumberField.ScrubArea>
-    </ScrubAreaContainer>
+    </NumberFieldScrubAreaAdornment>
   );
 }
 

@@ -14,6 +14,7 @@ const getUtilityClasses = (ownerState: NumberFieldOwnerState) => {
     controls: ['controls'],
     startAdornment: ['startAdornment'],
     endAdornment: ['endAdornment'],
+    scrubAreaAdornment: ['scrubAreaAdornment'],
     scrubArea: ['scrubArea'],
     scrubAreaCursor: ['scrubAreaCursor'],
     incrementButton: ['incrementButton'],

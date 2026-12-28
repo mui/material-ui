@@ -136,6 +136,10 @@
       "description": "Styles applied to {{nodeName}}.",
       "nodeName": "the wrapper around the end adornment content"
     },
+    "scrubAreaAdornment": {
+      "description": "Styles applied to {{nodeName}}.",
+      "nodeName": "the adornment that wraps the scrub area"
+    },
     "startAdornment": {
       "description": "Styles applied to {{nodeName}}.",
       "nodeName": "the wrapper around the start adornment content"

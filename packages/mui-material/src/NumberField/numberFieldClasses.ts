@@ -27,6 +27,8 @@ export interface NumberFieldClasses {
   incrementButton: string;
   /** Styles applied to the decrement button. */
   decrementButton: string;
+  /** Styles applied to the adornment that wraps the scrub area. */
+  scrubAreaAdornment: string;
   /** Styles applied to the scrub area. */
   scrubArea: string;
   /** Styles applied to the scrub area cursor. */
@@ -51,6 +53,7 @@ const numberFieldClasses: NumberFieldClasses = generateUtilityClasses('MuiNumber
   'endAdornment',
   'incrementButton',
   'decrementButton',
+  'scrubAreaAdornment',
   'scrubArea',
   'scrubAreaCursor',
 ]);
