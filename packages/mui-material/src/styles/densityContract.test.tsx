@@ -58,6 +58,7 @@ import Breadcrumbs from '@mui/material/Breadcrumbs';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 import Autocomplete from '@mui/material/Autocomplete';
+import OTPField from '@mui/material/OTPField';
 import Stepper from '@mui/material/Stepper';
 import Step from '@mui/material/Step';
 import StepLabel from '@mui/material/StepLabel';
@@ -369,6 +370,13 @@ const CONTROLS: Record<string, Spec> = {
     axis: 'minHeight',
     height: (density) => density.touchTarget,
   },
+  OTPFieldInput: {
+    sizes: ['small', 'medium'],
+    render: (size) => <OTPField label="PIN" length={2} size={size} />,
+    selector: '.MuiOTPFieldInput-root',
+    axis: 'width',
+    height: ramp,
+  },
   StepLabel: {
     render: () => (
       <Stepper activeStep={0}>
@@ -555,6 +563,20 @@ describe.skipIf(isJsdom())('density contract', () => {
         iconButton: rect('.MuiIconButton-root').height,
         icon: parseFloat(css('.MuiIconButton-root svg').fontSize),
       }).to.deep.equal({ button: 44, checkbox: 44, iconButton: 44, icon: 24 });
+    });
+
+    test('a theme width for the OTP boxes wins over the density width at every size', () => {
+      renderIn(
+        enhanceDensity(
+          createTheme({
+            components: { MuiOTPFieldInput: { styleOverrides: { root: { width: 60 } } } },
+          }),
+        ),
+        cases(byName(SIZES, (size) => <OTPField label="PIN" length={2} size={size} />)),
+      );
+      expect(
+        byName(SIZES, (size) => rect('.MuiOTPFieldInput-root', inCase(size)).width),
+      ).to.deep.equal(byName(SIZES, () => 60));
     });
 
     describe('touch area', () => {
@@ -921,6 +943,35 @@ describe.skipIf(isJsdom())('density contract', () => {
           byName(FIELDS, (name) =>
             drift(height(`${name} autocomplete`) - height(`${name} textfield`)),
           ),
+        );
+      });
+
+      test(`${density.id}: OTPField boxes are square and match the TextField height`, () => {
+        renderIn(
+          THEMES[density.id],
+          cases(
+            grid([VARIANTS, SIZES, ['otp', 'textfield']], (variant, size, kind) =>
+              kind === 'otp' ? (
+                <OTPField label="PIN" length={2} variant={variant} size={size} defaultValue="8" />
+              ) : (
+                // The OTP label sits outside the boxes, like a filled field with a hidden label.
+                <TextField
+                  variant={variant}
+                  size={size}
+                  defaultValue="8"
+                  {...(variant === 'filled' ? { hiddenLabel: true } : { label: 'PIN' })}
+                />
+              ),
+            ),
+          ),
+        );
+        const box = (name: string) => rect('.MuiInputBase-root', inCase(name));
+        expectNoDrift(
+          grid([VARIANTS, SIZES], (variant, size) => {
+            const otp = box(`${variant} ${size} otp`);
+            const textField = box(`${variant} ${size} textfield`);
+            return drift(otp.width - otp.height) + drift(otp.height - textField.height);
+          }) as Record<string, number>,
         );
       });
 

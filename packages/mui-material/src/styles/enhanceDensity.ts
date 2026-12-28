@@ -621,6 +621,17 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     ],
   });
+  // The inputs above take the field height. Make each OTP character box as wide as it is tall.
+  addStyleOverride(enhanced.components, 'MuiOTPFieldInput', 'root', {
+    width: touchTarget,
+    variants: [
+      {
+        // The theme types read `size` as the native input attribute, not the field size.
+        props: ({ ownerState }: { ownerState: { size?: unknown } }) => ownerState.size === 'small',
+        style: { width: smallBox },
+      },
+    ],
+  });
   addStyleOverride(enhanced.components, 'MuiInputLabel', 'root', {
     variants: [
       { props: { variant: 'standard' }, style: { '--_restY': '20px' } },
