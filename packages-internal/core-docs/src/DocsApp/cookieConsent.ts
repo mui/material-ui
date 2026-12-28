@@ -11,14 +11,16 @@ const MAX_AGE_SECONDS = 180 * 24 * 60 * 60;
 const LEGACY_STORAGE_KEY = 'docs-cookie-consent';
 
 const listeners = new Set<() => void>();
+// Only for a browser that refuses the cookie: the choice lives here until the next page load.
+let choiceOnThisPage: CookieConsent | null = null;
 
 /** The saved choice, or null when the visitor has not chosen yet. */
 export function getCookieConsent(): CookieConsent | null {
   const saved = getCookie(COOKIE_NAME);
-  return saved === 'all' || saved === 'essential' ? saved : null;
+  return saved === 'all' || saved === 'essential' ? saved : choiceOnThisPage;
 }
 
-function writeCookie(consent: CookieConsent) {
+function saveChoice(consent: CookieConsent) {
   const { hostname, protocol } = window.location;
   const isMuiCom = hostname === 'mui.com' || hostname.endsWith('.mui.com');
   document.cookie = [
@@ -29,6 +31,11 @@ function writeCookie(consent: CookieConsent) {
     ...(isMuiCom ? ['domain=.mui.com'] : []),
     ...(protocol === 'https:' ? ['secure'] : []),
   ].join(';');
+
+  choiceOnThisPage = null;
+  if (getCookieConsent() !== consent) {
+    choiceOnThisPage = consent;
+  }
 }
 
 /** The old `analytics` choice does not count: it did not include the ad cookies. */
@@ -41,7 +48,7 @@ function hasLegacyRefusal(): boolean {
 }
 
 export function setCookieConsent(consent: CookieConsent) {
-  writeCookie(consent);
+  saveChoice(consent);
   try {
     window.localStorage.setItem(LEGACY_STORAGE_KEY, consent === 'all' ? 'analytics' : 'essential');
   } catch {
@@ -53,7 +60,7 @@ export function setCookieConsent(consent: CookieConsent) {
 export function subscribeToCookieConsent(listener: () => void) {
   // An old refusal moves to the cookie, so nobody asks again.
   if (getCookieConsent() === null && hasLegacyRefusal()) {
-    writeCookie('essential');
+    saveChoice('essential');
   }
   listeners.add(listener);
   // Cookies send no event, so this picks up a choice made in another tab.
