@@ -39,7 +39,7 @@ Have a look at the older [versions](https://mui.com/material-ui/getting-started/
 
 Material UI supports TypeScript 5 and later.
 
-Some components built on Base UI, such as Number Field, use types from the `es2020.intl` library.
+Some components built on Base UI, such as Number Field, use types from the `es2020.intl` library.
 Material UI's type definitions reference that library, so TypeScript adds it to your project even if your `lib` setting targets an older version.
 
 ## webpack

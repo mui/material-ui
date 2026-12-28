@@ -47,6 +47,13 @@ export const euES: Localization = {
         openText: 'Ireki',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Handitu',
+        decrementText: 'Txikitu',
+        roleDescriptionText: 'Zenbaki-eremua',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Itxi',
