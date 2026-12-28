@@ -267,6 +267,11 @@ const Dialog = React.forwardRef(function Dialog(inProps, ref) {
     // Make sure the event starts and ends on the same DOM element.
     backdropClick.current = event.target === event.currentTarget;
   };
+  const handleMouseUp = (event) => {
+    if (event.target !== event.currentTarget) {
+      backdropClick.current = false;
+    }
+  };
   const handleBackdropClick = (event) => {
     if (onClick) {
       onClick(event);
@@ -366,7 +371,11 @@ const Dialog = React.forwardRef(function Dialog(inProps, ref) {
       <TransitionSlot {...transitionSlotProps}>
         {/* roles are applied via cloneElement from TransitionComponent */}
         {/* roles needs to be applied on the immediate child of Modal or it'll inject one */}
-        <ContainerSlot onMouseDown={handleMouseDown} {...containerSlotProps}>
+        <ContainerSlot
+          onMouseDown={handleMouseDown}
+          onMouseUp={handleMouseUp}
+          {...containerSlotProps}
+        >
           <PaperSlot as={PaperComponent} {...paperSlotProps}>
             <DialogContext.Provider value={dialogContextValue}>{children}</DialogContext.Provider>
           </PaperSlot>

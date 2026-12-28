@@ -93,6 +93,35 @@ describe('<LinearProgress />', () => {
     expect(progressbar.children[0]).to.have.nested.property('style.transform', 'translateX(23%)');
   });
 
+  it.skipIf(isJsdom())('should mirror the indeterminate bars in RTL', () => {
+    render(
+      <div style={{ width: 400 }}>
+        <LinearProgress />
+        <div dir="rtl">
+          <LinearProgress />
+        </div>
+      </div>,
+    );
+
+    // Pause each bar's animation at the same point and get its offsets from the root's left edge.
+    const [ltr, rtl] = screen.getAllByRole('progressbar').map((progressbar) => {
+      const rootRect = progressbar.getBoundingClientRect();
+      return [classes.bar1, classes.bar2].map((barClass) => {
+        const bar = progressbar.querySelector(`.${barClass}`);
+        const [animation] = bar.getAnimations();
+        animation.pause();
+        // bar2 starts after a 1.15s delay
+        animation.currentTime = barClass === classes.bar2 ? 1750 : 600;
+        const { left, right } = bar.getBoundingClientRect();
+        return { left: Math.round(left - rootRect.left), right: Math.round(right - rootRect.left) };
+      });
+    });
+
+    expect(rtl).to.deep.equal(
+      ltr.map(({ left, right }) => ({ left: 400 - right, right: 400 - left })),
+    );
+  });
+
   it('should render with buffer classes for the primary color by default', () => {
     render(<LinearProgress value={1} valueBuffer={1} variant="buffer" />);
     const progressbar = screen.getByRole('progressbar');

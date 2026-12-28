@@ -481,6 +481,8 @@ export interface SyncCareersResult {
   nextRolesData: OpenRolesData;
   /** Files to write: `<slug>.md` in `docs/data/careers/`, `<slug>.js` in `docs/pages/careers/`. */
   pages: { file: string; content: string }[];
+  /** `<slug>.js` files to delete in `docs/pages/careers/`. The Markdown is kept for reuse. */
+  deletedPages: string[];
   /** Newly listed open roles, with `changes` empty for a new page and `['reopened']` otherwise. */
   added: SyncedRole[];
   /** Roles that stay listed. */
@@ -609,17 +611,31 @@ export function syncCareers({
   for (const { job, suggestedSlug } of matches) {
     jobUrls.set(job.id.toLowerCase(), `/careers/${suggestedSlug}/`);
   }
+  // The careers page links to the next roles, so they keep their page.
+  const nextUrls = new Set(
+    nextRolesData.flatMap((category) => category.roles.map((role) => role.url)),
+  );
+  const deletedPages: string[] = [];
   for (const role of existingRoles) {
-    if (role.ashbyId && !jobUrls.has(role.ashbyId) && entries.includes(`${role.slug}.js`)) {
-      jobUrls.set(role.ashbyId, `/careers/${role.slug}/`);
+    const url = `/careers/${role.slug}/`;
+    const page = `${role.slug}.js`;
+    if (!entries.includes(page)) {
+      continue;
+    }
+    if (!activeUrls.has(url) && !nextUrls.has(url)) {
+      deletedPages.push(page);
+    } else if (role.ashbyId && !jobUrls.has(role.ashbyId)) {
+      jobUrls.set(role.ashbyId, url);
     }
   }
+  deletedPages.sort();
   const ashbyJobs = Object.fromEntries([...jobUrls].sort(([a], [b]) => a.localeCompare(b)));
 
   return {
     openRolesData,
     nextRolesData,
     pages,
+    deletedPages,
     added,
     kept,
     removed,
@@ -655,7 +671,8 @@ export function formatSyncSummary(
     kept,
     removed,
     movedFromNext,
-  }: Omit<SyncCareersResult, 'openRolesData' | 'nextRolesData' | 'pages' | 'ashbyJobs'>,
+    deletedPages,
+  }: Pick<SyncCareersResult, 'added' | 'kept' | 'removed' | 'movedFromNext' | 'deletedPages'>,
   changedFiles: string[],
 ): string {
   const pageChanged = (role: SyncedRole) =>
@@ -674,7 +691,7 @@ export function formatSyncSummary(
       'Added roles',
       added.map(
         (role) =>
-          `- ${link(role)} in ${role.category}${role.changes?.length ? ' (reopened, existing page reused)' : ' (new page)'}`,
+          `- ${link(role)} in ${role.category}${role.changes?.length ? ' (reopened, existing URL reused)' : ' (new page)'}`,
       ),
     ],
     [
@@ -685,8 +702,12 @@ export function formatSyncSummary(
       ),
     ],
     [
-      'Removed from open roles (pages kept)',
+      'Removed from open roles',
       removed.map((role) => `- ${role.title} in ${role.category} (\`${role.url}\`)`),
+    ],
+    [
+      'Deleted pages of closed roles (Markdown kept)',
+      deletedPages.map((file) => `- \`/careers/${file.replace(/\.js$/, '')}/\``),
     ],
     [
       'Removed from next roles (now open)',
@@ -791,9 +812,14 @@ async function resolveLinks(urls: string[]): Promise<Record<string, string>> {
 
 async function main() {
   const jobs = parseAshbyJobs(await (await fetchOk(ASHBY_API_URL, 'application/json')).json());
+  const activeJobs = jobs.filter((job) => isActiveAshbyJob(job));
+  if (activeJobs.length === 0) {
+    // More likely an Ashby problem than reality, and syncing would delete every role page.
+    throw new Error('Ashby returned no active jobs. Skipping the sync.');
+  }
   const descriptions = Object.fromEntries(
     await mapAsync(
-      jobs.filter((job) => isActiveAshbyJob(job)),
+      activeJobs,
       async (job) => {
         const page = await fetchOk(
           job.jobUrl ?? `https://jobs.ashbyhq.com/MUI/${job.id}`,
@@ -833,9 +859,7 @@ async function main() {
     { concurrency: 5 },
   );
 
-  const links = await resolveLinks(
-    extractLinks(jobs.filter((job) => isActiveAshbyJob(job)).map((job) => job.descriptionHtml)),
-  );
+  const links = await resolveLinks(extractLinks(activeJobs.map((job) => job.descriptionHtml)));
 
   const result = syncCareers({
     jobs,
@@ -867,6 +891,12 @@ async function main() {
       return path.relative(path.dirname(docsDirectory), file);
     })
   ).filter((file): file is string => file !== null);
+
+  await mapAsync(result.deletedPages, async (page) => {
+    const file = path.join(pagesDirectory, page);
+    await fs.rm(file);
+    changedFiles.push(path.relative(path.dirname(docsDirectory), file));
+  });
 
   const redirects = updateAshbyRedirects(redirectsRaw, result.ashbyJobs);
   if (redirects !== redirectsRaw) {
