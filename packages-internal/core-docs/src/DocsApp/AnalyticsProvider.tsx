@@ -162,7 +162,8 @@ export function CookieConsentDialog() {
                     third-party analytics and marketing.{' '}
                     <Link href="https://mui.com/legal/cookies/" target="_blank" rel="noopener">
                       Cookie policy
-                    </Link>{' '}
+                    </Link>
+                    .{' '}
                     {consentStatus !== null && (
                       <Box component="span" sx={{ display: 'block', mt: 1 }}>
                         Current preference:{' '}
@@ -251,6 +252,10 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
       updateGoogleConsent(consentStatus === 'all');
       if (consentStatus === 'essential') {
         deleteGoogleCookies();
+        // The Apollo script has no way to stop, so a refusal needs a new page.
+        if ((window as { apolloInitialized?: boolean }).apolloInitialized) {
+          window.location.reload();
+        }
       }
     }
   }, [consentStatus, doNotTrack]);

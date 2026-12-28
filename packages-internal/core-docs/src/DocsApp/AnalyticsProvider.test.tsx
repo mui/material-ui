@@ -90,7 +90,7 @@ describe('AnalyticsProvider', () => {
 
     await findDialog();
     expect(screen.getByRole('dialog')).toHaveAccessibleDescription(
-      'We use cookies to understand site usage and improve our content. This includes third-party analytics and marketing. Cookie policy Current preference: All accepted',
+      'We use cookies to understand site usage and improve our content. This includes third-party analytics and marketing. Cookie policy. Current preference: All accepted',
     );
     expect(getCookie('mui-cookie-consent')).to.equal('all');
     await user.click(screen.getByRole('button', { name: 'Essential only' }));

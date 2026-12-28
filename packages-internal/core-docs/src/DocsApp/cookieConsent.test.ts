@@ -3,7 +3,7 @@ import { isJsdom } from '@mui/internal-test-utils/env';
 
 const DAY = 24 * 60 * 60 * 1000;
 
-// A fresh copy per test: the choice also lives in memory.
+// The choice also lives in memory, so each test gets a fresh copy in jsdom. Real browsers reuse it.
 async function loadModule() {
   vi.resetModules();
   return import('./cookieConsent');
