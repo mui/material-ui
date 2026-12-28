@@ -739,6 +739,43 @@ describe('<NumberField />', () => {
       expect(onValueChange.mock.lastCall![0]).to.equal(2.5);
     });
 
+    it('forwards the modifier steps and step snapping', async () => {
+      const { user } = render(
+        <React.Fragment>
+          <NumberField label="Modifiers" defaultValue={1} smallStep={0.25} largeStep={5} />
+          <NumberField label="Snapped" defaultValue={1.3} snapOnStep />
+        </React.Fragment>,
+      );
+      const modifiers = screen.getByRole('textbox', { name: 'Modifiers' });
+
+      await user.click(modifiers);
+      await user.keyboard('{Shift>}{ArrowUp}{/Shift}');
+      expect(modifiers).to.have.value('6');
+      await user.keyboard('{Alt>}{ArrowUp}{/Alt}');
+      expect(modifiers).to.have.value('6.25');
+
+      // Without snapping, the step would give 2.3.
+      const snapped = screen.getByRole('textbox', { name: 'Snapped' });
+      await user.click(snapped);
+      await user.keyboard('{ArrowUp}');
+      expect(snapped).to.have.value('2');
+    });
+
+    it('forwards allowOutOfRange to keep a typed value past the limit', async () => {
+      const onValueChange = vi.fn();
+      const { user } = render(
+        <NumberField label="Amount" max={10} allowOutOfRange onValueChange={onValueChange} />,
+      );
+      const input = screen.getByRole('textbox', { name: 'Amount' });
+
+      await user.click(input);
+      await user.keyboard('15');
+      await user.tab();
+
+      expect(input).to.have.value('15');
+      expect(onValueChange.mock.lastCall![0]).to.equal(15);
+    });
+
     // Wheel handling attaches a native listener using Base UI's input ref.
     it('connects wheel scrubbing to the visible Material input', async () => {
       const onValueChange = vi.fn();
