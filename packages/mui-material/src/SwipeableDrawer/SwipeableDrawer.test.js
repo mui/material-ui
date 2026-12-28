@@ -161,6 +161,26 @@ describe('<SwipeableDrawer />', () => {
     expect(screen.queryByTestId('content')).to.equal(null);
   });
 
+  it('should unmount the closed drawer with keepMounted={false}', () => {
+    render(
+      <SwipeableDrawer open={false} onOpen={() => {}} onClose={() => {}} keepMounted={false}>
+        <div data-testid="content" />
+      </SwipeableDrawer>,
+    );
+
+    expect(screen.queryByTestId('content')).to.equal(null);
+  });
+
+  it('should stay mounted with keepMounted={undefined}', () => {
+    render(
+      <SwipeableDrawer open={false} onOpen={() => {}} onClose={() => {}} keepMounted={undefined}>
+        <div data-testid="content" />
+      </SwipeableDrawer>,
+    );
+
+    expect(screen.queryByTestId('content')).not.to.equal(null);
+  });
+
   // only run in supported browsers
   if (!supportsTouch()) {
     return;

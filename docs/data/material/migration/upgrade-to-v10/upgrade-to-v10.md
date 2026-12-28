@@ -270,8 +270,6 @@ The deprecated `ModalProps` prop of Drawer and SwipeableDrawer has been removed.
 Use `slotProps.root` instead.
 The root slot is the Modal, and it is only rendered for `variant="temporary"`, so it applies in the same cases as `ModalProps` did.
 `slots.backdrop` and `slotProps.backdrop` nested inside `ModalProps` were previously ignored. They take effect once moved to `slotProps.root`.
-`slotProps.root.slots` no longer drops the Drawer's `slots.backdrop`.
-A `slotProps.root.slotProps.backdrop` is merged with the backdrop props of the Drawer, such as its `transitionDuration`.
 
 `ModalProps.slots.root` and `ModalProps.slotProps.root` applied to the root of the Drawer.
 Move them to the `slots.root` and `slotProps.root` props of the Drawer instead.

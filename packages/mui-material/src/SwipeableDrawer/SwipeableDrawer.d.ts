@@ -69,6 +69,12 @@ export interface SwipeableDrawerProps
    */
   hysteresis?: number | undefined;
   /**
+   * If `true`, the children of a closed temporary drawer stay in the DOM.
+   * The other variants always render their children.
+   * @default true
+   */
+  keepMounted?: boolean | undefined;
+  /**
    * Defines, from which (average) velocity on, the swipe is
    * defined as complete although hysteresis isn't reached.
    * Good threshold is between 250 - 1000 px/s

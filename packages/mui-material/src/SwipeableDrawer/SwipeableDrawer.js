@@ -642,11 +642,11 @@ const SwipeableDrawer = React.forwardRef(function SwipeableDrawer(inProps, ref) 
             ref: paperRef,
           }),
         }}
+        {...other}
         // Ensures that paperRef.current will be defined inside the touch start event handler
         // See https://github.com/mui/material-ui/issues/30414 for more information.
-        // A prop rather than `slotProps.root`, so that theme `defaultProps` can override it.
-        {...(variant === 'temporary' && { keepMounted: true })}
-        {...other}
+        // A prop, so that `slotProps.root.keepMounted` can override it, including from the theme.
+        {...(variant === 'temporary' && { keepMounted: other.keepMounted ?? true })}
       />
       {!disableSwipeToOpen && variant === 'temporary' && (
         <NoSsr>
@@ -711,6 +711,12 @@ SwipeableDrawer.propTypes /* remove-proptypes */ = {
    * @default 0.52
    */
   hysteresis: PropTypes.number,
+  /**
+   * If `true`, the children of a closed temporary drawer stay in the DOM.
+   * The other variants always render their children.
+   * @default true
+   */
+  keepMounted: PropTypes.bool,
   /**
    * Defines, from which (average) velocity on, the swipe is
    * defined as complete although hysteresis isn't reached.
