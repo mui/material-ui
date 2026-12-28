@@ -28,6 +28,7 @@
       "default": "typeof navigator !== 'undefined' && /iPad|iPhone|iPod/.test(navigator.userAgent)"
     },
     "hysteresis": { "type": { "name": "number" }, "default": "0.52" },
+    "keepMounted": { "type": { "name": "bool" }, "default": "true" },
     "minFlingVelocity": { "type": { "name": "number" }, "default": "450" },
     "open": { "type": { "name": "bool" }, "default": "false" },
     "slotProps": {
