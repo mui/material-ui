@@ -94,6 +94,11 @@ interface OTPFieldInputElementProps extends React.ComponentPropsWithoutRef<'inpu
   sx: SxProps<Theme> | undefined;
 }
 
+interface ThemeInputDefaults {
+  slots?: { input?: InputBaseProps['inputComponent'] | undefined } | undefined;
+  slotProps?: { input?: unknown } | undefined;
+}
+
 // The outer FormControl represents one code. Each character publishes only its index.
 const noop = () => {};
 const characterFormControl = {
@@ -122,18 +127,31 @@ const OTPFieldInputElement = React.forwardRef(function OTPFieldInputElement(
   ref: React.ForwardedRef<HTMLInputElement>,
 ) {
   const { InputComponent, name } = variantComponent[fieldState.variant];
-  const { slots } = useDefaultProps<{
-    slots?: { input?: InputBaseProps['inputComponent'] | undefined } | undefined;
-  }>({
+  const { slots, slotProps: variantSlotProps } = useDefaultProps<ThemeInputDefaults>({
     props: {},
     // Read the selected Material input's slot so it receives the OTP handlers and ref.
     // eslint-disable-next-line mui/material-ui-name-matches-component-name
     name,
   });
+  const { slotProps: inputBaseSlotProps } = useDefaultProps<ThemeInputDefaults>({
+    props: {},
+    // eslint-disable-next-line mui/material-ui-name-matches-component-name
+    name: 'MuiInputBase',
+  });
   const themedInput = slots?.input;
   const inputRender: RenderInputProps['render'] =
     typeof render === 'function' ? (props) => render(props, state) : render;
-  const htmlInputProps = { ...inputProps, ref, render: inputRender, otpFieldOnFocus: onFocus };
+  // Merge the theme's `slotProps.input` so its handlers run after ours instead of being replaced.
+  const themeInputProps = {
+    ...(typeof inputBaseSlotProps?.input === 'object' && inputBaseSlotProps.input),
+    ...(typeof variantSlotProps?.input === 'object' && variantSlotProps.input),
+  };
+  const htmlInputProps = {
+    ...mergeProps<'input'>(themeInputProps, inputProps),
+    ref,
+    render: inputRender,
+    otpFieldOnFocus: onFocus,
+  };
   const formControl = React.useContext(FormControlContext);
   const { activeIndex, setFocusedIndex } = useOTPFieldContext();
   const color = formControl?.color ?? fieldState.color;

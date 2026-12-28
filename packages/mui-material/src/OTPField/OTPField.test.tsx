@@ -149,6 +149,78 @@ describe('<OTPField />', () => {
       expect(first).toHaveFocus();
     });
 
+    it.each([
+      ['outlined', 'MuiOutlinedInput'],
+      ['filled', 'MuiFilledInput'],
+      ['standard', 'MuiInput'],
+    ] as const)(
+      'runs the theme input handlers of the %s variant after the OTP handlers',
+      async (variant, variantName) => {
+        const calls: string[] = [];
+        const record = (name: string) => () => {
+          calls.push(name);
+        };
+        const theme = createTheme({
+          components: {
+            MuiInputBase: {
+              defaultProps: {
+                slotProps: {
+                  input: {
+                    onChange: record('theme base change'),
+                    className: 'theme-base-input',
+                    autoComplete: 'on',
+                  },
+                },
+              },
+            },
+            [variantName]: {
+              defaultProps: {
+                slotProps: {
+                  input: {
+                    onKeyDown: record('theme variant keydown'),
+                    onPaste: record('theme variant paste'),
+                    inputMode: 'text',
+                  },
+                },
+              },
+            },
+          },
+        });
+        const { user } = render(
+          <ThemeProvider theme={theme}>
+            <OTPField
+              label="Code"
+              length={3}
+              variant={variant}
+              onValueChange={(value) => calls.push(`value ${value}`)}
+            >
+              <OTPFieldInput onKeyDown={record('consumer keydown')} />
+              <OTPFieldInput />
+              <OTPFieldInput />
+            </OTPField>
+          </ThemeProvider>,
+        );
+        const [first] = screen.getAllByRole('textbox');
+
+        await user.click(first);
+        await user.keyboard('1');
+        await user.paste('23');
+
+        expect(calls).to.deep.equal([
+          'consumer keydown',
+          'theme variant keydown',
+          'value 1',
+          'theme base change',
+          'value 123',
+          'theme variant paste',
+        ]);
+        expect(first).to.have.class('theme-base-input');
+        // Base UI's attributes win over the theme's.
+        expect(first).to.have.attribute('autocomplete', 'one-time-code');
+        expect(first).to.have.attribute('inputmode', 'numeric');
+      },
+    );
+
     it('calls onFocus and onBlur only when focus enters and leaves the field', async () => {
       const handleFocus = vi.fn();
       const handleBlur = vi.fn();
