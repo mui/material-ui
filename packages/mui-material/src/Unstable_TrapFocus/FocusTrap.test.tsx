@@ -1,4 +1,4 @@
-import { describe, beforeEach, afterEach, it, expect } from 'vitest';
+import { describe, beforeEach, afterEach, it, expect, vi } from 'vitest';
 import * as React from 'react';
 import * as ReactDOM from 'react-dom';
 import { act, createRenderer, fireEvent, reactMajor, screen } from '@mui/internal-test-utils';
@@ -412,7 +412,7 @@ describe('<FocusTrap />', () => {
     expect(screen.getByRole('textbox')).toHaveFocus();
   });
 
-  it('restores focus when closed', () => {
+  it('restores focus without scrolling when closed', () => {
     function Test(props: GenericProps) {
       return (
         <FocusTrap open {...props}>
@@ -423,10 +423,12 @@ describe('<FocusTrap />', () => {
       );
     }
     const { setProps } = render(<Test />);
+    const focusSpy = vi.spyOn(initialFocus!, 'focus');
 
     setProps({ open: false });
 
     expect(initialFocus).toHaveFocus();
+    expect(focusSpy.mock.calls).to.deep.equal([[{ preventScroll: true }]]);
   });
 
   it('undesired: enabling restore-focus logic when closing has no effect', () => {
