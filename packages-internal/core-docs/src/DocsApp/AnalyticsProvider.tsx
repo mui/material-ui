@@ -6,17 +6,15 @@ import Paper from '@mui/material/Paper';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import useLocalStorageState from '@mui/utils/useLocalStorageState';
 import { alpha } from '@mui/system';
 import Portal from '@mui/material/Portal';
 import TrapFocus from '@mui/material/Unstable_TrapFocus';
 import CookieOutlinedIcon from '@mui/icons-material/CookieOutlined';
 import { BrandingCssThemeProvider } from '../branding/BrandingCssVarsProvider';
+import { getCookieConsent, setCookieConsent, subscribeToCookieConsent } from './cookieConsent';
+import type { CookieConsent } from './cookieConsent';
 
-const COOKIE_CONSENT_KEY = 'docs-cookie-consent';
 const COOKIE_PREFERENCES_HASH = '#cookie-preferences';
-
-type ConsentStatus = 'analytics' | 'essential' | null;
 
 function getDoNotTrack(): boolean {
   if (typeof window === 'undefined') {
@@ -39,8 +37,18 @@ function useDoNotTrack(): boolean {
   );
 }
 
+const getConsentServerSnapshot = () => null;
+
+function useConsentStatus() {
+  return React.useSyncExternalStore(
+    subscribeToCookieConsent,
+    getCookieConsent,
+    getConsentServerSnapshot,
+  );
+}
+
 interface AnalyticsContextValue {
-  consentStatus: ConsentStatus;
+  consentStatus: CookieConsent | null;
   hasAnalyticsConsent: boolean;
   needsConsent: boolean;
   setAnalyticsConsent: () => void;
@@ -150,7 +158,7 @@ export function CookieConsentDialog() {
                     {consentStatus !== null && (
                       <Box component="span" sx={{ display: 'block', mt: 1 }}>
                         Current preference:{' '}
-                        {consentStatus === 'analytics' ? 'Analytics allowed' : 'Essential only'}
+                        {consentStatus === 'all' ? 'Analytics allowed' : 'Essential only'}
                       </Box>
                     )}
                   </Typography>
@@ -191,7 +199,7 @@ function updateGoogleConsent(hasAnalytics: boolean) {
 }
 
 export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
-  const [consentStatus, setConsentStatus] = useLocalStorageState(COOKIE_CONSENT_KEY, null);
+  const consentStatus = useConsentStatus();
   const doNotTrack = useDoNotTrack();
   const [preferencesRequested, setPreferencesRequested] = React.useState(false);
 
@@ -230,24 +238,24 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
       // DNT is enabled - always deny analytics
       updateGoogleConsent(false);
     } else if (consentStatus !== null) {
-      updateGoogleConsent(consentStatus === 'analytics');
+      updateGoogleConsent(consentStatus === 'all');
     }
   }, [consentStatus, doNotTrack]);
 
   const setAnalyticsConsent = React.useCallback(() => {
-    setConsentStatus('analytics');
+    setCookieConsent('all');
     closePreferences();
-  }, [setConsentStatus, closePreferences]);
+  }, [closePreferences]);
 
   const setEssentialOnly = React.useCallback(() => {
-    setConsentStatus('essential');
+    setCookieConsent('essential');
     closePreferences();
-  }, [setConsentStatus, closePreferences]);
+  }, [closePreferences]);
 
   const contextValue = React.useMemo<AnalyticsContextValue>(
     () => ({
-      consentStatus: doNotTrack ? 'essential' : (consentStatus as ConsentStatus),
-      hasAnalyticsConsent: !doNotTrack && consentStatus === 'analytics',
+      consentStatus: doNotTrack ? 'essential' : consentStatus,
+      hasAnalyticsConsent: !doNotTrack && consentStatus === 'all',
       needsConsent,
       setAnalyticsConsent,
       setEssentialOnly,

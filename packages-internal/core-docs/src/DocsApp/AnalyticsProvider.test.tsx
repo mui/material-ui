@@ -4,6 +4,7 @@ import { act, createRenderer, screen } from '@mui/internal-test-utils';
 import Router from 'next/router';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { AnalyticsProvider, useAnalyticsConsent } from './AnalyticsProvider';
+import { getCookie } from '../helpers/helpers';
 import type * as BrandingCssVarsProviderModule from '../branding/BrandingCssVarsProvider';
 
 const theme = createTheme();
@@ -42,6 +43,10 @@ describe('AnalyticsProvider', () => {
     });
   }
 
+  function saveCookie(value: string, maxAge = 60) {
+    document.cookie = `mui-cookie-consent=${value};path=/;max-age=${maxAge}`;
+  }
+
   async function findDialog() {
     await advanceTimers(32);
     return screen.getByRole('dialog');
@@ -66,7 +71,7 @@ describe('AnalyticsProvider', () => {
   });
 
   afterEach(() => {
-    window.localStorage.removeItem('docs-cookie-consent');
+    saveCookie('', 0);
     resetUrl();
     if (doNotTrackDescriptor) {
       Object.defineProperty(navigator, 'doNotTrack', doNotTrackDescriptor);
@@ -79,7 +84,7 @@ describe('AnalyticsProvider', () => {
   });
 
   it('reopens saved consent on page load and clears the hash after a choice', async () => {
-    window.localStorage.setItem('docs-cookie-consent', 'analytics');
+    saveCookie('all');
     window.history.replaceState({ existing: true }, '', '/material-ui/?test=1#cookie-preferences');
     const { user } = renderProvider();
 
@@ -87,12 +92,12 @@ describe('AnalyticsProvider', () => {
     expect(screen.getByRole('dialog')).toHaveAccessibleDescription(
       'We use cookies to understand site usage and improve our content. This includes third-party analytics. Current preference: Analytics allowed',
     );
-    expect(window.localStorage.getItem('docs-cookie-consent')).to.equal('analytics');
+    expect(getCookie('mui-cookie-consent')).to.equal('all');
     await user.click(screen.getByRole('button', { name: 'Essential only' }));
 
     await advanceTimers(theme.transitions.duration.leavingScreen);
     expect(screen.queryByRole('dialog')).to.equal(null);
-    expect(window.localStorage.getItem('docs-cookie-consent')).to.equal('essential');
+    expect(getCookie('mui-cookie-consent')).to.equal('essential');
     expect(window.location.pathname + window.location.search).to.equal('/material-ui/?test=1');
     expect(window.location.hash).to.equal('');
     expect(window.history.state).to.deep.equal({ existing: true });
@@ -113,14 +118,14 @@ describe('AnalyticsProvider', () => {
     const { user } = renderProvider(<ConsentButton />);
     await advanceTimers(16);
     await user.click(screen.getByRole('button', { name: 'Choose essential cookies' }));
-    expect(window.localStorage.getItem('docs-cookie-consent')).to.equal('essential');
+    expect(getCookie('mui-cookie-consent')).to.equal('essential');
 
     await advanceTimers(16);
     expect(screen.queryByRole('dialog')).to.equal(null);
   });
 
   it('allows reopening repeatedly through a hash link', async () => {
-    window.localStorage.setItem('docs-cookie-consent', 'essential');
+    saveCookie('essential');
     const { user } = renderProvider(<a href="#cookie-preferences">Cookie settings</a>);
     expect(screen.queryByRole('dialog')).to.equal(null);
 
@@ -139,7 +144,7 @@ describe('AnalyticsProvider', () => {
       await user.click(screen.getByRole('button', { name: 'Allow analytics' }));
       await advanceTimers(theme.transitions.duration.leavingScreen);
       expect(screen.queryByRole('dialog')).to.equal(null);
-      expect(window.localStorage.getItem('docs-cookie-consent')).to.equal('analytics');
+      expect(getCookie('mui-cookie-consent')).to.equal('all');
     };
     await reopenAndAccept('Essential only');
     await reopenAndAccept('Analytics allowed');
@@ -148,7 +153,7 @@ describe('AnalyticsProvider', () => {
   it.each(['hashChangeComplete', 'routeChangeComplete'] as const)(
     'opens after Next.js %s navigation',
     async (event) => {
-      window.localStorage.setItem('docs-cookie-consent', 'essential');
+      saveCookie('essential');
       renderProvider();
       act(() => {
         window.history.pushState(null, '', '/#cookie-preferences');
@@ -157,4 +162,54 @@ describe('AnalyticsProvider', () => {
       await findDialog();
     },
   );
+
+  describe('the choice from before the shared cookie', () => {
+    it('keeps a refusal, and shares it', async () => {
+      window.localStorage.setItem('docs-cookie-consent', 'essential');
+      renderProvider();
+      await advanceTimers(32);
+      expect(screen.queryByRole('dialog')).to.equal(null);
+      expect(getCookie('mui-cookie-consent')).to.equal('essential');
+    });
+
+    it('asks again after "Allow analytics", because it did not include ads', async () => {
+      window.localStorage.setItem('docs-cookie-consent', 'analytics');
+      renderProvider();
+      await findDialog();
+      expect(getCookie('mui-cookie-consent')).to.equal(undefined);
+    });
+
+    it('does not win over the cookie', async () => {
+      window.localStorage.setItem('docs-cookie-consent', 'essential');
+      saveCookie('all');
+      renderProvider();
+      expect(getCookie('mui-cookie-consent')).to.equal('all');
+      expect(window.gtag).toHaveBeenLastCalledWith(
+        'consent',
+        'update',
+        expect.objectContaining({ analytics_storage: 'granted' }),
+      );
+    });
+
+    it.each([
+      ['Allow analytics', 'analytics'],
+      ['Essential only', 'essential'],
+    ])('also saves "%s" in the old place', async (button, saved) => {
+      const { user } = renderProvider();
+      await findDialog();
+      await user.click(screen.getByRole('button', { name: button }));
+      expect(window.localStorage.getItem('docs-cookie-consent')).to.equal(saved);
+    });
+  });
+
+  it('closes when the visitor chose in another tab', async () => {
+    renderProvider();
+    await findDialog();
+    saveCookie('essential');
+    act(() => {
+      window.dispatchEvent(new Event('focus'));
+    });
+    await advanceTimers(theme.transitions.duration.leavingScreen);
+    expect(screen.queryByRole('dialog')).to.equal(null);
+  });
 });
