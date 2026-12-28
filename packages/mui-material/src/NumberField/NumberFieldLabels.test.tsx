@@ -2,6 +2,7 @@ import * as React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { createRenderer, reactMajor, screen } from '@mui/internal-test-utils';
 import NumberField, { numberFieldClasses as classes } from '@mui/material/NumberField';
+import type { NumberFieldProps } from '@mui/material/NumberField';
 
 describe('<NumberField /> labels and helper text', () => {
   const { render } = createRenderer();
@@ -135,64 +136,72 @@ describe('<NumberField /> labels and helper text', () => {
   // NumberField owns the label/helper relationships and the visible input's focus
   // entry points. Cover that wiring without repeating state styling or SSR checks.
   describe('labels, helper text and focus', () => {
-    it('links an explicit input ID to its label and accessible description', async () => {
-      const { user } = render(
-        <NumberField
-          id="amount"
-          label="Amount"
-          helperText="Enter the quantity"
-          defaultValue={5}
-          slotProps={{ formHelperText: { id: undefined } }}
-        />,
-      );
-      const input = screen.getByRole('textbox', { name: 'Amount' });
-      const label = screen.getByText('Amount', { selector: 'label' });
-
-      expect(input).to.have.attribute('id', 'amount');
-      expect(input).toHaveAccessibleDescription('Enter the quantity');
-      await user.click(label);
-      expect(document.activeElement).to.equal(input);
-    });
-
-    it('uses the native input slot ID for the input, label, and steppers when both IDs are set', async () => {
-      const { user } = render(
-        <NumberField
-          id="amount"
-          label="Amount"
-          defaultValue={5}
-          slotProps={{ htmlInput: { id: 'slot-id' } }}
-        />,
-      );
-      const input = screen.getByRole('textbox', { name: 'Amount' });
-      expect(input).to.have.attribute('id', 'slot-id');
-      for (const button of screen.getAllByRole('button')) {
-        expect(button).to.have.attribute('aria-controls', 'slot-id');
-      }
-      await user.click(screen.getByText('Amount', { selector: 'label' }));
-      expect(document.activeElement).to.equal(input);
-    });
-
-    it('links the label, helper text, and steppers using the IDs on render elements', () => {
-      render(
-        <NumberField
-          id="qty"
-          label="Quantity"
-          helperText="Maximum 10"
-          slotProps={{
+    it.each<{
+      name: string;
+      props: Partial<NumberFieldProps>;
+      inputId: string;
+      helperId?: string;
+    }>([
+      {
+        name: 'the field ID',
+        // An explicit undefined slot ID keeps the generated helper text ID.
+        props: { id: 'amount', slotProps: { formHelperText: { id: undefined } } },
+        inputId: 'amount',
+      },
+      {
+        name: 'the native input slot ID over the field ID',
+        props: { id: 'amount', slotProps: { htmlInput: { id: 'slot-id' } } },
+        inputId: 'slot-id',
+      },
+      {
+        name: 'the IDs on render elements over the slot IDs',
+        props: {
+          id: 'amount',
+          slotProps: {
             htmlInput: { id: 'slot-input', render: <input id="quantity" /> },
             formHelperText: { id: 'slot-help', render: <p id="quantity-help" /> },
-          }}
-        />,
-      );
+          },
+        },
+        inputId: 'quantity',
+        helperId: 'quantity-help',
+      },
+      {
+        name: 'a helper text ID from object slot props',
+        props: { id: 'amount', slotProps: { formHelperText: { id: 'amount-help' } } },
+        inputId: 'amount',
+        helperId: 'amount-help',
+      },
+      {
+        name: 'a helper text ID from callback slot props',
+        props: {
+          id: 'amount',
+          slotProps: { formHelperText: (ownerState) => ({ id: `${ownerState.id}-help` }) },
+        },
+        inputId: 'amount',
+        helperId: 'amount-help',
+      },
+    ])(
+      'links the input, label, helper text and steppers using $name',
+      async ({ props, inputId, helperId }) => {
+        const { user } = render(
+          <NumberField label="Amount" helperText="Maximum 10" defaultValue={5} {...props} />,
+        );
+        const input = screen.getByRole('textbox', { name: 'Amount' });
+        const helper = screen.getByText('Maximum 10');
 
-      const input = screen.getByRole('textbox', { name: 'Quantity' });
-      expect(input).to.have.attribute('id', 'quantity');
-      expect(input).toHaveAccessibleDescription('Maximum 10');
-      expect(input).to.have.attribute('aria-describedby', 'quantity-help');
-      for (const button of screen.getAllByRole('button')) {
-        expect(button).to.have.attribute('aria-controls', input.id);
-      }
-    });
+        expect(input).to.have.attribute('id', inputId);
+        if (helperId) {
+          expect(helper).to.have.attribute('id', helperId);
+        }
+        expect(input).to.have.attribute('aria-describedby', helper.id);
+        expect(input).toHaveAccessibleDescription('Maximum 10');
+        for (const button of screen.getAllByRole('button')) {
+          expect(button).to.have.attribute('aria-controls', inputId);
+        }
+        await user.click(screen.getByText('Amount', { selector: 'label' }));
+        expect(document.activeElement).to.equal(input);
+      },
+    );
 
     it.each([
       ['input', 'with', 'Maximum 10'],
@@ -246,29 +255,6 @@ describe('<NumberField /> labels and helper text', () => {
       for (const button of screen.getAllByRole('button')) {
         expect(button).to.have.attribute('aria-controls', 'quantity');
       }
-    });
-
-    (['object', 'callback'] as const).forEach((configuration) => {
-      it(`links the input to a custom helper text ID from ${configuration} slot props`, () => {
-        render(
-          <NumberField
-            id="qty"
-            label="Quantity"
-            helperText="Maximum 10"
-            slotProps={{
-              formHelperText:
-                configuration === 'callback'
-                  ? (ownerState) => ({ id: `${ownerState.id}-help` })
-                  : { id: 'qty-help' },
-            }}
-          />,
-        );
-
-        expect(screen.getByText('Maximum 10')).to.have.attribute('id', 'qty-help');
-        expect(screen.getByRole('textbox', { name: 'Quantity' })).toHaveAccessibleDescription(
-          'Maximum 10',
-        );
-      });
     });
 
     it('renders zero as label and helper content', () => {
