@@ -1,4 +1,4 @@
-import { describe, beforeEach, afterEach, it, expect } from 'vitest';
+import { describe, beforeEach, afterEach, it, expect, vi } from 'vitest';
 import * as React from 'react';
 import * as ReactDOM from 'react-dom';
 import { act, createRenderer, fireEvent, reactMajor, screen } from '@mui/internal-test-utils';
@@ -412,7 +412,7 @@ describe('<FocusTrap />', () => {
     expect(screen.getByRole('textbox')).toHaveFocus();
   });
 
-  it('restores focus when closed', () => {
+  it('restores focus without scrolling when closed', () => {
     function Test(props: GenericProps) {
       return (
         <FocusTrap open {...props}>
@@ -423,36 +423,12 @@ describe('<FocusTrap />', () => {
       );
     }
     const { setProps } = render(<Test />);
+    const focusSpy = vi.spyOn(initialFocus!, 'focus');
 
     setProps({ open: false });
 
     expect(initialFocus).toHaveFocus();
-  });
-
-  it('does not scroll when restoring focus on close', () => {
-    function Test(props: GenericProps) {
-      return (
-        <FocusTrap open {...props}>
-          <div data-testid="focus-root" tabIndex={-1}>
-            <input />
-          </div>
-        </FocusTrap>
-      );
-    }
-    const { setProps } = render(<Test />);
-
-    const trigger = initialFocus as HTMLElement;
-    const originalFocus = trigger.focus;
-    const focusCalls: Array<FocusOptions | undefined> = [];
-    trigger.focus = (options?: FocusOptions) => {
-      focusCalls.push(options);
-      originalFocus.call(trigger, options);
-    };
-
-    setProps({ open: false });
-
-    expect(initialFocus).toHaveFocus();
-    expect(focusCalls).to.deep.equal([{ preventScroll: true }]);
+    expect(focusSpy.mock.calls).to.deep.equal([[{ preventScroll: true }]]);
   });
 
   it('undesired: enabling restore-focus logic when closing has no effect', () => {
