@@ -2,7 +2,7 @@
   "componentDescription": "A field for entering a one-time password, one character per input.",
   "propDescriptions": {
     "aria-describedby": {
-      "description": "The ID of an element that describes the group and each character input. The helper text description follows it."
+      "description": "The ID of an element that describes the group and each character input. The helper text description comes first."
     },
     "aria-label": {
       "description": "The accessible name of the group and the first character input, used in place of the visible <code>label</code>. <code>aria-labelledby</code> takes precedence."

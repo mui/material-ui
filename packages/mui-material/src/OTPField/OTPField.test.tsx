@@ -672,8 +672,8 @@ describe('<OTPField />', () => {
       );
       const group = screen.getByRole('group', { name: 'PIN' });
       const first = within(group).getByRole('textbox', { name: 'PIN' });
-      expect(group).toHaveAccessibleDescription('Check your messages. Two digits.');
-      expect(first).toHaveAccessibleDescription('Check your messages. Two digits.');
+      expect(group).toHaveAccessibleDescription('Two digits. Check your messages.');
+      expect(first).toHaveAccessibleDescription('Two digits. Check your messages.');
       await user.click(first);
       await user.keyboard('{ArrowLeft}');
       expect(within(group).getByRole('textbox', { name: 'Character 2 of 2' })).toHaveFocus();
@@ -717,6 +717,31 @@ describe('<OTPField />', () => {
       expect(first).toHaveAccessibleName('Recovery code');
     });
 
+    it('describes the group and inputs by the helper text, then the prop, slot, and Field IDs', () => {
+      render(
+        <Field.Root>
+          <span id="code-hint">Sent by SMS.</span>
+          <span id="slot-hint">Expires in five minutes.</span>
+          <OTPField
+            label="PIN"
+            length={2}
+            aria-describedby="code-hint"
+            helperText="Two digits."
+            slotProps={{ group: { 'aria-describedby': 'slot-hint' } }}
+          />
+          <Field.Description>Check your authenticator app.</Field.Description>
+        </Field.Root>,
+      );
+
+      const description =
+        'Two digits. Sent by SMS. Expires in five minutes. Check your authenticator app.';
+      const group = screen.getByRole('group', { name: 'PIN' });
+      expect(group).toHaveAccessibleDescription(description);
+      for (const input of within(group).getAllByRole('textbox')) {
+        expect(input).toHaveAccessibleDescription(description);
+      }
+    });
+
     it('combines field and per-input descriptions', () => {
       render(
         <React.Fragment>
@@ -735,7 +760,7 @@ describe('<OTPField />', () => {
         </React.Fragment>,
       );
 
-      const fieldHint = 'Use the most recent code. Enter both digits.';
+      const fieldHint = 'Enter both digits. Use the most recent code.';
       expect(screen.getByRole('group', { name: 'PIN' })).toHaveAccessibleDescription(fieldHint);
       expect(screen.getByRole('textbox', { name: 'PIN' })).toHaveAccessibleDescription(fieldHint);
       expect(screen.getByRole('textbox', { name: 'Check digit' })).toHaveAccessibleDescription(

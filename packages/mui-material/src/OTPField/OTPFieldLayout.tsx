@@ -157,10 +157,18 @@ function OTPFieldLayout({
     otherGroupProps['aria-labelledby'] ??
     ownerState['aria-labelledby'] ??
     (ariaLabel?.trim() ? undefined : (groupSlotProps['aria-labelledby'] ?? labelId));
-  const describedBy =
-    [groupRenderProps?.['aria-describedby'] ?? groupSlotProps['aria-describedby'], helperId]
-      .filter(Boolean)
-      .join(' ') || undefined;
+  // Match NumberField: the helper text first, then the prop and slot IDs, then Base UI's, which
+  // repeat the prop before any Field.Description IDs. Join them so a slot cannot drop the others.
+  const describedByIds = [
+    helperId,
+    ownerState['aria-describedby'],
+    otherGroupProps['aria-describedby'],
+    groupRenderProps?.['aria-describedby'],
+    groupProps['aria-describedby'],
+  ]
+    .join(' ')
+    .match(/\S+/g);
+  const describedBy = describedByIds ? Array.from(new Set(describedByIds)).join(' ') : undefined;
 
   const isRtl = useRtl();
   const inheritedDirection = useDirection();
@@ -215,7 +223,7 @@ function OTPFieldLayout({
             <GroupSlot
               {...groupSlotProps}
               {...(groupRenderElement &&
-                helperId && {
+                describedBy && {
                   // useRender applies the element's own props last. Keep its description in sync with the inputs.
                   internalRender: React.cloneElement(groupRenderElement, {
                     'aria-describedby': describedBy,

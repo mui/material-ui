@@ -230,7 +230,7 @@ Give the field a visible `label`. It names both the group and the first input, a
 
 The field generates the input IDs and links the label to the first one. To choose the IDs, set `id` on `OTPField`. For example, `id="pin"` gives the first two inputs the IDs `pin` and `pin-2`. Each `OTPFieldInput` ignores an `id` passed directly to it.
 
-The helper text describes the group and each character input. Set `aria-describedby` on the field to include another description.
+The helper text describes the group and each character input. Set `aria-describedby` on the field to add another description, which is read after the helper text.
 If you customize the label or helper text, set its ID through `slotProps.label.id` or `slotProps.formHelperText.id` and forward the supplied attributes.
 
 Subsequent inputs have positional labels, such as "Character 2 of 6". The [theme locale](/material-ui/guides/localization/#locale-text) supplies the translations.

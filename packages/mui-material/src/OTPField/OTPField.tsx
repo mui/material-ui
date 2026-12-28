@@ -198,7 +198,7 @@ OTPField.propTypes /* remove-proptypes */ = {
   // └─────────────────────────────────────────────────────────────────────┘
   /**
    * The ID of an element that describes the group and each character input.
-   * The helper text description follows it.
+   * The helper text description comes first.
    */
   'aria-describedby': PropTypes.string,
   /**
