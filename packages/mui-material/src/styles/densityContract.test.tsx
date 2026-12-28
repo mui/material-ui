@@ -572,7 +572,7 @@ describe.skipIf(isJsdom())('density contract', () => {
             components: { MuiOTPFieldInput: { styleOverrides: { root: { width: 60 } } } },
           }),
         ),
-        cases(byName(SIZES, (size) => <OTPField label="PIN" length={2} size={size} />)),
+        cases(grid([SIZES], (size) => <OTPField label="PIN" length={2} size={size} />)),
       );
       expect(
         byName(SIZES, (size) => rect('.MuiOTPFieldInput-root', inCase(size)).width),

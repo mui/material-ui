@@ -48,6 +48,38 @@ describe('<OTPField />', () => {
       const group = screen.getByRole('group', { name: 'Verification code' });
       expect(group).to.have.class(classes.group).and.have.class('custom-group');
     });
+
+    it('renders zero as label and helper content', () => {
+      render(<OTPField label={0} helperText={0} length={2} />);
+
+      const group = screen.getByRole('group', { name: '0' });
+      expect(group).toHaveAccessibleDescription('0');
+      expect(within(group).getAllByRole('textbox')[0]).toHaveAccessibleName('0');
+    });
+
+    it.each(['', null, undefined, false, true])(
+      'omits the label and helper text and falls back to getAriaLabel for %j',
+      (content) => {
+        const { container } = render(
+          <OTPField
+            label={content}
+            helperText={content}
+            length={2}
+            getAriaLabel={(position, length) => `Digit ${position} of ${length}`}
+          />,
+        );
+
+        expect(container.querySelector(`.${classes.label}`)).to.equal(null);
+        expect(container.querySelector(`.${classes.formHelperText}`)).to.equal(null);
+        const group = screen.getByRole('group');
+        expect(group).not.to.have.attribute('aria-labelledby');
+        expect(group).not.to.have.attribute('aria-describedby');
+        const [first, second] = within(group).getAllByRole('textbox');
+        expect(first).toHaveAccessibleName('Digit 1 of 2');
+        expect(second).toHaveAccessibleName('Digit 2 of 2');
+        expect(first).not.to.have.attribute('aria-describedby');
+      },
+    );
   });
 
   describe('composition', () => {

@@ -20,7 +20,7 @@ import type { OTPFieldOwnerState, OTPFieldProps } from './OTPField.types';
 import type { OTPFieldClasses } from './otpFieldClasses';
 
 function hasContent(node: React.ReactNode) {
-  return node != null && node !== '' && node !== false;
+  return node != null && typeof node !== 'boolean' && node !== '';
 }
 
 const OTPFieldGroup = styled('div', { name: 'MuiOTPField', slot: 'group' })<{
