@@ -134,6 +134,25 @@ describe('AnalyticsProvider', () => {
     expect(initApollo.mock.calls.length > 0).to.equal(started);
   });
 
+  it('deletes the cookies of Google after "Essential only"', async () => {
+    const names = ['_ga', '_ga_TEST', '_gcl_au'];
+    names.forEach((name) => {
+      document.cookie = `${name}=1;path=/;max-age=60`;
+    });
+    saveCookie('all');
+    const { user } = renderProvider(<a href="#cookie-preferences">Cookie settings</a>);
+    expect(names.map(getCookie)).to.deep.equal(['1', '1', '1']);
+
+    act(() => {
+      window.history.replaceState(null, '', '/#cookie-preferences');
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    await findDialog();
+    await user.click(screen.getByRole('button', { name: 'Essential only' }));
+    expect(names.map(getCookie)).to.deep.equal([undefined, undefined, undefined]);
+    expect(getCookie('mui-cookie-consent')).to.equal('essential');
+  });
+
   it('denies everything and does not ask with Do Not Track', async () => {
     Object.defineProperty(navigator, 'doNotTrack', { configurable: true, value: '1' });
     saveCookie('all');
@@ -237,13 +256,13 @@ describe('AnalyticsProvider', () => {
     });
 
     it.each([
-      ['Accept all', 'analytics'],
-      ['Essential only', 'essential'],
+      ['Accept all', /^analytics$/],
+      ['Essential only', /^essential:\d+$/],
     ])('also saves "%s" in the old place', async (button, saved) => {
       const { user } = renderProvider();
       await findDialog();
       await user.click(screen.getByRole('button', { name: button }));
-      expect(window.localStorage.getItem('docs-cookie-consent')).to.equal(saved);
+      expect(window.localStorage.getItem('docs-cookie-consent')).to.match(saved);
     });
   });
 

@@ -12,7 +12,12 @@ import Portal from '@mui/material/Portal';
 import TrapFocus from '@mui/material/Unstable_TrapFocus';
 import CookieOutlinedIcon from '@mui/icons-material/CookieOutlined';
 import { BrandingCssThemeProvider } from '../branding/BrandingCssVarsProvider';
-import { getCookieConsent, setCookieConsent, subscribeToCookieConsent } from './cookieConsent';
+import {
+  deleteGoogleCookies,
+  getCookieConsent,
+  setCookieConsent,
+  subscribeToCookieConsent,
+} from './cookieConsent';
 import type { CookieConsent } from './cookieConsent';
 
 const COOKIE_PREFERENCES_HASH = '#cookie-preferences';
@@ -244,6 +249,9 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
       updateGoogleConsent(false);
     } else if (consentStatus !== null) {
       updateGoogleConsent(consentStatus === 'all');
+      if (consentStatus === 'essential') {
+        deleteGoogleCookies();
+      }
     }
   }, [consentStatus, doNotTrack]);
 

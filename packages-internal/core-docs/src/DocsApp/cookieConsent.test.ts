@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { isJsdom } from '@mui/internal-test-utils/env';
 
+const DAY = 24 * 60 * 60 * 1000;
+
 // A fresh copy per test: the choice also lives in memory.
 async function loadModule() {
   vi.resetModules();
@@ -65,6 +67,22 @@ describe('cookieConsent', () => {
     expect(listener).toHaveBeenCalledTimes(1);
     expect(getCookieConsent()).to.equal('all');
     unsubscribe();
+  });
+
+  it.each([
+    ['restores a refusal from before the shared cookie', 'essential', 'essential'],
+    ['restores a refusal of 179 days ago', `essential:${Date.now() - 179 * DAY}`, 'essential'],
+    ['forgets a refusal of 181 days ago', `essential:${Date.now() - 181 * DAY}`, null],
+  ])('%s', async (_, stored, expected) => {
+    mockCookies({ refused: false });
+    const setItem = vi.fn();
+    mockStorage({ getItem: () => stored, setItem });
+    const { getCookieConsent, subscribeToCookieConsent } = await loadModule();
+    subscribeToCookieConsent(() => {})();
+
+    expect(getCookieConsent()).to.equal(expected);
+    // Only a refusal without a date gets one, or it would never expire.
+    expect(setItem).toHaveBeenCalledTimes(stored === 'essential' ? 1 : 0);
   });
 
   // A real browser does not let a test replace the location.

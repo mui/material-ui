@@ -20,47 +20,62 @@ export function getCookieConsent(): CookieConsent | null {
   return saved === 'all' || saved === 'essential' ? saved : choiceOnThisPage;
 }
 
-function saveChoice(consent: CookieConsent) {
+function writeCookie(name: string, value: string, maxAgeSeconds: number) {
   const { hostname, protocol } = window.location;
   const isMuiCom = hostname === 'mui.com' || hostname.endsWith('.mui.com');
   document.cookie = [
-    `${COOKIE_NAME}=${consent}`,
+    `${name}=${value}`,
     'path=/',
-    `max-age=${MAX_AGE_SECONDS}`,
+    `max-age=${maxAgeSeconds}`,
     'samesite=lax',
     ...(isMuiCom ? ['domain=.mui.com'] : []),
     ...(protocol === 'https:' ? ['secure'] : []),
   ].join(';');
+}
 
+function saveInCookie(consent: CookieConsent) {
+  writeCookie(COOKIE_NAME, consent, MAX_AGE_SECONDS);
   choiceOnThisPage = null;
   if (getCookieConsent() !== consent) {
     choiceOnThisPage = consent;
   }
 }
 
-/** The old `analytics` choice does not count: it did not include the ad cookies. */
-function hasLegacyRefusal(): boolean {
+function saveInStorage(consent: CookieConsent) {
   try {
-    return window.localStorage.getItem(LEGACY_STORAGE_KEY) === 'essential';
+    // The date ends a refusal at the same time as the cookie. localStorage has no expiry.
+    const value = consent === 'all' ? 'analytics' : `essential:${Date.now()}`;
+    window.localStorage.setItem(LEGACY_STORAGE_KEY, value);
+  } catch {
+    // The cookie has the choice.
+  }
+}
+
+/** The old `analytics` choice does not count: it did not include the ad cookies. */
+function hasStoredRefusal(): boolean {
+  try {
+    const [choice, date] = (window.localStorage.getItem(LEGACY_STORAGE_KEY) ?? '').split(':');
+    if (choice === 'essential' && !date) {
+      // From before the shared cookie: its time starts now.
+      saveInStorage('essential');
+      return true;
+    }
+    return choice === 'essential' && Date.now() - Number(date) < MAX_AGE_SECONDS * 1000;
   } catch {
     return false;
   }
 }
 
 export function setCookieConsent(consent: CookieConsent) {
-  saveChoice(consent);
-  try {
-    window.localStorage.setItem(LEGACY_STORAGE_KEY, consent === 'all' ? 'analytics' : 'essential');
-  } catch {
-    // The cookie has the choice.
-  }
+  saveInCookie(consent);
+  saveInStorage(consent);
   listeners.forEach((listener) => listener());
 }
 
 export function subscribeToCookieConsent(listener: () => void) {
   // An old refusal moves to the cookie, so nobody asks again.
-  if (getCookieConsent() === null && hasLegacyRefusal()) {
-    saveChoice('essential');
+  if (getCookieConsent() === null && hasStoredRefusal()) {
+    saveInCookie('essential');
   }
   listeners.add(listener);
   // Cookies send no event, so this picks up a choice made in another tab.
@@ -69,4 +84,13 @@ export function subscribeToCookieConsent(listener: () => void) {
     listeners.delete(listener);
     window.removeEventListener('focus', listener);
   };
+}
+
+/** Google stops when the consent is denied, but it leaves its cookies. */
+export function deleteGoogleCookies() {
+  document.cookie
+    .split('; ')
+    .map((cookie) => cookie.split('=')[0])
+    .filter((name) => name.startsWith('_ga') || name.startsWith('_gcl'))
+    .forEach((name) => writeCookie(name, '', 0));
 }
