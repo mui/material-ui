@@ -166,14 +166,18 @@ describe('<NumberField /> input events', () => {
               MuiInputBase: {
                 defaultProps: {
                   slotProps: {
-                    input: { onChange: record('base change'), className: 'theme-base-input' },
+                    input: {
+                      onChange: record('base change'),
+                      className: 'theme-base-input',
+                      autoComplete: 'on',
+                    },
                   },
                 },
               },
               [variantName]: {
                 defaultProps: {
                   slotProps: {
-                    input: { onKeyDown: record('variant keydown'), autoComplete: 'off' },
+                    input: { onKeyDown: record('variant keydown'), inputMode: 'text' },
                   },
                 },
               },
@@ -195,7 +199,9 @@ describe('<NumberField /> input events', () => {
           expect(onValueChange.mock.calls.map(([value]) => value)).to.deep.equal([4, 5]);
           expect(calls).to.deep.equal(['variant keydown', 'base change', 'variant keydown']);
           expect(input).to.have.class('theme-base-input');
+          // Base UI's own attributes win over the themed ones.
           expect(input).to.have.attribute('autocomplete', 'off');
+          expect(input).to.have.attribute('inputmode', 'numeric');
         },
       );
     });
