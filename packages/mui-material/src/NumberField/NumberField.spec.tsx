@@ -99,6 +99,15 @@ function VariantWrapper<Variant extends NumberFieldVariants>(props: NumberFieldP
 <NumberField slotProps={{ input: { disabled: true } }} />;
 // @ts-expect-error Set required on NumberField.
 <NumberField slotProps={{ root: { required: true } }} />;
+// @ts-expect-error Set size on NumberField.
+<NumberField slotProps={{ root: { size: 'small' } }} />;
+// @ts-expect-error Set variant on NumberField.
+<NumberField slotProps={{ root: { variant: 'filled' } }} />;
+// @ts-expect-error Set error on NumberField.
+<NumberField slotProps={{ root: { error: true } }} />;
+// @ts-expect-error Set fullWidth on NumberField.
+<NumberField slotProps={{ root: { fullWidth: true } }} />;
+<NumberField slotProps={{ root: { color: 'secondary', margin: 'dense' } }} />;
 <NumberField
   variant="filled"
   // @ts-expect-error NumberField is single-line across all variants.

@@ -223,7 +223,10 @@ export type NumberFieldSlotsAndSlotProps<InputPropsType> = CreateSlotsAndSlotPro
     root: SlotComponentProps<
       'div',
       Omit<FormControlProps, 'component'> &
-        NumberFieldRootSlotPropsOverrides & { disabled?: undefined; required?: undefined },
+        NumberFieldRootSlotPropsOverrides &
+        Partial<
+          Record<'disabled' | 'error' | 'fullWidth' | 'required' | 'size' | 'variant', undefined>
+        >,
       NumberFieldOwnerState
     >;
     /**

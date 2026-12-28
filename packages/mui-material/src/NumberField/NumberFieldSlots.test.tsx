@@ -134,6 +134,34 @@ describe('<NumberField /> slots', () => {
       expect(root.tagName).to.equal('DIV');
       expect(renderRoot).toHaveBeenCalledTimes(0);
     });
+
+    it('keeps the field state in sync when root slot props try to change it', () => {
+      // TypeScript blocks these keys, but JavaScript users can still pass them.
+      const rootProps = {
+        'data-testid': 'root',
+        color: 'secondary',
+        error: true,
+        fullWidth: true,
+        size: 'small',
+        variant: 'filled',
+      } as {};
+      render(
+        <NumberField label="Quantity" helperText="Whole items" slotProps={{ root: rootProps }} />,
+      );
+
+      expect(screen.getByTestId('root')).not.to.have.class('MuiFormControl-fullWidth');
+      const label = screen.getByText('Quantity', { selector: 'label' });
+      expect(label).not.to.have.class('MuiInputLabel-sizeSmall');
+      expect(label).not.to.have.class('MuiInputLabel-filled');
+      expect(label).not.to.have.class(formLabelClasses.error);
+      // color is not part of the field state, so the slot props can still set it.
+      expect(label).to.have.class(formLabelClasses.colorSecondary);
+      const inputRoot = screen.getByRole('group');
+      expect(inputRoot).to.have.class('MuiOutlinedInput-root');
+      expect(inputRoot).not.to.have.class('MuiInputBase-sizeSmall');
+      expect(inputRoot).not.to.have.class('Mui-error');
+      expect(screen.getByText('Whole items')).not.to.have.class('Mui-error');
+    });
   });
 
   // Resolve Material and native consumer configurations before composing Base UI

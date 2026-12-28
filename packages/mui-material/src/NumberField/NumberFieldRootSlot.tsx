@@ -75,13 +75,7 @@ const NumberFieldRootSlot = React.forwardRef(
       className: clsx(classes.root, ownerState.className),
       ref,
       getSlotProps: (externalHandlers) => mergeProps(baseProps, externalHandlers),
-      additionalProps: {
-        color: ownerState.color,
-        error: ownerState.error,
-        fullWidth: ownerState.fullWidth,
-        size: ownerState.size,
-        variant: ownerState.variant,
-      },
+      additionalProps: { color: ownerState.color },
       // FormControl's internal component prop preserves its styles and context.
       // A replacement slots.root bypasses this render bridge.
       internalForwardedProps: getRenderElementProps('component', ownerState.render, baseState),
@@ -110,8 +104,18 @@ const NumberFieldRootSlot = React.forwardRef(
       ownerState.scrubAreaPosition === 'start' ||
       isRenderableNode(ownerState.startAdornment);
 
+    // These props reach the label, input and helper text through the FormControl context,
+    // so they come after the slot props to keep them in sync with the steppers and input.
     return (
-      <RootSlot {...rootProps} disabled={ownerState.disabled} required={ownerState.required}>
+      <RootSlot
+        {...rootProps}
+        disabled={ownerState.disabled}
+        error={ownerState.error}
+        fullWidth={ownerState.fullWidth}
+        required={ownerState.required}
+        size={ownerState.size}
+        variant={ownerState.variant}
+      >
         <SSRInitialFilled value={baseState.inputValue} startAdornment={adornedStart} />
         {hasLabel && (
           <InputLabelSlot
