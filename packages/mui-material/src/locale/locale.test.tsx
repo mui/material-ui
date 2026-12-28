@@ -36,6 +36,18 @@ describe('locale', () => {
     });
   });
 
+  it('translates the OTPField character labels in every locale', () => {
+    // enUS is empty: the English text is the component's default.
+    Object.entries(locales)
+      .filter(([name]) => name !== 'enUS')
+      .forEach(([name, locale]) => {
+        expect(
+          Object.keys(locale.components?.MuiOTPField?.defaultProps ?? {}),
+          name,
+        ).to.have.members(['getAriaLabel']);
+      });
+  });
+
   [
     { count: 100, label: '1-10 कुल 100 में' },
     { count: -1, label: '1-10 कुल 10 से अधिक में' },

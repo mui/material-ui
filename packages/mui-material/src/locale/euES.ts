@@ -47,6 +47,12 @@ export const euES: Localization = {
         openText: 'Ireki',
       },
     },
+    MuiOTPField: {
+      defaultProps: {
+        getAriaLabel: (position, length) =>
+          `${formatNumber(position)}. karakterea, guztira ${formatNumber(length)}`,
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Itxi',
