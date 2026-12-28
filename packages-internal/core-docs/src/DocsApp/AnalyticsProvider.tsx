@@ -6,6 +6,7 @@ import Paper from '@mui/material/Paper';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import Link from '@mui/material/Link';
 import { alpha } from '@mui/system';
 import Portal from '@mui/material/Portal';
 import TrapFocus from '@mui/material/Unstable_TrapFocus';
@@ -51,7 +52,7 @@ interface AnalyticsContextValue {
   consentStatus: CookieConsent | null;
   hasAnalyticsConsent: boolean;
   needsConsent: boolean;
-  setAnalyticsConsent: () => void;
+  setAllAccepted: () => void;
   setEssentialOnly: () => void;
 }
 
@@ -59,7 +60,7 @@ const AnalyticsContext = React.createContext<AnalyticsContextValue>({
   consentStatus: null,
   hasAnalyticsConsent: false,
   needsConsent: false,
-  setAnalyticsConsent: () => {},
+  setAllAccepted: () => {},
   setEssentialOnly: () => {},
 });
 
@@ -68,8 +69,7 @@ export function useAnalyticsConsent() {
 }
 
 export function CookieConsentDialog() {
-  const { consentStatus, needsConsent, setAnalyticsConsent, setEssentialOnly } =
-    useAnalyticsConsent();
+  const { consentStatus, needsConsent, setAllAccepted, setEssentialOnly } = useAnalyticsConsent();
   const [show, setShow] = React.useState(false);
 
   React.useEffect(() => {
@@ -154,23 +154,27 @@ export function CookieConsentDialog() {
                     sx={{ textAlign: { xs: 'center', sm: 'start' } }}
                   >
                     We use cookies to understand site usage and improve our content. This includes
-                    third-party analytics.{' '}
+                    third-party analytics and marketing.{' '}
+                    <Link href="https://mui.com/legal/cookies/" target="_blank" rel="noopener">
+                      Cookie policy
+                    </Link>{' '}
                     {consentStatus !== null && (
                       <Box component="span" sx={{ display: 'block', mt: 1 }}>
                         Current preference:{' '}
-                        {consentStatus === 'all' ? 'Analytics allowed' : 'Essential only'}
+                        {consentStatus === 'all' ? 'All accepted' : 'Essential only'}
                       </Box>
                     )}
                   </Typography>
                 </Stack>
               </Stack>
 
-              <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-start' }}>
-                <Button onClick={setAnalyticsConsent} variant="contained" size="small">
-                  Allow analytics
-                </Button>
-                <Button onClick={setEssentialOnly} size="small">
+              {/* Both look the same on purpose: refusing must be as easy as accepting. */}
+              <Stack direction="row" spacing={1}>
+                <Button onClick={setEssentialOnly} variant="outlined" size="small" fullWidth>
                   Essential only
+                </Button>
+                <Button onClick={setAllAccepted} variant="outlined" size="small" fullWidth>
+                  Accept all
                 </Button>
               </Stack>
             </Stack>
@@ -181,18 +185,19 @@ export function CookieConsentDialog() {
   );
 }
 
-function updateGoogleConsent(hasAnalytics: boolean) {
+function updateGoogleConsent(acceptedAll: boolean) {
   if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+    const status = acceptedAll ? 'granted' : 'denied';
     window.gtag('consent', 'update', {
-      ad_storage: 'denied',
-      ad_user_data: 'denied',
-      ad_personalization: 'denied',
-      analytics_storage: hasAnalytics ? 'granted' : 'denied',
+      ad_storage: status,
+      ad_user_data: status,
+      ad_personalization: status,
+      analytics_storage: status,
     });
 
-    // Initialize Apollo when analytics consent is granted
+    // Initialize Apollo when all the cookies are accepted
     const win = window as typeof window & { initApollo?: () => void };
-    if (hasAnalytics && typeof win.initApollo === 'function') {
+    if (acceptedAll && typeof win.initApollo === 'function') {
       win.initApollo();
     }
   }
@@ -235,14 +240,14 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
   // Update Google consent when status changes or on mount if already set
   React.useEffect(() => {
     if (doNotTrack) {
-      // DNT is enabled - always deny analytics
+      // DNT is enabled - always deny analytics and ads
       updateGoogleConsent(false);
     } else if (consentStatus !== null) {
       updateGoogleConsent(consentStatus === 'all');
     }
   }, [consentStatus, doNotTrack]);
 
-  const setAnalyticsConsent = React.useCallback(() => {
+  const setAllAccepted = React.useCallback(() => {
     setCookieConsent('all');
     closePreferences();
   }, [closePreferences]);
@@ -257,10 +262,10 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
       consentStatus: doNotTrack ? 'essential' : consentStatus,
       hasAnalyticsConsent: !doNotTrack && consentStatus === 'all',
       needsConsent,
-      setAnalyticsConsent,
+      setAllAccepted,
       setEssentialOnly,
     }),
-    [consentStatus, doNotTrack, needsConsent, setAnalyticsConsent, setEssentialOnly],
+    [consentStatus, doNotTrack, needsConsent, setAllAccepted, setEssentialOnly],
   );
 
   return (

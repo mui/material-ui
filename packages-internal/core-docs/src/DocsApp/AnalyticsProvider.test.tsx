@@ -90,7 +90,7 @@ describe('AnalyticsProvider', () => {
 
     await findDialog();
     expect(screen.getByRole('dialog')).toHaveAccessibleDescription(
-      'We use cookies to understand site usage and improve our content. This includes third-party analytics. Current preference: Analytics allowed',
+      'We use cookies to understand site usage and improve our content. This includes third-party analytics and marketing. Cookie policy Current preference: All accepted',
     );
     expect(getCookie('mui-cookie-consent')).to.equal('all');
     await user.click(screen.getByRole('button', { name: 'Essential only' }));
@@ -101,6 +101,37 @@ describe('AnalyticsProvider', () => {
     expect(window.location.pathname + window.location.search).to.equal('/material-ui/?test=1');
     expect(window.location.hash).to.equal('');
     expect(window.history.state).to.deep.equal({ existing: true });
+  });
+
+  it.each([
+    ['Accept all', 'granted'],
+    ['Essential only', 'denied'],
+  ])('"%s" sets analytics and ads to %s', async (button, status) => {
+    const { user } = renderProvider();
+    await findDialog();
+    expect(window.gtag).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: button }));
+    expect(window.gtag).toHaveBeenLastCalledWith('consent', 'update', {
+      ad_storage: status,
+      ad_user_data: status,
+      ad_personalization: status,
+      analytics_storage: status,
+    });
+  });
+
+  it('denies everything and does not ask with Do Not Track', async () => {
+    Object.defineProperty(navigator, 'doNotTrack', { configurable: true, value: '1' });
+    saveCookie('all');
+    renderProvider();
+    await advanceTimers(32);
+    expect(screen.queryByRole('dialog')).to.equal(null);
+    expect(window.gtag).toHaveBeenLastCalledWith('consent', 'update', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied',
+    });
   });
 
   it('does not show a current preference before the first choice', async () => {
@@ -141,13 +172,13 @@ describe('AnalyticsProvider', () => {
       });
       await findDialog();
       expect(screen.getByText(`Current preference: ${currentPreference}`)).not.to.equal(null);
-      await user.click(screen.getByRole('button', { name: 'Allow analytics' }));
+      await user.click(screen.getByRole('button', { name: 'Accept all' }));
       await advanceTimers(theme.transitions.duration.leavingScreen);
       expect(screen.queryByRole('dialog')).to.equal(null);
       expect(getCookie('mui-cookie-consent')).to.equal('all');
     };
     await reopenAndAccept('Essential only');
-    await reopenAndAccept('Analytics allowed');
+    await reopenAndAccept('All accepted');
   });
 
   it.each(['hashChangeComplete', 'routeChangeComplete'] as const)(
@@ -192,7 +223,7 @@ describe('AnalyticsProvider', () => {
     });
 
     it.each([
-      ['Allow analytics', 'analytics'],
+      ['Accept all', 'analytics'],
       ['Essential only', 'essential'],
     ])('also saves "%s" in the old place', async (button, saved) => {
       const { user } = renderProvider();
