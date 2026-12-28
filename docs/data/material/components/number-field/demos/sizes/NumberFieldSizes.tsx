@@ -5,9 +5,9 @@ export default function NumberFieldSizes() {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
       {/* @focus-start */}
-      {(['outlined', 'filled', 'standard'] as const).map((variant) => (
+      {(['small', 'medium'] as const).map((size) => (
         <Box
-          key={variant}
+          key={size}
           sx={{
             display: 'flex',
             flexWrap: 'wrap',
@@ -16,13 +16,15 @@ export default function NumberFieldSizes() {
             '& > .MuiNumberField-root': { width: '25ch' },
           }}
         >
-          <NumberField
-            label="Small"
-            variant={variant}
-            size="small"
-            defaultValue={5}
-          />
-          <NumberField label="Medium" variant={variant} defaultValue={5} />
+          {(['outlined', 'filled', 'standard'] as const).map((variant) => (
+            <NumberField
+              key={variant}
+              label={size === 'small' ? 'Small' : 'Medium'}
+              variant={variant}
+              size={size}
+              defaultValue={5}
+            />
+          ))}
         </Box>
       ))}
       {/* @focus-end */}
