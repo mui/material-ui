@@ -13,6 +13,7 @@ import FormLabel from '../FormLabel';
 import { getRenderElementProps } from '../internal/RenderElement';
 import unwrapRenderElement from '../internal/unwrapRenderElement';
 import { getTransitionStyles } from '../transitions/utils';
+import memoTheme from '../utils/memoTheme';
 import useSlot from '../utils/useSlot';
 import { styled } from '../zero-styled';
 import { OTPFieldContextProvider } from './OTPFieldContext';
@@ -25,16 +26,18 @@ function hasContent(node: React.ReactNode) {
 
 const OTPFieldGroup = styled('div', { name: 'MuiOTPField', slot: 'group' })<{
   ownerState: OTPFieldOwnerState;
-}>(({ theme }) => ({
-  display: 'flex',
-  gap: theme.spacing(1),
-  variants: [
-    {
-      props: ({ ownerState }) => hasContent(ownerState.label),
-      style: { marginTop: theme.spacing(0.5) },
-    },
-  ],
-}));
+}>(
+  memoTheme(({ theme }) => ({
+    display: 'flex',
+    gap: theme.spacing(1),
+    variants: [
+      {
+        props: ({ ownerState }: { ownerState: OTPFieldOwnerState }) => hasContent(ownerState.label),
+        style: { marginTop: theme.spacing(0.5) },
+      },
+    ],
+  })),
+);
 
 interface OTPFieldLayoutProps {
   children: React.ReactNode;
@@ -50,11 +53,13 @@ interface OTPFieldLayoutProps {
 const OTPFieldRoot = styled(FormControl, { name: 'MuiOTPField', slot: 'root' })({
   maxWidth: '100%',
 });
-const OTPFieldLabel = styled(FormLabel, { name: 'MuiOTPField', slot: 'label' })(({ theme }) =>
-  getTransitionStyles(theme, 'color', {
-    duration: theme.transitions.duration.shorter,
-    easing: theme.transitions.easing.easeOut,
-  }),
+const OTPFieldLabel = styled(FormLabel, { name: 'MuiOTPField', slot: 'label' })(
+  memoTheme(({ theme }) => ({
+    ...getTransitionStyles(theme, 'color', {
+      duration: theme.transitions.duration.shorter,
+      easing: theme.transitions.easing.easeOut,
+    }),
+  })),
 );
 const OTPFieldFormHelperText = styled(FormHelperText, {
   name: 'MuiOTPField',
