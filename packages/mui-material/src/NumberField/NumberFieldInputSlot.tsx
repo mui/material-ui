@@ -30,6 +30,7 @@ interface NumberFieldInputProps {
   baseState: BaseNumberField.Input.State;
   classes: Omit<NumberFieldClasses, 'scrubbing'>;
   helperTextId: string | undefined;
+  labelId: string | undefined;
   ownerState: NumberFieldOwnerState;
   externalForwardedProps: {
     slots: NonNullable<NumberFieldProps['slots']>;
@@ -77,7 +78,15 @@ const variantName = {
  * @ignore - internal component.
  */
 function NumberFieldInputSlot(props: NumberFieldInputProps) {
-  const { baseProps, baseState, classes, helperTextId, ownerState, externalForwardedProps } = props;
+  const {
+    baseProps,
+    baseState,
+    classes,
+    helperTextId,
+    labelId,
+    ownerState,
+    externalForwardedProps,
+  } = props;
   const { inputValue } = baseState;
   const { autoFocus, variant, label, id, fullWidth, inputRef, placeholder } = ownerState;
 
@@ -106,6 +115,15 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
     className: classes.input,
   });
 
+  // Name the group after the field so screen readers announce it with the steppers.
+  // An explicit aria-labelledby wins, then aria-label, then the visible label.
+  const groupLabelledBy =
+    ownerState['aria-labelledby'] ?? (ownerState['aria-label'] ? undefined : labelId);
+  const groupName = {
+    'aria-label': groupLabelledBy ? undefined : ownerState['aria-label'],
+    'aria-labelledby': groupLabelledBy,
+  };
+
   const customInput = externalForwardedProps.slots.input;
   const groupRender = customInput ? undefined : inputRender;
   // Clear the themed root so Group can use input.render. A root supplied in slot props still wins.
@@ -128,6 +146,7 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
     : {
         ...materialInputProps.slotProps,
         root: {
+          ...groupName,
           ...materialInputProps.slotProps?.root,
           ...(!materialRootComponent && { as: NumberFieldInputRootSlot }),
           numberFieldInputRoot: {
@@ -292,7 +311,7 @@ function NumberFieldInputSlot(props: NumberFieldInputProps) {
   );
 
   // Let a replacement input choose its own root and pass Group props through to it.
-  return customInput ? <BaseNumberField.Group render={input} /> : input;
+  return customInput ? <BaseNumberField.Group {...groupName} render={input} /> : input;
 }
 
 export default NumberFieldInputSlot;

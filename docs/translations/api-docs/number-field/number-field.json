@@ -11,10 +11,10 @@
       "description": "The ID of an element that describes the input. The helper text description comes first."
     },
     "aria-label": {
-      "description": "The accessible name of the input, used in place of the visible <code>label</code>. <code>aria-labelledby</code> and <code>slotProps.htmlInput[&#39;aria-label&#39;]</code> take precedence."
+      "description": "The accessible name of the input and its group, used in place of the visible <code>label</code>. <code>aria-labelledby</code> and <code>slotProps.htmlInput[&#39;aria-label&#39;]</code> take precedence."
     },
     "aria-labelledby": {
-      "description": "The ID of an element that names the input. It takes precedence over <code>label</code> and <code>aria-label</code>, and <code>slotProps.htmlInput[&#39;aria-labelledby&#39;]</code> takes precedence over it."
+      "description": "The ID of an element that names the input and its group. It takes precedence over <code>label</code> and <code>aria-label</code>, and <code>slotProps.htmlInput[&#39;aria-labelledby&#39;]</code> takes precedence over it."
     },
     "autoFocus": {
       "description": "If <code>true</code>, the <code>input</code> element is focused during the first mount."

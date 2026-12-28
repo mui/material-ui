@@ -62,11 +62,10 @@ const NumberFieldRootSlot = React.forwardRef(
       ownerState,
       externalForwardedProps,
     } = props;
-    const { id, label, helperText } = ownerState;
+    const { label, helperText } = ownerState;
     const { slots } = externalForwardedProps;
 
     const hasLabel = isRenderableNode(label);
-    const labelId = hasLabel && id ? `${id}-label` : undefined;
 
     const [RootSlot, rootProps] = useSlot('root', {
       elementType: NumberFieldRoot,
@@ -119,7 +118,6 @@ const NumberFieldRootSlot = React.forwardRef(
         <SSRInitialFilled value={baseState.inputValue} startAdornment={adornedStart} />
         {hasLabel && (
           <InputLabelSlot
-            id={labelId}
             {...(inputLabelProps as InputLabelProps)}
             {...getRenderElementProps('component', inputLabelRender, baseState, slots?.inputLabel)}
           >

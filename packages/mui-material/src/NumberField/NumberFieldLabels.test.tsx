@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { createRenderer, reactMajor, screen } from '@mui/internal-test-utils';
 import NumberField, { numberFieldClasses as classes } from '@mui/material/NumberField';
 import type { NumberFieldProps } from '@mui/material/NumberField';
+import FilledInput from '@mui/material/FilledInput';
 
 describe('<NumberField /> labels and helper text', () => {
   const { render } = createRenderer();
@@ -271,6 +272,53 @@ describe('<NumberField /> labels and helper text', () => {
 
       expect(screen.getByRole('textbox', { name: 'Slot' })).not.to.equal(null);
       expect(screen.getByRole('textbox', { name: 'Slot name' })).not.to.equal(null);
+    });
+
+    it.each<{ source: string; name: string; props: NumberFieldProps }>([
+      { source: 'the label', name: 'Quantity', props: { label: 'Quantity' } },
+      {
+        source: 'aria-label over the label',
+        name: 'Total',
+        props: { label: 'Quantity', 'aria-label': 'Total' },
+      },
+      {
+        source: 'aria-labelledby over aria-label',
+        name: 'Price name',
+        props: { label: 'Quantity', 'aria-label': 'Total', 'aria-labelledby': 'price-name' },
+      },
+      {
+        source: 'the label with a custom id',
+        name: 'Quantity',
+        props: { label: 'Quantity', slotProps: { inputLabel: { id: 'custom-label' } } },
+      },
+      {
+        // A replacement input renders inside its own Group.
+        source: 'the label with a replacement input',
+        name: 'Quantity',
+        props: { label: 'Quantity', slots: { input: FilledInput } },
+      },
+    ])('names the input group from $source', ({ name, props }) => {
+      render(
+        <React.Fragment>
+          <NumberField {...props} />
+          <span id="price-name">Price name</span>
+        </React.Fragment>,
+      );
+
+      expect(screen.getByRole('group', { name })).not.to.equal(null);
+    });
+
+    it('lets the input root slot props rename the group', () => {
+      render(
+        <NumberField
+          label="Quantity"
+          slotProps={{
+            input: { slotProps: { root: { 'aria-label': 'Root', 'aria-labelledby': undefined } } },
+          }}
+        />,
+      );
+
+      expect(screen.getByRole('group', { name: 'Root' })).not.to.equal(null);
     });
 
     // A Server Component can pass a `render` element in a lazy wrapper.

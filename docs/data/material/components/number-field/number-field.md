@@ -332,8 +332,10 @@ This example also includes a drag handle, added with `scrubAreaPosition="start"`
 
 ```html
 <div class="MuiNumberField-root">
-  <label class="MuiNumberField-inputLabel" for="quantity">Quantity</label>
-  <div class="MuiNumberField-input" role="group">
+  <label class="MuiNumberField-inputLabel" id="quantity-label" for="quantity">
+    Quantity
+  </label>
+  <div class="MuiNumberField-input" role="group" aria-labelledby="quantity-label">
     <div class="MuiNumberField-scrubAreaAdornment">
       <span class="MuiNumberField-scrubArea"><!-- Drag handle icon --></span>
     </div>
@@ -382,6 +384,7 @@ However, you need to make sure that:
 
   The Number Field passes `aria-label`, `aria-labelledby`, and `aria-describedby` to the input.
   It adds the helper text to `aria-describedby`.
+  The group around the input and the stepper buttons takes its name from the same props, or from the label.
 
 - The screen reader text matches the language of the page.
   Use `incrementText` and `decrementText` to change the labels of the stepper buttons, and `roleDescriptionText` to change how screen readers describe the input.

@@ -104,6 +104,8 @@ const NumberField = React.forwardRef(function NumberField(
   );
   const hasHelperText = isRenderableNode(helperText);
   const defaultHelperTextId = id ? `${id}-helper-text` : undefined;
+  const hasLabel = isRenderableNode(label);
+  const defaultLabelId = id ? `${id}-label` : undefined;
 
   const ownerState = {
     ...props,
@@ -170,6 +172,11 @@ const NumberField = React.forwardRef(function NumberField(
         const helperTextId = hasHelperText
           ? (helperTextProps.id ?? defaultHelperTextId)
           : undefined;
+        const labelProps = resolveRenderedSlotProps(
+          resolveComponentProps(slotProps.inputLabel, resolvedOwnerState) ?? {},
+          slots.inputLabel,
+        );
+        const labelId = hasLabel ? (labelProps.id ?? defaultLabelId) : undefined;
 
         // Share slot props used by multiple parts so each callback runs once
         // with Base UI's resolved flags.
@@ -204,10 +211,7 @@ const NumberField = React.forwardRef(function NumberField(
             ...slotProps,
             input: materialInputProps,
             htmlInput: htmlInputProps,
-            inputLabel: {
-              htmlFor: nativeInputId ?? id,
-              ...resolveComponentProps(slotProps.inputLabel, resolvedOwnerState),
-            },
+            inputLabel: { htmlFor: nativeInputId ?? id, ...labelProps, id: labelId },
             formHelperText: { ...helperTextProps, id: helperTextId },
           },
         };
@@ -235,6 +239,7 @@ const NumberField = React.forwardRef(function NumberField(
                   baseState={inputBaseState}
                   classes={classes}
                   helperTextId={helperTextId}
+                  labelId={labelId}
                   ownerState={resolvedOwnerState}
                   externalForwardedProps={externalForwardedProps}
                 />
@@ -273,12 +278,12 @@ NumberField.propTypes /* remove-proptypes */ = {
    */
   'aria-describedby': PropTypes.string,
   /**
-   * The accessible name of the input, used in place of the visible `label`.
+   * The accessible name of the input and its group, used in place of the visible `label`.
    * `aria-labelledby` and `slotProps.htmlInput['aria-label']` take precedence.
    */
   'aria-label': PropTypes.string,
   /**
-   * The ID of an element that names the input.
+   * The ID of an element that names the input and its group.
    * It takes precedence over `label` and `aria-label`, and `slotProps.htmlInput['aria-labelledby']` takes precedence over it.
    */
   'aria-labelledby': PropTypes.string,
