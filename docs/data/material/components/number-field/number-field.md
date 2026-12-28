@@ -374,11 +374,14 @@ However, you need to make sure that:
   Use the `label` prop to add a visible one.
   The Number Field links the label and the helper text to the input, and generates an `id` if you don't provide one.
 - A field without a visible label has an accessible name.
-  Use `slotProps.htmlInput` to add an `aria-label`:
+  Use the `aria-label` prop, or `aria-labelledby` to point to an element that names it:
 
   ```jsx
-  <NumberField slotProps={{ htmlInput: { 'aria-label': 'Quantity' } }} />
+  <NumberField aria-label="Quantity" />
   ```
+
+  The Number Field passes `aria-label`, `aria-labelledby`, and `aria-describedby` to the input.
+  It adds the helper text to `aria-describedby`.
 
 - The screen reader text matches the language of the page.
   Use `incrementText` and `decrementText` to change the labels of the stepper buttons, and `roleDescriptionText` to change how screen readers describe the input.

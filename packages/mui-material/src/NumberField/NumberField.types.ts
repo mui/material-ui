@@ -275,6 +275,21 @@ export interface BaseNumberFieldProps extends StandardProps<
    */
   allowWheelScrub?: BaseNumberField.Root.Props['allowWheelScrub'] | undefined;
   /**
+   * The ID of an element that describes the input.
+   * The helper text description comes first.
+   */
+  'aria-describedby'?: string | undefined;
+  /**
+   * The accessible name of the input, used in place of the visible `label`.
+   * `aria-labelledby` and `slotProps.htmlInput['aria-label']` take precedence.
+   */
+  'aria-label'?: string | undefined;
+  /**
+   * The ID of an element that names the input.
+   * It takes precedence over `label` and `aria-label`, and `slotProps.htmlInput['aria-labelledby']` takes precedence over it.
+   */
+  'aria-labelledby'?: string | undefined;
+  /**
    * If `true`, the `input` element is focused during the first mount.
    * @default false
    */

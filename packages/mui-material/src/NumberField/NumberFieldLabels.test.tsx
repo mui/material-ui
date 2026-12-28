@@ -229,6 +229,50 @@ describe('<NumberField /> labels and helper text', () => {
       );
     });
 
+    it('sends the top-level ARIA props to the native input', () => {
+      render(
+        <React.Fragment>
+          <NumberField
+            aria-label="Quantity"
+            aria-describedby="quantity-note"
+            helperText="Whole items"
+            data-testid="root"
+          />
+          <NumberField label="Amount" aria-labelledby="price-name" />
+          <span id="price-name">Price</span>
+          <p id="quantity-note">Sold in packs</p>
+        </React.Fragment>,
+      );
+
+      const quantity = screen.getByRole('textbox', { name: 'Quantity' });
+      expect(quantity).toHaveAccessibleDescription('Whole items Sold in packs');
+      const root = screen.getByTestId('root');
+      expect(root).not.to.have.attribute('aria-label');
+      expect(root).not.to.have.attribute('aria-describedby');
+      // aria-labelledby takes precedence over the visible label.
+      expect(screen.getByRole('textbox', { name: 'Price' })).to.have.attribute(
+        'aria-labelledby',
+        'price-name',
+      );
+    });
+
+    it('lets slotProps.htmlInput override the top-level aria-label and aria-labelledby', () => {
+      render(
+        <React.Fragment>
+          <NumberField aria-label="Top" slotProps={{ htmlInput: { 'aria-label': 'Slot' } }} />
+          <NumberField
+            aria-labelledby="top-name"
+            slotProps={{ htmlInput: { 'aria-labelledby': 'slot-name' } }}
+          />
+          <span id="top-name">Top name</span>
+          <span id="slot-name">Slot name</span>
+        </React.Fragment>,
+      );
+
+      expect(screen.getByRole('textbox', { name: 'Slot' })).not.to.equal(null);
+      expect(screen.getByRole('textbox', { name: 'Slot name' })).not.to.equal(null);
+    });
+
     // A Server Component can pass a `render` element in a lazy wrapper.
     it.skipIf(reactMajor < 19)('links the IDs on lazy render elements', () => {
       function lazy(element: React.ReactElement) {

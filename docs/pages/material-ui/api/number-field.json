@@ -2,6 +2,9 @@
   "props": {
     "allowOutOfRange": { "type": { "name": "bool" }, "default": "false" },
     "allowWheelScrub": { "type": { "name": "bool" }, "default": "false" },
+    "aria-describedby": { "type": { "name": "string" } },
+    "aria-label": { "type": { "name": "string" } },
+    "aria-labelledby": { "type": { "name": "string" } },
     "autoFocus": { "type": { "name": "bool" }, "default": "false" },
     "classes": { "type": { "name": "object" }, "additionalInfo": { "cssApi": true } },
     "color": {

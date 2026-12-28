@@ -39,6 +39,9 @@ const NumberField = React.forwardRef(function NumberField(
   const {
     allowOutOfRange = false,
     allowWheelScrub = false,
+    'aria-describedby': ariaDescribedBy,
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledBy,
     autoFocus = false,
     className,
     color = 'primary',
@@ -185,7 +188,12 @@ const NumberField = React.forwardRef(function NumberField(
         // Base UI appends its Field message IDs to this list. Keep the helper text with any IDs
         // from the input slots, which would otherwise replace the whole list.
         const describedBy =
-          [helperTextId, materialInputProps['aria-describedby'], nativeInputDescribedBy]
+          [
+            helperTextId,
+            ariaDescribedBy,
+            materialInputProps['aria-describedby'],
+            nativeInputDescribedBy,
+          ]
             .filter(Boolean)
             .join(' ') || undefined;
         const externalForwardedProps = {
@@ -215,6 +223,9 @@ const NumberField = React.forwardRef(function NumberField(
             externalForwardedProps={externalForwardedProps}
           >
             <BaseNumberField.Input
+              // The input slot props are spread later, so their aria-label and aria-labelledby win.
+              aria-label={ariaLabel}
+              aria-labelledby={ariaLabelledBy}
               aria-describedby={describedBy}
               aria-roledescription={roleDescriptionText}
               {...(nativeInputId != null && { id: nativeInputId })}
@@ -256,6 +267,21 @@ NumberField.propTypes /* remove-proptypes */ = {
    * @default false
    */
   allowWheelScrub: PropTypes.bool,
+  /**
+   * The ID of an element that describes the input.
+   * The helper text description comes first.
+   */
+  'aria-describedby': PropTypes.string,
+  /**
+   * The accessible name of the input, used in place of the visible `label`.
+   * `aria-labelledby` and `slotProps.htmlInput['aria-label']` take precedence.
+   */
+  'aria-label': PropTypes.string,
+  /**
+   * The ID of an element that names the input.
+   * It takes precedence over `label` and `aria-label`, and `slotProps.htmlInput['aria-labelledby']` takes precedence over it.
+   */
+  'aria-labelledby': PropTypes.string,
   /**
    * If `true`, the `input` element is focused during the first mount.
    * @default false
