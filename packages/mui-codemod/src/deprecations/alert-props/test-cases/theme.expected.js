@@ -70,3 +70,28 @@ fn({
     },
   },
 });
+
+fn({
+  MuiAlert: {
+    defaultProps: {
+      components: alertComponents,
+      slotProps: alertComponentsProps,
+    },
+  },
+});
+
+fn({
+  MuiAlert: {
+    defaultProps: {
+      slots: {
+        closeButton: ComponentsButton,
+        ...alertSlots
+      },
+
+      slotProps: {
+        closeButton: componentsButtonProps,
+        ...alertSlotProps
+      }
+    },
+  },
+});

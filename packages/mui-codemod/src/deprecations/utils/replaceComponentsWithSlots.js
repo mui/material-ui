@@ -7,12 +7,46 @@ function componentsKeyToSlotsKey(str) {
   return str[0].toLowerCase() + str.slice(1);
 }
 
+/**
+ * Whether all keys of an object are known, so that it can be merged key by key.
+ */
+function hasKnownKeys(node) {
+  return (
+    node.type === 'ObjectExpression' &&
+    node.properties.every((prop) => prop.key?.type === 'Identifier' && !prop.computed)
+  );
+}
+
+/**
+ * Merges two expressions into one object. Like in the components, the second one has priority.
+ */
+function mergeObjects(j, first, second) {
+  const getProperties = (node) =>
+    node.type === 'ObjectExpression' ? node.properties : [j.spreadElement(node)];
+  const properties = getProperties(second);
+  const keys = properties.map((prop) => prop.key?.name);
+
+  return j.objectExpression([
+    ...getProperties(first).filter((prop) => !prop.key || !keys.includes(prop.key.name)),
+    ...properties,
+  ]);
+}
+
+function componentsToSlots(j, components) {
+  return j.objectExpression(
+    components.properties.map((prop) =>
+      j.objectProperty(j.identifier(componentsKeyToSlotsKey(prop.key.name)), prop.value),
+    ),
+  );
+}
+
 function replaceJsxComponentsProp(j, elementPath) {
   const element = elementPath.node;
   const index = element.openingElement.attributes.findIndex(
     (attr) => attr.type === 'JSXAttribute' && attr.name.name === 'components',
   );
-  if (index !== -1) {
+  // the keys change from PascalCase to camelCase, so they must be known
+  if (index !== -1 && hasKnownKeys(element.openingElement.attributes[index].value.expression)) {
     const removed = element.openingElement.attributes.splice(index, 1);
     const camelCaseComponents = removed[0].value.expression.properties.reduce((acc, prop) => {
       return { ...acc, [componentsKeyToSlotsKey(prop.key.name)]: prop.value };
@@ -21,6 +55,14 @@ function replaceJsxComponentsProp(j, elementPath) {
     element.openingElement.attributes.forEach((attr) => {
       if (attr.name?.name === 'slots') {
         hasNode = true;
+        if (!hasKnownKeys(attr.value.expression)) {
+          attr.value.expression = mergeObjects(
+            j,
+            componentsToSlots(j, removed[0].value.expression),
+            attr.value.expression,
+          );
+          return;
+        }
         const slots = attr.value.expression.properties.reduce((acc, prop) => {
           return { ...acc, [prop.key.name]: prop.value };
         }, {});
@@ -59,6 +101,14 @@ function replaceJsxComponentsPropsProp(j, element) {
     element.openingElement.attributes.forEach((attr) => {
       if (attr.name?.name === 'slotProps') {
         hasNode = true;
+        if (!hasKnownKeys(removed[0].value.expression) || !hasKnownKeys(attr.value.expression)) {
+          attr.value.expression = mergeObjects(
+            j,
+            removed[0].value.expression,
+            attr.value.expression,
+          );
+          return;
+        }
         const slotProps = attr.value.expression.properties.reduce((acc, prop) => {
           return { ...acc, [prop.key.name]: prop.value };
         }, {});
@@ -99,6 +149,7 @@ function replaceJsxComponentsPropsProp(j, element) {
 function replaceDefaultPropsComponentsProp(j, defaultPropsPathCollection) {
   defaultPropsPathCollection
     .find(j.ObjectProperty, { key: { name: 'components' } })
+    .filter((path) => hasKnownKeys(path.value.value))
     .forEach((path) => {
       const { properties: defaultPropsProperties } = path.parent.value;
 
@@ -106,7 +157,16 @@ function replaceDefaultPropsComponentsProp(j, defaultPropsPathCollection) {
         return { ...acc, [componentsKeyToSlotsKey(prop.key.name)]: prop.value };
       }, {});
 
-      const existingSlots = defaultPropsProperties.find((prop) => prop.key.name === 'slots');
+      const existingSlots = defaultPropsProperties.find((prop) => prop.key?.name === 'slots');
+      if (existingSlots && !hasKnownKeys(existingSlots.value)) {
+        existingSlots.value = mergeObjects(
+          j,
+          componentsToSlots(j, path.value.value),
+          existingSlots.value,
+        );
+        path.prune();
+        return;
+      }
 
       const slots = existingSlots
         ? existingSlots.value.properties.reduce((acc, prop) => {
@@ -136,11 +196,23 @@ function replaceDefaultPropsComponentsPropsProp(j, defaultPropsPathCollection) {
     .forEach((path) => {
       const { properties: defaultPropsProperties } = path.parent.value;
 
+      const existingSlots = defaultPropsProperties.find((prop) => prop.key?.name === 'slotProps');
+      if (
+        !hasKnownKeys(path.value.value) ||
+        (existingSlots && !hasKnownKeys(existingSlots.value))
+      ) {
+        if (existingSlots) {
+          existingSlots.value = mergeObjects(j, path.value.value, existingSlots.value);
+          path.prune();
+        } else {
+          path.value.key = j.identifier('slotProps');
+        }
+        return;
+      }
+
       const components = path.value.value.properties.reduce((acc, prop) => {
         return { ...acc, [prop.key.name]: prop.value };
       }, {});
-
-      const existingSlots = defaultPropsProperties.find((prop) => prop.key.name === 'slotProps');
 
       const slots = existingSlots
         ? existingSlots.value.properties.reduce((acc, prop) => {
