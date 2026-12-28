@@ -3,7 +3,14 @@ import NumberField from '@mui/material/NumberField';
 
 export default function NumberFieldSteps() {
   return (
-    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: 3,
+        '& > .MuiNumberField-root': { width: '25ch' },
+      }}
+    >
       {/* @focus-start */}
       <NumberField
         label="Fractional steps"
@@ -16,7 +23,7 @@ export default function NumberFieldSteps() {
         defaultValue={5}
         smallStep={0.25}
         largeStep={5}
-        helperText="Hold Alt for 0.25 or Shift for 5."
+        helperText="Hold Alt/Option for 0.25 or Shift for 5."
       />
       <NumberField
         label="Snap to steps"

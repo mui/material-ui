@@ -10,73 +10,108 @@ githubSource: packages/mui-material/src/NumberField
 
 <p class="description">Number Fields let users enter, format, and adjust numeric values.</p>
 
-Use a number field for quantities, prices, and percentages. Users can type a value or adjust it with the stepper buttons or arrow keys.
+Number fields are ideal for values such as quantities, prices, and percentages.
+Users can enter a value directly, or adjust it with the stepper buttons and arrow keys.
+
+The Number Field is built on top of the [Base UI Number Field](https://base-ui.com/react/components/number-field).
 
 {{"component": "@mui/internal-core-docs/ComponentLinkHeader"}}
 
-## Basic NumberField
+## Basic Number Field
 
-Use the `label` prop to describe the value the user should enter.
-The default variant is `outlined`. Use `variant="filled"` or `variant="standard"` to change the appearance.
+The Number Field is a complete form control that includes a label, an input, stepper buttons, and helper text.
+Use the `label` prop to describe the value that users should enter.
+
+The Number Field comes with three variants: `outlined` (default), `filled`, and `standard`.
 
 {{"component": "file://./demos/basic/index.ts"}}
 
 ## Form props
 
-Set `required` to prevent submitting an empty field.
-Use `readOnly` to prevent edits while allowing users to focus the field and copy its value. A `disabled` field is skipped during keyboard navigation and form submission.
-Add `helperText` to explain what to enter.
+Use the following props to control how the field behaves in a form:
+
+- `required`: prevents users from submitting an empty field.
+- `disabled`: turns off the field, and skips it during keyboard navigation and form submission.
+- `readOnly`: prevents edits, but still lets users focus the field and copy its value.
+- `helperText`: gives users more context about what to enter.
 
 {{"component": "file://./demos/form-props/index.ts"}}
 
-## Controlled and uncontrolled values
+## Uncontrolled vs. controlled
 
-Use `defaultValue` to set an initial value and let the field manage subsequent edits. Omit it to start empty.
-To control the field, pass `value` and update it in `onValueChange`. Use a number for the value, or `null` for an empty field.
+The component can be uncontrolled or controlled:
 
-Use `onValueCommitted` when you need to respond after an adjustment finishes.
-For example, type a number in the controlled field below, then leave the field to see the committed value update.
-Arrow keys and mouse wheel steps commit immediately. Clicking a stepper button or dragging the scrub handle commits on release.
-Both callbacks receive the reason for the change in their second argument (`details.reason`).
-Call `details.cancel()` in `onValueChange` to reject a step from the buttons, keyboard, mouse wheel, or scrub area.
-Don't use it to reject typed values: the typed text stays in the input, but the form submits the last accepted value.
-Use `min` and `max`, or show an error, instead.
+- **Uncontrolled**: use `defaultValue` to set the initial value, or omit it to start with an empty field.
+- **Controlled**: use `value` to set the current value, and update it in the `onValueChange` callback. The value is a number, or `null` when the field is empty.
 
 {{"component": "file://./demos/state/index.ts"}}
 
+### Committed values
+
+Use the `onValueCommitted` callback to respond when the user finishes adjusting the value.
+The timing depends on how they change it:
+
+- Entering a value commits it when the field loses focus.
+- Pressing an arrow key or scrolling the mouse wheel commits the value immediately.
+- Clicking a stepper button or dragging the drag handle commits the value on release.
+
+To see the difference in the demo, enter a number in the **Controlled** field, then move focus away from it.
+
+### Change details
+
+Both `onValueChange` and `onValueCommitted` receive a `details` object as their second argument.
+Use `details.reason` to find out what caused the change.
+
+In `onValueChange`, call `details.cancel()` to reject a step from the stepper buttons, keyboard, mouse wheel, or drag handle.
+
+:::warning
+Don't use `details.cancel()` to reject values that users type.
+The typed text stays in the input, but the form submits the last accepted value.
+Set `min` and `max`, or display an error, instead.
+:::
+
 ## Validation
 
-Use `error` to display an error state and `helperText` to explain how to correct the value.
-In this example, the user must order at least 10 items.
+Use the `error` prop to toggle the error state, and pair it with a `helperText` message that explains how to correct the value.
+In this demo, users must order at least 10 items.
 
 {{"component": "file://./demos/validation/index.ts"}}
 
 ## Minimum and maximum values
 
-Use `min` and `max` to limit the value. The decrement button is disabled at the minimum and the increment button at the maximum.
-Try typing 11 in the first field below. With `max={10}`, `onValueChange` reports 10 and the field displays 10 when you leave it.
+Use the `min` and `max` props to limit the value.
+The decrement button is disabled at the minimum, and the increment button is disabled at the maximum.
 
-Set `allowOutOfRange` to keep a value typed or pasted outside the range, as in the second field. Stepping still respects the limits.
+By default, the Number Field clamps values that are out of range.
+For example, enter `11` in the **Clamped to range** field: `onValueChange` receives `10`, and the field displays `10` when it loses focus.
+
+Use the `allowOutOfRange` prop to keep out-of-range values that users type or paste, as shown in the **Allow out of range** field.
+Stepping still respects the limits.
 
 {{"component": "file://./demos/constraints/index.ts"}}
 
 ## Stepping
 
-Use `step` to set the amount added or subtracted by the buttons and the <kbd>Arrow Up</kbd> and <kbd>Arrow Down</kbd> keys.
-The default step is `1`.
-Use `smallStep` and `largeStep` to set the step while holding <kbd>Alt</kbd> (<kbd>Option</kbd> on macOS) and <kbd>Shift</kbd>, respectively.
-Their defaults are `0.1` and `10`.
+Use the following props to set how much each step changes the value:
 
-When bounds are set, <kbd>Home</kbd> moves to `min` and <kbd>End</kbd> moves to `max`.
+| Prop        | Default | Applies when                                                                |
+| :---------- | :------ | :-------------------------------------------------------------------------- |
+| `step`      | `1`     | No modifier key is held                                                     |
+| `smallStep` | `0.1`   | <kbd class="key">Alt</kbd> (<kbd class="key">Option</kbd> on macOS) is held |
+| `largeStep` | `10`    | <kbd class="key">Shift</kbd> is held                                        |
 
-Set `snapOnStep` to snap to step intervals starting at `min`, or `0` if `min` is omitted.
+Users can step with the stepper buttons, or with <kbd class="key">Arrow Up</kbd> and <kbd class="key">Arrow Down</kbd>.
+Press <kbd class="key">Home</kbd> to jump to `min`, or <kbd class="key">End</kbd> to jump to `max`, when that limit is set.
+
+Use the `snapOnStep` prop to snap the value to step intervals.
+Intervals start at `min`, or at `0` if you omit `min`.
 
 {{"component": "file://./demos/steps/index.ts"}}
 
 ### Mouse wheel
 
-Set `allowWheelScrub` to adjust the value with the mouse wheel while the input is focused and hovered.
-Wheel stepping is disabled by default.
+Use the `allowWheelScrub` prop to let users adjust the value with the mouse wheel.
+This only works while the input has focus and the pointer is over it.
 
 ```jsx
 <NumberField label="Quantity" defaultValue={5} allowWheelScrub />
@@ -84,102 +119,124 @@ Wheel stepping is disabled by default.
 
 ## Formatting and localization
 
-Use `format` to display currencies, percentages, units, or a specific number of decimal places.
-It accepts the options supported by `Intl.NumberFormat`.
-Use `locale` to control formatting and parsing independently of the browser's locale.
+Use the `format` prop to display currencies, percentages, units, or a specific number of decimal places.
+It accepts the same options as [`Intl.NumberFormat`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat#options).
 
-The value and value callbacks use unformatted numbers or `null`, regardless of the display format.
+By default, the Number Field formats and parses values with the browser's locale.
+Use the `locale` prop to set a specific one.
+
+Formatting only changes what the field displays.
+The `value` prop and the value callbacks always use a plain number or `null`.
 For example, a value of `0.125` is displayed as `12.5%` with percent formatting.
 
 {{"component": "file://./demos/format/index.ts"}}
 
-## Control placement
+## Stepper button position
 
-By default, the stepper buttons appear side by side at the end of the input.
-Use `controlsPosition="split"` to place one button on each side, or `"stacked"` to stack them at the end. Start and end follow the text direction.
-Use `controlsPosition={false}` to hide both buttons.
+Use the `controlsPosition` prop to change the position of the stepper buttons:
+
+- `"end"` (default): places both buttons side by side at the end of the input.
+- `"split"`: places one button on each side of the input.
+- `"stacked"`: stacks both buttons at the end of the input.
+- `false`: hides both buttons.
+
+The start and end positions follow the text direction.
 
 {{"component": "file://./demos/controls-position/index.ts"}}
 
-Stacked buttons share the input's height, so each one is half as tall as the field.
-In `small` and `standard` fields they are shorter than the 24px minimum target size, so prefer the default or split placement there.
+Stacked buttons are each half as tall as the field.
+With `size="small"` or `variant="standard"`, they're shorter than the 24px minimum target size, so use the `"end"` or `"split"` position instead.
 
-To style each side of a split field separately, use `ownerState.position` (`'start'` or `'end'`) in the `slotProps.controls` callback.
+To style each side of a split field separately, pass a callback to `slotProps.controls` and read `ownerState.position`, which is either `'start'` or `'end'`.
 
-## Scrubbing
+## Drag handle
 
-Set `scrubAreaPosition` to `"start"` or `"end"` to add a handle that users can drag to adjust the value.
-You can place the handle on either side regardless of the stepper button layout.
+Use the `scrubAreaPosition` prop to add a handle that users can drag to adjust the value.
+Set it to `"start"` or `"end"` to choose a side.
+The position of the drag handle doesn't depend on the position of the stepper buttons.
 
 {{"component": "file://./demos/scrub-area-placement/index.ts"}}
 
 ### Direction and sensitivity
 
-Dragging adjusts the value horizontally by default.
-Set `slotProps.scrubArea.direction` to `"vertical"` for up/down dragging.
-Increase `slotProps.scrubArea.pixelSensitivity` to require more pointer movement before the value changes.
-Use `slotProps.scrubArea.teleportDistance` to set how far the cursor can move from the handle's center before wrapping back around.
+Use the following options in `slotProps.scrubArea` to change how dragging works:
+
+- `direction`: the direction in which users drag. The default is horizontal. Set it to `"vertical"` for vertical dragging.
+- `pixelSensitivity`: how far the pointer must move before the value changes. Increase it to require more movement.
+- `teleportDistance`: how far the cursor can move from the center of the handle before it wraps back around.
 
 {{"component": "file://./demos/scrub-area-options/index.ts"}}
 
 ### Custom handle and cursor
 
-Use `slotProps.scrubArea` to customize the handle and `slotProps.scrubAreaCursor` to customize the cursor displayed during dragging.
-Use `children` to change their icons and `sx` to style them. The example uses `ownerState.scrubbing` to highlight the handle during a drag.
-The custom cursor appears during mouse drags in browsers that support pointer lock, except Safari.
+Use `slotProps.scrubArea` to customize the drag handle, and `slotProps.scrubAreaCursor` to customize the cursor that's displayed while dragging.
+For both slots, use `children` to change the icon and `sx` to change the styles.
+
+This demo also uses `ownerState.scrubbing` to highlight the handle while the user drags it.
 
 {{"component": "file://./demos/scrub-area-customization/index.ts"}}
 
+The custom cursor is only displayed when dragging with a mouse, in browsers that support pointer lock.
+It isn't displayed in Safari.
+
 ## Input adornments
 
-Use `startAdornment` or `endAdornment` to place text, an icon, or a button next to the input.
-Pass the content directly, as in `startAdornment="$"` and `endAdornment="/hr"` for an hourly rate.
-When the same side also has a scrub handle or stepper buttons, the adornment sits closest to the input.
-Adornments sit outside the editable value. To format the value itself according to the locale, use the [`format` prop](#formatting-and-localization).
+Use the `startAdornment` and `endAdornment` props to add a prefix, a suffix, or an action to the input.
+You can pass the content directly, without an Input Adornment.
+For example, use `startAdornment="$"` and `endAdornment="/hr"` for an hourly rate.
+
+If the same side also has stepper buttons or a drag handle, the adornment is placed closest to the input.
 
 {{"component": "file://./demos/adornments/index.ts"}}
 
+Adornments aren't part of the editable value.
+To format the value itself for a given locale, use the [`format` prop](#formatting-and-localization) instead.
+
 ## Sizes
 
-Use `size="small"` for a smaller input and stepper buttons.
+Use the `size="small"` prop for a smaller input and stepper buttons.
 
 {{"component": "file://./demos/sizes/index.ts"}}
 
 ## Margin
 
-The `margin` prop adjusts the vertical spacing of the number field.
-The default is `none`. Use `dense` or `normal` to add space above and below the field.
+Use the `margin` prop to change the vertical spacing of the Number Field.
+The default value, `none`, doesn't apply any margin, whereas `dense` and `normal` add space above and below the field.
 
 {{"component": "file://./demos/margin/index.ts"}}
 
 ## Full width
 
-Use `fullWidth` to fill the width of the field's container.
+Use the `fullWidth` prop to make the Number Field take up the full width of its container.
 
 {{"component": "file://./demos/full-width/index.ts"}}
 
 ## Color
 
-The `color` prop changes the highlight color when the field is focused.
+Use the `color` prop to change the highlight color of the Number Field when it's focused.
 
 {{"component": "file://./demos/color/index.ts"}}
 
 ## Form submission
 
-Set `name` on `NumberField` to include its value in the form data.
-For example, the field below displays `$5.00` and submits `5` under the name `price`.
-If the field is outside the form, pass the form's ID to the `form` prop.
+Use the `name` prop to include the value in the form data.
+In this demo, the field displays `$5.00` and submits `5` under the name `price`.
 
-To support a reset button, use a controlled field and restore its initial value in the form's `onReset` handler.
-An uncontrolled Number Field keeps its value when the form resets.
+If the field is outside of the form, pass the form's `id` to the `form` prop.
 
 {{"component": "file://./demos/form/index.ts"}}
 
-## Controlling the input
+:::warning
+An uncontrolled Number Field keeps its value when the form resets.
+To support a reset button, use a controlled field and restore the initial value in the form's `onReset` handler, as shown in the demo.
+:::
 
-Use `slotProps.htmlInput` to pass attributes and event handlers to the HTML `<input>` element.
-Use `slotProps.input` to customize the `OutlinedInput`, `FilledInput`, or `Input` component for the selected variant. For example, `slotProps.input.render` changes the element that groups the input and stepper buttons.
-In this example, `borderRadius` rounds the outline and `enterKeyHint` changes the return key label on supported mobile keyboards.
+## Controlling the HTML input
+
+Use `slotProps.htmlInput` to pass attributes and event handlers to the underlying `<input>` element.
+Use `slotProps.input` to customize the `<OutlinedInput />`, `<FilledInput />`, or `<Input />` component that wraps it, depending on the `variant` prop.
+
+In this example, `borderRadius` rounds the outline, and `enterKeyHint` changes the label of the return key on supported mobile keyboards:
 
 ```jsx
 <NumberField
@@ -191,64 +248,87 @@ In this example, `borderRadius` rounds the outline and `enterKeyHint` changes th
 />
 ```
 
-Set `value`, `defaultValue`, `disabled`, `readOnly`, and `required` on `NumberField` so they apply to the whole field.
-Use `inputRef` to focus the input programmatically. A `ref` on `NumberField` points to the root element.
+Set `value`, `defaultValue`, `disabled`, `readOnly`, and `required` on the Number Field itself, so that they apply to the whole field.
 
-Event handlers in `slotProps.htmlInput`, `slotProps.incrementButton`, `slotProps.decrementButton`, and `slotProps.scrubArea` run before Base UI's.
-Call `event.preventBaseUIHandler()` to skip Base UI's handling of that event.
+To focus the input programmatically, use the `inputRef` prop.
+The `ref` prop points to the root element instead.
+
+### Overriding event handlers
+
+You can add event handlers to the `htmlInput`, `incrementButton`, `decrementButton`, and `scrubArea` slots.
+Your handlers run before the Base UI handlers.
+
+Call `event.preventBaseUIHandler()` to skip the default behavior for an event.
 For example, call it in `slotProps.htmlInput.onKeyDown` to handle an arrow key yourself.
 
 ## Customization
 
+Here are some examples of customizing the component.
+You can learn more about this in the [overrides documentation page](/material-ui/customization/how-to-customize/).
+
 ### Rendering custom elements
 
-Use `render` to change the field's root element while keeping its styling and form behavior.
-The following example passes `render={<section />}` to the field and uses `slotProps.formHelperText.render` to show the current value in the helper text.
+Use the `render` prop to change the root element while keeping its styles and form behavior.
+You can also use `render` in `slotProps` to change the element of an individual slot.
+
+This demo renders the root as a `<section>`, and uses `slotProps.formHelperText.render` to display the current value in the helper text.
 
 {{"component": "file://./demos/render/index.ts"}}
 
-A `render` callback receives the slot's props and the current field state. Spread the props onto the element to keep its event handlers, styles, and accessibility attributes.
-If you render a custom component, forward its ref to the DOM element.
-A stepper button rendered as a host element, such as `<span />`, works without other changes.
-If you render it as a component that doesn't render a native `<button>`, set that slot's `nativeButton` prop to `false`.
+When you use `render`, keep the following in mind:
 
-Use `slots` to replace a component entirely. A replacement takes precedence over `render` for that slot.
-When replacing `slots.root`, forward its props and ref to a `FormControl` so the label shrinks on focus and both the label and helper text reflect the field's error state.
-See the [Number Field slots](/material-ui/api/number-field/#slots) for the available components.
+- If you pass a callback, it receives the props of the slot and the current state of the field. Spread the props onto your element to keep its event handlers, styles, and accessibility attributes.
+- If you render a custom component, forward its ref to the DOM element.
+- If you render a stepper button as a component that doesn't render a native `<button>`, set `nativeButton` to `false` on that slot. You don't need to do this for HTML elements such as `<span />`.
+
+### Replacing slots
+
+Use the `slots` prop to replace a component entirely.
+A replacement takes precedence over `render` for the same slot.
+See the [Number Field API](/material-ui/api/number-field/#slots) for the full list of slots.
+
+If you replace `slots.root`, forward its props and ref to a Form Control.
+Otherwise, the label doesn't shrink on focus, and the label and helper text don't reflect the error state.
 
 ### Theme overrides
 
-Use `components.MuiNumberField` in the theme to set defaults for all number fields.
-The example uses `defaultProps` to stack the buttons and add a drag handle. It uses `styleOverrides` to color the buttons and outline the field while the user drags.
+Use the `MuiNumberField` key in the theme to customize every Number Field in your app.
+This demo uses `defaultProps` to stack the stepper buttons and add a drag handle.
+It also uses `styleOverrides` to color the buttons, and to outline the field while the user drags the handle.
 
 {{"component": "file://./demos/theme/index.ts"}}
 
-In `styleOverrides.root`, use `& .MuiNumberField-htmlInput` to style the native input and `&.MuiNumberField-scrubbing` to style the field during a drag.
+Use the following selectors in `styleOverrides.root`:
 
-To add a custom size such as `large`, define a [theme variant](/material-ui/customization/theme-components/#variants).
-In TypeScript, add the size to both `NumberFieldPropsSizeOverrides` and `FormControlPropsSizeOverrides`.
+- `& .MuiNumberField-htmlInput` to style the HTML input.
+- `&.MuiNumberField-scrubbing` to style the field while the user drags the handle.
+
+To add a custom size, such as `large`, define a [theme variant](/material-ui/customization/theme-components/#variants).
+If you use TypeScript, add the size to both the `NumberFieldPropsSizeOverrides` and `FormControlPropsSizeOverrides` interfaces.
 
 ### State data attributes
 
-Number Field also provides these Base UI `data-*` attributes for CSS selectors and Tailwind CSS.
-The `root`, `input`, `htmlInput`, `incrementButton`, `decrementButton`, `scrubArea`, and `scrubAreaCursor` slots have them:
+The Number Field provides data attributes from Base UI that you can use in CSS selectors or with Tailwind CSS.
+They're available on the `root`, `input`, `htmlInput`, `incrementButton`, `decrementButton`, `scrubArea`, and `scrubAreaCursor` slots.
 
-| Attribute        | Present when                                                            |
-| :--------------- | :---------------------------------------------------------------------- |
-| `data-disabled`  | The field is disabled. On a stepper button, also when it is at a bound. |
-| `data-readonly`  | The field is read-only.                                                 |
-| `data-required`  | The field is required.                                                  |
-| `data-scrubbing` | The user drags the scrub area.                                          |
+| Attribute        | Present when                                                                                               |
+| :--------------- | :--------------------------------------------------------------------------------------------------------- |
+| `data-disabled`  | The field is disabled. On a stepper button, also present when the value reaches the limit for that button. |
+| `data-readonly`  | The field is read-only.                                                                                    |
+| `data-required`  | The field is required.                                                                                     |
+| `data-scrubbing` | The user is dragging the drag handle.                                                                      |
 
-State attributes have an empty value when active and are absent otherwise: use `[data-disabled]`, not `[data-disabled="true"]`.
-For example, `.MuiNumberField-root[data-scrubbing]` matches the field while the user drags its handle.
-For focus and error states, use the Material classes, such as `.Mui-focused` and `.Mui-error`.
+For example, `.MuiNumberField-root[data-scrubbing]` targets the field while the user drags the handle.
+
+These attributes have no value, so use `[data-disabled]` instead of `[data-disabled="true"]`.
+
+For the focused and error states, use the Material UI [state classes](/material-ui/customization/how-to-customize/#state-classes), such as `.Mui-focused` and `.Mui-error`.
 
 ## Anatomy
 
-The Number Field component renders a root `<div>` that contains an optional label, the input group, and optional helper text.
-The input group wraps the text input and the stepper buttons.
-This example includes a drag handle before the input (`scrubAreaPosition="start"`).
+The Number Field is composed of a root `<div>` that contains an optional label, an input group, and optional helper text.
+The input group contains the HTML input and the stepper buttons.
+This example also includes a drag handle, added with `scrubAreaPosition="start"`.
 
 ```html
 <div class="MuiNumberField-root">
@@ -280,22 +360,31 @@ This example includes a drag handle before the input (`scrubAreaPosition="start"
 <span class="MuiNumberField-scrubAreaCursor"><!-- Cursor icon --></span>
 ```
 
-With split controls, the `controls` slot renders once on each side of the input.
+With `controlsPosition="split"`, the `controls` slot is rendered twice: once on each side of the input.
 
-A visually hidden native input follows the `root` slot as a sibling in the DOM.
-To space adjacent fields, use `gap` on their flex or grid container.
+The Number Field also renders a visually hidden `<input>` next to the root element.
+To add space between adjacent fields, use `gap` on their flex or grid container.
 
 ## Accessibility
 
-Give the field a visible `label`. Number Field links the label and any helper text to the native text input, generating an ID if needed.
-For a field without a visible label, provide an accessible name through `slotProps.htmlInput`.
+The component handles most of the work necessary to make it accessible.
+However, you need to make sure that:
 
-```jsx
-<NumberField slotProps={{ htmlInput: { 'aria-label': 'Quantity' } }} />
-```
+- The field has a label.
+  Use the `label` prop to add a visible one.
+  The Number Field links the label and the helper text to the input, and generates an `id` if you don't provide one.
+- A field without a visible label has an accessible name.
+  Use `slotProps.htmlInput` to add an `aria-label`:
 
-Keyboard users can tab to the text input and adjust its value with the [stepping shortcuts](#stepping).
-The stepper buttons are available to screen readers and are skipped in the default tab order.
-Use `incrementText` and `decrementText` to change their labels, and `roleDescriptionText` to change how screen readers describe the input. The [locale translations](/material-ui/guides/localization/) set all three.
+  ```jsx
+  <NumberField slotProps={{ htmlInput: { 'aria-label': 'Quantity' } }} />
+  ```
 
-This component is built on top of Base UI's [NumberField](https://base-ui.com/react/components/number-field) component.
+- The screen reader text matches the language of the page.
+  Use `incrementText` and `decrementText` to change the labels of the stepper buttons, and `roleDescriptionText` to change how screen readers describe the input.
+  You can also use the [included locales](/material-ui/guides/localization/), which set all three.
+
+### Keyboard
+
+Users can press <kbd class="key">Tab</kbd> to focus the input, then adjust the value with the [stepping keys](#stepping).
+The stepper buttons aren't part of the tab order, but they're available to screen readers.

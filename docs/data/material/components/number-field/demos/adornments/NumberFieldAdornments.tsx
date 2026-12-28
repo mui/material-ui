@@ -9,7 +9,14 @@ export default function NumberFieldAdornments() {
   const inputRef = React.useRef<HTMLInputElement>(null);
 
   return (
-    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: 3,
+        '& > .MuiNumberField-root': { width: '25ch' },
+      }}
+    >
       {/* @focus-start */}
       <NumberField
         label="Hourly rate (USD)"
