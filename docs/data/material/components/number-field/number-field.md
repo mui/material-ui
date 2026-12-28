@@ -13,7 +13,7 @@ githubSource: packages/mui-material/src/NumberField
 Number fields are ideal for values such as quantities, prices, and percentages.
 Users can enter a value directly, or adjust it with the stepper buttons and arrow keys.
 
-The Number Field is built on top of the [Base UI Number Field](https://base-ui.com/react/components/number-field).
+The Number Field is built on top of the [Base UI Number Field](https://base-ui.com/react/components/number-field).
 
 {{"component": "@mui/internal-core-docs/ComponentLinkHeader"}}
 
@@ -256,7 +256,7 @@ The `ref` prop points to the root element instead.
 ### Overriding event handlers
 
 You can add event handlers to the `htmlInput`, `incrementButton`, `decrementButton`, and `scrubArea` slots.
-Your handlers run before the Base UI handlers.
+Your handlers run before the Base UI handlers.
 
 Call `event.preventBaseUIHandler()` to skip the default behavior for an event.
 For example, call it in `slotProps.htmlInput.onKeyDown` to handle an arrow key yourself.
@@ -308,7 +308,7 @@ If you use TypeScript, add the size to both the `NumberFieldPropsSizeOverrides` 
 
 ### State data attributes
 
-The Number Field provides data attributes from Base UI that you can use in CSS selectors or with Tailwind CSS.
+The Number Field provides data attributes from Base UI that you can use in CSS selectors or with Tailwind CSS.
 They're available on the `root`, `input`, `htmlInput`, `incrementButton`, `decrementButton`, `scrubArea`, and `scrubAreaCursor` slots.
 
 | Attribute        | Present when                                                                                               |
@@ -322,7 +322,7 @@ For example, `.MuiNumberField-root[data-scrubbing]` targets the field while the 
 
 These attributes have no value, so use `[data-disabled]` instead of `[data-disabled="true"]`.
 
-For the focused and error states, use the Material UI [state classes](/material-ui/customization/how-to-customize/#state-classes), such as `.Mui-focused` and `.Mui-error`.
+For the focused and error states, use the Material UI [state classes](/material-ui/customization/how-to-customize/#state-classes), such as `.Mui-focused` and `.Mui-error`.
 
 ## Anatomy
 
