@@ -86,11 +86,16 @@ export function subscribeToCookieConsent(listener: () => void) {
   };
 }
 
-/** Google stops when the consent is denied, but it leaves its cookies. */
-export function deleteGoogleCookies() {
+/** Google and Apollo stop without consent, but what they saved stays. */
+export function deleteTrackingData() {
   document.cookie
     .split('; ')
     .map((cookie) => cookie.split('=')[0])
     .filter((name) => name.startsWith('_ga') || name.startsWith('_gcl'))
     .forEach((name) => writeCookie(name, '', 0));
+  try {
+    ['apolloAnonId', 'liveIntentData'].forEach((name) => window.localStorage.removeItem(name));
+  } catch {
+    // Without localStorage, Apollo saved nothing.
+  }
 }

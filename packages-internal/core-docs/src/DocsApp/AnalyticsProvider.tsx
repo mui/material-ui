@@ -13,7 +13,7 @@ import TrapFocus from '@mui/material/Unstable_TrapFocus';
 import CookieOutlinedIcon from '@mui/icons-material/CookieOutlined';
 import { BrandingCssThemeProvider } from '../branding/BrandingCssVarsProvider';
 import {
-  deleteGoogleCookies,
+  deleteTrackingData,
   getCookieConsent,
   setCookieConsent,
   subscribeToCookieConsent,
@@ -248,10 +248,11 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
     if (doNotTrack) {
       // DNT is enabled - always deny analytics and ads
       updateGoogleConsent(false);
+      deleteTrackingData();
     } else if (consentStatus !== null) {
       updateGoogleConsent(consentStatus === 'all');
       if (consentStatus === 'essential') {
-        deleteGoogleCookies();
+        deleteTrackingData();
         // The Apollo script has no way to stop, so a refusal needs a new page.
         if ((window as { apolloInitialized?: boolean }).apolloInitialized) {
           window.location.reload();

@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, createRenderer, screen } from '@mui/internal-test-utils';
+import { isJsdom } from '@mui/internal-test-utils/env';
 import Router from 'next/router';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { AnalyticsProvider, useAnalyticsConsent } from './AnalyticsProvider';
@@ -134,14 +135,41 @@ describe('AnalyticsProvider', () => {
     expect(initApollo.mock.calls.length > 0).to.equal(started);
   });
 
-  it('deletes the cookies of Google after "Essential only"', async () => {
-    const names = ['_ga', '_ga_TEST', '_gcl_au'];
-    names.forEach((name) => {
+  // A real browser does not let a test replace the location.
+  it.skipIf(!isJsdom()).each([
+    ['reloads the page', true, 1],
+    ['does not reload the page', false, 0],
+  ])('%s after a refusal with Apollo started: %s', (_, apolloInitialized, reloads) => {
+    const reload = vi.fn();
+    const { hostname, protocol, href } = window.location;
+    const url = { hostname, protocol, href, pathname: '/', search: '', hash: '' };
+    vi.stubGlobal('location', { ...url, reload });
+    vi.stubGlobal('apolloInitialized', apolloInitialized);
+    saveCookie('all');
+    renderProvider();
+    expect(reload).toHaveBeenCalledTimes(0);
+
+    saveCookie('essential');
+    act(() => {
+      window.dispatchEvent(new Event('focus'));
+    });
+    expect(reload).toHaveBeenCalledTimes(reloads);
+  });
+
+  const googleCookies = ['_ga', '_ga_TEST', '_gcl_au'];
+  function saveTrackingData() {
+    googleCookies.forEach((name) => {
       document.cookie = `${name}=1;path=/;max-age=60`;
     });
+    window.localStorage.setItem('apolloAnonId', '1');
+  }
+
+  it('deletes what Google and Apollo saved after "Essential only"', async () => {
+    saveTrackingData();
     saveCookie('all');
     const { user } = renderProvider(<a href="#cookie-preferences">Cookie settings</a>);
-    expect(names.map(getCookie)).to.deep.equal(['1', '1', '1']);
+    expect(googleCookies.map(getCookie)).to.deep.equal(['1', '1', '1']);
+    expect(window.localStorage.getItem('apolloAnonId')).to.equal('1');
 
     act(() => {
       window.history.replaceState(null, '', '/#cookie-preferences');
@@ -149,8 +177,20 @@ describe('AnalyticsProvider', () => {
     });
     await findDialog();
     await user.click(screen.getByRole('button', { name: 'Essential only' }));
-    expect(names.map(getCookie)).to.deep.equal([undefined, undefined, undefined]);
+    expect(googleCookies.map(getCookie)).to.deep.equal([undefined, undefined, undefined]);
+    expect(window.localStorage.getItem('apolloAnonId')).to.equal(null);
     expect(getCookie('mui-cookie-consent')).to.equal('essential');
+  });
+
+  it('deletes what Google and Apollo saved with Do Not Track', () => {
+    Object.defineProperty(navigator, 'doNotTrack', { configurable: true, value: '1' });
+    saveTrackingData();
+    saveCookie('all');
+    renderProvider();
+    expect(googleCookies.map(getCookie)).to.deep.equal([undefined, undefined, undefined]);
+    expect(window.localStorage.getItem('apolloAnonId')).to.equal(null);
+    // The setting of the browser can change, so the choice stays.
+    expect(getCookie('mui-cookie-consent')).to.equal('all');
   });
 
   it('denies everything and does not ask with Do Not Track', async () => {
