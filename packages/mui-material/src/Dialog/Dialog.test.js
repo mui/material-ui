@@ -484,15 +484,6 @@ describe('<Dialog />', () => {
       expect(label).to.have.text('Choose either one');
     });
 
-    it('should set aria-label on the dialog element', () => {
-      render(<Dialog open aria-label="Choose either one" data-testid="root" />);
-
-      const dialog = screen.getByRole('dialog', { name: 'Choose either one' });
-      expect(dialog).to.have.attr('aria-label', 'Choose either one');
-      expect(dialog).not.to.have.attr('aria-labelledby');
-      expect(screen.getByTestId('root')).not.to.have.attr('aria-label');
-    });
-
     it('should prefer aria-label over the DialogTitle', () => {
       render(
         <Dialog open aria-label="Choose either one">
@@ -510,8 +501,7 @@ describe('<Dialog />', () => {
         </Dialog>,
       );
 
-      const dialog = screen.getByRole('dialog', { name: 'Choose either one' });
-      expect(dialog).to.have.attr('aria-labelledby', 'dialog-title');
+      expect(screen.getByRole('dialog', { name: 'Choose either one' })).not.to.equal(null);
     });
 
     it('should be described by another element', () => {

@@ -292,7 +292,7 @@ const Dialog = React.forwardRef(function Dialog(inProps, ref) {
 
   const titleId = useId(ariaLabelledbyProp);
   // aria-labelledby takes precedence over aria-label, so don't add the generated one next to a label.
-  const ariaLabelledby = ariaLabel && !ariaLabelledbyProp ? undefined : titleId;
+  const ariaLabelledby = ariaLabel ? ariaLabelledbyProp : titleId;
   const dialogContextValue = React.useMemo(() => {
     return { titleId };
   }, [titleId]);
@@ -399,8 +399,9 @@ Dialog.propTypes /* remove-proptypes */ = {
    */
   'aria-describedby': PropTypes.string,
   /**
-   * The label of the dialog.
+   * The label of the dialog, for a dialog without a visible title.
    * It's added on the element with role="dialog".
+   * It's used instead of the DialogTitle, unless aria-labelledby is set.
    */
   'aria-label': PropTypes.string,
   /**

@@ -3,7 +3,7 @@
   "propDescriptions": {
     "aria-describedby": { "description": "The id(s) of the element(s) that describe the dialog." },
     "aria-label": {
-      "description": "The label of the dialog. It&#39;s added on the element with role=&quot;dialog&quot;."
+      "description": "The label of the dialog, for a dialog without a visible title. It&#39;s added on the element with role=&quot;dialog&quot;. It&#39;s used instead of the DialogTitle, unless aria-labelledby is set."
     },
     "aria-labelledby": { "description": "The id(s) of the element(s) that label the dialog." },
     "aria-modal": {
