@@ -2538,6 +2538,7 @@ Remove system props from Box, Stack, Typography, Link, Grid, DialogContentText, 
 Compared to the v6 codemod, the v9 version also handles:
 
 - `color="inherit"` on Typography (moved to `sx`)
+- `color="white"`, `"black"`, `"gray"`, `"grey"`, `"red"`, and CSS keywords such as `"initial"` on Typography (moved to `sx`)
 - `color="text.secondary"` on Link (moved to `sx`, while keeping named colors like `"primary"` and `"inherit"` as component props)
 - DialogContentText, TimelineContent, and TimelineOppositeContent components
 
@@ -2548,6 +2549,11 @@ Compared to the v6 codemod, the v9 version also handles:
 -<Link color="text.secondary" href="#" />
 +<Link href="#" sx={{ color: "text.secondary" }} />
 ```
+
+The codemod can't read your theme.
+Before you run it, check whether your theme has a custom palette color named `white`, `black`, `gray`, `grey`, or `red`.
+If it does, change the migrated values to the palette path, for example `white` to `white.main`.
+If your theme styles one of these colors with a `MuiTypography` variant instead, restore the `color` prop.
 
 You can also pass `--jsx` to specify JSX element names directly, bypassing import detection.
 This is useful for projects using auto-import plugins (for example `unplugin-auto-import`) where Material UI components are available without explicit import statements:
