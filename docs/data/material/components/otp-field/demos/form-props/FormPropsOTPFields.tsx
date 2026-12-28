@@ -3,7 +3,13 @@ import OTPField from '@mui/material/OTPField';
 
 export default function FormPropsOTPFields() {
   return (
-    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: { xs: 'max-content', sm: 'repeat(2, max-content)' },
+        gap: 3,
+      }}
+    >
       {/* @focus-start */}
       <OTPField label="Required" length={4} required />
       <OTPField label="Disabled" length={4} defaultValue="0123" disabled />
