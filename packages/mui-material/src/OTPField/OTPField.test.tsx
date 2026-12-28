@@ -196,6 +196,49 @@ describe('<OTPField />', () => {
       expect(onValueComplete.mock.calls[0][0]).to.equal('AB');
     });
 
+    it('forwards the form, autofill, keyboard, and read-only props to Base UI', async () => {
+      const handleSubmit = vi.fn((event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        return new FormData(event.currentTarget).get('code');
+      });
+      const { user, container } = render(
+        <React.Fragment>
+          <form id="verify" onSubmit={handleSubmit} />
+          <OTPField
+            label="Code"
+            length={2}
+            name="code"
+            form="verify"
+            autoComplete="off"
+            inputMode="text"
+            autoSubmit
+          />
+          <OTPField label="Read-only code" length={2} defaultValue="1" readOnly />
+        </React.Fragment>,
+      );
+      const [first, second] = within(screen.getByRole('group', { name: 'Code' })).getAllByRole(
+        'textbox',
+      );
+      // Base UI defaults to `one-time-code` and the numeric keyboard.
+      expect(first).to.have.attribute('autocomplete', 'off');
+      expect(second).to.have.attribute('inputmode', 'text');
+      expect(container.querySelector('input[name="code"]')).to.have.attribute('form', 'verify');
+
+      await user.click(first);
+      await user.keyboard('12');
+      expect(handleSubmit.mock.results.map((result) => result.value)).to.deep.equal(['12']);
+
+      const readOnlyInputs = within(
+        screen.getByRole('group', { name: 'Read-only code' }),
+      ).getAllByRole('textbox');
+      for (const input of readOnlyInputs) {
+        expect(input).to.have.attribute('readonly');
+      }
+      await user.click(readOnlyInputs[1]);
+      await user.keyboard('5');
+      expect(readOnlyInputs[1]).to.have.property('value', '');
+    });
+
     it('uses the entire code to determine whether the label and helper text are filled', async () => {
       const { user } = render(
         <OTPField label="Code" helperText="Two digits" length={2} defaultValue="1" />,
