@@ -56,5 +56,9 @@ import Alert from '@mui/material/Alert';
 <Alert
   slotProps={{
     ...componentsProps,
-    closeButton: slotsButtonProps
+
+    closeButton: {
+      ...componentsButtonProps,
+      ...slotsButtonProps
+    }
   }} />;

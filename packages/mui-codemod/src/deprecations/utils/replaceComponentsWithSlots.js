@@ -19,16 +19,27 @@ function hasKnownKeys(node) {
 
 /**
  * Merges two expressions into one object. Like in the components, the second one has priority.
+ * With `mergeValues`, the values of keys in both objects are merged as well.
  */
-function mergeObjects(j, first, second) {
+function mergeObjects(j, first, second, mergeValues) {
   const getProperties = (node) =>
     node.type === 'ObjectExpression' ? node.properties : [j.spreadElement(node)];
-  const properties = getProperties(second);
-  const keys = properties.map((prop) => prop.key?.name);
+  const firstProperties = getProperties(first);
+  const secondProperties = getProperties(second);
+  const findKey = (properties, { key }) =>
+    key && properties.find((prop) => prop.key?.name === key.name);
 
   return j.objectExpression([
-    ...getProperties(first).filter((prop) => !prop.key || !keys.includes(prop.key.name)),
-    ...properties,
+    ...firstProperties.filter((prop) => !findKey(secondProperties, prop)),
+    ...secondProperties.map((prop) => {
+      const firstProp = mergeValues && findKey(firstProperties, prop);
+      return firstProp
+        ? j.objectProperty(
+            prop.key,
+            j.objectExpression([j.spreadElement(firstProp.value), j.spreadElement(prop.value)]),
+          )
+        : prop;
+    }),
   ]);
 }
 
@@ -106,6 +117,7 @@ function replaceJsxComponentsPropsProp(j, element) {
             j,
             removed[0].value.expression,
             attr.value.expression,
+            true,
           );
           return;
         }
@@ -202,7 +214,7 @@ function replaceDefaultPropsComponentsPropsProp(j, defaultPropsPathCollection) {
         (existingSlots && !hasKnownKeys(existingSlots.value))
       ) {
         if (existingSlots) {
-          existingSlots.value = mergeObjects(j, path.value.value, existingSlots.value);
+          existingSlots.value = mergeObjects(j, path.value.value, existingSlots.value, true);
           path.prune();
         } else {
           path.value.key = j.identifier('slotProps');
