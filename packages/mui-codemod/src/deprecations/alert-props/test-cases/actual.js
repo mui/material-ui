@@ -33,3 +33,12 @@ import Alert from '@mui/material/Alert';
   componentsProps={{ closeButton: componentsButtonProps, ...componentsProps }}
   slotProps={{ closeButton: slotsButtonProps }}
 />;
+<Alert
+  components={{ 'CloseButton': ComponentsButton }}
+  componentsProps={{ 'closeButton': componentsButtonProps }}
+  slotProps={{ closeButton: slotsButtonProps }}
+/>;
+<Alert
+  componentsProps={{ closeButton: componentsButtonProps, ...componentsProps }}
+  slotProps={{ 'closeButton': slotsButtonProps }}
+/>;
