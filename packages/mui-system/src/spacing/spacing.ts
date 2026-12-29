@@ -48,53 +48,32 @@ for (const key in aliases) {
   CSS_PROPERTIES[key] = CSS_PROPERTIES[aliases[key]];
 }
 
-/** @internal */
-export const marginKeys = new Set([
-  'm',
-  'mt',
-  'mr',
-  'mb',
-  'ml',
-  'mx',
-  'my',
-  'margin',
-  'marginTop',
-  'marginRight',
-  'marginBottom',
-  'marginLeft',
-  'marginX',
-  'marginY',
-  'marginInline',
-  'marginInlineStart',
-  'marginInlineEnd',
-  'marginBlock',
-  'marginBlockStart',
-  'marginBlockEnd',
-]);
+const createSpacingKeys = (short: string, long: string) =>
+  new Set([
+    short,
+    ...['t', 'r', 'b', 'l', 'x', 'y'].map((direction) => short + direction),
+    ...[
+      '',
+      'Top',
+      'Right',
+      'Bottom',
+      'Left',
+      'X',
+      'Y',
+      'Inline',
+      'InlineStart',
+      'InlineEnd',
+      'Block',
+      'BlockStart',
+      'BlockEnd',
+    ].map((suffix) => long + suffix),
+  ]);
 
 /** @internal */
-export const paddingKeys = new Set([
-  'p',
-  'pt',
-  'pr',
-  'pb',
-  'pl',
-  'px',
-  'py',
-  'padding',
-  'paddingTop',
-  'paddingRight',
-  'paddingBottom',
-  'paddingLeft',
-  'paddingX',
-  'paddingY',
-  'paddingInline',
-  'paddingInlineStart',
-  'paddingInlineEnd',
-  'paddingBlock',
-  'paddingBlockStart',
-  'paddingBlockEnd',
-]);
+export const marginKeys = createSpacingKeys('m', 'margin');
+
+/** @internal */
+export const paddingKeys = createSpacingKeys('p', 'padding');
 
 const spacingKeys = new Set([...marginKeys, ...paddingKeys]);
 
@@ -308,17 +287,22 @@ function style(props: any, keys: Set<string>) {
   return result;
 }
 
-function marginFn(props: any) {
-  return style(props, marginKeys);
+function createStyleFunction(keys: Set<string>) {
+  function styleFunction(props: any) {
+    return style(props, keys);
+  }
+  (styleFunction as any).propTypes =
+    process.env.NODE_ENV !== 'production'
+      ? Array.from(keys).reduce<Record<string, any>>((obj, key) => {
+          obj[key] = responsivePropType;
+          return obj;
+        }, {})
+      : {};
+  (styleFunction as any).filterProps = keys;
+  return styleFunction;
 }
-(marginFn as any).propTypes =
-  process.env.NODE_ENV !== 'production'
-    ? Array.from(marginKeys).reduce<Record<string, any>>((obj, key) => {
-        obj[key] = responsivePropType;
-        return obj;
-      }, {})
-    : {};
-(marginFn as any).filterProps = marginKeys;
+
+const marginFn = createStyleFunction(marginKeys);
 export const margin = marginFn as unknown as SimpleStyleFunction<
   | 'm'
   | 'mt'
@@ -344,17 +328,7 @@ export const margin = marginFn as unknown as SimpleStyleFunction<
 
 export type MarginProps = PropsFor<typeof margin>;
 
-function paddingFn(props: any) {
-  return style(props, paddingKeys);
-}
-(paddingFn as any).propTypes =
-  process.env.NODE_ENV !== 'production'
-    ? Array.from(paddingKeys).reduce<Record<string, any>>((obj, key) => {
-        obj[key] = responsivePropType;
-        return obj;
-      }, {})
-    : {};
-(paddingFn as any).filterProps = paddingKeys;
+const paddingFn = createStyleFunction(paddingKeys);
 export const padding = paddingFn as unknown as SimpleStyleFunction<
   | 'p'
   | 'pt'
@@ -380,17 +354,7 @@ export const padding = paddingFn as unknown as SimpleStyleFunction<
 
 export type PaddingProps = PropsFor<typeof padding>;
 
-function spacingFn(props: any) {
-  return style(props, spacingKeys);
-}
-(spacingFn as any).propTypes =
-  process.env.NODE_ENV !== 'production'
-    ? Array.from(spacingKeys).reduce<Record<string, any>>((obj, key) => {
-        obj[key] = responsivePropType;
-        return obj;
-      }, {})
-    : {};
-(spacingFn as any).filterProps = spacingKeys;
+const spacingFn = createStyleFunction(spacingKeys);
 
 const spacing = spacingFn as unknown as SimpleStyleFunction<
   | 'm'
