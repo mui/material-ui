@@ -213,6 +213,7 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
   const consentStatus = useConsentStatus();
   const doNotTrack = useDoNotTrack();
   const [preferencesRequested, setPreferencesRequested] = React.useState(false);
+  const hadAcceptedAll = React.useRef(false);
 
   React.useEffect(() => {
     const handleHashChange = () => {
@@ -249,9 +250,11 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
       // DNT is enabled - always deny analytics and ads
       updateGoogleConsent(false);
       deleteTrackingData();
-    } else if (consentStatus !== null) {
-      updateGoogleConsent(consentStatus === 'all');
-      if (consentStatus === 'essential') {
+    } else if (consentStatus !== null || hadAcceptedAll.current) {
+      // The cookie can expire while the page is open. No choice then counts as a refusal.
+      hadAcceptedAll.current = consentStatus === 'all';
+      updateGoogleConsent(hadAcceptedAll.current);
+      if (!hadAcceptedAll.current) {
         deleteTrackingData();
         // The Apollo script has no way to stop, so a refusal needs a new page.
         if ((window as { apolloInitialized?: boolean }).apolloInitialized) {

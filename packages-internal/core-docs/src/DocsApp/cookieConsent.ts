@@ -78,10 +78,13 @@ export function subscribeToCookieConsent(listener: () => void) {
     saveInCookie('essential');
   }
   listeners.add(listener);
-  // Cookies send no event, so this picks up a choice made in another tab.
+  // Cookies send no event. The copy in localStorage tells the other tabs of this site at once,
+  // and the focus picks up a choice made on another subdomain.
+  window.addEventListener('storage', listener);
   window.addEventListener('focus', listener);
   return () => {
     listeners.delete(listener);
+    window.removeEventListener('storage', listener);
     window.removeEventListener('focus', listener);
   };
 }

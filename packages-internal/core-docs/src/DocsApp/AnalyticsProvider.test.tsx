@@ -137,9 +137,10 @@ describe('AnalyticsProvider', () => {
 
   // A real browser does not let a test replace the location.
   it.skipIf(!isJsdom()).each([
-    ['reloads the page', true, 1],
-    ['does not reload the page', false, 0],
-  ])('%s after a refusal with Apollo started: %s', (_, apolloInitialized, reloads) => {
+    ['reloads the page after a refusal', 'essential', true, 1],
+    ['reloads the page after the cookie expires', '', true, 1],
+    ['does not reload the page after a refusal', 'essential', false, 0],
+  ])('%s with "%s" and Apollo started: %s', (_, choice, apolloInitialized, reloads) => {
     const reload = vi.fn();
     const { hostname, protocol, href } = window.location;
     const url = { hostname, protocol, href, pathname: '/', search: '', hash: '' };
@@ -149,7 +150,7 @@ describe('AnalyticsProvider', () => {
     renderProvider();
     expect(reload).toHaveBeenCalledTimes(0);
 
-    saveCookie('essential');
+    saveCookie(choice, choice ? 60 : 0);
     act(() => {
       window.dispatchEvent(new Event('focus'));
     });
@@ -306,14 +307,37 @@ describe('AnalyticsProvider', () => {
     });
   });
 
-  it('closes when the visitor chose in another tab', async () => {
+  it('stops the tracking and asks again when the cookie expires', async () => {
+    saveTrackingData();
+    saveCookie('all');
     renderProvider();
-    await findDialog();
-    saveCookie('essential');
+    await advanceTimers(32);
+    expect(screen.queryByRole('dialog')).to.equal(null);
+
+    saveCookie('', 0);
     act(() => {
       window.dispatchEvent(new Event('focus'));
     });
-    await advanceTimers(theme.transitions.duration.leavingScreen);
-    expect(screen.queryByRole('dialog')).to.equal(null);
+    await findDialog();
+    expect(window.gtag).toHaveBeenLastCalledWith(
+      'consent',
+      'update',
+      expect.objectContaining({ ad_storage: 'denied', analytics_storage: 'denied' }),
+    );
+    expect(googleCookies.map(getCookie)).to.deep.equal([undefined, undefined, undefined]);
   });
+
+  it.each(['focus', 'storage'])(
+    'closes when the visitor chose in another tab: %s',
+    async (event) => {
+      renderProvider();
+      await findDialog();
+      saveCookie('essential');
+      act(() => {
+        window.dispatchEvent(new Event(event));
+      });
+      await advanceTimers(theme.transitions.duration.leavingScreen);
+      expect(screen.queryByRole('dialog')).to.equal(null);
+    },
+  );
 });
