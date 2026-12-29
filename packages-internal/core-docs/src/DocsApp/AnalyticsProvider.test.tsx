@@ -326,6 +326,39 @@ describe('AnalyticsProvider', () => {
     expect(Object.keys(window.localStorage)).to.deep.equal([]);
   });
 
+  it('stops the tracking after a refusal in another tab', async () => {
+    saveTrackingData();
+    saveCookie('all');
+    renderProvider();
+    expect(window.gtag).toHaveBeenLastCalledWith(
+      'consent',
+      'update',
+      expect.objectContaining({ analytics_storage: 'granted' }),
+    );
+
+    saveCookie('essential');
+    const otherTab = new BroadcastChannel('mui-cookie-consent');
+    await act(async () => {
+      const received = new Promise((resolve) => {
+        const thisTab = new BroadcastChannel('mui-cookie-consent');
+        thisTab.addEventListener('message', () => {
+          thisTab.close();
+          resolve(undefined);
+        });
+      });
+      otherTab.postMessage('essential');
+      await received;
+    });
+    otherTab.close();
+
+    expect(window.gtag).toHaveBeenLastCalledWith(
+      'consent',
+      'update',
+      expect.objectContaining({ ad_storage: 'denied', analytics_storage: 'denied' }),
+    );
+    expect(savedCookies()).to.deep.equal([]);
+  });
+
   it('stops the tracking and asks again when the cookie expires', async () => {
     saveTrackingData();
     saveCookie('all');

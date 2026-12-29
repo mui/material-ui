@@ -46,7 +46,7 @@ describe('cookieConsent', () => {
   it.each([
     ['saves', false],
     ['refuses', true],
-  ])('tells the other tabs when the browser %s cookies', async (_, refused) => {
+  ])('shares the choice between tabs when the browser %s cookies', async (_, refused) => {
     mockCookies({ refused });
     const { getCookieConsent, setCookieConsent, subscribeToCookieConsent } = await loadModule();
     const listener = vi.fn();
@@ -65,6 +65,24 @@ describe('cookieConsent', () => {
     otherTab.postMessage('essential');
     await vi.waitFor(() => expect(listener).toHaveBeenCalled());
     expect(getCookieConsent()).to.equal('essential');
+
+    otherTab.close();
+    unsubscribe();
+  });
+
+  it('stops listening to the other tabs after it unsubscribes', async () => {
+    mockCookies({ refused: false });
+    const { subscribeToCookieConsent } = await loadModule();
+    const stopped = vi.fn();
+    const active = vi.fn();
+    subscribeToCookieConsent(stopped)();
+    const unsubscribe = subscribeToCookieConsent(active);
+
+    const otherTab = new BroadcastChannel('mui-cookie-consent');
+    otherTab.postMessage('essential');
+    // The first one would get the message before this one.
+    await vi.waitFor(() => expect(active).toHaveBeenCalled());
+    expect(stopped).not.toHaveBeenCalled();
 
     otherTab.close();
     unsubscribe();
