@@ -95,16 +95,37 @@ export function subscribeToCookieConsent(listener: () => void) {
   };
 }
 
-/** Google and Apollo stop without consent, but what they saved stays. */
+/** Docs with an older version of this package do not read the cookie, so they need the refusal too. */
+export function shareRefusalWithOldDocs() {
+  // With Do Not Track or after the cookie expired, there is no refusal to share.
+  if (getCookieConsent() !== 'essential') {
+    return;
+  }
+  try {
+    if (window.localStorage.getItem(LEGACY_STORAGE_KEY) === 'analytics') {
+      saveInStorage('essential');
+    }
+  } catch {
+    // Without localStorage, the old docs have no choice saved.
+  }
+}
+
+// Google, and LiveIntent, which Apollo loads.
+const TRACKING_COOKIES = ['_ga', '_gcl', '_li_', '_lc2_'];
+const TRACKING_STORAGE = /^(apolloAnonId|liveIntentData|_li_duid)$|_(eventQueue|canTrack)$/;
+
+/** The tracking stops without consent, but what it saved stays. */
 export function deleteTrackingData() {
   document.cookie
     .split('; ')
     .map((cookie) => cookie.split('=')[0])
-    .filter((name) => name.startsWith('_ga') || name.startsWith('_gcl'))
+    .filter((name) => TRACKING_COOKIES.some((prefix) => name.startsWith(prefix)))
     .forEach((name) => writeCookie(name, '', 0));
   try {
-    ['apolloAnonId', 'liveIntentData'].forEach((name) => window.localStorage.removeItem(name));
+    Object.keys(window.localStorage)
+      .filter((name) => TRACKING_STORAGE.test(name))
+      .forEach((name) => window.localStorage.removeItem(name));
   } catch {
-    // Without localStorage, Apollo saved nothing.
+    // Without localStorage, there is nothing to delete.
   }
 }

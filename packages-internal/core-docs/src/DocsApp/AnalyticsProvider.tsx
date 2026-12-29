@@ -16,6 +16,7 @@ import {
   deleteTrackingData,
   getCookieConsent,
   setCookieConsent,
+  shareRefusalWithOldDocs,
   subscribeToCookieConsent,
 } from './cookieConsent';
 import type { CookieConsent } from './cookieConsent';
@@ -259,6 +260,7 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
     updateGoogleConsent(choice === 'all');
     if (choice === 'essential') {
       deleteTrackingData();
+      shareRefusalWithOldDocs();
       // The Apollo script has no way to stop, so a refusal needs a new page.
       if ((window as { apolloInitialized?: boolean }).apolloInitialized) {
         window.location.reload();

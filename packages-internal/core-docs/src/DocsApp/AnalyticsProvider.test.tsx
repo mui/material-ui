@@ -60,12 +60,17 @@ describe('AnalyticsProvider', () => {
     });
     // Testing Library uses this bridge to drain its async wrapper with fake timers.
     vi.stubGlobal('jest', { advanceTimersByTime: vi.advanceTimersByTime });
-    const storage = new Map<string, string>();
-    vi.stubGlobal('localStorage', {
-      getItem: (key: string) => storage.get(key) ?? null,
-      setItem: (key: string, value: string) => storage.set(key, value),
-      removeItem: (key: string) => storage.delete(key),
+    // Like the real one, `Object.keys` gives the saved items and not the methods.
+    const items: Record<string, string> = Object.create({
+      getItem: (key: string) => items[key] ?? null,
+      setItem: (key: string, value: string) => {
+        items[key] = value;
+      },
+      removeItem: (key: string) => {
+        delete items[key];
+      },
     });
+    vi.stubGlobal('localStorage', items);
     Object.defineProperty(navigator, 'doNotTrack', { configurable: true, value: '0' });
     resetUrl();
     vi.stubGlobal('gtag', vi.fn());
@@ -157,20 +162,31 @@ describe('AnalyticsProvider', () => {
     expect(reload).toHaveBeenCalledTimes(reloads);
   });
 
-  const googleCookies = ['_ga', '_ga_TEST', '_gcl_au'];
+  const trackingCookies = ['_ga', '_ga_TEST', '_gcl_au', '_li_dcdm_c', '_lc2_fpi'];
+  const trackingItems = [
+    'apolloAnonId',
+    'liveIntentData',
+    '_li_duid',
+    'test_eventQueue',
+    'test_canTrack',
+  ];
+  const savedCookies = () => trackingCookies.filter((name) => getCookie(name) !== undefined);
+  const savedItems = () =>
+    trackingItems.filter((name) => window.localStorage.getItem(name) !== null);
   function saveTrackingData() {
-    googleCookies.forEach((name) => {
+    trackingCookies.forEach((name) => {
       document.cookie = `${name}=1;path=/;max-age=60`;
     });
-    window.localStorage.setItem('apolloAnonId', '1');
+    trackingItems.forEach((name) => window.localStorage.setItem(name, '1'));
+    window.localStorage.setItem('colorScheme', 'dark');
   }
 
-  it('deletes what Google and Apollo saved after "Essential only"', async () => {
+  it('deletes what the tracking saved after "Essential only"', async () => {
     saveTrackingData();
     saveCookie('all');
     const { user } = renderProvider(<a href="#cookie-preferences">Cookie settings</a>);
-    expect(googleCookies.map(getCookie)).to.deep.equal(['1', '1', '1']);
-    expect(window.localStorage.getItem('apolloAnonId')).to.equal('1');
+    expect(savedCookies()).to.deep.equal(trackingCookies);
+    expect(savedItems()).to.deep.equal(trackingItems);
 
     act(() => {
       window.history.replaceState(null, '', '/#cookie-preferences');
@@ -178,38 +194,43 @@ describe('AnalyticsProvider', () => {
     });
     await findDialog();
     await user.click(screen.getByRole('button', { name: 'Essential only' }));
-    expect(googleCookies.map(getCookie)).to.deep.equal([undefined, undefined, undefined]);
-    expect(window.localStorage.getItem('apolloAnonId')).to.equal(null);
+    expect(savedCookies()).to.deep.equal([]);
+    expect(savedItems()).to.deep.equal([]);
+    expect(window.localStorage.getItem('colorScheme')).to.equal('dark');
     expect(getCookie('mui-cookie-consent')).to.equal('essential');
   });
 
-  it('deletes what Google and Apollo saved with Do Not Track', () => {
+  it('deletes what the tracking saved with Do Not Track', () => {
     Object.defineProperty(navigator, 'doNotTrack', { configurable: true, value: '1' });
     saveTrackingData();
     saveCookie('all');
     renderProvider();
-    expect(googleCookies.map(getCookie)).to.deep.equal([undefined, undefined, undefined]);
-    expect(window.localStorage.getItem('apolloAnonId')).to.equal(null);
+    expect(savedCookies()).to.deep.equal([]);
+    expect(savedItems()).to.deep.equal([]);
+    expect(window.localStorage.getItem('colorScheme')).to.equal('dark');
     // The setting of the browser can change, so the choice stays.
     expect(getCookie('mui-cookie-consent')).to.equal('all');
   });
 
   // The server does not know the setting, so the page assumes Do Not Track until it hydrates.
   it.each([
-    ['keeps', '0', '1'],
-    ['deletes', '1', undefined],
-  ])('%s what Google saved when the page hydrates with Do Not Track %s', (_, setting, saved) => {
-    Object.defineProperty(navigator, 'doNotTrack', { configurable: true, value: setting });
-    saveTrackingData();
-    saveCookie('all');
-    const { hydrate } = renderToString(
-      <ThemeProvider theme={theme}>
-        <AnalyticsProvider>Page</AnalyticsProvider>
-      </ThemeProvider>,
-    );
-    hydrate();
-    expect(googleCookies.map(getCookie)).to.deep.equal([saved, saved, saved]);
-  });
+    ['keeps', '0', trackingCookies],
+    ['deletes', '1', []],
+  ])(
+    '%s what the tracking saved when the page hydrates with Do Not Track %s',
+    (_, setting, saved) => {
+      Object.defineProperty(navigator, 'doNotTrack', { configurable: true, value: setting });
+      saveTrackingData();
+      saveCookie('all');
+      const { hydrate } = renderToString(
+        <ThemeProvider theme={theme}>
+          <AnalyticsProvider>Page</AnalyticsProvider>
+        </ThemeProvider>,
+      );
+      hydrate();
+      expect(savedCookies()).to.deep.equal(saved);
+    },
+  );
 
   it('denies everything and does not ask with Do Not Track', async () => {
     Object.defineProperty(navigator, 'doNotTrack', { configurable: true, value: '1' });
@@ -314,6 +335,17 @@ describe('AnalyticsProvider', () => {
     });
 
     it.each([
+      ['changes to a refusal made on another subdomain', 'essential', '0', /^essential:\d+$/],
+      ['stays with Do Not Track, because the setting can change', 'all', '1', /^analytics$/],
+    ])('%s', (_, choice, doNotTrack, stored) => {
+      Object.defineProperty(navigator, 'doNotTrack', { configurable: true, value: doNotTrack });
+      window.localStorage.setItem('docs-cookie-consent', 'analytics');
+      saveCookie(choice);
+      renderProvider();
+      expect(window.localStorage.getItem('docs-cookie-consent')).to.match(stored);
+    });
+
+    it.each([
       ['Accept all', /^analytics$/],
       ['Essential only', /^essential:\d+$/],
     ])('also saves "%s" in the old place', async (button, saved) => {
@@ -341,7 +373,7 @@ describe('AnalyticsProvider', () => {
       'update',
       expect.objectContaining({ ad_storage: 'denied', analytics_storage: 'denied' }),
     );
-    expect(googleCookies.map(getCookie)).to.deep.equal([undefined, undefined, undefined]);
+    expect(savedCookies()).to.deep.equal([]);
   });
 
   it.each(['focus', 'storage'])(

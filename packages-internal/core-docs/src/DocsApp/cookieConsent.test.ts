@@ -58,10 +58,16 @@ describe('cookieConsent', () => {
     const block = () => {
       throw new Error('blocked');
     };
-    mockStorage({ getItem: block, setItem: block });
-    const { getCookieConsent, setCookieConsent, subscribeToCookieConsent } = await loadModule();
+    vi.stubGlobal('localStorage', new Proxy({}, { get: block, ownKeys: block }));
+    const module = await loadModule();
+    const { getCookieConsent, setCookieConsent, subscribeToCookieConsent } = module;
     const listener = vi.fn();
     const unsubscribe = subscribeToCookieConsent(listener);
+
+    setCookieConsent('essential');
+    expect(module.shareRefusalWithOldDocs).not.to.throw();
+    expect(module.deleteTrackingData).not.to.throw();
+    listener.mockClear();
 
     setCookieConsent('all');
     expect(listener).toHaveBeenCalledTimes(1);
@@ -82,7 +88,16 @@ describe('cookieConsent', () => {
 
     expect(getCookieConsent()).to.equal(expected);
     // Only a refusal without a date gets one, or it would never expire.
-    expect(setItem).toHaveBeenCalledTimes(stored === 'essential' ? 1 : 0);
+    const dates = stored === 'essential' ? [expect.stringMatching(/^essential:\d+$/)] : [];
+    expect(setItem.mock.calls.map(([, value]) => value)).toEqual(dates);
+  });
+
+  it('restores an old refusal when the browser refuses cookies', async () => {
+    mockCookies({ refused: true });
+    mockStorage({ getItem: () => 'essential' });
+    const { getCookieConsent, subscribeToCookieConsent } = await loadModule();
+    subscribeToCookieConsent(() => {})();
+    expect(getCookieConsent()).to.equal('essential');
   });
 
   // A real browser does not let a test replace the location.
