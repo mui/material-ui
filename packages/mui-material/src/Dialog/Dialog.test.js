@@ -4,6 +4,7 @@ import { spy } from 'sinon';
 import { act, createRenderer, fireEvent, screen, isJsdom } from '@mui/internal-test-utils';
 import Modal from '@mui/material/Modal';
 import Dialog, { dialogClasses as classes } from '@mui/material/Dialog';
+import DialogTitle from '@mui/material/DialogTitle';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import Fade from '@mui/material/Fade';
 import describeConformance from '../../test/describeConformance';
@@ -296,16 +297,40 @@ describe('<Dialog />', () => {
       expect(onClose.callCount).to.equal(1);
     });
 
-    it('should not close if the target changes between the mousedown and the click', () => {
+    it('calls onClose when a backdrop click is simulated without mouseup', () => {
+      const onClose = spy();
       render(
-        <Dialog open>
+        <Dialog onClose={onClose} open>
+          foo
+        </Dialog>,
+      );
+
+      const backdrop = findBackdrop();
+      fireEvent.mouseDown(backdrop);
+      fireEvent.click(backdrop);
+
+      expect(onClose.callCount).to.equal(1);
+    });
+
+    it.each([
+      ['backdrop', 'dialog'],
+      ['dialog', 'backdrop'],
+    ])('does not close when a press starts on the %s and ends on the %s', (start, end) => {
+      const onClose = spy();
+      render(
+        <Dialog open onClose={onClose}>
           <h2>my dialog</h2>
         </Dialog>,
       );
 
-      fireEvent.mouseDown(screen.getByRole('heading'));
-      clickBackdrop();
-      expect(screen.getByRole('dialog')).not.to.equal(null);
+      const targets = { backdrop: findBackdrop(), dialog: screen.getByRole('heading') };
+
+      fireEvent.mouseDown(targets[start]);
+      fireEvent.mouseUp(targets[end]);
+      // The browser dispatches the click on the common ancestor of the two targets.
+      fireEvent.click(targets.backdrop);
+
+      expect(onClose.callCount).to.equal(0);
     });
   });
 
@@ -457,6 +482,26 @@ describe('<Dialog />', () => {
       expect(dialog).to.have.attr('aria-labelledby', 'dialog-title');
       const label = document.getElementById(dialog.getAttribute('aria-labelledby'));
       expect(label).to.have.text('Choose either one');
+    });
+
+    it('should prefer aria-label over the DialogTitle', () => {
+      render(
+        <Dialog open aria-label="Choose either one">
+          <DialogTitle>Title</DialogTitle>
+        </Dialog>,
+      );
+
+      expect(screen.getByRole('dialog', { name: 'Choose either one' })).not.to.equal(null);
+    });
+
+    it('should keep an explicit aria-labelledby when aria-label is set', () => {
+      render(
+        <Dialog open aria-label="Label" aria-labelledby="dialog-title">
+          <h1 id="dialog-title">Choose either one</h1>
+        </Dialog>,
+      );
+
+      expect(screen.getByRole('dialog', { name: 'Choose either one' })).not.to.equal(null);
     });
 
     it('should be described by another element', () => {
