@@ -1,7 +1,7 @@
 import { describe, beforeAll, afterAll, it, expect } from 'vitest';
 import * as React from 'react';
 import { spy } from 'sinon';
-import { createRenderer, screen, fireEvent, isJsdom } from '@mui/internal-test-utils';
+import { createRenderer, screen, fireEvent, isJsdom, act } from '@mui/internal-test-utils';
 import Menu, { menuClasses as classes } from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import Popover from '@mui/material/Popover';
@@ -429,6 +429,78 @@ describe('<Menu />', () => {
       );
 
       expect(screen.getByTestId('paper')).to.have.length(1);
+    });
+  });
+
+  describe('keepMounted', () => {
+    function Test({ selected }) {
+      const [anchorEl, setAnchorEl] = React.useState(null);
+
+      return (
+        <React.Fragment>
+          <button type="button" onClick={(event) => setAnchorEl(event.currentTarget)}>
+            trigger
+          </button>
+          <Menu
+            anchorEl={anchorEl}
+            open={Boolean(anchorEl)}
+            onClose={() => setAnchorEl(null)}
+            keepMounted
+            transitionDuration={0}
+          >
+            {['one', 'two', 'three'].map((item) => (
+              <MenuItem key={item} selected={item === selected}>
+                {item}
+              </MenuItem>
+            ))}
+          </Menu>
+        </React.Fragment>
+      );
+    }
+
+    function openMenu() {
+      const trigger = screen.getByRole('button', { name: 'trigger' });
+      act(() => {
+        trigger.focus();
+      });
+      fireEvent.click(trigger);
+      clock.tick(0);
+    }
+
+    function closeMenu(focusedItem) {
+      fireEvent.keyDown(focusedItem, { key: 'Escape' });
+      clock.tick(0);
+      expect(screen.getByRole('button', { name: 'trigger' })).toHaveFocus();
+    }
+
+    function getItem(name) {
+      return screen.getByRole('menuitem', { name });
+    }
+
+    it('focuses the selected item again after browsing and closing', () => {
+      render(<Test selected="one" />);
+      openMenu();
+      fireEvent.keyDown(getItem('one'), { key: 'ArrowDown' });
+      expect(getItem('two')).toHaveFocus();
+
+      closeMenu(getItem('two'));
+      openMenu();
+
+      expect(getItem('one')).toHaveFocus();
+      expect(getItem('one')).to.have.property('tabIndex', 0);
+      expect(getItem('two')).to.have.property('tabIndex', -1);
+    });
+
+    it('focuses the new selected item if the selection changed while closed', () => {
+      const { setProps } = render(<Test selected="one" />);
+      openMenu();
+      closeMenu(getItem('one'));
+      setProps({ selected: 'three' });
+      openMenu();
+
+      expect(getItem('three')).toHaveFocus();
+      expect(getItem('three')).to.have.property('tabIndex', 0);
+      expect(getItem('one')).to.have.property('tabIndex', -1);
     });
   });
 });

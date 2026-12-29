@@ -130,7 +130,8 @@ const MenuList = React.forwardRef(function MenuList(inProps, ref) {
     orientation: 'vertical',
     wrap: !disableListWrap,
   });
-  const { activeItemId, focusNext, getActiveItem, getContainerProps, getItemMap } = rovingContainer;
+  const { activeItemId, focusNext, getActiveItem, getContainerProps, getItemMap, setActiveItemId } =
+    rovingContainer;
 
   const focusInitialTarget = useEventCallback((force = false) => {
     // `force` is used by the imperative action when `Menu` asks `MenuList` to restore its
@@ -191,6 +192,9 @@ const MenuList = React.forwardRef(function MenuList(inProps, ref) {
 
   useEnhancedEffect(() => {
     if (!autoFocusList && !autoFocusActiveItem) {
+      if (hasFocusedInitialTargetRef.current) {
+        setActiveItemId(null);
+      }
       hasFocusedInitialTargetRef.current = false;
       setSuppressInitialFocusVisible(false);
       return undefined;
@@ -199,7 +203,7 @@ const MenuList = React.forwardRef(function MenuList(inProps, ref) {
     focusInitialTarget();
 
     return undefined;
-  }, [activeItemId, autoFocusActiveItem, autoFocusList, focusInitialTarget]);
+  }, [activeItemId, autoFocusActiveItem, autoFocusList, focusInitialTarget, setActiveItemId]);
 
   React.useImperativeHandle(
     actions,
