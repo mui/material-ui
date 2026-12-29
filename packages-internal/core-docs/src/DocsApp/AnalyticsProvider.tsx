@@ -244,25 +244,24 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
   // Respect Do Not Track - don't show dialog and treat as essential only
   const needsConsent = (consentStatus === null || preferencesRequested) && !doNotTrack;
 
-  // Update Google consent when status changes or on mount if already set
+  // Apply the choice on mount, and each time it changes
   React.useEffect(() => {
-    if (doNotTrack) {
-      // DNT is enabled - always deny analytics and ads
-      updateGoogleConsent(false);
-      // `doNotTrack` is always true while the page hydrates, so ask the browser before deleting.
-      if (getDoNotTrack()) {
-        deleteTrackingData();
-      }
-    } else if (consentStatus !== null || hadAcceptedAll.current) {
-      // The cookie can expire while the page is open. No choice then counts as a refusal.
-      hadAcceptedAll.current = consentStatus === 'all';
-      updateGoogleConsent(hadAcceptedAll.current);
-      if (!hadAcceptedAll.current) {
-        deleteTrackingData();
-        // The Apollo script has no way to stop, so a refusal needs a new page.
-        if ((window as { apolloInitialized?: boolean }).apolloInitialized) {
-          window.location.reload();
-        }
+    // From the browser: while the page hydrates, the values of the render are the server ones.
+    let choice = getDoNotTrack() ? 'essential' : getCookieConsent();
+    if (choice === null && hadAcceptedAll.current) {
+      // The cookie expired while the page was open. That counts as a refusal.
+      choice = 'essential';
+    }
+    if (choice === null) {
+      return;
+    }
+    hadAcceptedAll.current = choice === 'all';
+    updateGoogleConsent(choice === 'all');
+    if (choice === 'essential') {
+      deleteTrackingData();
+      // The Apollo script has no way to stop, so a refusal needs a new page.
+      if ((window as { apolloInitialized?: boolean }).apolloInitialized) {
+        window.location.reload();
       }
     }
   }, [consentStatus, doNotTrack]);
