@@ -16,7 +16,7 @@ vi.mock('../branding/BrandingCssVarsProvider', async (importOriginal) => ({
 }));
 
 describe('AnalyticsProvider', () => {
-  const { render } = createRenderer();
+  const { render, renderToString } = createRenderer();
   const doNotTrackDescriptor = Object.getOwnPropertyDescriptor(navigator, 'doNotTrack');
 
   // WebKit rejects more than 100 history writes per 10 seconds, so write only on a change.
@@ -192,6 +192,23 @@ describe('AnalyticsProvider', () => {
     expect(window.localStorage.getItem('apolloAnonId')).to.equal(null);
     // The setting of the browser can change, so the choice stays.
     expect(getCookie('mui-cookie-consent')).to.equal('all');
+  });
+
+  // The server does not know the setting, so the page assumes Do Not Track until it hydrates.
+  it.each([
+    ['keeps', '0', '1'],
+    ['deletes', '1', undefined],
+  ])('%s what Google saved when the page hydrates with Do Not Track %s', (_, setting, saved) => {
+    Object.defineProperty(navigator, 'doNotTrack', { configurable: true, value: setting });
+    saveTrackingData();
+    saveCookie('all');
+    const { hydrate } = renderToString(
+      <ThemeProvider theme={theme}>
+        <AnalyticsProvider>Page</AnalyticsProvider>
+      </ThemeProvider>,
+    );
+    hydrate();
+    expect(googleCookies.map(getCookie)).to.deep.equal([saved, saved, saved]);
   });
 
   it('denies everything and does not ask with Do Not Track', async () => {

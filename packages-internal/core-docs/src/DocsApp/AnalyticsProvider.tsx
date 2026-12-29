@@ -249,7 +249,10 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
     if (doNotTrack) {
       // DNT is enabled - always deny analytics and ads
       updateGoogleConsent(false);
-      deleteTrackingData();
+      // `doNotTrack` is always true while the page hydrates, so ask the browser before deleting.
+      if (getDoNotTrack()) {
+        deleteTrackingData();
+      }
     } else if (consentStatus !== null || hadAcceptedAll.current) {
       // The cookie can expire while the page is open. No choice then counts as a refusal.
       hadAcceptedAll.current = consentStatus === 'all';
