@@ -31,7 +31,8 @@ function writeCookie(name: string, value: string, maxAgeSeconds: number) {
 }
 
 function keepOnThisPage(consent: CookieConsent) {
-  choiceOnThisPage = getCookie(COOKIE_NAME) === consent ? null : consent;
+  // A saved cookie is never older than a message from another tab, so it wins.
+  choiceOnThisPage = getCookie(COOKIE_NAME) === undefined ? consent : null;
 }
 
 /** Cookies send no event, so this tells the other tabs of this site about a choice. */
