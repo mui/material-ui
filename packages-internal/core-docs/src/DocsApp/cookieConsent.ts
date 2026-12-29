@@ -102,9 +102,10 @@ export function subscribeToCookieConsent(listener: () => void) {
   };
 }
 
-// Google, and LiveIntent, which Apollo loads.
-const TRACKING_COOKIES = ['_ga', '_gcl', '_li_', '_lc2_', 'lidids.'];
-const TRACKING_STORAGE = /^(apolloAnonId|liveIntentData|_li_duid|_li_ss)$|_(eventQueue|canTrack)$/;
+// Google, LiveIntent (Apollo loads it), and PostHog (the legal pages use it).
+const TRACKING_COOKIES = ['_ga', '_gcl', '_li_', '_lc2_', 'lidids.', 'ph_'];
+const TRACKING_STORAGE =
+  /^(apolloAnonId|liveIntentData|_li_duid|_li_ss)$|_(eventQueue|canTrack)$|^ph_/;
 
 /** The tracking stops without consent, but what it saved stays. */
 export function deleteTrackingData() {

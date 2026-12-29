@@ -162,7 +162,15 @@ describe('AnalyticsProvider', () => {
     expect(reload).toHaveBeenCalledTimes(reloads);
   });
 
-  const trackingCookies = ['_ga', '_ga_TEST', '_gcl_au', '_li_dcdm_c', '_lc2_fpi', 'lidids.1'];
+  const trackingCookies = [
+    '_ga',
+    '_ga_TEST',
+    '_gcl_au',
+    '_li_dcdm_c',
+    '_lc2_fpi',
+    'lidids.1',
+    'ph_test_posthog',
+  ];
   const trackingItems = [
     'apolloAnonId',
     'liveIntentData',
@@ -170,6 +178,7 @@ describe('AnalyticsProvider', () => {
     '_li_ss',
     'test_eventQueue',
     'test_canTrack',
+    'ph_test_posthog',
   ];
   const savedCookies = () => trackingCookies.filter((name) => getCookie(name) !== undefined);
   const savedItems = () =>
