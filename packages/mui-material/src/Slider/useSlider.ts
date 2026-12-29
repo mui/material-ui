@@ -364,12 +364,17 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     return Array.isArray(marksProp) ? marksProp : EMPTY_MARKS;
   }, [marksProp, step, min, max]);
 
-  const marksValues = React.useMemo(() => {
+  const { marksValues, minMarkValue, maxMarkValue } = React.useMemo(() => {
     const markValues = new Array<number>(marks.length);
+    let lowest = marks[0]?.value;
+    let highest = lowest;
     for (let i = 0; i < marks.length; i += 1) {
-      markValues[i] = marks[i].value;
+      const markValue = marks[i].value;
+      markValues[i] = markValue;
+      lowest = Math.min(lowest, markValue);
+      highest = Math.max(highest, markValue);
     }
-    return markValues;
+    return { marksValues: markValues, minMarkValue: lowest, maxMarkValue: highest };
   }, [marks]);
 
   const [focusedThumbIndex, setFocusedThumbIndex] = React.useState(-1);
@@ -401,11 +406,10 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
 
     let newValue: number | number[] = valueInput;
     if (marks && step == null) {
-      const maxMarksValue = marksValues[marksValues.length - 1];
-      if (newValue >= maxMarksValue) {
-        newValue = maxMarksValue;
-      } else if (newValue <= marksValues[0]) {
-        newValue = marksValues[0];
+      if (newValue >= maxMarkValue) {
+        newValue = maxMarkValue;
+      } else if (newValue <= minMarkValue) {
+        newValue = minMarkValue;
       } else {
         newValue = getAdjacentMarkValue(marksValues, value, newValue < value ? -1 : 1) ?? value;
       }
@@ -498,9 +502,6 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
               break;
           }
         } else if (marks) {
-          const maxMarksValue = marksValues[marksValues.length - 1];
-          const currentMarkIndex = marksValues.indexOf(value);
-
           const decrementKeys = [
             isRtl ? 'ArrowRight' : 'ArrowLeft',
             'ArrowDown',
@@ -510,14 +511,14 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
           const incrementKeys = [isRtl ? 'ArrowLeft' : 'ArrowRight', 'ArrowUp', 'PageUp', 'End'];
 
           if (decrementKeys.includes(event.key)) {
-            if (event.key === 'Home' || currentMarkIndex === 0) {
-              newValue = marksValues[0];
+            if (event.key === 'Home' || value === minMarkValue) {
+              newValue = minMarkValue;
             } else {
               newValue = getAdjacentMarkValue(marksValues, value, -1);
             }
           } else if (incrementKeys.includes(event.key)) {
-            if (event.key === 'End' || currentMarkIndex === marksValues.length - 1) {
-              newValue = maxMarksValue;
+            if (event.key === 'End' || value === maxMarkValue) {
+              newValue = maxMarkValue;
             } else {
               newValue = getAdjacentMarkValue(marksValues, value, 1);
             }

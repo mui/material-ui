@@ -1809,6 +1809,29 @@ describe.skipIf(!supportsTouch())('<Slider />', () => {
       expect(slider).to.have.attribute('aria-valuenow', '10');
     });
 
+    it('moves through custom marks in numeric order when they are supplied out of order', () => {
+      render(
+        <Slider
+          marks={[{ value: 60 }, { value: 20 }, { value: 80 }, { value: 40 }]}
+          step={null}
+          defaultValue={60}
+        />,
+      );
+
+      const slider = screen.getByRole('slider');
+      act(() => {
+        slider.focus();
+      });
+      fireEvent.keyDown(slider, { key: 'ArrowDown' });
+      expect(slider).to.have.attribute('aria-valuenow', '40');
+      fireEvent.keyDown(slider, { key: 'ArrowUp' });
+      expect(slider).to.have.attribute('aria-valuenow', '60');
+      fireEvent.keyDown(slider, { key: 'Home' });
+      expect(slider).to.have.attribute('aria-valuenow', '20');
+      fireEvent.keyDown(slider, { key: 'End' });
+      expect(slider).to.have.attribute('aria-valuenow', '80');
+    });
+
     [
       { key: 'ArrowRight', expected: '30' },
       { key: 'ArrowUp', expected: '30' },
