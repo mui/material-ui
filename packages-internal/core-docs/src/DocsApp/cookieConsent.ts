@@ -33,8 +33,8 @@ function writeCookie(name: string, value: string, maxAgeSeconds: number) {
   ].join(';');
 }
 
-function saveInCookie(consent: CookieConsent) {
-  writeCookie(COOKIE_NAME, consent, MAX_AGE_SECONDS);
+function saveInCookie(consent: CookieConsent, maxAgeSeconds = MAX_AGE_SECONDS) {
+  writeCookie(COOKIE_NAME, consent, maxAgeSeconds);
   choiceOnThisPage = getCookie(COOKIE_NAME) === consent ? null : consent;
 }
 
@@ -65,9 +65,10 @@ function syncRefusal() {
       // For the old docs only. The cookie has the real date, so this copy never restores it.
       window.localStorage.setItem(LEGACY_STORAGE_KEY, 'essential:0');
     } else if (cookie === undefined && choice === 'essential') {
-      const isRecent = Date.now() - Number(date) < MAX_AGE_SECONDS * 1000;
-      if (isRecent) {
-        saveInCookie('essential');
+      // Only for the time that was left, so the banner still asks again after 180 days.
+      const secondsLeft = MAX_AGE_SECONDS - Math.round((Date.now() - Number(date)) / 1000);
+      if (secondsLeft > 0) {
+        saveInCookie('essential', secondsLeft);
       }
     }
   } catch {

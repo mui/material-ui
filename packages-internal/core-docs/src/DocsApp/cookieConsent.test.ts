@@ -95,17 +95,21 @@ describe('cookieConsent', () => {
   });
 
   it.each([
-    ['restores a refusal from before the shared cookie', 'essential', 'essential'],
-    ['restores a refusal of 179 days ago', `essential:${Date.now() - 179 * DAY}`, 'essential'],
-    ['forgets a refusal of 181 days ago', `essential:${Date.now() - 181 * DAY}`, null],
-  ])('%s', async (_, stored, expected) => {
-    mockCookies({ refused: false });
+    ['restores a refusal from before the shared cookie', 'essential', 'essential', 180],
+    ['restores a refusal of 179 days ago', `essential:${Date.now() - 179 * DAY}`, 'essential', 1],
+    ['forgets a refusal of 181 days ago', `essential:${Date.now() - 181 * DAY}`, null, undefined],
+  ])('%s', async (_, stored, expected, daysLeft) => {
+    const written = mockCookies({ refused: false });
     const setItem = vi.fn();
     mockStorage({ getItem: () => stored, setItem });
     const { getCookieConsent, subscribeToCookieConsent } = await loadModule();
     subscribeToCookieConsent(() => {})();
 
     expect(getCookieConsent()).to.equal(expected);
+    const days = written.map((cookie) =>
+      Math.round(Number(/max-age=(\d+)/.exec(cookie)![1]) / 86400),
+    );
+    expect(days).to.deep.equal(daysLeft ? [daysLeft] : []);
     // Only a refusal without a date gets one, or it would never expire.
     const dates = stored === 'essential' ? [expect.stringMatching(/^essential:\d+$/)] : [];
     expect(setItem.mock.calls.map(([, value]) => value)).toEqual(dates);
