@@ -108,6 +108,22 @@ describe('cookieConsent', () => {
     unsubscribe();
   });
 
+  it('follows only a refusal from another tab when the browser refuses cookies', async () => {
+    mockCookies({ refused: true });
+    const { getCookieConsent, setCookieConsent, subscribeToCookieConsent } = await loadModule();
+    setCookieConsent('essential');
+    const listener = vi.fn();
+    const unsubscribe = subscribeToCookieConsent(listener);
+
+    const otherTab = new BroadcastChannel('mui-cookie-consent');
+    otherTab.postMessage('all');
+    await vi.waitFor(() => expect(listener).toHaveBeenCalled());
+    expect(getCookieConsent()).to.equal('essential');
+
+    otherTab.close();
+    unsubscribe();
+  });
+
   it('works when the browser blocks localStorage and BroadcastChannel', async () => {
     mockCookies({ refused: false });
     const block = () => {

@@ -69,7 +69,10 @@ export function subscribeToCookieConsent(listener: () => void) {
   listeners.add(listener);
   const channel = openChannel();
   channel?.addEventListener('message', (event: MessageEvent<CookieConsent>) => {
-    keepOnThisPage(event.data);
+    // Without a cookie, a late "all" could replace a newer refusal, so only a refusal counts.
+    if (event.data === 'essential') {
+      keepOnThisPage('essential');
+    }
     listener();
   });
   // These pick up a choice made on another subdomain (`pageshow`: the Back button).
