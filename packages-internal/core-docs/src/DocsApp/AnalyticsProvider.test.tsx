@@ -307,84 +307,23 @@ describe('AnalyticsProvider', () => {
     },
   );
 
-  describe('the choice from before the shared cookie', () => {
-    it('keeps a refusal, and shares it', async () => {
-      window.localStorage.setItem('docs-cookie-consent', 'essential');
-      renderProvider();
-      await advanceTimers(32);
-      expect(screen.queryByRole('dialog')).to.equal(null);
-      expect(getCookie('mui-cookie-consent')).to.equal('essential');
-    });
-
-    it('asks again after "Allow analytics", because it did not include ads', async () => {
-      window.localStorage.setItem('docs-cookie-consent', 'analytics');
+  it.each(['analytics', 'essential', 'essential:1'])(
+    'asks again after the old choice "%s", and deletes it',
+    async (choice) => {
+      window.localStorage.setItem('docs-cookie-consent', choice);
       renderProvider();
       await findDialog();
       expect(getCookie('mui-cookie-consent')).to.equal(undefined);
-    });
+      expect(window.localStorage.getItem('docs-cookie-consent')).to.equal(null);
+    },
+  );
 
-    it.each(['on page load', 'in another tab'])(
-      'follows a refusal made on the older docs %s, also after "Accept all"',
-      (moment) => {
-        const refuse = () => window.localStorage.setItem('docs-cookie-consent', 'essential');
-        saveCookie('all');
-        if (moment === 'on page load') {
-          refuse();
-          renderProvider();
-        } else {
-          renderProvider();
-          refuse();
-          act(() => {
-            window.dispatchEvent(new StorageEvent('storage', { key: 'docs-cookie-consent' }));
-          });
-        }
-        expect(getCookie('mui-cookie-consent')).to.equal('essential');
-        expect(window.gtag).toHaveBeenLastCalledWith(
-          'consent',
-          'update',
-          expect.objectContaining({ analytics_storage: 'denied' }),
-        );
-      },
-    );
-
-    it('asks again when a refusal made on another subdomain expires', async () => {
-      window.localStorage.setItem('docs-cookie-consent', 'analytics');
-      saveCookie('essential');
-      renderProvider().unmount();
-
-      saveCookie('', 0);
-      renderProvider();
-      await findDialog();
-      expect(getCookie('mui-cookie-consent')).to.equal(undefined);
-    });
-
-    it('does not restart the time of a refusal on page load', () => {
-      window.localStorage.setItem('docs-cookie-consent', 'essential:1');
-      saveCookie('essential');
-      renderProvider();
-      expect(window.localStorage.getItem('docs-cookie-consent')).to.equal('essential:1');
-    });
-
-    it.each([
-      ['changes to a refusal made on another subdomain', 'essential', '0', /^essential:0$/],
-      ['stays with Do Not Track, because the setting can change', 'all', '1', /^analytics$/],
-    ])('%s', (_, choice, doNotTrack, stored) => {
-      Object.defineProperty(navigator, 'doNotTrack', { configurable: true, value: doNotTrack });
-      window.localStorage.setItem('docs-cookie-consent', 'analytics');
-      saveCookie(choice);
-      renderProvider();
-      expect(window.localStorage.getItem('docs-cookie-consent')).to.match(stored);
-    });
-
-    it.each([
-      ['Accept all', /^analytics$/],
-      ['Essential only', /^essential:\d+$/],
-    ])('also saves "%s" in the old place', async (button, saved) => {
-      const { user } = renderProvider();
-      await findDialog();
-      await user.click(screen.getByRole('button', { name: button }));
-      expect(window.localStorage.getItem('docs-cookie-consent')).to.match(saved);
-    });
+  it('saves the choice only in the cookie', async () => {
+    const { user } = renderProvider();
+    await findDialog();
+    await user.click(screen.getByRole('button', { name: 'Essential only' }));
+    expect(getCookie('mui-cookie-consent')).to.equal('essential');
+    expect(Object.keys(window.localStorage)).to.deep.equal([]);
   });
 
   it('stops the tracking and asks again when the cookie expires', async () => {
@@ -407,7 +346,7 @@ describe('AnalyticsProvider', () => {
     expect(savedCookies()).to.deep.equal([]);
   });
 
-  it.each(['focus', 'pageshow', 'storage'])(
+  it.each(['focus', 'pageshow'])(
     'closes when the visitor chose somewhere else: %s',
     async (event) => {
       renderProvider();

@@ -1,7 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isJsdom } from '@mui/internal-test-utils/env';
-
-const DAY = 24 * 60 * 60 * 1000;
 
 // The choice also lives in memory, so each test gets a fresh copy in jsdom. Real browsers reuse it.
 async function loadModule() {
@@ -23,15 +21,7 @@ function mockCookies({ refused }: { refused: boolean }) {
   return written;
 }
 
-function mockStorage(storage: Partial<Storage>) {
-  vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {}, ...storage });
-}
-
 describe('cookieConsent', () => {
-  beforeEach(() => {
-    mockStorage({});
-  });
-
   afterEach(() => {
     Reflect.deleteProperty(document, 'cookie');
     vi.unstubAllGlobals();
@@ -53,32 +43,40 @@ describe('cookieConsent', () => {
     unsubscribe();
   });
 
-  it('follows a refusal in another tab when the browser refuses cookies', async () => {
-    mockCookies({ refused: true });
-    let stored = 'analytics';
-    mockStorage({ getItem: () => stored });
+  it.each([
+    ['saves', false],
+    ['refuses', true],
+  ])('tells the other tabs when the browser %s cookies', async (_, refused) => {
+    mockCookies({ refused });
     const { getCookieConsent, setCookieConsent, subscribeToCookieConsent } = await loadModule();
     const listener = vi.fn();
     const unsubscribe = subscribeToCookieConsent(listener);
+    const otherTab = new BroadcastChannel('mui-cookie-consent');
+    const received = vi.fn();
+    otherTab.addEventListener('message', (event) => received(event.data));
+
     setCookieConsent('all');
+    await vi.waitFor(() => expect(received).toHaveBeenCalledWith('all'));
+
+    if (!refused) {
+      document.cookie = 'mui-cookie-consent=essential';
+    }
     listener.mockClear();
-
-    window.dispatchEvent(new StorageEvent('storage', { key: 'colorScheme' }));
-    expect(getCookieConsent()).to.equal('all');
-
-    stored = `essential:${Date.now()}`;
-    window.dispatchEvent(new StorageEvent('storage', { key: 'docs-cookie-consent' }));
+    otherTab.postMessage('essential');
+    await vi.waitFor(() => expect(listener).toHaveBeenCalled());
     expect(getCookieConsent()).to.equal('essential');
-    expect(listener).toHaveBeenCalledTimes(2);
+
+    otherTab.close();
     unsubscribe();
   });
 
-  it('works when the browser blocks localStorage', async () => {
+  it('works when the browser blocks localStorage and BroadcastChannel', async () => {
     mockCookies({ refused: false });
     const block = () => {
       throw new Error('blocked');
     };
     vi.stubGlobal('localStorage', new Proxy({}, { get: block, ownKeys: block }));
+    vi.stubGlobal('BroadcastChannel', block);
     const module = await loadModule();
     const { getCookieConsent, setCookieConsent, subscribeToCookieConsent } = module;
     const listener = vi.fn();
@@ -92,35 +90,6 @@ describe('cookieConsent', () => {
     expect(listener).toHaveBeenCalledTimes(1);
     expect(getCookieConsent()).to.equal('all');
     unsubscribe();
-  });
-
-  it.each([
-    ['restores a refusal from before the shared cookie', 'essential', 'essential', 180],
-    ['restores a refusal of 179 days ago', `essential:${Date.now() - 179 * DAY}`, 'essential', 1],
-    ['forgets a refusal of 181 days ago', `essential:${Date.now() - 181 * DAY}`, null, undefined],
-  ])('%s', async (_, stored, expected, daysLeft) => {
-    const written = mockCookies({ refused: false });
-    const setItem = vi.fn();
-    mockStorage({ getItem: () => stored, setItem });
-    const { getCookieConsent, subscribeToCookieConsent } = await loadModule();
-    subscribeToCookieConsent(() => {})();
-
-    expect(getCookieConsent()).to.equal(expected);
-    const days = written.map((cookie) =>
-      Math.round(Number(/max-age=(\d+)/.exec(cookie)![1]) / 86400),
-    );
-    expect(days).to.deep.equal(daysLeft ? [daysLeft] : []);
-    // Only a refusal without a date gets one, or it would never expire.
-    const dates = stored === 'essential' ? [expect.stringMatching(/^essential:\d+$/)] : [];
-    expect(setItem.mock.calls.map(([, value]) => value)).toEqual(dates);
-  });
-
-  it('restores an old refusal when the browser refuses cookies', async () => {
-    mockCookies({ refused: true });
-    mockStorage({ getItem: () => 'essential' });
-    const { getCookieConsent, subscribeToCookieConsent } = await loadModule();
-    subscribeToCookieConsent(() => {})();
-    expect(getCookieConsent()).to.equal('essential');
   });
 
   // A real browser does not let a test replace the location.
