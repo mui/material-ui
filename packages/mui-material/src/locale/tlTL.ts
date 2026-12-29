@@ -35,7 +35,7 @@ export const tlTL: Localization = {
     },
     MuiRating: {
       defaultProps: {
-        getLabelText: (value) => `${value} Bituin${value !== 1 ? 's' : ''}`,
+        getLabelText: (value) => `${value} Bituin`,
         emptyLabelText: 'Walang laman',
       },
     },

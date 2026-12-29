@@ -36,7 +36,7 @@ export const csCZ: Localization = {
           if (value === 1) {
             return `${value} hvězdička`;
           }
-          if (value >= 2 && value <= 4) {
+          if (value % 1 !== 0 || (value >= 2 && value <= 4)) {
             return `${value} hvězdičky`;
           }
           return `${value} hvězdiček`;

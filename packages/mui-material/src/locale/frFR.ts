@@ -32,7 +32,7 @@ export const frFR: Localization = {
     },
     MuiRating: {
       defaultProps: {
-        getLabelText: (value) => `${value} Etoile${value !== 1 ? 's' : ''}`,
+        getLabelText: (value) => `${value} Etoile${value >= 2 ? 's' : ''}`,
         emptyLabelText: 'Vide',
       },
     },

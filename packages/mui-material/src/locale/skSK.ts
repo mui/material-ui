@@ -36,7 +36,7 @@ export const skSK: Localization = {
           if (value === 1) {
             return `${value} hviezdička`;
           }
-          if (value >= 2 && value <= 4) {
+          if (value % 1 !== 0 || (value >= 2 && value <= 4)) {
             return `${value} hviezdičky`;
           }
           return `${value} hviezdičiek`;

@@ -29,16 +29,7 @@ export const azAZ: Localization = {
     },
     MuiRating: {
       defaultProps: {
-        getLabelText: (value) => {
-          let pluralForm = 'Ulduz';
-          const lastDigit = value % 10;
-
-          if (lastDigit > 1 && lastDigit < 5) {
-            pluralForm = 'Ulduzlar';
-          }
-
-          return `${value} ${pluralForm}`;
-        },
+        getLabelText: (value) => `${value} Ulduz`,
         emptyLabelText: 'Boş',
       },
     },

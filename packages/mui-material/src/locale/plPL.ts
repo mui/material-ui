@@ -35,8 +35,10 @@ export const plPL: Localization = {
         getLabelText: (value) => {
           let pluralForm = 'gwiazdek';
           const lastDigit = value % 10;
+          const lastTwoDigits = value % 100;
+          const isTeen = lastTwoDigits >= 11 && lastTwoDigits <= 14;
 
-          if ((value < 10 || value > 20) && lastDigit > 1 && lastDigit < 5) {
+          if (value % 1 !== 0 || (!isTeen && lastDigit >= 2 && lastDigit <= 4)) {
             pluralForm = 'gwiazdki';
           } else if (value === 1) {
             pluralForm = 'gwiazdka';

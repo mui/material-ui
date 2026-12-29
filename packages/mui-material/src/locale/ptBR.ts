@@ -32,7 +32,7 @@ export const ptBR: Localization = {
     },
     MuiRating: {
       defaultProps: {
-        getLabelText: (value) => `${value} Estrela${value !== 1 ? 's' : ''}`,
+        getLabelText: (value) => `${value} Estrela${value >= 2 ? 's' : ''}`,
         emptyLabelText: 'Vazio',
       },
     },
