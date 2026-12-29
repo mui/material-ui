@@ -194,8 +194,7 @@ export function rgbToHex(color: string): string {
  * @returns {string} rgb color values
  */
 export function hslToRgb(color: string): string {
-  color = decomposeColor(color) as any;
-  const { values } = color as any;
+  const { values } = decomposeColor(color);
   const h = ((values[0] % 360) + 360) % 360;
   const s = values[1] / 100;
   const l = values[2] / 100;
@@ -205,7 +204,7 @@ export function hslToRgb(color: string): string {
   let type = 'rgb';
   const rgb = [Math.round(f(0) * 255), Math.round(f(8) * 255), Math.round(f(4) * 255)];
 
-  if ((color as any).type === 'hsla') {
+  if (values.length === 4) {
     type += 'a';
     rgb.push(values[3]);
   }

@@ -129,6 +129,14 @@ describe('utils/colorManipulator', () => {
       expect(hslToRgb('hsla(281, 60%, 57%, 0.5)')).to.equal('rgba(169, 80, 211, 0.5)');
     });
 
+    it('preserves the alpha channel in comma-separated hsl()', () => {
+      expect(hslToRgb('hsl(120, 100%, 50%, 0)')).to.equal('rgba(0, 255, 0, 0)');
+    });
+
+    it('returns an rgb color for hsla() without an alpha channel', () => {
+      expect(hslToRgb('hsla(120, 100%, 50%)')).to.equal('rgb(0, 255, 0)');
+    });
+
     it('allow to convert values only', () => {
       expect(hslToRgb(decomposeColor('hsl(281, 60%, 57%)'))).to.equal('rgb(169, 80, 211)');
     });
