@@ -408,7 +408,9 @@ const Chip = React.forwardRef(function Chip(inProps, ref) {
   const handleDeleteIconClick = (event) => {
     // Stop the event from bubbling up to the `Chip`
     event.stopPropagation();
-    onDelete(event);
+    if (!disabled) {
+      onDelete(event);
+    }
   };
 
   const handleKeyDown = (event) => {
@@ -507,6 +509,11 @@ const Chip = React.forwardRef(function Chip(inProps, ref) {
     slotProps,
   };
 
+  const isDisabledButtonBase =
+    component === ButtonBase && disabled && (clickable || skipFocusWhenDisabled);
+  const isFocusableDisabledDeleteOnly =
+    component === ButtonBase && disabled && !isDisabledButtonBase;
+
   const [RootSlot, rootProps] = useSlot('root', {
     elementType: ChipRoot,
     externalForwardedProps: {
@@ -519,23 +526,44 @@ const Chip = React.forwardRef(function Chip(inProps, ref) {
     ref: handleRef,
     className: clsx(classes.root, className),
     additionalProps: {
-      disabled: clickable && disabled ? true : undefined,
+      disabled: isDisabledButtonBase ? true : undefined,
+      ...(isFocusableDisabledDeleteOnly && { 'aria-disabled': true }),
       tabIndex: skipFocusWhenDisabled && disabled ? -1 : tabIndex,
       ...moreProps,
     },
     getSlotProps: (handlers) => ({
       ...handlers,
       onClick: (event) => {
+        if (isFocusableDisabledDeleteOnly) {
+          event.preventDefault();
+          return;
+        }
         handlers.onClick?.(event);
         onClick?.(event);
       },
       onKeyDown: (event) => {
         handlers.onKeyDown?.(event);
         handleKeyDown(event);
+        if (
+          isFocusableDisabledDeleteOnly &&
+          event.currentTarget === event.target &&
+          (event.key === 'Enter' || event.key === ' ')
+        ) {
+          event.preventDefault();
+          event.defaultMuiPrevented = true;
+        }
       },
       onKeyUp: (event) => {
         handlers.onKeyUp?.(event);
         handleKeyUp(event);
+        if (
+          isFocusableDisabledDeleteOnly &&
+          event.currentTarget === event.target &&
+          event.key === ' '
+        ) {
+          event.preventDefault();
+          event.defaultMuiPrevented = true;
+        }
       },
     }),
   });

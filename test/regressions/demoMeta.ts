@@ -619,12 +619,10 @@ export const A11Y_RULES: A11yRule[] = [
     enabled: true,
     assertions: 'all',
   },
-  // `color-contrast` is recorded but not asserted. These are documented gaps
-  // in `packages/mui-material/src/Chip/accessibility.md`: the `info` and `warning`
-  // labels (1.4.3). axe also fails the faded label of a disabled delete-only chip,
-  // because the chip has no `aria-disabled` (4.1.2).
+  // `color-contrast` is recorded but not asserted: the `info` and `warning`
+  // labels are documented gaps (1.4.3) in `packages/mui-material/src/Chip/accessibility.md`.
   {
-    test: 'test/regressions/a11y/fixtures/chips/{ChipA11yColorMatrix,ChipA11yKnownGaps}',
+    test: 'test/regressions/a11y/fixtures/chips/ChipA11yColorMatrix',
     enabled: true,
     assertions: 'all',
     skipAssertions: ['color-contrast'],

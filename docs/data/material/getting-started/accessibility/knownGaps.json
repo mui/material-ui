@@ -72,10 +72,10 @@
     "workaround": "Omit `clickable={false}` so that `onClick` enables the button role and keyboard handling"
   },
   {
-    "gap": "A deletable Chip does not expose its delete action, and a disabled delete-only Chip stays focusable and does not expose its disabled state",
+    "gap": "A deletable Chip does not expose its delete action, and a delete-only Chip ignores Enter and Space",
     "criteria": ["1.1.1", "4.1.2"],
-    "affected": [{ "component": "Chip", "note": "`onDelete`; delete-only ignores Enter, Space" }],
-    "workaround": "Describe the delete key with `aria-describedby`, and set `skipFocusWhenDisabled` on disabled chips"
+    "affected": [{ "component": "Chip", "note": "`onDelete`" }],
+    "workaround": "Describe the delete key with `aria-describedby`"
   },
   {
     "gap": "Deleting a Chip with the keyboard moves focus to the page body",
