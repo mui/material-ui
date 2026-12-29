@@ -51,18 +51,27 @@ function saveInStorage(consent: CookieConsent) {
   }
 }
 
-/** The old `analytics` choice does not count: it did not include the ad cookies. */
-function hasStoredRefusal(): boolean {
+/**
+ * Moves an old refusal to the cookie, so nobody asks again. The old `analytics` choice does not
+ * count: it did not include the ad cookies.
+ */
+function restoreOldRefusal() {
+  if (getCookieConsent() !== null) {
+    return;
+  }
   try {
     const [choice, date] = (window.localStorage.getItem(LEGACY_STORAGE_KEY) ?? '').split(':');
-    if (choice === 'essential' && !date) {
+    const isRecent = !date || Date.now() - Number(date) < MAX_AGE_SECONDS * 1000;
+    if (choice !== 'essential' || !isRecent) {
+      return;
+    }
+    if (!date) {
       // From before the shared cookie: its time starts now.
       saveInStorage('essential');
-      return true;
     }
-    return choice === 'essential' && Date.now() - Number(date) < MAX_AGE_SECONDS * 1000;
+    saveInCookie('essential');
   } catch {
-    return false;
+    // Without localStorage, there is no old choice.
   }
 }
 
@@ -73,10 +82,7 @@ export function setCookieConsent(consent: CookieConsent) {
 }
 
 export function subscribeToCookieConsent(listener: () => void) {
-  // An old refusal moves to the cookie, so nobody asks again.
-  if (getCookieConsent() === null && hasStoredRefusal()) {
-    saveInCookie('essential');
-  }
+  restoreOldRefusal();
   listeners.add(listener);
   // Cookies send no event. The copy in localStorage tells the other tabs of this site at once,
   // and the focus picks up a choice made on another subdomain.
