@@ -902,6 +902,35 @@ describe.skipIf(isSafari)('<Tabs />', () => {
           });
         },
       );
+
+      it('should use the latest entry when the observer reports several at once', () => {
+        const original = globalThis.IntersectionObserver;
+        globalThis.IntersectionObserver = class {
+          constructor(callback) {
+            this.callback = callback;
+          }
+
+          observe() {
+            this.callback([{ isIntersecting: false }, { isIntersecting: true }]);
+          }
+
+          disconnect() {}
+        };
+
+        try {
+          const { container } = render(
+            <Tabs value={0} variant="scrollable" scrollButtons>
+              <Tab />
+              <Tab />
+            </Tabs>,
+          );
+
+          expect(hasLeftScrollButton(container)).to.equal(false);
+          expect(hasRightScrollButton(container)).to.equal(false);
+        } finally {
+          globalThis.IntersectionObserver = original;
+        }
+      });
     });
   });
 
