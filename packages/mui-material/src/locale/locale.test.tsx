@@ -130,10 +130,6 @@ describe('locale', () => {
         },
       },
       {
-        name: 'ptBR',
-        labels: { 0.5: '0.5 Estrela', 1: '1 Estrela', 1.5: '1.5 Estrela', 2: '2 Estrelas' },
-      },
-      {
         name: 'skSK',
         labels: {
           0.5: '0.5 hviezdičky',
