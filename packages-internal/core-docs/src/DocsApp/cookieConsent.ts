@@ -81,16 +81,28 @@ export function setCookieConsent(consent: CookieConsent) {
   listeners.forEach((listener) => listener());
 }
 
+/** Without the cookie, a refusal in another tab has to replace the choice of this page. */
+function followRefusalInOtherTab({ key, newValue }: StorageEvent) {
+  const isRefusal = key === LEGACY_STORAGE_KEY && newValue?.startsWith('essential');
+  if (isRefusal && choiceOnThisPage !== null) {
+    choiceOnThisPage = 'essential';
+  }
+}
+
 export function subscribeToCookieConsent(listener: () => void) {
   restoreOldRefusal();
   listeners.add(listener);
+  const handleStorage = (event: StorageEvent) => {
+    followRefusalInOtherTab(event);
+    listener();
+  };
   // Cookies send no event. The copy in localStorage tells the other tabs of this site at once,
   // and the focus picks up a choice made on another subdomain.
-  window.addEventListener('storage', listener);
+  window.addEventListener('storage', handleStorage);
   window.addEventListener('focus', listener);
   return () => {
     listeners.delete(listener);
-    window.removeEventListener('storage', listener);
+    window.removeEventListener('storage', handleStorage);
     window.removeEventListener('focus', listener);
   };
 }

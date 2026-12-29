@@ -53,6 +53,25 @@ describe('cookieConsent', () => {
     unsubscribe();
   });
 
+  it('follows a refusal in another tab when the browser refuses cookies', async () => {
+    mockCookies({ refused: true });
+    const { getCookieConsent, setCookieConsent, subscribeToCookieConsent } = await loadModule();
+    const listener = vi.fn();
+    const unsubscribe = subscribeToCookieConsent(listener);
+    setCookieConsent('all');
+    listener.mockClear();
+
+    const save = (key: string, newValue: string) =>
+      window.dispatchEvent(new StorageEvent('storage', { key, newValue }));
+    save('colorScheme', 'dark');
+    expect(getCookieConsent()).to.equal('all');
+
+    save('docs-cookie-consent', 'essential:1');
+    expect(getCookieConsent()).to.equal('essential');
+    expect(listener).toHaveBeenCalledTimes(2);
+    unsubscribe();
+  });
+
   it('works when the browser blocks localStorage', async () => {
     mockCookies({ refused: false });
     const block = () => {
