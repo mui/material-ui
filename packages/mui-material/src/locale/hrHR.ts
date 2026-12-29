@@ -37,9 +37,9 @@ export const hrHR: Localization = {
           const lastDigit = value % 10;
           const lastTwoDigits = value % 100;
           if ([2, 3, 4].includes(lastDigit) && ![12, 13, 14].includes(lastTwoDigits)) {
-            return 'Zvijezde';
+            return `${value} Zvijezde`;
           }
-          return 'Zvijezda';
+          return `${value} Zvijezda`;
         },
         emptyLabelText: 'Prazno',
       },

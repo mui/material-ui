@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { createRenderer, screen } from '@mui/internal-test-utils';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import Alert from '@mui/material/Alert';
+import Pagination from '@mui/material/Pagination';
 import TablePagination, { tablePaginationClasses } from '@mui/material/TablePagination';
 import * as locales from '@mui/material/locale';
 
@@ -56,6 +57,7 @@ describe('locale', () => {
     [
       { name: 'beBY', label: '1001–2000 з 1\u00a0234\u00a0567' },
       { name: 'bnBD', label: '১,০০১–২,০০০ / ১২,৩৪,৫৬৭' },
+      { name: 'euES', label: '1.001–2.000 / 1.234.567' },
       { name: 'isIS', label: '1.001–2.000 af 1.234.567' },
       { name: 'kkKZ', label: '1\u00a0234\u00a0567 қатардың ішінен 1\u00a0001–2\u00a0000' },
       { name: 'khKH', label: '1,001 - 2,000 នៃ 1,234,567' },
@@ -89,6 +91,31 @@ describe('locale', () => {
       expect(document.querySelector(`.${tablePaginationClasses.displayedRows}`)).to.have.text(
         label,
       );
+    });
+  });
+
+  it('shows the hiIN Pagination labels without extra spaces', () => {
+    render(
+      <ThemeProvider theme={createTheme({}, locales.hiIN)}>
+        <Pagination count={3} page={1} />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByText('1').closest('button')).to.have.attribute('aria-label', 'पृष्ठ 1');
+    expect(screen.getByText('2').closest('button')).to.have.attribute('aria-label', 'पृष्ठ 2 पर जाएँ');
+  });
+
+  [
+    { value: 0.5, ruRU: '0.5 Звезды', ukUA: '0.5 Зірки' },
+    { value: 11, ruRU: '11 Звёзд', ukUA: '11 Зірок' },
+    { value: 14, ruRU: '14 Звёзд', ukUA: '14 Зірок' },
+    { value: 21, ruRU: '21 Звезда', ukUA: '21 Зірка' },
+    { value: 22, ruRU: '22 Звезды', ukUA: '22 Зірки' },
+    { value: 112, ruRU: '112 Звёзд', ukUA: '112 Зірок' },
+  ].forEach(({ value, ruRU, ukUA }) => {
+    it(`pluralizes Russian and Ukrainian Rating labels for ${value}`, () => {
+      expect(locales.ruRU.components?.MuiRating?.defaultProps.getLabelText?.(value)).to.equal(ruRU);
+      expect(locales.ukUA.components?.MuiRating?.defaultProps.getLabelText?.(value)).to.equal(ukUA);
     });
   });
 
