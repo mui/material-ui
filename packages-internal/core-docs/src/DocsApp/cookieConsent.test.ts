@@ -55,18 +55,19 @@ describe('cookieConsent', () => {
 
   it('follows a refusal in another tab when the browser refuses cookies', async () => {
     mockCookies({ refused: true });
+    let stored = 'analytics';
+    mockStorage({ getItem: () => stored });
     const { getCookieConsent, setCookieConsent, subscribeToCookieConsent } = await loadModule();
     const listener = vi.fn();
     const unsubscribe = subscribeToCookieConsent(listener);
     setCookieConsent('all');
     listener.mockClear();
 
-    const save = (key: string, newValue: string) =>
-      window.dispatchEvent(new StorageEvent('storage', { key, newValue }));
-    save('colorScheme', 'dark');
+    window.dispatchEvent(new StorageEvent('storage', { key: 'colorScheme' }));
     expect(getCookieConsent()).to.equal('all');
 
-    save('docs-cookie-consent', 'essential:1');
+    stored = `essential:${Date.now()}`;
+    window.dispatchEvent(new StorageEvent('storage', { key: 'docs-cookie-consent' }));
     expect(getCookieConsent()).to.equal('essential');
     expect(listener).toHaveBeenCalledTimes(2);
     unsubscribe();
@@ -84,7 +85,6 @@ describe('cookieConsent', () => {
     const unsubscribe = subscribeToCookieConsent(listener);
 
     setCookieConsent('essential');
-    expect(module.shareRefusalWithOldDocs).not.to.throw();
     expect(module.deleteTrackingData).not.to.throw();
     listener.mockClear();
 

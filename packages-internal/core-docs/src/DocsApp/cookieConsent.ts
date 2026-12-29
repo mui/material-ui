@@ -35,10 +35,7 @@ function writeCookie(name: string, value: string, maxAgeSeconds: number) {
 
 function saveInCookie(consent: CookieConsent) {
   writeCookie(COOKIE_NAME, consent, MAX_AGE_SECONDS);
-  choiceOnThisPage = null;
-  if (getCookieConsent() !== consent) {
-    choiceOnThisPage = consent;
-  }
+  choiceOnThisPage = getCookie(COOKIE_NAME) === consent ? null : consent;
 }
 
 function saveInStorage(consent: CookieConsent) {
@@ -52,26 +49,29 @@ function saveInStorage(consent: CookieConsent) {
 }
 
 /**
- * Moves an old refusal to the cookie, so nobody asks again. The old `analytics` choice does not
- * count: it did not include the ad cookies.
+ * Keeps a refusal in the cookie and in localStorage, so nobody asks again and the old docs follow
+ * it. The old `analytics` choice does not count: it did not include the ad cookies.
  */
-function restoreOldRefusal() {
-  if (getCookieConsent() !== null) {
-    return;
-  }
+function syncRefusal() {
   try {
-    const [choice, date] = (window.localStorage.getItem(LEGACY_STORAGE_KEY) ?? '').split(':');
-    const isRecent = !date || Date.now() - Number(date) < MAX_AGE_SECONDS * 1000;
-    if (choice !== 'essential' || !isRecent) {
-      return;
-    }
-    if (!date) {
-      // From before the shared cookie: its time starts now.
+    const cookie = getCookie(COOKIE_NAME);
+    const stored = window.localStorage.getItem(LEGACY_STORAGE_KEY) ?? '';
+    const [choice, date] = stored.split(':');
+    if (stored === 'essential') {
+      // Only the old docs save it without a date. It wins over the cookie, and its time starts now.
+      saveInCookie('essential');
       saveInStorage('essential');
+    } else if (cookie === 'essential' && choice === 'analytics') {
+      // For the old docs only. The cookie has the real date, so this copy never restores it.
+      window.localStorage.setItem(LEGACY_STORAGE_KEY, 'essential:0');
+    } else if (cookie === undefined && choice === 'essential') {
+      const isRecent = Date.now() - Number(date) < MAX_AGE_SECONDS * 1000;
+      if (isRecent) {
+        saveInCookie('essential');
+      }
     }
-    saveInCookie('essential');
   } catch {
-    // Without localStorage, there is no old choice.
+    // Without localStorage, there is nothing to sync.
   }
 }
 
@@ -81,50 +81,27 @@ export function setCookieConsent(consent: CookieConsent) {
   listeners.forEach((listener) => listener());
 }
 
-/** Without the cookie, a refusal in another tab has to replace the choice of this page. */
-function followRefusalInOtherTab({ key, newValue }: StorageEvent) {
-  const isRefusal = key === LEGACY_STORAGE_KEY && newValue?.startsWith('essential');
-  if (isRefusal && choiceOnThisPage !== null) {
-    choiceOnThisPage = 'essential';
-  }
-}
-
 export function subscribeToCookieConsent(listener: () => void) {
-  restoreOldRefusal();
-  listeners.add(listener);
-  const handleStorage = (event: StorageEvent) => {
-    followRefusalInOtherTab(event);
+  const handleChange = () => {
+    syncRefusal();
     listener();
   };
+  syncRefusal();
+  listeners.add(listener);
   // Cookies send no event. The copy in localStorage tells the other tabs of this site at once,
   // and the focus picks up a choice made on another subdomain.
-  window.addEventListener('storage', handleStorage);
-  window.addEventListener('focus', listener);
+  window.addEventListener('storage', handleChange);
+  window.addEventListener('focus', handleChange);
   return () => {
     listeners.delete(listener);
-    window.removeEventListener('storage', handleStorage);
-    window.removeEventListener('focus', listener);
+    window.removeEventListener('storage', handleChange);
+    window.removeEventListener('focus', handleChange);
   };
-}
-
-/** Docs with an older version of this package do not read the cookie, so they need the refusal too. */
-export function shareRefusalWithOldDocs() {
-  // With Do Not Track or after the cookie expired, there is no refusal to share.
-  if (getCookieConsent() !== 'essential') {
-    return;
-  }
-  try {
-    if (window.localStorage.getItem(LEGACY_STORAGE_KEY) === 'analytics') {
-      saveInStorage('essential');
-    }
-  } catch {
-    // Without localStorage, the old docs have no choice saved.
-  }
 }
 
 // Google, and LiveIntent, which Apollo loads.
-const TRACKING_COOKIES = ['_ga', '_gcl', '_li_', '_lc2_'];
-const TRACKING_STORAGE = /^(apolloAnonId|liveIntentData|_li_duid)$|_(eventQueue|canTrack)$/;
+const TRACKING_COOKIES = ['_ga', '_gcl', '_li_', '_lc2_', 'lidids.'];
+const TRACKING_STORAGE = /^(apolloAnonId|liveIntentData|_li_duid|_li_ss)$|_(eventQueue|canTrack)$/;
 
 /** The tracking stops without consent, but what it saved stays. */
 export function deleteTrackingData() {

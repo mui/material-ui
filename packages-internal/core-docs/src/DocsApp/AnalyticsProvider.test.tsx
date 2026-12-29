@@ -162,11 +162,12 @@ describe('AnalyticsProvider', () => {
     expect(reload).toHaveBeenCalledTimes(reloads);
   });
 
-  const trackingCookies = ['_ga', '_ga_TEST', '_gcl_au', '_li_dcdm_c', '_lc2_fpi'];
+  const trackingCookies = ['_ga', '_ga_TEST', '_gcl_au', '_li_dcdm_c', '_lc2_fpi', 'lidids.1'];
   const trackingItems = [
     'apolloAnonId',
     'liveIntentData',
     '_li_duid',
+    '_li_ss',
     'test_eventQueue',
     'test_canTrack',
   ];
@@ -322,20 +323,50 @@ describe('AnalyticsProvider', () => {
       expect(getCookie('mui-cookie-consent')).to.equal(undefined);
     });
 
-    it('does not win over the cookie', async () => {
-      window.localStorage.setItem('docs-cookie-consent', 'essential');
-      saveCookie('all');
+    it.each(['on page load', 'in another tab'])(
+      'follows a refusal made on the older docs %s, also after "Accept all"',
+      (moment) => {
+        const refuse = () => window.localStorage.setItem('docs-cookie-consent', 'essential');
+        saveCookie('all');
+        if (moment === 'on page load') {
+          refuse();
+          renderProvider();
+        } else {
+          renderProvider();
+          refuse();
+          act(() => {
+            window.dispatchEvent(new StorageEvent('storage', { key: 'docs-cookie-consent' }));
+          });
+        }
+        expect(getCookie('mui-cookie-consent')).to.equal('essential');
+        expect(window.gtag).toHaveBeenLastCalledWith(
+          'consent',
+          'update',
+          expect.objectContaining({ analytics_storage: 'denied' }),
+        );
+      },
+    );
+
+    it('asks again when a refusal made on another subdomain expires', async () => {
+      window.localStorage.setItem('docs-cookie-consent', 'analytics');
+      saveCookie('essential');
+      renderProvider().unmount();
+
+      saveCookie('', 0);
       renderProvider();
-      expect(getCookie('mui-cookie-consent')).to.equal('all');
-      expect(window.gtag).toHaveBeenLastCalledWith(
-        'consent',
-        'update',
-        expect.objectContaining({ analytics_storage: 'granted' }),
-      );
+      await findDialog();
+      expect(getCookie('mui-cookie-consent')).to.equal(undefined);
+    });
+
+    it('does not restart the time of a refusal on page load', () => {
+      window.localStorage.setItem('docs-cookie-consent', 'essential:1');
+      saveCookie('essential');
+      renderProvider();
+      expect(window.localStorage.getItem('docs-cookie-consent')).to.equal('essential:1');
     });
 
     it.each([
-      ['changes to a refusal made on another subdomain', 'essential', '0', /^essential:\d+$/],
+      ['changes to a refusal made on another subdomain', 'essential', '0', /^essential:0$/],
       ['stays with Do Not Track, because the setting can change', 'all', '1', /^analytics$/],
     ])('%s', (_, choice, doNotTrack, stored) => {
       Object.defineProperty(navigator, 'doNotTrack', { configurable: true, value: doNotTrack });

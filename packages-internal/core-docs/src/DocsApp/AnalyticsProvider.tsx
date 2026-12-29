@@ -16,7 +16,6 @@ import {
   deleteTrackingData,
   getCookieConsent,
   setCookieConsent,
-  shareRefusalWithOldDocs,
   subscribeToCookieConsent,
 } from './cookieConsent';
 import type { CookieConsent } from './cookieConsent';
@@ -44,14 +43,12 @@ function useDoNotTrack(): boolean {
   );
 }
 
-const getConsentServerSnapshot = () => null;
+// Do Not Track counts as a refusal
+const getChoice = () => (getDoNotTrack() ? 'essential' : getCookieConsent());
+const getChoiceServerSnapshot = () => null;
 
 function useConsentStatus() {
-  return React.useSyncExternalStore(
-    subscribeToCookieConsent,
-    getCookieConsent,
-    getConsentServerSnapshot,
-  );
+  return React.useSyncExternalStore(subscribeToCookieConsent, getChoice, getChoiceServerSnapshot);
 }
 
 interface AnalyticsContextValue {
@@ -242,31 +239,27 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Respect Do Not Track - don't show dialog and treat as essential only
+  // Respect Do Not Track - don't show dialog
   const needsConsent = (consentStatus === null || preferencesRequested) && !doNotTrack;
 
   // Apply the choice on mount, and each time it changes
   React.useEffect(() => {
     // From the browser: while the page hydrates, the values of the render are the server ones.
-    let choice = getDoNotTrack() ? 'essential' : getCookieConsent();
-    if (choice === null && hadAcceptedAll.current) {
-      // The cookie expired while the page was open. That counts as a refusal.
-      choice = 'essential';
-    }
-    if (choice === null) {
+    const choice = getChoice();
+    // The cookie can expire while the page is open. That counts as a refusal.
+    if (choice === null && !hadAcceptedAll.current) {
       return;
     }
     hadAcceptedAll.current = choice === 'all';
     updateGoogleConsent(choice === 'all');
-    if (choice === 'essential') {
+    if (choice !== 'all') {
       deleteTrackingData();
-      shareRefusalWithOldDocs();
       // The Apollo script has no way to stop, so a refusal needs a new page.
       if ((window as { apolloInitialized?: boolean }).apolloInitialized) {
         window.location.reload();
       }
     }
-  }, [consentStatus, doNotTrack]);
+  }, [consentStatus]);
 
   const setAllAccepted = React.useCallback(() => {
     setCookieConsent('all');
@@ -280,13 +273,13 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
 
   const contextValue = React.useMemo<AnalyticsContextValue>(
     () => ({
-      consentStatus: doNotTrack ? 'essential' : consentStatus,
-      hasAnalyticsConsent: !doNotTrack && consentStatus === 'all',
+      consentStatus,
+      hasAnalyticsConsent: consentStatus === 'all',
       needsConsent,
       setAllAccepted,
       setEssentialOnly,
     }),
-    [consentStatus, doNotTrack, needsConsent, setAllAccepted, setEssentialOnly],
+    [consentStatus, needsConsent, setAllAccepted, setEssentialOnly],
   );
 
   return (
