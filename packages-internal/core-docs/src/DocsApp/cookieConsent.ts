@@ -89,13 +89,15 @@ export function subscribeToCookieConsent(listener: () => void) {
   syncRefusal();
   listeners.add(listener);
   // Cookies send no event. The copy in localStorage tells the other tabs of this site at once,
-  // and the focus picks up a choice made on another subdomain.
+  // and the others pick up a choice made on another subdomain (`pageshow`: the Back button).
   window.addEventListener('storage', handleChange);
   window.addEventListener('focus', handleChange);
+  window.addEventListener('pageshow', handleChange);
   return () => {
     listeners.delete(listener);
     window.removeEventListener('storage', handleChange);
     window.removeEventListener('focus', handleChange);
+    window.removeEventListener('pageshow', handleChange);
   };
 }
 

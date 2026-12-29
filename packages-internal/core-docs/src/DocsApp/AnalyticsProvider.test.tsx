@@ -407,8 +407,8 @@ describe('AnalyticsProvider', () => {
     expect(savedCookies()).to.deep.equal([]);
   });
 
-  it.each(['focus', 'storage'])(
-    'closes when the visitor chose in another tab: %s',
+  it.each(['focus', 'pageshow', 'storage'])(
+    'closes when the visitor chose somewhere else: %s',
     async (event) => {
       renderProvider();
       await findDialog();
