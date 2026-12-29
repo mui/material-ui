@@ -1,4 +1,4 @@
-import { describe, beforeEach, afterEach, it, expect } from 'vitest';
+import { describe, beforeEach, afterEach, it, expect, vi } from 'vitest';
 import * as React from 'react';
 import { createRenderer, screen, fireEvent, isJsdom, reactMajor } from '@mui/internal-test-utils';
 import Box from '@mui/material/Box';
@@ -9,7 +9,10 @@ import {
   ThemeProvider,
   createTheme,
   useColorScheme,
+  experimental_extendTheme,
+  getInitColorSchemeScript,
 } from '@mui/material/styles';
+import createStyles from './createStyles';
 
 describe('[Material UI] ThemeProviderWithVars', () => {
   let originalMatchmedia;
@@ -548,5 +551,28 @@ describe('[Material UI] ThemeProviderWithVars', () => {
     fireEvent.click(screen.getByRole('button'));
 
     expect(view.container).to.have.text(`${mountEffectRuns + 1} dark`);
+  });
+
+  describe.skipIf(!isJsdom())('production deprecation warnings', () => {
+    beforeEach(() => {
+      vi.stubEnv('NODE_ENV', 'production');
+    });
+
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    it('does not log deprecation warnings in production', () => {
+      const warnSpy = vi.spyOn(console, 'warn');
+      try {
+        const styles = { root: { color: 'red' } };
+        expect(createStyles(styles)).to.equal(styles);
+        expect(experimental_extendTheme()).to.have.property('vars');
+        expect(getInitColorSchemeScript()).to.not.equal(null);
+        expect(warnSpy.mock.calls.length).to.equal(0);
+      } finally {
+        warnSpy.mockRestore();
+      }
+    });
   });
 });
