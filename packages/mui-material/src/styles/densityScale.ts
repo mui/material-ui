@@ -41,23 +41,6 @@ export type DensityScaleOverrides = Partial<Record<DensitySizingKey, number>> & 
   spacing?: Partial<Record<DensityKey, number>> | undefined;
 };
 
-const cssVarName = (theme: EnhanceableTheme, name: string) => {
-  const prefix = theme.cssVarPrefix ?? 'mui';
-  return `--${prefix ? `${prefix}-` : ''}${name}`;
-};
-
-const sizingPx = (key: DensitySizingKey, overrides?: DensityScaleOverrides) =>
-  `${overrides?.[key] ?? DEFAULT_SIZING_PX[key]}px`;
-
-function densitySizing(
-  theme: EnhanceableTheme,
-  key: DensitySizingKey,
-  overrides?: DensityScaleOverrides,
-): string {
-  const px = sizingPx(key, overrides);
-  return theme.vars ? `var(${cssVarName(theme, key)}, ${px})` : px;
-}
-
 export type EnhanceableTheme = Theme &
   Partial<
     Pick<
@@ -84,26 +67,30 @@ export function applyDensity<T extends EnhanceableTheme>(
     ...args: ReadonlyArray<number | string>
   ) => string | number;
 
-  const stepVarName = (key: DensityKey) => cssVarName(themeInput, `spacing-${key}`);
+  const prefix = themeInput.cssVarPrefix ?? 'mui';
+  const varPrefix = prefix ? `--${prefix}-` : '--';
+  const hasVars = Boolean(themeInput.vars);
+  const spacingOverrides = scaleOverrides?.spacing;
 
-  const toAbsolutePx = (px: number) => `${px}px`;
-
-  const overrides = scaleOverrides ?? {};
-
-  const stepValues = {} as Record<DensityKey, string>;
+  const spacingScale = {} as Record<DensityKey, number>;
   const resolved: Record<string, string> = Object.create(null);
-  DENSITY_KEYS.forEach((key) => {
-    const px = overrides.spacing?.[key] ?? DEFAULT_STEP_PX[key];
-    stepValues[key] = toAbsolutePx(px);
+  const rootVars: Record<string, string> = {};
 
-    if (themeInput.vars) {
-      const ref = `var(${stepVarName(key)}, ${stepValues[key]})`;
+  DENSITY_KEYS.forEach((key) => {
+    const px = spacingOverrides?.[key] ?? DEFAULT_STEP_PX[key];
+    const pxStr = `${px}px`;
+    const varName = `${varPrefix}spacing-${key}`;
+    spacingScale[key] = px;
+    rootVars[varName] = pxStr;
+
+    if (hasVars) {
+      const ref = `var(${varName}, ${pxStr})`;
       resolved[key] = ref;
       resolved[`-${key}`] = `calc(${ref} * -1)`;
-      return;
+    } else {
+      resolved[key] = pxStr;
+      resolved[`-${key}`] = `${-px}px`;
     }
-    resolved[key] = stepValues[key];
-    resolved[`-${key}`] = toAbsolutePx(-px);
   });
 
   const stepKeys = new Set(Object.keys(resolved));
@@ -111,30 +98,16 @@ export function applyDensity<T extends EnhanceableTheme>(
   const makeKeyedSpacing = (
     base: (...args: ReadonlyArray<number | string>) => string | number,
   ): T['spacing'] => {
+    const resolveArg = (arg: number | string) =>
+      (typeof arg === 'string' ? resolved[arg] : undefined) ?? String(base(arg));
     const spacing = (...args: ReadonlyArray<number | string>): string => {
       if (args.length === 1) {
-        const only = args[0];
-        const step = typeof only === 'string' ? resolved[only] : undefined;
-        return step === undefined ? String(base(only)) : step;
+        return resolveArg(args[0]);
       }
-      let keyed = false;
-      for (let i = 0; i < args.length; i += 1) {
-        const arg = args[i];
-        if (typeof arg === 'string' && resolved[arg] !== undefined) {
-          keyed = true;
-          break;
-        }
-      }
-      if (!keyed) {
+      if (!args.some((arg) => typeof arg === 'string' && resolved[arg] !== undefined)) {
         return String(base(...args));
       }
-      let out = '';
-      for (let i = 0; i < args.length; i += 1) {
-        const arg = args[i];
-        const step = typeof arg === 'string' ? resolved[arg] : undefined;
-        out += (i === 0 ? '' : ' ') + (step === undefined ? String(base(arg)) : step);
-      }
-      return out;
+      return args.map(resolveArg).join(' ');
     };
     (spacing as any).mui = true;
     (spacing as any).keys = stepKeys;
@@ -153,22 +126,23 @@ export function applyDensity<T extends EnhanceableTheme>(
     };
   }
 
+  const densityScale = { spacing: spacingScale } as ResolvedDensityScale;
+  const sizingVars = {} as Record<DensitySizingKey, string>;
+
   SIZING_KEYS.forEach((key) => {
-    theme[key] = sizingPx(key, scaleOverrides);
+    const px = scaleOverrides?.[key] ?? DEFAULT_SIZING_PX[key];
+    const pxStr = `${px}px`;
+    const varName = `${varPrefix}${key}`;
+    densityScale[key] = px;
+    theme[key] = pxStr;
+    rootVars[varName] = pxStr;
+    if (hasVars) {
+      sizingVars[key] = `var(${varName}, ${pxStr})`;
+    }
   });
-  theme.unstable_densityScale = {
-    spacing: Object.fromEntries(
-      DENSITY_KEYS.map((key) => [key, overrides.spacing?.[key] ?? DEFAULT_STEP_PX[key]]),
-    ) as Record<DensityKey, number>,
-    touchTarget: overrides.touchTarget ?? DEFAULT_SIZING_PX.touchTarget,
-    iconSize: overrides.iconSize ?? DEFAULT_SIZING_PX.iconSize,
-  };
+  theme.unstable_densityScale = densityScale;
 
   if (themeInput.vars) {
-    const sizingVars = {} as Record<DensitySizingKey, string>;
-    SIZING_KEYS.forEach((key) => {
-      sizingVars[key] = densitySizing(themeInput, key, scaleOverrides);
-    });
     theme.vars = { ...themeInput.vars, ...sizingVars };
     const prevGenerateThemeVars = themeInput.generateThemeVars;
     if (prevGenerateThemeVars) {
@@ -176,20 +150,10 @@ export function applyDensity<T extends EnhanceableTheme>(
     }
   }
 
-  if (theme.generateStyleSheets) {
-    const rootVars: Record<string, string> = {};
-    DENSITY_KEYS.forEach((key) => {
-      rootVars[stepVarName(key)] = stepValues[key];
-    });
-    SIZING_KEYS.forEach((key) => {
-      rootVars[cssVarName(themeInput, key)] = sizingPx(key, scaleOverrides);
-    });
-    const prevStyleSheets = themeInput.generateStyleSheets;
+  const prevStyleSheets = themeInput.generateStyleSheets;
+  if (prevStyleSheets) {
     const rootSelector = themeInput.rootSelector || ':root';
-    theme.generateStyleSheets = () => [
-      ...(prevStyleSheets ? prevStyleSheets() : []),
-      { [rootSelector]: rootVars },
-    ];
+    theme.generateStyleSheets = () => [...prevStyleSheets(), { [rootSelector]: rootVars }];
   }
 
   return theme;
