@@ -442,6 +442,10 @@ describe('syncCareers', () => {
         '  - description: "Old description." → "Help us reach operational excellence."',
         '  - role page content',
         '',
+        '### Deleted pages of closed roles (Markdown kept)',
+        '',
+        '- `/careers/designer/`',
+        '',
         '### Changed files',
         '',
         '- `docs/data/careers/operations-engineer.md`',
@@ -500,7 +504,7 @@ describe('syncCareers', () => {
       expect(result.pages[0].content).to.contain('<p class="description">Old description.</p>');
     });
 
-    it('adds new roles, creates categories, and unlists closed roles while keeping their pages', () => {
+    it('adds new roles, creates categories, and deletes the pages of closed roles', () => {
       const designerId = '11111111-2222-4333-8444-555555555555';
       const legalId = '66666666-7777-4888-8999-000000000000';
       const result = run(
@@ -570,9 +574,9 @@ describe('syncCareers', () => {
       expect(result.nextRolesData).to.deep.equal([{ title: 'Legal', roles: [] }]);
       expect(result.ashbyJobs).to.deep.equal({
         [designerId]: '/careers/designer-2/',
-        [operationsId]: '/careers/operations-engineer/',
         [legalId]: '/careers/legal-counsel/',
       });
+      expect(result.deletedPages).to.deep.equal(['designer.js', 'operations-engineer.js']);
       expect(result.pages.map((page) => page.file)).to.deep.equal([
         'designer-2.md',
         'designer-2.js',
@@ -590,9 +594,14 @@ describe('syncCareers', () => {
         `- [Designer](https://mui.com/careers/designer-2/) ([Ashby](https://jobs.ashbyhq.com/MUI/${designerId})) in Design (new page)`,
         `- [Legal Counsel](https://mui.com/careers/legal-counsel/) ([Ashby](https://jobs.ashbyhq.com/MUI/${legalId})) in Legal (new page)`,
         '',
-        '### Removed from open roles (pages kept)',
+        '### Removed from open roles',
         '',
         '- Operations Engineer in Operations (`/careers/operations-engineer/`)',
+        '',
+        '### Deleted pages of closed roles (Markdown kept)',
+        '',
+        '- `/careers/designer/`',
+        '- `/careers/operations-engineer/`',
         '',
         '### Removed from next roles (now open)',
         '',
@@ -602,6 +611,52 @@ describe('syncCareers', () => {
         '',
         '- `docs/data/careers/openRoles.json`',
       ]);
+    });
+
+    it('keeps the pages of next roles', () => {
+      const result = run(
+        [],
+        [],
+        [
+          {
+            title: 'Operations',
+            roles: [
+              {
+                title: 'Operations Engineer',
+                description: 'Soon.',
+                url: '/careers/operations-engineer/',
+              },
+            ],
+          },
+        ],
+      );
+
+      expect(result.deletedPages).to.deep.equal(['designer.js']);
+      expect(result.ashbyJobs).to.deep.equal({ [operationsId]: '/careers/operations-engineer/' });
+    });
+
+    it('restores the deleted page and its redirect when a role reopens', () => {
+      const input = {
+        now,
+        descriptions: {},
+        openRolesData: [],
+        nextRolesData: [],
+        existingRoleFiles: [operationsPage],
+        entries: ['operations-engineer.md'],
+      };
+
+      const closed = syncCareers({ ...input, jobs: [] });
+      expect(closed.deletedPages).to.deep.equal([]);
+      expect(closed.ashbyJobs).to.deep.equal({});
+
+      const reopened = syncCareers({ ...input, jobs: [operationsJob] });
+      expect(reopened.pages.map((page) => page.file)).to.deep.equal([
+        'operations-engineer.md',
+        'operations-engineer.js',
+      ]);
+      expect(reopened.ashbyJobs).to.deep.equal({
+        [operationsId]: '/careers/operations-engineer/',
+      });
     });
 
     it('produces no changes when a role added by an open sync PR closes again', () => {
