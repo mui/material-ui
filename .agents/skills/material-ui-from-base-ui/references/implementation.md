@@ -92,6 +92,7 @@ const TaskBar = React.forwardRef(function TaskBar(
 ```
 
 - The inner Base UI parts render **inside** the root's `render` callback. The owner state and classes are computed once there, with live state, and every slot shares them.
+- When the Base UI root has no state (Meter), compute the owner state in the component and pass the parts as children of the Base UI root. `baseProps.children` then holds the parts and Base UI's hidden text.
 - **No hooks in a `render` callback.** `useSlot` runs in the adapter component.
 - Destructure every prop that Base UI or a slot uses, and pass each to Base UI by name. What stays in `other` lands on the root element. `className`, `style`, and `sx` can stay in `other`, because `useSlot` merges them.
 - Read `disabled`, `readOnly`, `required`, and `valid` from `baseState`, not from props. A Base UI `Field` or `Fieldset` can set them: `error: error || baseState.valid === false`.
@@ -184,6 +185,7 @@ Base UI props → additionalProps → other (root only) → slotProps.<slot>
 - **`mergeProps` doesn't merge refs.** Outside `useSlot`, combine them with `useForkRef`, or pass the ref to the Base UI part, which puts it in `baseProps`.
 - **Consumer handlers set to `undefined`** are ignored by `useSlot`. When you call `mergeProps` yourself with consumer props, filter them first (`omitNullishEventHandlers` in NumberField), or they erase Base UI's.
 - **Values that must win** go after the slot props in the JSX: the owned state (`disabled`, `size`), `role`, and the resolved ARIA IDs.
+- **An ARIA prop that the consumer sets to `undefined`** (`aria-valuetext`) erases the value that Base UI computes. Destructure it, and pass it on only when it has a value.
 - **`aria-invalid={undefined}` from Base UI** must not clear the one from Material UI. Drop the key when it is undefined.
 
 ### Material inputs
@@ -267,8 +269,9 @@ const TaskBarIndicator = styled('div', {
 - Read values from `(theme.vars || theme)`, and use `theme.alpha()` for transparency.
 - Use an object rule for equality, also for several keys. Use a callback only for `||`, `!==`, or a content check. With `satisfies`, `({ ownerState }) => …` needs no annotation.
 - An object rule matches the slot's prop **or** `ownerState`. When a slot has its own value for a shared key (`slotProps.incrementButton.size`), put the resolved value in that slot's `ownerState`.
-- Color rules come from the palette, so custom colors work: `Object.entries(theme.palette).filter(createSimplePaletteValueFilter())`.
+- Color rules come from the palette, so custom colors work: `Object.entries(theme.palette).filter(createSimplePaletteValueFilter())`. In TypeScript the keys lose their type, so copy `getPaletteColors` from `MeterPartSlot.tsx`.
 - Keep the specificity of default styles at one class, so theme overrides win. Don't use `label + &`. Use a `variants` rule. When styling through a Material UI root whose own theme key should win, wrap it in `:where()`, as `OTPFieldInput` does.
+- **A color that differs in dark mode goes in a CSS variable** (`--AppBar-background`, `--Meter-trackColor`), and `theme.applyStyles('dark', …)` changes only the variable. A dark rule on `backgroundColor` itself beats `styleOverrides` when the theme uses a class or data selector.
 - Expose a size that the density theme changes as a CSS variable: `--NumberField-buttonPadding`.
 - Use logical properties (`marginInlineStart`) so RTL works.
 - Match the closest component's height, spacing, hover, focus, and disabled look. Compare them side by side in each variant and size, with a 20px root font size too.

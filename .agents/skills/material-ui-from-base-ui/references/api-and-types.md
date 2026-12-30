@@ -159,7 +159,7 @@ export type {
 
 ## propTypes
 
-`pnpm proptypes` generates them. Write a value by hand only when the generated one is wrong, and keep the marker so that the generator leaves it alone:
+`pnpm proptypes --pattern <Name>` generates them for one component. Write a value by hand only when the generated one is wrong, and keep the marker so that the generator leaves it alone:
 
 ```tsx
 color: PropTypes /* @typescript-to-proptypes-ignore */
