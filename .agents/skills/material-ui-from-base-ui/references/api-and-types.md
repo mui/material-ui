@@ -41,9 +41,12 @@ import type { TaskBarClasses } from './taskBarClasses';
 type RootProps = BaseProgress.Root.Props;
 type PartSlotProps<Element extends React.ElementType, Overrides> = SlotComponentProps<
   Element,
+  // A slot's own `color` would recolor only that slot, and `ownerState.color` wouldn't match it.
   // Without `apply`, a function also matches the object form, and its return value isn't checked.
   Overrides &
-    Partial<Record<'apply' | 'component', undefined>> & { sx?: SxProps<Theme> | undefined },
+    Partial<Record<'apply' | 'color' | 'component', undefined>> & {
+      sx?: SxProps<Theme> | undefined;
+    },
   TaskBarOwnerState
 >;
 
@@ -132,6 +135,7 @@ export interface TaskBarOwnerState extends TaskBarProps {
 - **`render` on a slot**: `Pick<BaseX.Part.Props, 'render'>` when a Base UI part is behind it. For a Material-only slot, `Pick<useRender.ComponentProps<'label', BaseX.Root.State>, 'render'>`.
 - **Handlers merged with Base UI's** are typed with `WithCancellableEvents<Props>`, so `event.preventBaseUIHandler()` type-checks.
 - **Every `slotProps` entry sets `apply` and `component` to `undefined`** (`LayoutSlotProps` in OTPField). A function matches an object type whose keys are all optional, so without `apply` a callback can return anything. NumberField doesn't have this yet.
+- **Every slot that the component's `color` styles also sets `color` to `undefined`.** React's HTML attributes include `color`, and a palette variant matches the slot's own prop as well as `ownerState.color`. So `slotProps.track.color` would recolor only the track. A slot built on a Material UI component with a `color` of its own, such as an `IconButton`, keeps it.
 - **Owned props are `undefined` in `slotProps`**: `Partial<Record<'disabled' | 'error' | 'size', undefined>>`. This covers values a slot must not override, and content that has its own prop (`children` of the label).
 - **`OwnerState`** extends the props and makes every defaulted key `NonNullable`. Add live Base UI flags here, not in the props.
 - **Augmentation interfaces**: `<Name>PropsColorOverrides`, `<Name>PropsSizeOverrides`, and one `<Name><Slot>SlotPropsOverrides` per slot. When the root is a `FormControl`, a custom size also needs `FormControlPropsSizeOverrides`. Say so in the docs.

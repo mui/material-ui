@@ -41,7 +41,7 @@ One test, or one `it.each` table, per line. Skip a line that doesn't apply.
 | `render` keeps styles | With an element on the root and on each inner slot: new tag, slot class, Material UI base class, ref, accessible name                 |
 | `render` state        | A callback receives live Base UI state, before and after an interaction                                                               |
 | `slots` wins          | With both set, the replacement is in the document **and** gets no `render`, `internalRender`, `as`, or `component`                    |
-| `component` ignored   | Passed from JavaScript at the top level, in a `slotProps` object, and in a callback                                                   |
+| `component` ignored   | Passed from JavaScript at the top level, in a `slotProps` object, and in a callback. Each logs its error (`toErrorDev`)               |
 | Handler order         | Consumer, Base UI, theme. `preventBaseUIHandler()` stops the behavior. An `undefined` handler doesn't remove Base UI's                |
 | Theme input props     | `slotProps.input` from `MuiInputBase` and from each variant's key: its handler runs, and Base UI's attributes win                     |
 | Callbacks             | One test maps each interaction to `[value, details.reason]` for every callback                                                        |
@@ -85,7 +85,7 @@ Do this before you call the tests done:
 `<Name>.spec.tsx`, checked by `pnpm typescript`:
 
 - Valid use: callback parameters, `slotProps` callbacks receiving `ownerState`, and `render` receiving the Base UI state (`expectType`).
-- One `@ts-expect-error` per rejected API, with the reason in the comment: `component` on the root, in a slot, and returned from a `slotProps` callback, owned props in `slotProps.root`, an unknown color, a Base UI prop that isn't exposed.
+- One `@ts-expect-error` per rejected API, with the reason in the comment: `component` on the root, in a slot, and returned from a `slotProps` callback, `color` in a slot, owned props in `slotProps.root`, an unknown color, a Base UI prop that isn't exposed.
 - The behavior props match Base UI's (`Pick` compared with `expectType`), so an upstream type change fails here.
 - No `data-*` keys in `slotProps`, and no casts to allow them.
 
@@ -94,6 +94,7 @@ Module augmentation (custom `color` and `size`, theme `variants` that read live 
 ## Visual
 
 - Every demo is a screenshot already. Add a fixture in `test/regressions/fixtures/<Name>/` only for a state that no demo shows: empty, large root font, awkward combinations.
+- Show `color="inherit"` on a colored background with white text, and with every text slot visible. On the default background, text that doesn't inherit looks correct.
 - A focused or edited state goes in `test/regressions/index.test.js`.
 - Forced colors: a test in the same file that calls `page.emulateMedia({ forcedColors: 'active' })`, as for `Switch` and `Meter`. Its fixture includes a theme with `modularCssLayers`.
 - Run it with `pnpm test:regressions:build`, then `pnpm test:regressions:run -t <Name>`. The run deletes `test/regressions/screenshots/chrome` first, so check for screenshots that someone wants to keep.

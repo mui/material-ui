@@ -44,7 +44,8 @@ Use the closest component's page as the model for wording. Keep this order, and 
 ### Customization
 
 - Open with the standard two sentences that link to the overrides page.
-- **Rendering custom elements**: `render` on the root, then `slotProps.<slot>.render`. Say to spread the props and forward the ref, and when to set `nativeButton`. Include a demo only for a real use, such as a live status in the helper text. Swapping in an arbitrary element teaches nothing.
+- **Rendering custom elements**: `render` on the root, then `slotProps.<slot>.render`. Say to spread the props and forward the ref, and when to set `nativeButton`. Include a demo only for a real use, such as a live status in the helper text. Swapping in an arbitrary element teaches nothing. Without a demo, show a short `jsx` block with `render` as an element and as a callback. Then say that the component doesn't support `component`, and why, as on the Meter page.
+- **The element in a `render` example must allow the component's role.** `<section>` doesn't allow `role="meter"`, for example. Check it with axe's `aria-allowed-role` rule. A `<div>` or a Material UI component that renders one, such as `Paper`, always works.
 - **Replacing slots**: `slots` takes precedence over `render`. Link to the API page. Say what a replacement root must provide (`FormControl`). Say to spread the props without `ownerState`, which causes a React warning on a DOM element.
 - **Theme overrides**: a demo, then the selectors for elements and states without their own key (`&.MuiNumberField-scrubbing`). Custom sizes and the interfaces to augment.
 - **State data attributes**: which slots carry them, a table of attribute and "Present when", and a note to write `[data-disabled]`, not `[data-disabled="true"]`. Point to the state classes for focus and error. Leave the section out when the Base UI part has none.

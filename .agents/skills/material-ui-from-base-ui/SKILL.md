@@ -58,19 +58,20 @@ Merged code on the base branch wins, then NumberField and OTPField with their la
 | Live state in theme `variants`     | Add the owner state to `ComponentsOwnerStateList`, so `props: { scrubbing: true }` type-checks | Limit `variants` to props (#49684)                                                 |
 | Typing styles that have `variants` | `satisfies Interpolation<StyleProps>` on the object that `memoTheme` returns                   | A new `memoTheme` overload (proposed in review, not adopted)                       |
 | High contrast                      | `forced-colors` styles in the component, as in `Slider` and `Badge` (#48320)                   | New entries in `enhanceHighContrast`, an opt-in fix for older components (Menu v2) |
+| `component` from JavaScript        | Log an error that points to `render`, with `warnUnsupportedComponentProp`                      | Ignore it silently, as NumberField and OTPField still do at the commits above      |
 | `overridesResolver`                | Never set it. Style nested elements and states through selectors in `root`                     | Copy the one in `OTPFieldInputElement`, a special case for its `input` key         |
 | Base UI in the docs prose          | One sentence with a link in the intro, and the data attributes section                         | Explaining the component through Base UI                                           |
 
 ## API rules
 
-1. **`render`, never `component`.** The root and every public part that renders an element take `render`. Every inner slot takes `slotProps.<slot>.render`. The types reject `component`, and a `component` passed from JavaScript is ignored.
+1. **`render`, never `component`.** The root and every public part that renders an element take `render`. Every inner slot takes `slotProps.<slot>.render`. The types reject `component`. A `component` passed from JavaScript is ignored, and logs an error in development.
 2. **`render` keeps the Material styles, `slots` replaces them.** When both are set for a slot, `slots` wins and the replacement receives no `render`.
 3. **`render` does not apply** to a part that renders no element (a context-only root) or to a transition slot. It is required on a trigger that users place and style themselves.
 4. **Behavior props keep Base UI names and signatures**: `onValueChange(value, details)`, `onOpenChange(open, details)`, `min`, `side`. Forward each one by name. A new upstream prop must not reach the types or the DOM by accident.
 5. **Presentation props keep Material UI names, values, and defaults**, taken from the closest existing component: `variant`, `size`, `color`, `margin`, `fullWidth`, `label`, `helperText`, `error`, `startAdornment`.
 6. **`slots` and `slotProps` reach every styled element.** `slotProps.<slot>` takes an object or a callback that receives the resolved `ownerState`.
 7. **`ownerState` is the resolved state**: props with defaults applied, plus Base UI's live flags (`disabled`, `scrubbing`). A `render` callback receives the Base UI state unchanged.
-8. **One owner per piece of state.** A prop that several slots depend on (`disabled`, `size`, `error`) is set on the component only. It is typed `undefined` in `slotProps.root` and applied after the slot props.
+8. **One owner per piece of state.** A prop that several slots depend on (`color`, `disabled`, `size`, `error`) is set on the component only. It is typed `undefined` in `slotProps.root` and applied after the slot props. `color` is `undefined` in every slot that it styles.
 9. **One component or several parts?** Default to one component with slots. Export a part only when users repeat, reorder, or place it themselves (`OTPFieldInput`, menu items). An exported part gets its own folder, subpath, theme key, classes, and API page.
 10. **Parts are flat PascalCase exports**, with no namespace object. New components have no `Unstable_` prefix. Only a successor to an existing component has one.
 

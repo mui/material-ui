@@ -51,7 +51,8 @@ const TaskBar = React.forwardRef(function TaskBar(
     ...other
   } = props;
   // TaskBar uses `render` to change elements, so useSlot must ignore `component`.
-  const slotProps = omitComponentFromSlotProps(slotPropsProp);
+  warnUnsupportedComponentProp('TaskBar', other);
+  const slotProps = omitComponentFromSlotProps(slotPropsProp, 'TaskBar');
   const externalForwardedProps = { ...other, component: undefined, slots, slotProps };
 
   return (
@@ -214,7 +215,8 @@ the `render` element's id (only without a replacement slot) → slotProps.<slot>
 
 - `htmlFor`, `aria-labelledby`, `aria-describedby`, and `aria-controls` all use the resolved ID. `slotProps.htmlInput.id` counts too.
 - When Base UI links a part by its `id` prop (`Meter.Label`, `Progress.Label`), pass the resolved ID to that Base UI part. A slot ID alone only reaches the DOM. Base UI registers it in an effect, so also set `aria-labelledby` yourself, or the server HTML has no name.
-- **Name**: `aria-labelledby`, then `aria-label`, then the visible label.
+- **Name**: `aria-labelledby`, then `aria-label`, then the visible label. Native `<input>` and `<meter>` elements use the same order. Some Base UI parts link their label even when `aria-label` is set (Meter, Progress), so pass `aria-labelledby` yourself, as `undefined` when `aria-label` is the name.
+- **An empty `aria-label` counts as unset.** Test `!ariaLabel`, not `ariaLabel == null`, or `aria-label=""` leaves the component without a name.
 - **Description**: join the helper text ID, the `aria-describedby` prop, slot IDs, then Base UI's `Field` IDs, without duplicates. A slot ID adds to the list and never replaces it.
 - An element with `role="group"` needs a name.
 - Omit the reference when its element isn't rendered.
@@ -270,6 +272,7 @@ const TaskBarIndicator = styled('div', {
 - Use an object rule for equality, also for several keys. Use a callback only for `||`, `!==`, or a content check. With `satisfies`, `({ ownerState }) => …` needs no annotation.
 - An object rule matches the slot's prop **or** `ownerState`. When a slot has its own value for a shared key (`slotProps.incrementButton.size`), put the resolved value in that slot's `ownerState`.
 - Color rules come from the palette, so custom colors work: `Object.entries(theme.palette).filter(createSimplePaletteValueFilter())`. In TypeScript the keys lose their type, so copy `getPaletteColors` from `MeterPartSlot.tsx`.
+- **`color="inherit"` applies to the text too.** A label or value that keeps `text.primary` is unreadable on a colored surface. Give every slot that sets a color an `inherit` variant. Don't make the text lighter with `opacity`: white on the default primary color is 4.60:1, and the minimum is 4.5:1.
 - Keep the specificity of default styles at one class, so theme overrides win. Don't use `label + &`. Use a `variants` rule. When styling through a Material UI root whose own theme key should win, wrap it in `:where()`, as `OTPFieldInput` does.
 - **A color that differs in dark mode goes in a CSS variable** (`--AppBar-background`, `--Meter-trackColor`), and `theme.applyStyles('dark', …)` changes only the variable. A dark rule on `backgroundColor` itself beats `styleOverrides` when the theme uses a class or data selector.
 - **High contrast is part of the component.** In forced colors the browser replaces background colors with the page color and removes shadows. Anything visible only through them (a bar, a track, a thumb) needs `'@media (forced-colors: active)'` styles with system colors, as in `Slider`, `Switch`, `Badge`, and `MeterPartSlot.tsx`. When `variants` set the same property, put the media query in a last variant with `props: {}`. Otherwise the variant wins under `modularCssLayers`.

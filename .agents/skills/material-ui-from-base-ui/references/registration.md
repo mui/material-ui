@@ -23,31 +23,73 @@ git fetch upstream pull/50240/head
 git show FETCH_HEAD:packages/mui-material/src/internal/RenderElement.tsx > packages/mui-material/src/internal/RenderElement.tsx
 ```
 
-NumberField and OTPField each carry their own copy of the next two helpers. A third component shares them instead. Create them if they don't exist:
+Meter added the next three helpers. NumberField and OTPField still carry their own copies of the first and the last, and don't log the error yet. Create the helpers if they don't exist:
 
 ```ts
-// src/utils/omitComponentFromSlotProps.ts (same name and purpose as in #49684)
+// src/utils/omitComponentFromSlotProps.ts (same purpose as in #49684, plus the component name)
 import resolveComponentProps from '@mui/utils/resolveComponentProps';
+import warnUnsupportedComponentProp from './warnUnsupportedComponentProp';
 
 /**
  * Drops `component` from every `slotProps` entry. Components built on Base UI customize the
  * element with `render`, but `useSlot` still honors a `component` passed from JavaScript.
+ * In development, `componentName` tells which component logs the error about it.
  */
 export default function omitComponentFromSlotProps<SlotProps extends object>(
   slotProps: SlotProps | undefined,
+  componentName: string,
 ): SlotProps | undefined {
   return (
     slotProps &&
     (Object.fromEntries(
       Object.entries(slotProps).map(([name, slotProp]) => [
         name,
-        (ownerState: object) => ({
-          ...resolveComponentProps(slotProp, ownerState),
-          component: undefined,
-        }),
+        (ownerState: object) => {
+          const props = resolveComponentProps(slotProp, ownerState);
+          warnUnsupportedComponentProp(componentName, props, name);
+          return { ...props, component: undefined };
+        },
       ]),
     ) as SlotProps)
   );
+}
+```
+
+```ts
+// src/utils/warnUnsupportedComponentProp.ts
+const loggedMessages = /* @__PURE__ */ new Set<string>();
+
+// Exported for the tests, because each message is logged only once.
+export function resetWarningFlags() {
+  loggedMessages.clear();
+}
+
+/**
+ * Logs an error in development when `props` contains `component`. Components built on Base UI
+ * customize the element with `render`. Their types reject `component`, but JavaScript can pass it.
+ *
+ * `props` are the props of the component, or of one of its slots when `slotName` is set.
+ */
+export default function warnUnsupportedComponentProp(
+  componentName: string,
+  props: object | undefined,
+  slotName?: string,
+) {
+  if (process.env.NODE_ENV !== 'production') {
+    if (!props || !('component' in props) || props.component == null) {
+      return;
+    }
+    const path = slotName ? `slotProps.${slotName}.` : '';
+    // The root slot takes `render` from the component itself.
+    const renderPath = slotName === 'root' ? '' : path;
+    const message =
+      `MUI: ${componentName} doesn't support the \`${path}component\` prop. ` +
+      `Use the \`${renderPath}render\` prop instead.`;
+    if (!loggedMessages.has(message)) {
+      loggedMessages.add(message);
+      console.error(message);
+    }
+  }
 }
 ```
 
