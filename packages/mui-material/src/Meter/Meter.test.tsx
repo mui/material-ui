@@ -50,6 +50,11 @@ describe('<Meter />', () => {
         props: { label: 'Storage', 'aria-label': 'Disk' },
       },
       {
+        source: 'the label when aria-label is empty',
+        name: 'Storage',
+        props: { label: 'Storage', 'aria-label': '' },
+      },
+      {
         source: 'aria-labelledby over the label',
         name: 'External name',
         props: { label: 'Storage', 'aria-labelledby': 'external-name' },

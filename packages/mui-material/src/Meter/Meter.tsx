@@ -79,7 +79,8 @@ const Meter = React.forwardRef(function Meter(
     ? undefined
     : unwrapRenderElement<{ id?: string | undefined }>(labelSlotProps?.render);
   const labelId = useId(labelElement?.props.id ?? labelSlotProps?.id);
-  const labelledBy = hasLabel && ariaLabel == null ? labelId : undefined;
+  // As on a native `<meter>`, `aria-label` replaces the label unless it's empty.
+  const labelledBy = hasLabel && !ariaLabel ? labelId : undefined;
 
   const renderPart = (
     name: Exclude<keyof MeterSlots, 'root'>,
