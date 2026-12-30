@@ -32,7 +32,7 @@ const tablelvl2 = {
 const defaultComponent = 'thead';
 
 const TableHead = React.forwardRef(function TableHead(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiTableHead' });
+  const props = useDefaultProps(inProps, 'MuiTableHead');
   const { className, component = defaultComponent, ...other } = props;
 
   const ownerState = {

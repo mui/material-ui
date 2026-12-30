@@ -42,10 +42,7 @@ const CardActionsRoot = styled('div', {
 });
 
 const CardActions = React.forwardRef(function CardActions(inProps, ref) {
-  const props = useDefaultProps({
-    props: inProps,
-    name: 'MuiCardActions',
-  });
+  const props = useDefaultProps(inProps, 'MuiCardActions');
 
   const { disableSpacing = false, className, ...other } = props;
 

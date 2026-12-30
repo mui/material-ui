@@ -172,7 +172,7 @@ const MenuItemRoot = styled(ButtonBase, {
 );
 
 const MenuItem = React.forwardRef(function MenuItem(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiMenuItem' });
+  const props = useDefaultProps(inProps, 'MuiMenuItem');
   const {
     autoFocus: shouldAutoFocusOnMount = false,
     component = 'li',

@@ -292,7 +292,7 @@ const SwitchThumb = styled('span', {
 );
 
 const Switch = React.forwardRef(function Switch(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiSwitch' });
+  const props = useDefaultProps(inProps, 'MuiSwitch');
   const {
     className,
     color = 'primary',

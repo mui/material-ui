@@ -50,10 +50,7 @@ const ListItemIconRoot = styled('div', {
  * A simple wrapper to apply `List` styles to an `Icon` or `SvgIcon`.
  */
 const ListItemIcon = React.forwardRef(function ListItemIcon(inProps, ref) {
-  const props = useDefaultProps({
-    props: inProps,
-    name: 'MuiListItemIcon',
-  });
+  const props = useDefaultProps(inProps, 'MuiListItemIcon');
 
   const { className, ...other } = props;
   const context = React.useContext(ListContext);

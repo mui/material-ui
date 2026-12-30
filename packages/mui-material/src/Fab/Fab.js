@@ -168,7 +168,7 @@ const FabRoot = styled(ButtonBase, {
 );
 
 const Fab = React.forwardRef(function Fab(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiFab' });
+  const props = useDefaultProps(inProps, 'MuiFab');
   const {
     children,
     className,

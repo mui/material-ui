@@ -188,7 +188,7 @@ const OutlinedInputInput = styled(InputBaseInput, {
 );
 
 const OutlinedInput = React.forwardRef(function OutlinedInput(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiOutlinedInput' });
+  const props = useDefaultProps(inProps, 'MuiOutlinedInput');
   const {
     fullWidth = false,
     inputComponent = 'input',

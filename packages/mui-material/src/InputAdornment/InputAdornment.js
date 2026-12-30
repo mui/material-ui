@@ -91,7 +91,7 @@ const InputAdornmentRoot = styled('div', {
 );
 
 const InputAdornment = React.forwardRef(function InputAdornment(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiInputAdornment' });
+  const props = useDefaultProps(inProps, 'MuiInputAdornment');
   const {
     children,
     className,

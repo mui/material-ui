@@ -86,7 +86,7 @@ export const ButtonBaseRoot = styled('button', {
  * It contains a load of style reset and some focus/ripple logic.
  */
 const ButtonBase = React.forwardRef(function ButtonBase(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiButtonBase' });
+  const props = useDefaultProps(inProps, 'MuiButtonBase');
   const {
     action,
     centerRipple = false,

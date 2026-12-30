@@ -28,10 +28,7 @@ const DialogTitleRoot = styled(Typography, {
 });
 
 const DialogTitle = React.forwardRef(function DialogTitle(inProps, ref) {
-  const props = useDefaultProps({
-    props: inProps,
-    name: 'MuiDialogTitle',
-  });
+  const props = useDefaultProps(inProps, 'MuiDialogTitle');
 
   const { className, id: idProp, ...other } = props;
   const ownerState = props;

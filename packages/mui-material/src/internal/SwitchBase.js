@@ -105,12 +105,12 @@ const SwitchBase = React.forwardRef(function SwitchBase(props, ref) {
     ...other
   } = props;
   const { nativeButton, ...buttonBaseProps } = other;
-  const [checked, setCheckedState] = useControlled({
-    controlled: checkedProp,
-    default: Boolean(defaultChecked),
-    name: 'SwitchBase',
-    state: 'checked',
-  });
+  const [checked, setCheckedState] = useControlled(
+    checkedProp,
+    Boolean(defaultChecked),
+    'SwitchBase',
+    'checked',
+  );
 
   const muiFormControl = useFormControl();
 

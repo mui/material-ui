@@ -75,7 +75,7 @@ const PaperRoot = styled('div', {
 );
 
 const Paper = React.forwardRef(function Paper(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiPaper' });
+  const props = useDefaultProps(inProps, 'MuiPaper');
   const theme = useTheme();
 
   const {

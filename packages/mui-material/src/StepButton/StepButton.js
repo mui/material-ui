@@ -87,7 +87,7 @@ const RovingStepButton = React.forwardRef(function RovingStepButton(props, ref) 
 });
 
 const StepButton = React.forwardRef(function StepButton(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiStepButton' });
+  const props = useDefaultProps(inProps, 'MuiStepButton');
   const { children, className, icon, optional, ...other } = props;
 
   const { disabled, active, index } = React.useContext(StepContext);

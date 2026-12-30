@@ -62,7 +62,7 @@ const MenuMenuList = styled(MenuList, {
 });
 
 const Menu = React.forwardRef(function Menu(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiMenu' });
+  const props = useDefaultProps(inProps, 'MuiMenu');
 
   const {
     autoFocus = true,

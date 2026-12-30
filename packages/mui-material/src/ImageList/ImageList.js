@@ -47,10 +47,7 @@ const ImageListRoot = styled('ul', {
 });
 
 const ImageList = React.forwardRef(function ImageList(inProps, ref) {
-  const props = useDefaultProps({
-    props: inProps,
-    name: 'MuiImageList',
-  });
+  const props = useDefaultProps(inProps, 'MuiImageList');
 
   const {
     children,

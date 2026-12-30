@@ -45,10 +45,7 @@ const ListItemAvatarRoot = styled('div', {
  * A simple wrapper to apply `List` styles to an `Avatar`.
  */
 const ListItemAvatar = React.forwardRef(function ListItemAvatar(inProps, ref) {
-  const props = useDefaultProps({
-    props: inProps,
-    name: 'MuiListItemAvatar',
-  });
+  const props = useDefaultProps(inProps, 'MuiListItemAvatar');
 
   const { className, ...other } = props;
   const context = React.useContext(ListContext);

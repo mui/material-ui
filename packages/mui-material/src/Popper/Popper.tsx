@@ -45,10 +45,7 @@ const Popper = React.forwardRef(function Popper(
   ref: React.ForwardedRef<HTMLDivElement>,
 ) {
   const isRtl = useRtl();
-  const props = useDefaultProps({
-    props: inProps,
-    name: 'MuiPopper',
-  });
+  const props = useDefaultProps(inProps, 'MuiPopper');
 
   const {
     anchorEl,

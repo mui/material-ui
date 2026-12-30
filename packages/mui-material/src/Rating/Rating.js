@@ -360,7 +360,7 @@ function defaultLabelText(value) {
 }
 
 const Rating = React.forwardRef(function Rating(inProps, ref) {
-  const props = useDefaultProps({ name: 'MuiRating', props: inProps });
+  const props = useDefaultProps(inProps, 'MuiRating');
   const {
     component = 'span',
     className,
@@ -388,11 +388,7 @@ const Rating = React.forwardRef(function Rating(inProps, ref) {
 
   const name = useId(nameProp);
 
-  const [valueDerived, setValueState] = useControlled({
-    controlled: valueProp,
-    default: defaultValue,
-    name: 'Rating',
-  });
+  const [valueDerived, setValueState] = useControlled(valueProp, defaultValue, 'Rating');
 
   const valueRounded = roundValueToPrecision(valueDerived, precision);
   const isRtl = useRtl();

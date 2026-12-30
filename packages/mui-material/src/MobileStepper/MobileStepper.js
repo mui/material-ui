@@ -132,7 +132,7 @@ const MobileStepperProgress = styled(LinearProgress, {
 });
 
 const MobileStepper = React.forwardRef(function MobileStepper(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiMobileStepper' });
+  const props = useDefaultProps(inProps, 'MuiMobileStepper');
   const {
     activeStep = 0,
     backButton,

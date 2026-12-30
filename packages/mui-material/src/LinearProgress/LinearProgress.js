@@ -422,7 +422,7 @@ const LinearProgressBar2 = styled('span', {
  * attribute to `true` on that region until it has finished loading.
  */
 const LinearProgress = React.forwardRef(function LinearProgress(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiLinearProgress' });
+  const props = useDefaultProps(inProps, 'MuiLinearProgress');
   const {
     className,
     color = 'primary',

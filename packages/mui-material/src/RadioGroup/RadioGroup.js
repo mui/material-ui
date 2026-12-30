@@ -22,7 +22,7 @@ const useUtilityClasses = (props) => {
 };
 
 const RadioGroup = React.forwardRef(function RadioGroup(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiRadioGroup' });
+  const props = useDefaultProps(inProps, 'MuiRadioGroup');
   const {
     // private
     // eslint-disable-next-line react/prop-types
@@ -39,11 +39,7 @@ const RadioGroup = React.forwardRef(function RadioGroup(inProps, ref) {
 
   const classes = useUtilityClasses(props);
 
-  const [value, setValueState] = useControlled({
-    controlled: valueProp,
-    default: defaultValue,
-    name: 'RadioGroup',
-  });
+  const [value, setValueState] = useControlled(valueProp, defaultValue, 'RadioGroup');
 
   React.useImperativeHandle(
     actions,

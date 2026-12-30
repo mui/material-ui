@@ -81,10 +81,7 @@ const ImageListItemRoot = styled('li', {
 });
 
 const ImageListItem = React.forwardRef(function ImageListItem(inProps, ref) {
-  const props = useDefaultProps({
-    props: inProps,
-    name: 'MuiImageListItem',
-  });
+  const props = useDefaultProps(inProps, 'MuiImageListItem');
 
   // TODO: - Use jsdoc @default?: "cols rows default values are for docs only"
   const { children, className, cols = 1, component = 'li', rows = 1, style, ...other } = props;

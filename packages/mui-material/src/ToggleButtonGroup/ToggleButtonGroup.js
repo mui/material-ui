@@ -134,7 +134,7 @@ const ToggleButtonGroupRoot = styled('div', {
 );
 
 const ToggleButtonGroup = React.forwardRef(function ToggleButtonGroup(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiToggleButtonGroup' });
+  const props = useDefaultProps(inProps, 'MuiToggleButtonGroup');
   const {
     children,
     className,

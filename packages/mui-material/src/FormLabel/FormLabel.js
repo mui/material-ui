@@ -85,7 +85,7 @@ const AsteriskComponent = styled('span', {
 );
 
 const FormLabel = React.forwardRef(function FormLabel(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiFormLabel' });
+  const props = useDefaultProps(inProps, 'MuiFormLabel');
   const {
     children,
     className,

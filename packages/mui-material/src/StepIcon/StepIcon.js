@@ -54,7 +54,7 @@ const StepIconText = styled('text', {
 );
 
 const StepIcon = React.forwardRef(function StepIcon(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiStepIcon' });
+  const props = useDefaultProps(inProps, 'MuiStepIcon');
   const {
     active = false,
     className: classNameProp,

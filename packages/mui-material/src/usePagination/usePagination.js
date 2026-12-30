@@ -19,12 +19,7 @@ export default function usePagination(props = {}) {
     ...other
   } = props;
 
-  const [page, setPageState] = useControlled({
-    controlled: pageProp,
-    default: defaultPage,
-    name: componentName,
-    state: 'page',
-  });
+  const [page, setPageState] = useControlled(pageProp, defaultPage, componentName, 'page');
 
   const handleClick = (event, value) => {
     if (!pageProp) {

@@ -58,7 +58,7 @@ const defaultComponent = 'tr';
  * based on the material table element parent (head, body, etc).
  */
 const TableRow = React.forwardRef(function TableRow(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiTableRow' });
+  const props = useDefaultProps(inProps, 'MuiTableRow');
   const {
     className,
     component = defaultComponent,

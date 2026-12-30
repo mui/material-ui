@@ -52,7 +52,7 @@ const MEDIA_COMPONENTS = ['video', 'audio', 'picture', 'iframe', 'img'];
 const IMAGE_COMPONENTS = ['picture', 'img'];
 
 const CardMedia = React.forwardRef(function CardMedia(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiCardMedia' });
+  const props = useDefaultProps(inProps, 'MuiCardMedia');
   const { children, className, component = 'div', image, src, style, ...other } = props;
 
   const isMediaComponent = MEDIA_COMPONENTS.includes(component);

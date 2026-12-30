@@ -28,7 +28,7 @@ const AccordionDetailsRoot = styled('div', {
 );
 
 const AccordionDetails = React.forwardRef(function AccordionDetails(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiAccordionDetails' });
+  const props = useDefaultProps(inProps, 'MuiAccordionDetails');
   const { className, ...other } = props;
   const ownerState = props;
   const classes = useUtilityClasses(ownerState);

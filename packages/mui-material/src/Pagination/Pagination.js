@@ -55,7 +55,7 @@ function defaultGetAriaLabel(type, page, selected) {
 }
 
 const Pagination = React.forwardRef(function Pagination(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiPagination' });
+  const props = useDefaultProps(inProps, 'MuiPagination');
   const {
     boundaryCount = 1,
     className,

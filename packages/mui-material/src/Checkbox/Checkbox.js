@@ -122,7 +122,7 @@ const defaultIcon = <CheckBoxOutlineBlankIcon />;
 const defaultIndeterminateIcon = <IndeterminateCheckBoxIcon />;
 
 const Checkbox = React.forwardRef(function Checkbox(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiCheckbox' });
+  const props = useDefaultProps(inProps, 'MuiCheckbox');
   const {
     checkedIcon = defaultCheckedIcon,
     color = 'primary',

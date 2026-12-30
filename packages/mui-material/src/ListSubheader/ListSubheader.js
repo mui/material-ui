@@ -92,7 +92,7 @@ const ListSubheaderRoot = styled('li', {
 );
 
 const ListSubheader = React.forwardRef(function ListSubheader(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiListSubheader' });
+  const props = useDefaultProps(inProps, 'MuiListSubheader');
   const {
     className,
     color = 'default',

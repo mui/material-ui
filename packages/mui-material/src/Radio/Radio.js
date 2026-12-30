@@ -120,7 +120,7 @@ const defaultCheckedIcon = <RadioButtonIcon checked />;
 const defaultIcon = <RadioButtonIcon />;
 
 const Radio = React.forwardRef(function Radio(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiRadio' });
+  const props = useDefaultProps(inProps, 'MuiRadio');
   const {
     checked: checkedProp,
     checkedIcon = defaultCheckedIcon,

@@ -70,7 +70,7 @@ const CardActionAreaFocusHighlight = styled('span', {
 );
 
 const CardActionArea = React.forwardRef(function CardActionArea(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiCardActionArea' });
+  const props = useDefaultProps(inProps, 'MuiCardActionArea');
   const {
     children,
     className,

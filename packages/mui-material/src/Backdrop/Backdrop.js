@@ -49,7 +49,7 @@ const BackdropRoot = styled('div', {
 });
 
 const Backdrop = React.forwardRef(function Backdrop(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiBackdrop' });
+  const props = useDefaultProps(inProps, 'MuiBackdrop');
   const {
     children,
     className,

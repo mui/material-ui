@@ -57,7 +57,7 @@ TablePaginationActionsButton.propTypes /* remove-proptypes */ = {
 };
 
 const TablePaginationActions = React.forwardRef(function TablePaginationActions(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiTablePaginationActions' });
+  const props = useDefaultProps(inProps, 'MuiTablePaginationActions');
 
   const {
     className,

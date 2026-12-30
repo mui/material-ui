@@ -95,7 +95,7 @@ const SvgIconRoot = styled('svg', {
 );
 
 const SvgIcon = React.forwardRef(function SvgIcon(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiSvgIcon' });
+  const props = useDefaultProps(inProps, 'MuiSvgIcon');
   const {
     children,
     className,

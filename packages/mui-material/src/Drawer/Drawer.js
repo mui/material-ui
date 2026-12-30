@@ -176,7 +176,7 @@ export function getAnchor({ direction }, anchor) {
  * when `variant="temporary"` is set.
  */
 const Drawer = React.forwardRef(function Drawer(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiDrawer' });
+  const props = useDefaultProps(inProps, 'MuiDrawer');
   const theme = useTheme();
   const isRtl = useRtl();
   const defaultTransitionDuration = {

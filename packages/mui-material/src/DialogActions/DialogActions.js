@@ -44,10 +44,7 @@ const DialogActionsRoot = styled('div', {
 });
 
 const DialogActions = React.forwardRef(function DialogActions(inProps, ref) {
-  const props = useDefaultProps({
-    props: inProps,
-    name: 'MuiDialogActions',
-  });
+  const props = useDefaultProps(inProps, 'MuiDialogActions');
 
   const { className, disableSpacing = false, ...other } = props;
   const ownerState = { ...props, disableSpacing };

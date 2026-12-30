@@ -55,7 +55,7 @@ const TabScrollButtonRoot = styled(ButtonBase, {
 });
 
 const TabScrollButton = React.forwardRef(function TabScrollButton(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiTabScrollButton' });
+  const props = useDefaultProps(inProps, 'MuiTabScrollButton');
   const {
     className,
     slots = {},

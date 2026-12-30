@@ -199,7 +199,7 @@ const TabRoot = styled(ButtonBase, {
 );
 
 const Tab = React.forwardRef(function Tab(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiTab' });
+  const props = useDefaultProps(inProps, 'MuiTab');
   const {
     className,
     disabled = false,

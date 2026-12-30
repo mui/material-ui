@@ -137,7 +137,7 @@ const StyledListItemSecondaryAction = styled(ListItemSecondaryAction, {
 })({});
 
 const ListItem = React.forwardRef(function ListItem(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiListItem' });
+  const props = useDefaultProps(inProps, 'MuiListItem');
   const {
     alignItems = 'center',
     children: childrenProp,

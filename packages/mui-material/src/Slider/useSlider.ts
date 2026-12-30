@@ -276,11 +276,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
   // lastChangedValueRef is updated whenever onChange is triggered.
   const lastChangedValueRef = React.useRef<number | number[] | null>(null);
 
-  const [valueDerived, setValueState] = useControlled({
-    controlled: valueProp,
-    default: defaultValue ?? min,
-    name: 'Slider',
-  });
+  const [valueDerived, setValueState] = useControlled(valueProp, defaultValue ?? min, 'Slider');
 
   const handleChange = useEventCallback(
     (event: Event | React.SyntheticEvent, value: number | number[], thumbIndex: number) => {

@@ -62,7 +62,7 @@ const ToolbarRoot = styled('div', {
 );
 
 const Toolbar = React.forwardRef(function Toolbar(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiToolbar' });
+  const props = useDefaultProps(inProps, 'MuiToolbar');
   const {
     className,
     component = 'div',

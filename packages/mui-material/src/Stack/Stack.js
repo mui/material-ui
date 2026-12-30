@@ -9,7 +9,7 @@ const Stack = createStack({
     name: 'MuiStack',
     slot: 'Root',
   }),
-  useThemeProps: (inProps) => useDefaultProps({ props: inProps, name: 'MuiStack' }),
+  useThemeProps: (inProps) => useDefaultProps(inProps, 'MuiStack'),
 });
 
 Stack.propTypes /* remove-proptypes */ = {

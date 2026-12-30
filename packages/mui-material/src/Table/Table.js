@@ -54,7 +54,7 @@ const TableRoot = styled('table', {
 const defaultComponent = 'table';
 
 const Table = React.forwardRef(function Table(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiTable' });
+  const props = useDefaultProps(inProps, 'MuiTable');
   const {
     className,
     component = defaultComponent,

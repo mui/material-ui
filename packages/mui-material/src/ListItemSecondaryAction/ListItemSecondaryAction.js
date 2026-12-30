@@ -45,7 +45,7 @@ const ListItemSecondaryActionRoot = styled('div', {
  * Must be used as the last child of ListItem to function properly.
  */
 const ListItemSecondaryAction = React.forwardRef(function ListItemSecondaryAction(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiListItemSecondaryAction' });
+  const props = useDefaultProps(inProps, 'MuiListItemSecondaryAction');
   const { className, component, ...other } = props;
   const context = React.useContext(ListContext);
   const ownerState = { ...props, disableGutters: context.disableGutters };

@@ -426,7 +426,7 @@ const AutocompleteGroupUl = styled('ul', {
 export { createFilterOptions };
 
 const Autocomplete = React.forwardRef(function Autocomplete(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiAutocomplete' });
+  const props = useDefaultProps(inProps, 'MuiAutocomplete');
 
   /* eslint-disable @typescript-eslint/no-unused-vars */
   const {

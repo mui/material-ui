@@ -20,7 +20,7 @@ const Container = createContainer({
       ];
     },
   }),
-  useThemeProps: (inProps) => useDefaultProps({ props: inProps, name: 'MuiContainer' }),
+  useThemeProps: (inProps) => useDefaultProps(inProps, 'MuiContainer'),
 });
 
 Container.propTypes /* remove-proptypes */ = {

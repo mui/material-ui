@@ -23,9 +23,11 @@ export interface UseControlledProps<T = unknown> {
 }
 
 export default function useControlled<T = unknown>(
-  props: UseControlledProps<T>,
+  controlled: T | undefined,
+  defaultProp: T | undefined,
+  name: string,
+  state = 'value',
 ): [T, React.Dispatch<React.SetStateAction<T | undefined>>] {
-  const { controlled, default: defaultProp, name, state = 'value' } = props;
   // isControlled is ignored in the hook dependency lists as it should never change.
   const { current: isControlled } = React.useRef(controlled !== undefined);
   const [valueState, setValue] = React.useState<T | undefined>(defaultProp);

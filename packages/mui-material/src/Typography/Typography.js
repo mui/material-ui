@@ -116,7 +116,7 @@ const defaultVariantMapping = {
 };
 
 const Typography = React.forwardRef(function Typography(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiTypography' });
+  const props = useDefaultProps(inProps, 'MuiTypography');
 
   const {
     color,

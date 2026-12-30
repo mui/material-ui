@@ -18,11 +18,7 @@ type TestComponentProps<T> = TestProps<T> & {
 type SetProps = <T>(props: TestProps<T>) => void;
 
 function TestComponent<T>({ value: valueProp, defaultValue, children }: TestComponentProps<T>) {
-  const [value, setValue] = useControlled({
-    controlled: valueProp,
-    default: defaultValue,
-    name: 'TestComponent',
-  });
+  const [value, setValue] = useControlled(valueProp, defaultValue, 'TestComponent');
   return children({ value, setValue });
 }
 
@@ -129,11 +125,7 @@ describe('useControlled', () => {
 
     it('should not warn when an array', () => {
       function TestComponentArray() {
-        useControlled({
-          controlled: undefined,
-          default: [],
-          name: 'TestComponent',
-        });
+        useControlled(undefined, [], 'TestComponent');
         return null;
       }
 

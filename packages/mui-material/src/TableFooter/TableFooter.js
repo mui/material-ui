@@ -32,7 +32,7 @@ const tablelvl2 = {
 const defaultComponent = 'tfoot';
 
 const TableFooter = React.forwardRef(function TableFooter(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiTableFooter' });
+  const props = useDefaultProps(inProps, 'MuiTableFooter');
   const { className, component = defaultComponent, ...other } = props;
 
   const ownerState = {

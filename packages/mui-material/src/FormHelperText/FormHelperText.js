@@ -77,7 +77,7 @@ const FormHelperTextRoot = styled('p', {
 );
 
 const FormHelperText = React.forwardRef(function FormHelperText(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiFormHelperText' });
+  const props = useDefaultProps(inProps, 'MuiFormHelperText');
   const {
     children,
     className,

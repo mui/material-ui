@@ -107,7 +107,7 @@ const AccordionSummaryExpandIconWrapper = styled('span', {
 );
 
 const AccordionSummary = React.forwardRef(function AccordionSummary(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiAccordionSummary' });
+  const props = useDefaultProps(inProps, 'MuiAccordionSummary');
   const {
     children,
     className,

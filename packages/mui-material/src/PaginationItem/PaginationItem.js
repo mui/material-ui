@@ -302,7 +302,7 @@ const PaginationItemPageIcon = styled('div', {
 );
 
 const PaginationItem = React.forwardRef(function PaginationItem(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiPaginationItem' });
+  const props = useDefaultProps(inProps, 'MuiPaginationItem');
   const {
     className,
     color = 'standard',

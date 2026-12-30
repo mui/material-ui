@@ -75,7 +75,7 @@ const StepRoot = styled('li', {
 });
 
 const Step = React.forwardRef(function Step(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiStep' });
+  const props = useDefaultProps(inProps, 'MuiStep');
   const {
     active: activeProp,
     children,

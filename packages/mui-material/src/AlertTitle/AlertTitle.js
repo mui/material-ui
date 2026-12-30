@@ -32,10 +32,7 @@ const AlertTitleRoot = styled(Typography, {
 );
 
 const AlertTitle = React.forwardRef(function AlertTitle(inProps, ref) {
-  const props = useDefaultProps({
-    props: inProps,
-    name: 'MuiAlertTitle',
-  });
+  const props = useDefaultProps(inProps, 'MuiAlertTitle');
 
   const { className, ...other } = props;
 

@@ -161,10 +161,7 @@ const ImageListItemBarActionIcon = styled('div', {
 });
 
 const ImageListItemBar = React.forwardRef(function ImageListItemBar(inProps, ref) {
-  const props = useDefaultProps({
-    props: inProps,
-    name: 'MuiImageListItemBar',
-  });
+  const props = useDefaultProps(inProps, 'MuiImageListItemBar');
 
   const {
     actionIcon,

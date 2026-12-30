@@ -117,7 +117,7 @@ const IconRoot = styled('span', {
 );
 
 const Icon = React.forwardRef(function Icon(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiIcon' });
+  const props = useDefaultProps(inProps, 'MuiIcon');
   const {
     baseClassName = 'material-icons',
     className,

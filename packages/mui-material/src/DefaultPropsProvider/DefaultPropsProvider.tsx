@@ -25,9 +25,6 @@ DefaultPropsProvider.propTypes /* remove-proptypes */ = {
 
 export default DefaultPropsProvider;
 
-export function useDefaultProps<Props extends Record<string, any>>(params: {
-  props: Props;
-  name: string;
-}) {
-  return useSystemDefaultProps(params) as Props;
+export function useDefaultProps<Props extends Record<string, any>>(props: Props, name: string) {
+  return useSystemDefaultProps(props, name) as Props;
 }

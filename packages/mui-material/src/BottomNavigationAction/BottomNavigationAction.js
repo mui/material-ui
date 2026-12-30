@@ -96,7 +96,7 @@ const BottomNavigationActionLabel = styled('span', {
 );
 
 const BottomNavigationAction = React.forwardRef(function BottomNavigationAction(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiBottomNavigationAction' });
+  const props = useDefaultProps(inProps, 'MuiBottomNavigationAction');
   const {
     className,
     icon,

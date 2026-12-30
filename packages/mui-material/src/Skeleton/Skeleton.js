@@ -240,7 +240,7 @@ const SkeletonRoot = styled('span', {
  * `aria-busy` attribute to `true` on that region until it has finished loading.
  */
 const Skeleton = React.forwardRef(function Skeleton(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiSkeleton' });
+  const props = useDefaultProps(inProps, 'MuiSkeleton');
   const {
     animation = 'pulse',
     className,

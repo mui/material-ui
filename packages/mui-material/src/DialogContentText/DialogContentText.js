@@ -31,7 +31,7 @@ const DialogContentTextRoot = styled(Typography, {
 })({});
 
 const DialogContentText = React.forwardRef(function DialogContentText(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiDialogContentText' });
+  const props = useDefaultProps(inProps, 'MuiDialogContentText');
   const { children, className, ...ownerState } = props;
   const classes = useUtilityClasses(ownerState);
 

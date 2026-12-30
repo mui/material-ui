@@ -110,7 +110,7 @@ function RovingStepper(props) {
 
 const Stepper = React.forwardRef(function Stepper(inProps, ref) {
   const isRtl = useRtl();
-  const props = useDefaultProps({ props: inProps, name: 'MuiStepper' });
+  const props = useDefaultProps(inProps, 'MuiStepper');
   const {
     activeStep = 0,
     alternativeLabel = false,

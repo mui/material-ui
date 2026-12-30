@@ -74,7 +74,7 @@ const ModalBackdrop = styled(Backdrop, {
  * This component shares many concepts with [react-overlays](https://react-bootstrap.github.io/react-overlays/#modals).
  */
 const Modal = React.forwardRef(function Modal(inProps, ref) {
-  const props = useDefaultProps({ name: 'MuiModal', props: inProps });
+  const props = useDefaultProps(inProps, 'MuiModal');
   const {
     classes: classesProp,
     className,

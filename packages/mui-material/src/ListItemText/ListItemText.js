@@ -67,7 +67,7 @@ const ListItemTextRoot = styled('div', {
 });
 
 const ListItemText = React.forwardRef(function ListItemText(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiListItemText' });
+  const props = useDefaultProps(inProps, 'MuiListItemText');
   const {
     children,
     className,
