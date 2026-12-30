@@ -1268,6 +1268,10 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
     fontSize: 'calc(var(--_size) / 2)',
   });
   addStyleOverride(enhanced.components, 'MuiLinearProgress', 'root', { height: 4 });
+  addStyleOverride(enhanced.components, 'MuiMeter', 'root', {
+    columnGap: spacing('medium'),
+    rowGap: spacing('xSmall'),
+  });
   addDefaultProps(enhanced.components, 'MuiCircularProgress', { size: touchTarget });
   addStyleOverride(enhanced.components, 'MuiSlider', 'root', {
     padding: 0,

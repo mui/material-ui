@@ -67,6 +67,9 @@ const MeterTrack = styled('div', {
         '@media print': {
           colorAdjust: 'exact',
         },
+        '@media (forced-colors: active)': {
+          outline: '1px solid ButtonBorder',
+        },
         variants: [
           ...getPaletteColors(theme).map((color) => {
             const { main } = (theme.vars || theme).palette[color];
@@ -118,6 +121,16 @@ const MeterIndicator = styled('div', {
           {
             props: { color: 'inherit' },
             style: { backgroundColor: 'currentColor' },
+          },
+          {
+            props: {}, // to override the colors above
+            style: {
+              '@media (forced-colors: active)': {
+                // Otherwise the browser paints the indicator in the page color.
+                forcedColorAdjust: 'none',
+                backgroundColor: 'ButtonText',
+              },
+            },
           },
         ],
       }) satisfies Interpolation<MeterPartStyleProps>,
