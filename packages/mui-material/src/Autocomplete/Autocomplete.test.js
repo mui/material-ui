@@ -223,6 +223,48 @@ describe('<Autocomplete />', () => {
 
       expect(screen.queryByRole('listbox')).to.equal(null);
     });
+
+    it('should not move focus back to the input when an element inside an option receives focus', () => {
+      render(
+        <Autocomplete
+          open
+          options={['one']}
+          renderOption={({ key, ...props }, option) => (
+            <li key={key} {...props}>
+              {option} <button>Delete</button>
+            </li>
+          )}
+          renderInput={(params) => <TextField {...params} autoFocus />}
+        />,
+      );
+      const button = screen.getByText('Delete');
+
+      act(() => button.focus());
+
+      expect(button).toHaveFocus();
+    });
+
+    // Otherwise Tab restarts from the input, which traps keyboard focus
+    it('should not move focus to the input when an option receives focus from an element inside the listbox', () => {
+      render(
+        <Autocomplete
+          open
+          options={['one', 'two']}
+          renderOption={({ key, ...props }, option) => (
+            <li key={key} {...props}>
+              {option} <button>Delete</button>
+            </li>
+          )}
+          renderInput={(params) => <TextField {...params} autoFocus />}
+        />,
+      );
+      const option = screen.getAllByRole('option')[1];
+
+      act(() => screen.getAllByText('Delete')[0].focus());
+      act(() => option.focus());
+
+      expect(option).toHaveFocus();
+    });
   });
 
   describe('combobox', () => {
