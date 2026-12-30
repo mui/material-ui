@@ -39,7 +39,13 @@ import type { CreateSlotsAndSlotProps, SlotComponentProps } from '../utils/types
 import type { TaskBarClasses } from './taskBarClasses';
 
 type RootProps = BaseProgress.Root.Props;
-type SlotSxProps = { sx?: SxProps<Theme> | undefined };
+type PartSlotProps<Element extends React.ElementType, Overrides> = SlotComponentProps<
+  Element,
+  // Without `apply`, a function also matches the object form, and its return value isn't checked.
+  Overrides &
+    Partial<Record<'apply' | 'component', undefined>> & { sx?: SxProps<Theme> | undefined },
+  TaskBarOwnerState
+>;
 
 export interface TaskBarSlots {
   /**
@@ -62,22 +68,24 @@ export type TaskBarSlotsAndSlotProps = CreateSlotsAndSlotProps<
   TaskBarSlots,
   {
     /** Props forwarded to the root slot. */
-    root: SlotComponentProps<'div', TaskBarRootSlotPropsOverrides & SlotSxProps, TaskBarOwnerState>;
+    root: PartSlotProps<'div', TaskBarRootSlotPropsOverrides>;
     /**
      * Props forwarded to the track slot.
      * Use `render` to change the element while preserving Material styling.
      */
-    track: SlotComponentProps<
+    track: PartSlotProps<
       'div',
-      TaskBarTrackSlotPropsOverrides & SlotSxProps & Pick<BaseProgress.Track.Props, 'render'>,
-      TaskBarOwnerState
+      TaskBarTrackSlotPropsOverrides & Pick<BaseProgress.Track.Props, 'render'>
     >;
   }
 >;
 
 export interface TaskBarProps
   extends
-    Omit<React.HTMLAttributes<HTMLDivElement>, 'children' | 'color'>,
+    Omit<
+      React.HTMLAttributes<HTMLDivElement>,
+      'children' | 'color' | 'defaultChecked' | 'defaultValue'
+    >,
     TaskBarSlotsAndSlotProps {
   /** Override or extend the styles applied to the component. */
   classes?: Partial<TaskBarClasses> | undefined;
@@ -118,11 +126,12 @@ export interface TaskBarOwnerState extends TaskBarProps {
 `TaskBar` is a made-up component used in all the references. This code was type-checked and tested against Base UI 1.10.0.
 
 - **Base UI props** use indexed access (`RootProps['max']`) with JSDoc in Material UI terms. Base UI's own comments name parts that our users don't have.
-- **Root HTML props**: `Omit<React.HTMLAttributes<…>, …>` for a new element. For a Material UI root, extend its props: `StandardProps<FormControlProps, 'children' | 'component' | 'defaultValue' | 'onChange' | …>`.
+- **Root HTML props**: `Omit<React.HTMLAttributes<…>, …>` for a new element, without `children`, `color`, `defaultChecked`, and `defaultValue`, which Base UI's root doesn't take either. For a Material UI root, extend its props: `StandardProps<FormControlProps, 'children' | 'component' | 'defaultValue' | 'onChange' | …>`.
 - **Never use the `SlotProps` type** from `utils/types`. It adds `component`. Use `SlotComponentProps`.
 - **A slot built on a Material UI component** takes its props without `component`: `SlotComponentProps<React.ElementType<Omit<FormHelperTextProps, 'component'>>, Overrides & RenderProps, OwnerState>`.
 - **`render` on a slot**: `Pick<BaseX.Part.Props, 'render'>` when a Base UI part is behind it. For a Material-only slot, `Pick<useRender.ComponentProps<'label', BaseX.Root.State>, 'render'>`.
 - **Handlers merged with Base UI's** are typed with `WithCancellableEvents<Props>`, so `event.preventBaseUIHandler()` type-checks.
+- **Every `slotProps` entry sets `apply` and `component` to `undefined`** (`LayoutSlotProps` in OTPField). A function matches an object type whose keys are all optional, so without `apply` a callback can return anything. NumberField doesn't have this yet.
 - **Owned props are `undefined` in `slotProps`**: `Partial<Record<'disabled' | 'error' | 'size', undefined>>`. This covers values a slot must not override, and content that has its own prop (`children` of the label).
 - **`OwnerState`** extends the props and makes every defaulted key `NonNullable`. Add live Base UI flags here, not in the props.
 - **Augmentation interfaces**: `<Name>PropsColorOverrides`, `<Name>PropsSizeOverrides`, and one `<Name><Slot>SlotPropsOverrides` per slot. When the root is a `FormControl`, a custom size also needs `FormControlPropsSizeOverrides`. Say so in the docs.
