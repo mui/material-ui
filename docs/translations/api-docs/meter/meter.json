@@ -1,0 +1,69 @@
+{
+  "componentDescription": "A bar that shows a numeric value within a known range, such as storage used or battery level.",
+  "propDescriptions": {
+    "aria-label": {
+      "description": "The accessible name of the meter, used in place of the visible <code>label</code>. <code>aria-labelledby</code> takes precedence."
+    },
+    "aria-labelledby": {
+      "description": "The ID of an element that names the meter. It takes precedence over <code>label</code> and <code>aria-label</code>."
+    },
+    "aria-valuetext": {
+      "description": "The text that screen readers announce for the value. It takes precedence over <code>getAriaValueText</code>."
+    },
+    "classes": { "description": "Override or extend the styles applied to the component." },
+    "color": {
+      "description": "The color of the component. It supports both default and custom theme colors, which can be added as shown in the <a href=\"https://mui.com/material-ui/customization/palette/#custom-colors\">palette customization guide</a>."
+    },
+    "format": {
+      "description": "The <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat#options\"><code>Intl.NumberFormat</code> options</a> used to format the value. If omitted, the value is formatted as a percentage of the range."
+    },
+    "getAriaValueText": {
+      "description": "Returns the text that screen readers announce for the value. If omitted, they announce the formatted value.",
+      "typeDescriptions": {
+        "formattedValue": { "name": "formattedValue", "description": "The formatted value." },
+        "value": {
+          "name": "value",
+          "description": "The <code>value</code> prop, which can be outside the range."
+        },
+        "string": { "name": "string", "description": "The text to announce." }
+      }
+    },
+    "label": { "description": "The label content. It also names the meter for screen readers." },
+    "locale": {
+      "description": "The locale or locales used to format the value. Defaults to the runtime&#39;s locale. Without this prop, server rendering uses <code>en-US</code> until hydration.<br>See <a href=\"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat\">Intl.NumberFormat</a>."
+    },
+    "max": { "description": "The maximum value." },
+    "min": { "description": "The minimum value." },
+    "render": {
+      "description": "Replaces the root element while preserving its styles and behavior. Pass an element or a <code>(props, state) =&gt; element</code> callback. Spread the supplied props and ref onto the root element."
+    },
+    "renderValue": {
+      "description": "Customizes the text of the visible value. It has no effect unless <code>showValue</code> is <code>true</code>. Screen readers don&#39;t announce this text. Use <code>getAriaValueText</code> to change what they announce.",
+      "typeDescriptions": {
+        "formattedValue": { "name": "formattedValue", "description": "The formatted value." },
+        "value": {
+          "name": "value",
+          "description": "The <code>value</code> prop, which can be outside the range."
+        },
+        "ReactNode": { "name": "ReactNode", "description": "The content to display." }
+      }
+    },
+    "showValue": { "description": "If <code>true</code>, the formatted value is displayed." },
+    "slotProps": { "description": "The props used for each slot inside." },
+    "slots": { "description": "The components used for each slot inside." },
+    "sx": {
+      "description": "The system prop that allows defining system overrides as well as additional CSS styles."
+    },
+    "value": {
+      "description": "The current value. A value outside the range is displayed and announced as <code>min</code> or <code>max</code>."
+    }
+  },
+  "classDescriptions": {},
+  "slotDescriptions": {
+    "indicator": "The component that renders the indicator, which fills the track up to the value.",
+    "label": "The component that renders the label.",
+    "root": "The component that renders the root.",
+    "track": "The component that renders the track, which represents the whole range.",
+    "value": "The component that renders the value text."
+  }
+}
