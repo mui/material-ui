@@ -475,6 +475,22 @@ async function main() {
       );
     });
 
+    describe('Meter', () => {
+      test('should render correctly in forced-colors mode', async ({ pooled }) => {
+        const { page } = pooled;
+        await page.emulateMedia({ forcedColors: 'active' });
+        try {
+          const testcase = await renderFixture(page, '/regression-Meter/MeterStates');
+          await takeScreenshot(page, {
+            testcase,
+            route: '/regression-Meter/MeterStatesForcedColors',
+          });
+        } finally {
+          await page.emulateMedia({ forcedColors: 'none' });
+        }
+      });
+    });
+
     describe('Switch', () => {
       test('should render standard variant correctly in forced-colors mode', async ({ pooled }) => {
         const { page } = pooled;
