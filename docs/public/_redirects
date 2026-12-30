@@ -536,12 +536,22 @@ https://v4.material-ui.com/* https://v4.mui.com/:splat 301!
 
 # Proxies
 
+## Legal pages
+## Keep these rules above `/store/*`, the first match wins.
+/store/privacy/ /legal/privacy/ 301
+/store/legal/mui-x-eula-2022-05-08/ /legal/mui-x-eula-2022-05-08/ 301
+/store/legal/mui-x-eula/ /legal/mui-x-eula/ 301
+/store/legal/license/ /store/license/ 301
+/store/terms/* https://mui-docs-private.netlify.app/store/terms/:splat 200
+/store/license/* https://mui-docs-private.netlify.app/store/license/:splat 200
+/store/customer-refund-policy/* https://mui-docs-private.netlify.app/store/customer-refund-policy/:splat 200
+/legal/* https://mui-docs-private.netlify.app/legal/:splat 200
+/r/legal-* https://mui-docs-private.netlify.app/r/legal-:splat 200
+
 ## MUI Store
 /store-asset/* https://mui-store.netlify.app/:splat 200
 /store/* https://mui-store.netlify.app/store/:splat 200
 /r/store-* https://mui-store.netlify.app/r/store-:splat 200
-/legal/* https://mui-store.netlify.app/legal/:splat 200
-/r/legal-* https://mui-store.netlify.app/r/legal-:splat 200
 /.well-known/apple-developer-merchantid-domain-association https://store-wp.mui.com/.well-known/apple-developer-merchantid-domain-association 200
 
 ## MUI X
@@ -563,5 +573,5 @@ https://v4.material-ui.com/* https://v4.mui.com/:splat 301!
 
 ### MUI Design Kits
 /figma/getting-started/ /material-ui/design-resources/material-ui-for-figma/ 302
-/r/material-ui-figma-* https://mui-store.netlify.app/r/material-ui-figma-:splat 200
-/r/joy-ui-figma-* https://mui-store.netlify.app/r/joy-ui-figma-:splat 200
+/r/material-ui-figma-* https://mui-docs-private.netlify.app/r/material-ui-figma-:splat 200
+/r/joy-ui-figma-* https://mui-docs-private.netlify.app/r/joy-ui-figma-:splat 200
