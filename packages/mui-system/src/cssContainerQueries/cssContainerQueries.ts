@@ -66,7 +66,8 @@ export function isCqShorthand(breakpointKeys: string[], value: string) {
   return (
     value === '@' ||
     (value.startsWith('@') &&
-      (breakpointKeys.some((key) => value.startsWith(`@${key}`)) || !!value.match(/^@\d/)))
+      // Match the whole key: with a breakpoint named `m`, `@media` is not a shorthand.
+      (breakpointKeys.includes(value.slice(1).split('/')[0]) || !!value.match(/^@\d/)))
   );
 }
 
