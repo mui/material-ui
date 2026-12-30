@@ -434,6 +434,13 @@ describe('styleFunctionSx', () => {
       });
     });
 
+    it('keeps nested at-rules that start with a custom breakpoint key', () => {
+      const customTheme = createTheme({ breakpoints: { values: { s: 0, m: 600, l: 900 } } });
+      const sx = { '& .item': { color: 'red', '@media (hover: hover)': { color: 'blue' } } };
+
+      expect(styleFunctionSx({ theme: customTheme, sx })).to.deep.equal(sx);
+    });
+
     it('resolves container query shorthands for non-system CSS properties', () => {
       const result = styleFunctionSx({
         theme,
