@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface MenuClasses {
   /** Styles applied to the root element. */
@@ -12,10 +11,9 @@ export interface MenuClasses {
 
 export type MenuClassKey = keyof MenuClasses;
 
-export function getMenuUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiMenu', slot);
-}
+const [menuClasses, getMenuUtilityClass]: [MenuClasses, (slot: string) => string] =
+  createUtilityClasses('MuiMenu', ['root', 'paper', 'list']);
 
-const menuClasses: MenuClasses = generateUtilityClasses('MuiMenu', ['root', 'paper', 'list']);
+export { getMenuUtilityClass };
 
 export default menuClasses;

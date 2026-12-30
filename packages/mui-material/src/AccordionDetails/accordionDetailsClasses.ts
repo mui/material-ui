@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 
 export interface AccordionDetailsClasses {
   /** Styles applied to the root element. */
@@ -8,9 +8,7 @@ export interface AccordionDetailsClasses {
 
 export type AccordionDetailsClassKey = keyof AccordionDetailsClasses;
 
-export function getAccordionDetailsUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiAccordionDetails', slot);
-}
+export const getAccordionDetailsUtilityClass = createGetUtilityClass('MuiAccordionDetails');
 
 const accordionDetailsClasses: AccordionDetailsClasses = generateUtilityClasses(
   'MuiAccordionDetails',

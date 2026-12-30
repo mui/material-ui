@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface SpeedDialClasses {
   /** Styles applied to the root element. */
@@ -22,19 +21,18 @@ export interface SpeedDialClasses {
 
 export type SpeedDialClassKey = keyof SpeedDialClasses;
 
-export function getSpeedDialUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiSpeedDial', slot);
-}
+const [speedDialClasses, getSpeedDialUtilityClass]: [SpeedDialClasses, (slot: string) => string] =
+  createUtilityClasses('MuiSpeedDial', [
+    'root',
+    'fab',
+    'directionUp',
+    'directionDown',
+    'directionLeft',
+    'directionRight',
+    'actions',
+    'actionsClosed',
+  ]);
 
-const speedDialClasses: SpeedDialClasses = generateUtilityClasses('MuiSpeedDial', [
-  'root',
-  'fab',
-  'directionUp',
-  'directionDown',
-  'directionLeft',
-  'directionRight',
-  'actions',
-  'actionsClosed',
-]);
+export { getSpeedDialUtilityClass };
 
 export default speedDialClasses;

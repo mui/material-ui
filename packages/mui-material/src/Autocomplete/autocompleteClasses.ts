@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 
 export interface AutocompleteClasses {
   /** Styles applied to the root element. */
@@ -60,9 +60,7 @@ export interface AutocompleteClasses {
 
 export type AutocompleteClassKey = keyof AutocompleteClasses;
 
-export function getAutocompleteUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiAutocomplete', slot);
-}
+export const getAutocompleteUtilityClass = createGetUtilityClass('MuiAutocomplete');
 
 const autocompleteClasses: AutocompleteClasses = generateUtilityClasses('MuiAutocomplete', [
   'root',

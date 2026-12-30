@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface StepButtonClasses {
   /** Styles applied to the root element. */
@@ -14,15 +13,11 @@ export interface StepButtonClasses {
 
 export type StepButtonClassKey = keyof StepButtonClasses;
 
-export function getStepButtonUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiStepButton', slot);
-}
+const [stepButtonClasses, getStepButtonUtilityClass]: [
+  StepButtonClasses,
+  (slot: string) => string,
+] = createUtilityClasses('MuiStepButton', ['root', 'horizontal', 'vertical', 'touchRipple']);
 
-const stepButtonClasses: StepButtonClasses = generateUtilityClasses('MuiStepButton', [
-  'root',
-  'horizontal',
-  'vertical',
-  'touchRipple',
-]);
+export { getStepButtonUtilityClass };
 
 export default stepButtonClasses;

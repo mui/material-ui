@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 
 export interface CheckboxClasses {
   /** Class name applied to the root element. */
@@ -22,9 +22,7 @@ export interface CheckboxClasses {
 
 export type CheckboxClassKey = keyof CheckboxClasses;
 
-export function getCheckboxUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiCheckbox', slot);
-}
+export const getCheckboxUtilityClass = createGetUtilityClass('MuiCheckbox');
 
 const checkboxClasses: CheckboxClasses = generateUtilityClasses('MuiCheckbox', [
   'root',

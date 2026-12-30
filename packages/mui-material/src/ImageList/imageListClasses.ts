@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface ImageListClasses {
   /** Styles applied to the root element. */
@@ -16,16 +15,9 @@ export interface ImageListClasses {
 
 export type ImageListClassKey = keyof ImageListClasses;
 
-export function getImageListUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiImageList', slot);
-}
+const [imageListClasses, getImageListUtilityClass]: [ImageListClasses, (slot: string) => string] =
+  createUtilityClasses('MuiImageList', ['root', 'masonry', 'quilted', 'standard', 'woven']);
 
-const imageListClasses: ImageListClasses = generateUtilityClasses('MuiImageList', [
-  'root',
-  'masonry',
-  'quilted',
-  'standard',
-  'woven',
-]);
+export { getImageListUtilityClass };
 
 export default imageListClasses;

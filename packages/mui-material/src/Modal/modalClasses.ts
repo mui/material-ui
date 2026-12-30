@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface ModalClasses {
   /** Class name applied to the root element. */
@@ -12,14 +11,9 @@ export interface ModalClasses {
 
 export type ModalClassKey = keyof ModalClasses;
 
-export function getModalUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiModal', slot);
-}
+const [modalClasses, getModalUtilityClass]: [ModalClasses, (slot: string) => string] =
+  createUtilityClasses('MuiModal', ['root', 'hidden', 'backdrop']);
 
-const modalClasses: ModalClasses = generateUtilityClasses('MuiModal', [
-  'root',
-  'hidden',
-  'backdrop',
-]);
+export { getModalUtilityClass };
 
 export default modalClasses;

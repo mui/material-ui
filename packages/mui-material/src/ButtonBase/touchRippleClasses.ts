@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 
 export interface TouchRippleClasses {
   /** Styles applied to the root element. */
@@ -20,9 +20,7 @@ export interface TouchRippleClasses {
 
 export type TouchRippleClassKey = keyof TouchRippleClasses;
 
-export function getTouchRippleUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiTouchRipple', slot);
-}
+export const getTouchRippleUtilityClass = createGetUtilityClass('MuiTouchRipple');
 
 const touchRippleClasses: TouchRippleClasses = generateUtilityClasses('MuiTouchRipple', [
   'root',

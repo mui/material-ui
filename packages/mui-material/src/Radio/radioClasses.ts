@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 
 export interface RadioClasses {
   /** Styles applied to the root element. */
@@ -18,9 +18,7 @@ export interface RadioClasses {
 
 export type RadioClassKey = keyof RadioClasses;
 
-export function getRadioUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiRadio', slot);
-}
+export const getRadioUtilityClass = createGetUtilityClass('MuiRadio');
 
 const radioClasses: RadioClasses = generateUtilityClasses('MuiRadio', [
   'root',

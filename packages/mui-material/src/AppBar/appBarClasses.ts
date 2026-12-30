@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface AppBarClasses {
   /** Styles applied to the root element. */
@@ -36,26 +35,25 @@ export interface AppBarClasses {
 
 export type AppBarClassKey = keyof AppBarClasses;
 
-export function getAppBarUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiAppBar', slot);
-}
+const [appBarClasses, getAppBarUtilityClass]: [AppBarClasses, (slot: string) => string] =
+  createUtilityClasses('MuiAppBar', [
+    'root',
+    'positionFixed',
+    'positionAbsolute',
+    'positionSticky',
+    'positionStatic',
+    'positionRelative',
+    'colorDefault',
+    'colorPrimary',
+    'colorSecondary',
+    'colorInherit',
+    'colorTransparent',
+    'colorError',
+    'colorInfo',
+    'colorSuccess',
+    'colorWarning',
+  ]);
 
-const appBarClasses: AppBarClasses = generateUtilityClasses('MuiAppBar', [
-  'root',
-  'positionFixed',
-  'positionAbsolute',
-  'positionSticky',
-  'positionStatic',
-  'positionRelative',
-  'colorDefault',
-  'colorPrimary',
-  'colorSecondary',
-  'colorInherit',
-  'colorTransparent',
-  'colorError',
-  'colorInfo',
-  'colorSuccess',
-  'colorWarning',
-]);
+export { getAppBarUtilityClass };
 
 export default appBarClasses;

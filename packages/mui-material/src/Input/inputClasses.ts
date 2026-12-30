@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 import { inputBaseClasses } from '../InputBase';
 
 export interface InputClasses {
@@ -31,9 +31,7 @@ export interface InputClasses {
 
 export type InputClassKey = keyof InputClasses;
 
-export function getInputUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiInput', slot);
-}
+export const getInputUtilityClass = createGetUtilityClass('MuiInput');
 
 const inputClasses: InputClasses = {
   ...inputBaseClasses,

@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface LinearProgressClasses {
   /** Styles applied to the root element. */
@@ -28,11 +27,10 @@ export interface LinearProgressClasses {
 
 export type LinearProgressClassKey = keyof LinearProgressClasses;
 
-export function getLinearProgressUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiLinearProgress', slot);
-}
-
-const linearProgressClasses: LinearProgressClasses = generateUtilityClasses('MuiLinearProgress', [
+const [linearProgressClasses, getLinearProgressUtilityClass]: [
+  LinearProgressClasses,
+  (slot: string) => string,
+] = createUtilityClasses('MuiLinearProgress', [
   'root',
   'colorPrimary',
   'colorSecondary',
@@ -45,5 +43,7 @@ const linearProgressClasses: LinearProgressClasses = generateUtilityClasses('Mui
   'bar1',
   'bar2',
 ]);
+
+export { getLinearProgressUtilityClass };
 
 export default linearProgressClasses;

@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 
 export interface ListItemIconClasses {
   /** Styles applied to the root element. */
@@ -10,9 +10,7 @@ export interface ListItemIconClasses {
 
 export type ListItemIconClassKey = keyof ListItemIconClasses;
 
-export function getListItemIconUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiListItemIcon', slot);
-}
+export const getListItemIconUtilityClass = createGetUtilityClass('MuiListItemIcon');
 
 const listItemIconClasses: ListItemIconClasses = generateUtilityClasses('MuiListItemIcon', [
   'root',

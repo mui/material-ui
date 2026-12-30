@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 
 export interface DialogContentTextClasses {
   /** Styles applied to the root element. */
@@ -8,9 +8,7 @@ export interface DialogContentTextClasses {
 
 export type DialogContentTextClassKey = keyof DialogContentTextClasses;
 
-export function getDialogContentTextUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiDialogContentText', slot);
-}
+export const getDialogContentTextUtilityClass = createGetUtilityClass('MuiDialogContentText');
 
 const dialogContentTextClasses: DialogContentTextClasses = generateUtilityClasses(
   'MuiDialogContentText',

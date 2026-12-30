@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface PopperClasses {
   /** Class name applied to the root element. */
@@ -8,10 +7,9 @@ export interface PopperClasses {
 
 export type PopperClassKey = keyof PopperClasses;
 
-export function getPopperUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiPopper', slot);
-}
+const [popperClasses, getPopperUtilityClass]: [PopperClasses, (slot: string) => string] =
+  createUtilityClasses('MuiPopper', ['root']);
 
-const popperClasses: PopperClasses = generateUtilityClasses('MuiPopper', ['root']);
+export { getPopperUtilityClass };
 
 export default popperClasses;

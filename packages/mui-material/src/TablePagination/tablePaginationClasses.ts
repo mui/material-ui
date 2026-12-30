@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 
 export interface TablePaginationClasses {
   /** Styles applied to the root element. */
@@ -28,9 +28,7 @@ export interface TablePaginationClasses {
 
 export type TablePaginationClassKey = keyof TablePaginationClasses;
 
-export function getTablePaginationUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiTablePagination', slot);
-}
+export const getTablePaginationUtilityClass = createGetUtilityClass('MuiTablePagination');
 
 const tablePaginationClasses: TablePaginationClasses = generateUtilityClasses(
   'MuiTablePagination',

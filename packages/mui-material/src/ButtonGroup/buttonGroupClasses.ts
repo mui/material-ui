@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface ButtonGroupClasses {
   /** Styles applied to the root element. */
@@ -36,11 +35,10 @@ export interface ButtonGroupClasses {
 
 export type ButtonGroupClassKey = keyof ButtonGroupClasses;
 
-export function getButtonGroupUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiButtonGroup', slot);
-}
-
-const buttonGroupClasses: ButtonGroupClasses = generateUtilityClasses('MuiButtonGroup', [
+const [buttonGroupClasses, getButtonGroupUtilityClass]: [
+  ButtonGroupClasses,
+  (slot: string) => string,
+] = createUtilityClasses('MuiButtonGroup', [
   'root',
   'contained',
   'outlined',
@@ -57,5 +55,7 @@ const buttonGroupClasses: ButtonGroupClasses = generateUtilityClasses('MuiButton
   'lastButton',
   'middleButton',
 ]);
+
+export { getButtonGroupUtilityClass };
 
 export default buttonGroupClasses;

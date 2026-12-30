@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface CardHeaderClasses {
   /** Styles applied to the root element. */
@@ -18,11 +17,10 @@ export interface CardHeaderClasses {
 
 export type CardHeaderClassKey = keyof CardHeaderClasses;
 
-export function getCardHeaderUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiCardHeader', slot);
-}
-
-const cardHeaderClasses: CardHeaderClasses = generateUtilityClasses('MuiCardHeader', [
+const [cardHeaderClasses, getCardHeaderUtilityClass]: [
+  CardHeaderClasses,
+  (slot: string) => string,
+] = createUtilityClasses('MuiCardHeader', [
   'root',
   'avatar',
   'action',
@@ -30,5 +28,7 @@ const cardHeaderClasses: CardHeaderClasses = generateUtilityClasses('MuiCardHead
   'title',
   'subheader',
 ]);
+
+export { getCardHeaderUtilityClass };
 
 export default cardHeaderClasses;

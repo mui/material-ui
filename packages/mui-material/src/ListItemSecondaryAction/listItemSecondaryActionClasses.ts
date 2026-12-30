@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 
 export interface ListItemSecondaryActionClasses {
   /** Styles applied to the root element. */
@@ -10,9 +10,9 @@ export interface ListItemSecondaryActionClasses {
 
 export type ListItemSecondaryActionClassKey = keyof ListItemSecondaryActionClasses;
 
-export function getListItemSecondaryActionClassesUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiListItemSecondaryAction', slot);
-}
+export const getListItemSecondaryActionClassesUtilityClass = createGetUtilityClass(
+  'MuiListItemSecondaryAction',
+);
 
 const listItemSecondaryActionClasses: ListItemSecondaryActionClasses = generateUtilityClasses(
   'MuiListItemSecondaryAction',

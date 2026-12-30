@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface TableFooterClasses {
   /** Styles applied to the root element. */
@@ -8,10 +7,11 @@ export interface TableFooterClasses {
 
 export type TableFooterClassKey = keyof TableFooterClasses;
 
-export function getTableFooterUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiTableFooter', slot);
-}
+const [tableFooterClasses, getTableFooterUtilityClass]: [
+  TableFooterClasses,
+  (slot: string) => string,
+] = createUtilityClasses('MuiTableFooter', ['root']);
 
-const tableFooterClasses: TableFooterClasses = generateUtilityClasses('MuiTableFooter', ['root']);
+export { getTableFooterUtilityClass };
 
 export default tableFooterClasses;

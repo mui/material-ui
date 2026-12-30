@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface DialogClasses {
   /** Styles applied to the root element. */
@@ -34,25 +33,24 @@ export interface DialogClasses {
 
 export type DialogClassKey = keyof DialogClasses;
 
-export function getDialogUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiDialog', slot);
-}
+const [dialogClasses, getDialogUtilityClass]: [DialogClasses, (slot: string) => string] =
+  createUtilityClasses('MuiDialog', [
+    'root',
+    'backdrop',
+    'scrollPaper',
+    'scrollBody',
+    'container',
+    'paper',
+    'paperWidthFalse',
+    'paperWidthXs',
+    'paperWidthSm',
+    'paperWidthMd',
+    'paperWidthLg',
+    'paperWidthXl',
+    'paperFullWidth',
+    'paperFullScreen',
+  ]);
 
-const dialogClasses: DialogClasses = generateUtilityClasses('MuiDialog', [
-  'root',
-  'backdrop',
-  'scrollPaper',
-  'scrollBody',
-  'container',
-  'paper',
-  'paperWidthFalse',
-  'paperWidthXs',
-  'paperWidthSm',
-  'paperWidthMd',
-  'paperWidthLg',
-  'paperWidthXl',
-  'paperFullWidth',
-  'paperFullScreen',
-]);
+export { getDialogUtilityClass };
 
 export default dialogClasses;

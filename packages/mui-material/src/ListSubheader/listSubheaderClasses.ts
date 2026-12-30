@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface ListSubheaderClasses {
   /** Styles applied to the root element. */
@@ -18,11 +17,10 @@ export interface ListSubheaderClasses {
 
 export type ListSubheaderClassKey = keyof ListSubheaderClasses;
 
-export function getListSubheaderUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiListSubheader', slot);
-}
-
-const listSubheaderClasses: ListSubheaderClasses = generateUtilityClasses('MuiListSubheader', [
+const [listSubheaderClasses, getListSubheaderUtilityClass]: [
+  ListSubheaderClasses,
+  (slot: string) => string,
+] = createUtilityClasses('MuiListSubheader', [
   'root',
   'colorPrimary',
   'colorInherit',
@@ -30,5 +28,7 @@ const listSubheaderClasses: ListSubheaderClasses = generateUtilityClasses('MuiLi
   'inset',
   'sticky',
 ]);
+
+export { getListSubheaderUtilityClass };
 
 export default listSubheaderClasses;

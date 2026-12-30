@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface TabsClasses {
   /** Styles applied to the root element. */
@@ -30,23 +29,22 @@ export interface TabsClasses {
 
 export type TabsClassKey = keyof TabsClasses;
 
-export function getTabsUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiTabs', slot);
-}
+const [tabsClasses, getTabsUtilityClass]: [TabsClasses, (slot: string) => string] =
+  createUtilityClasses('MuiTabs', [
+    'root',
+    'vertical',
+    'list',
+    'centered',
+    'scroller',
+    'fixed',
+    'scrollableX',
+    'scrollableY',
+    'hideScrollbar',
+    'scrollButtons',
+    'scrollButtonsHideMobile',
+    'indicator',
+  ]);
 
-const tabsClasses: TabsClasses = generateUtilityClasses('MuiTabs', [
-  'root',
-  'vertical',
-  'list',
-  'centered',
-  'scroller',
-  'fixed',
-  'scrollableX',
-  'scrollableY',
-  'hideScrollbar',
-  'scrollButtons',
-  'scrollButtonsHideMobile',
-  'indicator',
-]);
+export { getTabsUtilityClass };
 
 export default tabsClasses;

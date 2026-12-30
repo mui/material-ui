@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 
 export interface ImageListItemBarClasses {
   /** Styles applied to the root element. */
@@ -26,9 +26,7 @@ export interface ImageListItemBarClasses {
 
 export type ImageListItemBarClassKey = keyof ImageListItemBarClasses;
 
-export function getImageListItemBarUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiImageListItemBar', slot);
-}
+export const getImageListItemBarUtilityClass = createGetUtilityClass('MuiImageListItemBar');
 
 const imageListItemBarClasses: ImageListItemBarClasses = generateUtilityClasses(
   'MuiImageListItemBar',

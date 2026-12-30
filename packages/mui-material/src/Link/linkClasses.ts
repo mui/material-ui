@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface LinkClasses {
   /** Styles applied to the root element. */
@@ -18,17 +17,16 @@ export interface LinkClasses {
 
 export type LinkClassKey = keyof LinkClasses;
 
-export function getLinkUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiLink', slot);
-}
+const [linkClasses, getLinkUtilityClass]: [LinkClasses, (slot: string) => string] =
+  createUtilityClasses('MuiLink', [
+    'root',
+    'underlineNone',
+    'underlineHover',
+    'underlineAlways',
+    'button',
+    'focusVisible',
+  ]);
 
-const linkClasses: LinkClasses = generateUtilityClasses('MuiLink', [
-  'root',
-  'underlineNone',
-  'underlineHover',
-  'underlineAlways',
-  'button',
-  'focusVisible',
-]);
+export { getLinkUtilityClass };
 
 export default linkClasses;

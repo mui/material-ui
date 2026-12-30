@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface DrawerClasses {
   /** Styles applied to the root element. */
@@ -22,19 +21,18 @@ export interface DrawerClasses {
 
 export type DrawerClassKey = keyof DrawerClasses;
 
-export function getDrawerUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiDrawer', slot);
-}
+const [drawerClasses, getDrawerUtilityClass]: [DrawerClasses, (slot: string) => string] =
+  createUtilityClasses('MuiDrawer', [
+    'root',
+    'docked',
+    'paper',
+    'anchorLeft',
+    'anchorRight',
+    'anchorTop',
+    'anchorBottom',
+    'modal',
+  ]);
 
-const drawerClasses: DrawerClasses = generateUtilityClasses('MuiDrawer', [
-  'root',
-  'docked',
-  'paper',
-  'anchorLeft',
-  'anchorRight',
-  'anchorTop',
-  'anchorBottom',
-  'modal',
-]);
+export { getDrawerUtilityClass };
 
 export default drawerClasses;

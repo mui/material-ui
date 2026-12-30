@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface TypographyClasses {
   /** Styles applied to the root element. */
@@ -48,11 +47,10 @@ export interface TypographyClasses {
 
 export type TypographyClassKey = keyof TypographyClasses;
 
-export function getTypographyUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiTypography', slot);
-}
-
-const typographyClasses: TypographyClasses = generateUtilityClasses('MuiTypography', [
+const [typographyClasses, getTypographyUtilityClass]: [
+  TypographyClasses,
+  (slot: string) => string,
+] = createUtilityClasses('MuiTypography', [
   'root',
   'h1',
   'h2',
@@ -75,5 +73,7 @@ const typographyClasses: TypographyClasses = generateUtilityClasses('MuiTypograp
   'noWrap',
   'gutterBottom',
 ]);
+
+export { getTypographyUtilityClass };
 
 export default typographyClasses;

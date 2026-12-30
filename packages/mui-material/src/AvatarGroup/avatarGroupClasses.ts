@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface AvatarGroupClasses {
   /** Styles applied to the root element. */
@@ -10,13 +9,11 @@ export interface AvatarGroupClasses {
 
 export type AvatarGroupClassKey = keyof AvatarGroupClasses;
 
-export function getAvatarGroupUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiAvatarGroup', slot);
-}
+const [avatarGroupClasses, getAvatarGroupUtilityClass]: [
+  AvatarGroupClasses,
+  (slot: string) => string,
+] = createUtilityClasses('MuiAvatarGroup', ['root', 'avatar']);
 
-const avatarGroupClasses: AvatarGroupClasses = generateUtilityClasses('MuiAvatarGroup', [
-  'root',
-  'avatar',
-]);
+export { getAvatarGroupUtilityClass };
 
 export default avatarGroupClasses;

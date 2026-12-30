@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface PaperClasses {
   /** Styles applied to the root element. */
@@ -64,40 +63,39 @@ export interface PaperClasses {
 
 export type PaperClassKey = keyof PaperClasses;
 
-export function getPaperUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiPaper', slot);
-}
+const [paperClasses, getPaperUtilityClass]: [PaperClasses, (slot: string) => string] =
+  createUtilityClasses('MuiPaper', [
+    'root',
+    'rounded',
+    'outlined',
+    'elevation',
+    'elevation0',
+    'elevation1',
+    'elevation2',
+    'elevation3',
+    'elevation4',
+    'elevation5',
+    'elevation6',
+    'elevation7',
+    'elevation8',
+    'elevation9',
+    'elevation10',
+    'elevation11',
+    'elevation12',
+    'elevation13',
+    'elevation14',
+    'elevation15',
+    'elevation16',
+    'elevation17',
+    'elevation18',
+    'elevation19',
+    'elevation20',
+    'elevation21',
+    'elevation22',
+    'elevation23',
+    'elevation24',
+  ]);
 
-const paperClasses: PaperClasses = generateUtilityClasses('MuiPaper', [
-  'root',
-  'rounded',
-  'outlined',
-  'elevation',
-  'elevation0',
-  'elevation1',
-  'elevation2',
-  'elevation3',
-  'elevation4',
-  'elevation5',
-  'elevation6',
-  'elevation7',
-  'elevation8',
-  'elevation9',
-  'elevation10',
-  'elevation11',
-  'elevation12',
-  'elevation13',
-  'elevation14',
-  'elevation15',
-  'elevation16',
-  'elevation17',
-  'elevation18',
-  'elevation19',
-  'elevation20',
-  'elevation21',
-  'elevation22',
-  'elevation23',
-  'elevation24',
-]);
+export { getPaperUtilityClass };
 
 export default paperClasses;

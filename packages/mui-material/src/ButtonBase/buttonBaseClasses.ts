@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 
 export interface ButtonBaseClasses {
   /** Styles applied to the root element. */
@@ -12,9 +12,7 @@ export interface ButtonBaseClasses {
 
 export type ButtonBaseClassKey = keyof ButtonBaseClasses;
 
-export function getButtonBaseUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiButtonBase', slot);
-}
+export const getButtonBaseUtilityClass = createGetUtilityClass('MuiButtonBase');
 
 const buttonBaseClasses: ButtonBaseClasses = generateUtilityClasses('MuiButtonBase', [
   'root',

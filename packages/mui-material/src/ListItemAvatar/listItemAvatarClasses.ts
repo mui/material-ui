@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 
 export interface ListItemAvatarClasses {
   /** Styles applied to the root element. */
@@ -10,9 +10,7 @@ export interface ListItemAvatarClasses {
 
 export type ListItemAvatarClassKey = keyof ListItemAvatarClasses;
 
-export function getListItemAvatarUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiListItemAvatar', slot);
-}
+export const getListItemAvatarUtilityClass = createGetUtilityClass('MuiListItemAvatar');
 
 const listItemAvatarClasses: ListItemAvatarClasses = generateUtilityClasses('MuiListItemAvatar', [
   'root',

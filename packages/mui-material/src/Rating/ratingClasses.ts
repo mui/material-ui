@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface RatingClasses {
   /** Styles applied to the root element. */
@@ -40,29 +39,28 @@ export interface RatingClasses {
 
 export type RatingClassKey = keyof RatingClasses;
 
-export function getRatingUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiRating', slot);
-}
+const [ratingClasses, getRatingUtilityClass]: [RatingClasses, (slot: string) => string] =
+  createUtilityClasses('MuiRating', [
+    'root',
+    'sizeSmall',
+    'sizeMedium',
+    'sizeLarge',
+    'readOnly',
+    'disabled',
+    'focusVisible',
+    'visuallyHidden',
+    'pristine',
+    'label',
+    'labelEmptyValueActive',
+    'icon',
+    'iconEmpty',
+    'iconFilled',
+    'iconHover',
+    'iconFocus',
+    'iconActive',
+    'decimal',
+  ]);
 
-const ratingClasses: RatingClasses = generateUtilityClasses('MuiRating', [
-  'root',
-  'sizeSmall',
-  'sizeMedium',
-  'sizeLarge',
-  'readOnly',
-  'disabled',
-  'focusVisible',
-  'visuallyHidden',
-  'pristine',
-  'label',
-  'labelEmptyValueActive',
-  'icon',
-  'iconEmpty',
-  'iconFilled',
-  'iconHover',
-  'iconFocus',
-  'iconActive',
-  'decimal',
-]);
+export { getRatingUtilityClass };
 
 export default ratingClasses;

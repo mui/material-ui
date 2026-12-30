@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface ScopedCssBaselineClasses {
   /** Styles applied to the root element. */
@@ -8,10 +7,11 @@ export interface ScopedCssBaselineClasses {
 
 export type ScopedCssBaselineClassKey = keyof ScopedCssBaselineClasses;
 
-export function getScopedCssBaselineUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiScopedCssBaseline', slot);
-}
+const [scopedCssBaselineClasses, getScopedCssBaselineUtilityClass] = createUtilityClasses(
+  'MuiScopedCssBaseline',
+  ['root'],
+);
 
-const scopedCssBaselineClasses = generateUtilityClasses('MuiScopedCssBaseline', ['root']);
+export { getScopedCssBaselineUtilityClass };
 
 export default scopedCssBaselineClasses;

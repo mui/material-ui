@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface ToolbarClasses {
   /** Styles applied to the root element. */
@@ -14,15 +13,9 @@ export interface ToolbarClasses {
 
 export type ToolbarClassKey = keyof ToolbarClasses;
 
-export function getToolbarUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiToolbar', slot);
-}
+const [toolbarClasses, getToolbarUtilityClass]: [ToolbarClasses, (slot: string) => string] =
+  createUtilityClasses('MuiToolbar', ['root', 'gutters', 'regular', 'dense']);
 
-const toolbarClasses: ToolbarClasses = generateUtilityClasses('MuiToolbar', [
-  'root',
-  'gutters',
-  'regular',
-  'dense',
-]);
+export { getToolbarUtilityClass };
 
 export default toolbarClasses;

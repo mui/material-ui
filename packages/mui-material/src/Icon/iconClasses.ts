@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface IconClasses {
   /** Styles applied to the root element. */
@@ -24,21 +23,20 @@ export interface IconClasses {
 
 export type IconClassKey = keyof IconClasses;
 
-export function getIconUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiIcon', slot);
-}
+const [iconClasses, getIconUtilityClass]: [IconClasses, (slot: string) => string] =
+  createUtilityClasses('MuiIcon', [
+    'root',
+    'colorPrimary',
+    'colorSecondary',
+    'colorAction',
+    'colorError',
+    'colorDisabled',
+    'fontSizeInherit',
+    'fontSizeSmall',
+    'fontSizeMedium',
+    'fontSizeLarge',
+  ]);
 
-const iconClasses: IconClasses = generateUtilityClasses('MuiIcon', [
-  'root',
-  'colorPrimary',
-  'colorSecondary',
-  'colorAction',
-  'colorError',
-  'colorDisabled',
-  'fontSizeInherit',
-  'fontSizeSmall',
-  'fontSizeMedium',
-  'fontSizeLarge',
-]);
+export { getIconUtilityClass };
 
 export default iconClasses;

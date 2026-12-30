@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface TextFieldClasses {
   /** Styles applied to the root element. */
@@ -8,10 +7,9 @@ export interface TextFieldClasses {
 
 export type TextFieldClassKey = keyof TextFieldClasses;
 
-export function getTextFieldUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiTextField', slot);
-}
+const [textFieldClasses, getTextFieldUtilityClass]: [TextFieldClasses, (slot: string) => string] =
+  createUtilityClasses('MuiTextField', ['root']);
 
-const textFieldClasses: TextFieldClasses = generateUtilityClasses('MuiTextField', ['root']);
+export { getTextFieldUtilityClass };
 
 export default textFieldClasses;

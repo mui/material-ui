@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 
 export interface CircularProgressClasses {
   /** Styles applied to the root element. */
@@ -24,9 +24,7 @@ export interface CircularProgressClasses {
 
 export type CircularProgressClassKey = keyof CircularProgressClasses;
 
-export function getCircularProgressUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiCircularProgress', slot);
-}
+export const getCircularProgressUtilityClass = createGetUtilityClass('MuiCircularProgress');
 
 const circularProgressClasses: CircularProgressClasses = generateUtilityClasses(
   'MuiCircularProgress',

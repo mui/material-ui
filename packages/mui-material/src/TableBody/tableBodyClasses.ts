@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface TableBodyClasses {
   /** Styles applied to the root element. */
@@ -8,10 +7,9 @@ export interface TableBodyClasses {
 
 export type TableBodyClassKey = keyof TableBodyClasses;
 
-export function getTableBodyUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiTableBody', slot);
-}
+const [tableBodyClasses, getTableBodyUtilityClass]: [TableBodyClasses, (slot: string) => string] =
+  createUtilityClasses('MuiTableBody', ['root']);
 
-const tableBodyClasses: TableBodyClasses = generateUtilityClasses('MuiTableBody', ['root']);
+export { getTableBodyUtilityClass };
 
 export default tableBodyClasses;

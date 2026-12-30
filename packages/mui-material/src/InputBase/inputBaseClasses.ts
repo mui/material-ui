@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 
 export interface InputBaseClasses {
   /** Styles applied to the root element. */
@@ -36,9 +36,7 @@ export interface InputBaseClasses {
 
 export type InputBaseClassKey = keyof InputBaseClasses;
 
-export function getInputBaseUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiInputBase', slot);
-}
+export const getInputBaseUtilityClass = createGetUtilityClass('MuiInputBase');
 
 const inputBaseClasses: InputBaseClasses = generateUtilityClasses('MuiInputBase', [
   'root',

@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 
 export interface SwitchClasses {
   /** Styles applied to the root element. */
@@ -32,9 +32,7 @@ export interface SwitchClasses {
 
 export type SwitchClassKey = keyof SwitchClasses;
 
-export function getSwitchUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiSwitch', slot);
-}
+export const getSwitchUtilityClass = createGetUtilityClass('MuiSwitch');
 
 const switchClasses: SwitchClasses = generateUtilityClasses('MuiSwitch', [
   'root',

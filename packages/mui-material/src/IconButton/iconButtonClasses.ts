@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface IconButtonClasses {
   /** Styles applied to the root element. */
@@ -40,11 +39,10 @@ export interface IconButtonClasses {
 
 export type IconButtonClassKey = keyof IconButtonClasses;
 
-export function getIconButtonUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiIconButton', slot);
-}
-
-const iconButtonClasses: IconButtonClasses = generateUtilityClasses('MuiIconButton', [
+const [iconButtonClasses, getIconButtonUtilityClass]: [
+  IconButtonClasses,
+  (slot: string) => string,
+] = createUtilityClasses('MuiIconButton', [
   'root',
   'disabled',
   'colorInherit',
@@ -63,5 +61,7 @@ const iconButtonClasses: IconButtonClasses = generateUtilityClasses('MuiIconButt
   'loadingIndicator',
   'loadingWrapper',
 ]);
+
+export { getIconButtonUtilityClass };
 
 export default iconButtonClasses;
