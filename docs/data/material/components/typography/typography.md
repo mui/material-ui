@@ -51,6 +51,10 @@ Fontsource can be configured to load specific subsets, weights, and styles. Mate
 
 To install Roboto through the Google Web Fonts CDN, add the following code inside your project's `<head />` tag:
 
+:::warning
+Loading fonts from the Google Fonts CDN requires an extra CSS request and, because browsers partition their caches, offers no cross-site caching benefit. Prefer self-hosting the font with [Fontsource](#roboto-font) in production; the CDN is best suited to quick prototypes and bug reproductions.
+:::
+
 ```html
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
