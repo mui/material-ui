@@ -1,6 +1,13 @@
 import * as React from 'react';
 import { describe, it, expect, vi } from 'vitest';
-import { createRenderer, isJsdom, reactMajor, screen, within } from '@mui/internal-test-utils';
+import {
+  createRenderer,
+  fireEvent,
+  isJsdom,
+  reactMajor,
+  screen,
+  within,
+} from '@mui/internal-test-utils';
 import Meter, { meterClasses as classes } from '@mui/material/Meter';
 import type { MeterOwnerState, MeterProps, MeterSlots } from '@mui/material/Meter';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
@@ -263,8 +270,22 @@ describe('<Meter />', () => {
       });
     });
 
-    it('keeps the default elements when JavaScript passes component', () => {
-      // The types reject `component`, but a JavaScript caller can still pass it.
+    it('calls the event handlers passed to the component and to slotProps', () => {
+      const onRootClick = vi.fn();
+      const onTrackClick = vi.fn();
+      render(
+        <Meter value={40} onClick={onRootClick} slotProps={{ track: { onClick: onTrackClick } }} />,
+      );
+
+      fireEvent.click(getSlot('track'));
+
+      expect(onTrackClick).toHaveBeenCalledTimes(1);
+      // The click bubbles from the track to the root.
+      expect(onRootClick).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the default elements and content when JavaScript passes component or children', () => {
+      // The types reject these props, but a JavaScript caller can still pass them.
       const UntypedMeter = Meter as React.ElementType;
       render(
         <UntypedMeter
@@ -276,8 +297,12 @@ describe('<Meter />', () => {
             label: () => ({ component: 'section' }),
             track: { component: 'section' },
           }}
-        />,
+        >
+          Custom
+        </UntypedMeter>,
       );
+      // The label, then the visually hidden text from Base UI.
+      expect(getSlot('root')).to.have.text('Storagex');
       expect(
         (['root', 'label', 'track'] as const).map((name) => getSlot(name).tagName),
       ).to.deep.equal(['DIV', 'SPAN', 'DIV']);

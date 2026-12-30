@@ -45,7 +45,8 @@ const MeterRootSlot = React.forwardRef(function MeterRootSlot(
     internalForwardedProps: getRenderElementProps('as', ownerState.render, baseState),
   });
 
-  // Besides the slots, Base UI's children include hidden text that NVDA needs to announce the name.
+  // JSX children win over a `children` prop from JavaScript, which would otherwise replace the
+  // slots and the hidden text that Base UI adds for NVDA to announce the name.
   return <RootSlot {...rootProps}>{baseProps.children}</RootSlot>;
 });
 
