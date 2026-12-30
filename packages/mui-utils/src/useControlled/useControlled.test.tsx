@@ -123,6 +123,21 @@ describe('useControlled', () => {
       }).not.toErrorDev();
     });
 
+    it('should support the object argument form', () => {
+      function TestComponentObject() {
+        const [value] = useControlled({
+          controlled: undefined,
+          default: 'default',
+          name: 'TestComponent',
+          state: 'value',
+        });
+        return <span>{value}</span>;
+      }
+
+      const { container } = render(<TestComponentObject />);
+      expect(container.textContent).to.equal('default');
+    });
+
     it('should not warn when an array', () => {
       function TestComponentArray() {
         useControlled(undefined, [], 'TestComponent');
