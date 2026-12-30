@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface SkeletonClasses {
   /** Styles applied to the root element. */
@@ -26,21 +25,20 @@ export interface SkeletonClasses {
 
 export type SkeletonClassKey = keyof SkeletonClasses;
 
-export function getSkeletonUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiSkeleton', slot);
-}
+const [skeletonClasses, getSkeletonUtilityClass]: [SkeletonClasses, (slot: string) => string] =
+  createUtilityClasses('MuiSkeleton', [
+    'root',
+    'text',
+    'rectangular',
+    'rounded',
+    'circular',
+    'pulse',
+    'wave',
+    'withChildren',
+    'fitContent',
+    'heightAuto',
+  ]);
 
-const skeletonClasses: SkeletonClasses = generateUtilityClasses('MuiSkeleton', [
-  'root',
-  'text',
-  'rectangular',
-  'rounded',
-  'circular',
-  'pulse',
-  'wave',
-  'withChildren',
-  'fitContent',
-  'heightAuto',
-]);
+export { getSkeletonUtilityClass };
 
 export default skeletonClasses;

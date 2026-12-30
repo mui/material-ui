@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 
 export interface TabScrollButtonClasses {
   /** Styles applied to the root element. */
@@ -12,9 +12,7 @@ export interface TabScrollButtonClasses {
 
 export type TabScrollButtonClassKey = keyof TabScrollButtonClasses;
 
-export function getTabScrollButtonUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiTabScrollButton', slot);
-}
+export const getTabScrollButtonUtilityClass = createGetUtilityClass('MuiTabScrollButton');
 
 const tabScrollButtonClasses: TabScrollButtonClasses = generateUtilityClasses(
   'MuiTabScrollButton',

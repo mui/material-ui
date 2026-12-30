@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 
 export interface DividerClasses {
   /** Styles applied to the root element. */
@@ -30,9 +30,7 @@ export interface DividerClasses {
 
 export type DividerClassKey = keyof DividerClasses;
 
-export function getDividerUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiDivider', slot);
-}
+export const getDividerUtilityClass = createGetUtilityClass('MuiDivider');
 
 const dividerClasses: DividerClasses = generateUtilityClasses('MuiDivider', [
   'root',

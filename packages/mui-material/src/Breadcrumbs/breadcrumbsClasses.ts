@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 
 export interface BreadcrumbsClasses {
   /** Styles applied to the root element. */
@@ -14,9 +14,7 @@ export interface BreadcrumbsClasses {
 
 export type BreadcrumbsClassKey = keyof BreadcrumbsClasses;
 
-export function getBreadcrumbsUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiBreadcrumbs', slot);
-}
+export const getBreadcrumbsUtilityClass = createGetUtilityClass('MuiBreadcrumbs');
 
 const breadcrumbsClasses: BreadcrumbsClasses = generateUtilityClasses('MuiBreadcrumbs', [
   'root',

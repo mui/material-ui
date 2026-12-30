@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 
 export interface TabClasses {
   /** Styles applied to the root element. */
@@ -26,9 +26,7 @@ export interface TabClasses {
 
 export type TabClassKey = keyof TabClasses;
 
-export function getTabUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiTab', slot);
-}
+export const getTabUtilityClass = createGetUtilityClass('MuiTab');
 
 const tabClasses: TabClasses = generateUtilityClasses('MuiTab', [
   'root',

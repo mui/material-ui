@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface SvgIconClasses {
   /** Styles applied to the root element. */
@@ -26,21 +25,20 @@ export interface SvgIconClasses {
 
 export type SvgIconClassKey = keyof SvgIconClasses;
 
-export function getSvgIconUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiSvgIcon', slot);
-}
+const [svgIconClasses, getSvgIconUtilityClass]: [SvgIconClasses, (slot: string) => string] =
+  createUtilityClasses('MuiSvgIcon', [
+    'root',
+    'colorPrimary',
+    'colorSecondary',
+    'colorAction',
+    'colorError',
+    'colorDisabled',
+    'fontSizeInherit',
+    'fontSizeSmall',
+    'fontSizeMedium',
+    'fontSizeLarge',
+  ]);
 
-const svgIconClasses: SvgIconClasses = generateUtilityClasses('MuiSvgIcon', [
-  'root',
-  'colorPrimary',
-  'colorSecondary',
-  'colorAction',
-  'colorError',
-  'colorDisabled',
-  'fontSizeInherit',
-  'fontSizeSmall',
-  'fontSizeMedium',
-  'fontSizeLarge',
-]);
+export { getSvgIconUtilityClass };
 
 export default svgIconClasses;

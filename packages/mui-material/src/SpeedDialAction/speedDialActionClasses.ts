@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 
 export interface SpeedDialActionClasses {
   /** Styles applied to the Fab component. */
@@ -24,9 +24,7 @@ export interface SpeedDialActionClasses {
 
 export type SpeedDialActionClassKey = keyof SpeedDialActionClasses;
 
-export function getSpeedDialActionUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiSpeedDialAction', slot);
-}
+export const getSpeedDialActionUtilityClass = createGetUtilityClass('MuiSpeedDialAction');
 
 const speedDialActionClasses: SpeedDialActionClasses = generateUtilityClasses(
   'MuiSpeedDialAction',

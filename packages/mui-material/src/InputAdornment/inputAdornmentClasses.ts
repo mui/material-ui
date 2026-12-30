@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 
 export interface InputAdornmentClasses {
   /** Styles applied to the root element. */
@@ -24,9 +24,7 @@ export interface InputAdornmentClasses {
 
 export type InputAdornmentClassKey = keyof InputAdornmentClasses;
 
-export function getInputAdornmentUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiInputAdornment', slot);
-}
+export const getInputAdornmentUtilityClass = createGetUtilityClass('MuiInputAdornment');
 
 const inputAdornmentClasses: InputAdornmentClasses = generateUtilityClasses('MuiInputAdornment', [
   'root',

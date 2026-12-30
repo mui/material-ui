@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface TableSortLabelClasses {
   /** Styles applied to the root element. */
@@ -16,16 +15,17 @@ export interface TableSortLabelClasses {
 
 export type TableSortLabelClassKey = keyof TableSortLabelClasses;
 
-export function getTableSortLabelUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiTableSortLabel', slot);
-}
-
-const tableSortLabelClasses: TableSortLabelClasses = generateUtilityClasses('MuiTableSortLabel', [
+const [tableSortLabelClasses, getTableSortLabelUtilityClass]: [
+  TableSortLabelClasses,
+  (slot: string) => string,
+] = createUtilityClasses('MuiTableSortLabel', [
   'root',
   'active',
   'icon',
   'directionDesc',
   'directionAsc',
 ]);
+
+export { getTableSortLabelUtilityClass };
 
 export default tableSortLabelClasses;

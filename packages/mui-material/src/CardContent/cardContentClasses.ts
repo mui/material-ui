@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 
 export interface CardContentClasses {
   /** Styles applied to the root element. */
@@ -8,9 +8,7 @@ export interface CardContentClasses {
 
 export type CardContentClassKey = keyof CardContentClasses;
 
-export function getCardContentUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiCardContent', slot);
-}
+export const getCardContentUtilityClass = createGetUtilityClass('MuiCardContent');
 
 const cardContentClasses: CardContentClasses = generateUtilityClasses('MuiCardContent', ['root']);
 

@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface PopoverClasses {
   /** Styles applied to the root element. */
@@ -10,10 +9,9 @@ export interface PopoverClasses {
 
 export type PopoverClassKey = keyof PopoverClasses;
 
-export function getPopoverUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiPopover', slot);
-}
+const [popoverClasses, getPopoverUtilityClass]: [PopoverClasses, (slot: string) => string] =
+  createUtilityClasses('MuiPopover', ['root', 'paper']);
 
-const popoverClasses: PopoverClasses = generateUtilityClasses('MuiPopover', ['root', 'paper']);
+export { getPopoverUtilityClass };
 
 export default popoverClasses;

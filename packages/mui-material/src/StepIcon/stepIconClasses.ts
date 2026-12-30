@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface StepIconClasses {
   /** Styles applied to the root element. */
@@ -16,16 +15,9 @@ export interface StepIconClasses {
 
 export type StepIconClassKey = keyof StepIconClasses;
 
-export function getStepIconUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiStepIcon', slot);
-}
+const [stepIconClasses, getStepIconUtilityClass]: [StepIconClasses, (slot: string) => string] =
+  createUtilityClasses('MuiStepIcon', ['root', 'active', 'completed', 'error', 'text']);
 
-const stepIconClasses: StepIconClasses = generateUtilityClasses('MuiStepIcon', [
-  'root',
-  'active',
-  'completed',
-  'error',
-  'text',
-]);
+export { getStepIconUtilityClass };
 
 export default stepIconClasses;

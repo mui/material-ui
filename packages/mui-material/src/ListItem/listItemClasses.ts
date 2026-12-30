@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface ListItemClasses {
   /** Styles applied to the root element. */
@@ -20,18 +19,17 @@ export interface ListItemClasses {
 
 export type ListItemClassKey = keyof ListItemClasses;
 
-export function getListItemUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiListItem', slot);
-}
+const [listItemClasses, getListItemUtilityClass]: [ListItemClasses, (slot: string) => string] =
+  createUtilityClasses('MuiListItem', [
+    'root',
+    'dense',
+    'alignItemsFlexStart',
+    'divider',
+    'gutters',
+    'padding',
+    'secondaryAction',
+  ]);
 
-const listItemClasses: ListItemClasses = generateUtilityClasses('MuiListItem', [
-  'root',
-  'dense',
-  'alignItemsFlexStart',
-  'divider',
-  'gutters',
-  'padding',
-  'secondaryAction',
-]);
+export { getListItemUtilityClass };
 
 export default listItemClasses;

@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface CardMediaClasses {
   /** Styles applied to the root element. */
@@ -12,14 +11,9 @@ export interface CardMediaClasses {
 
 export type CardMediaClassKey = keyof CardMediaClasses;
 
-export function getCardMediaUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiCardMedia', slot);
-}
+const [cardMediaClasses, getCardMediaUtilityClass]: [CardMediaClasses, (slot: string) => string] =
+  createUtilityClasses('MuiCardMedia', ['root', 'media', 'img']);
 
-const cardMediaClasses: CardMediaClasses = generateUtilityClasses('MuiCardMedia', [
-  'root',
-  'media',
-  'img',
-]);
+export { getCardMediaUtilityClass };
 
 export default cardMediaClasses;

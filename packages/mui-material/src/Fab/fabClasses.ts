@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface FabClasses {
   /** Styles applied to the root element. */
@@ -26,26 +25,25 @@ export interface FabClasses {
 
 export type FabClassKey = keyof FabClasses;
 
-export function getFabUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiFab', slot);
-}
+const [fabClasses, getFabUtilityClass]: [FabClasses, (slot: string) => string] =
+  createUtilityClasses('MuiFab', [
+    'root',
+    'primary',
+    'secondary',
+    'extended',
+    'circular',
+    'focusVisible',
+    'disabled',
+    'colorInherit',
+    'sizeSmall',
+    'sizeMedium',
+    'sizeLarge',
+    'info',
+    'error',
+    'warning',
+    'success',
+  ]);
 
-const fabClasses: FabClasses = generateUtilityClasses('MuiFab', [
-  'root',
-  'primary',
-  'secondary',
-  'extended',
-  'circular',
-  'focusVisible',
-  'disabled',
-  'colorInherit',
-  'sizeSmall',
-  'sizeMedium',
-  'sizeLarge',
-  'info',
-  'error',
-  'warning',
-  'success',
-]);
+export { getFabUtilityClass };
 
 export default fabClasses;

@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 
 export interface StepLabelClasses {
   /** Styles applied to the root element. */
@@ -28,9 +28,7 @@ export interface StepLabelClasses {
 
 export type StepLabelClassKey = keyof StepLabelClasses;
 
-export function getStepLabelUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiStepLabel', slot);
-}
+export const getStepLabelUtilityClass = createGetUtilityClass('MuiStepLabel');
 
 const stepLabelClasses: StepLabelClasses = generateUtilityClasses('MuiStepLabel', [
   'root',

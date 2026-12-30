@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface SnackbarClasses {
   /** Styles applied to the root element. */
@@ -20,18 +19,17 @@ export interface SnackbarClasses {
 
 export type SnackbarClassKey = keyof SnackbarClasses;
 
-export function getSnackbarUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiSnackbar', slot);
-}
+const [snackbarClasses, getSnackbarUtilityClass]: [SnackbarClasses, (slot: string) => string] =
+  createUtilityClasses('MuiSnackbar', [
+    'root',
+    'anchorOriginTopCenter',
+    'anchorOriginBottomCenter',
+    'anchorOriginTopRight',
+    'anchorOriginBottomRight',
+    'anchorOriginTopLeft',
+    'anchorOriginBottomLeft',
+  ]);
 
-const snackbarClasses: SnackbarClasses = generateUtilityClasses('MuiSnackbar', [
-  'root',
-  'anchorOriginTopCenter',
-  'anchorOriginBottomCenter',
-  'anchorOriginTopRight',
-  'anchorOriginBottomRight',
-  'anchorOriginTopLeft',
-  'anchorOriginBottomLeft',
-]);
+export { getSnackbarUtilityClass };
 
 export default snackbarClasses;

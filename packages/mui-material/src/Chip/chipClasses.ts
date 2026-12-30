@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface ChipClasses {
   /** Styles applied to the root element. */
@@ -46,31 +45,30 @@ export interface ChipClasses {
 
 export type ChipClassKey = keyof ChipClasses;
 
-export function getChipUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiChip', slot);
-}
+const [chipClasses, getChipUtilityClass]: [ChipClasses, (slot: string) => string] =
+  createUtilityClasses('MuiChip', [
+    'root',
+    'sizeSmall',
+    'sizeMedium',
+    'colorDefault',
+    'colorError',
+    'colorInfo',
+    'colorPrimary',
+    'colorSecondary',
+    'colorSuccess',
+    'colorWarning',
+    'disabled',
+    'clickable',
+    'deletable',
+    'outlined',
+    'filled',
+    'avatar',
+    'icon',
+    'label',
+    'deleteIcon',
+    'focusVisible',
+  ]);
 
-const chipClasses: ChipClasses = generateUtilityClasses('MuiChip', [
-  'root',
-  'sizeSmall',
-  'sizeMedium',
-  'colorDefault',
-  'colorError',
-  'colorInfo',
-  'colorPrimary',
-  'colorSecondary',
-  'colorSuccess',
-  'colorWarning',
-  'disabled',
-  'clickable',
-  'deletable',
-  'outlined',
-  'filled',
-  'avatar',
-  'icon',
-  'label',
-  'deleteIcon',
-  'focusVisible',
-]);
+export { getChipUtilityClass };
 
 export default chipClasses;

@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface ButtonClasses {
   /** Styles applied to the root element. */
@@ -62,39 +61,38 @@ export interface ButtonClasses {
 
 export type ButtonClassKey = keyof ButtonClasses;
 
-export function getButtonUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiButton', slot);
-}
+const [buttonClasses, getButtonUtilityClass]: [ButtonClasses, (slot: string) => string] =
+  createUtilityClasses('MuiButton', [
+    'root',
+    'text',
+    'outlined',
+    'contained',
+    'disableElevation',
+    'focusVisible',
+    'disabled',
+    'colorInherit',
+    'colorPrimary',
+    'colorSecondary',
+    'colorSuccess',
+    'colorError',
+    'colorInfo',
+    'colorWarning',
+    'sizeMedium',
+    'sizeSmall',
+    'sizeLarge',
+    'fullWidth',
+    'startIcon',
+    'endIcon',
+    'icon',
+    'loading',
+    'loadingWrapper',
+    'loadingIconPlaceholder',
+    'loadingIndicator',
+    'loadingPositionCenter',
+    'loadingPositionStart',
+    'loadingPositionEnd',
+  ]);
 
-const buttonClasses: ButtonClasses = generateUtilityClasses('MuiButton', [
-  'root',
-  'text',
-  'outlined',
-  'contained',
-  'disableElevation',
-  'focusVisible',
-  'disabled',
-  'colorInherit',
-  'colorPrimary',
-  'colorSecondary',
-  'colorSuccess',
-  'colorError',
-  'colorInfo',
-  'colorWarning',
-  'sizeMedium',
-  'sizeSmall',
-  'sizeLarge',
-  'fullWidth',
-  'startIcon',
-  'endIcon',
-  'icon',
-  'loading',
-  'loadingWrapper',
-  'loadingIconPlaceholder',
-  'loadingIndicator',
-  'loadingPositionCenter',
-  'loadingPositionStart',
-  'loadingPositionEnd',
-]);
+export { getButtonUtilityClass };
 
 export default buttonClasses;

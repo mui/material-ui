@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface BackdropClasses {
   /** Styles applied to the root element. */
@@ -10,13 +9,9 @@ export interface BackdropClasses {
 
 export type BackdropClassKey = keyof BackdropClasses;
 
-export function getBackdropUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiBackdrop', slot);
-}
+const [backdropClasses, getBackdropUtilityClass]: [BackdropClasses, (slot: string) => string] =
+  createUtilityClasses('MuiBackdrop', ['root', 'invisible']);
 
-const backdropClasses: BackdropClasses = generateUtilityClasses('MuiBackdrop', [
-  'root',
-  'invisible',
-]);
+export { getBackdropUtilityClass };
 
 export default backdropClasses;

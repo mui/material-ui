@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface DialogActionsClasses {
   /** Styles applied to the root element. */
@@ -10,13 +9,11 @@ export interface DialogActionsClasses {
 
 export type DialogActionsClassKey = keyof DialogActionsClasses;
 
-export function getDialogActionsUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiDialogActions', slot);
-}
+const [dialogActionsClasses, getDialogActionsUtilityClass]: [
+  DialogActionsClasses,
+  (slot: string) => string,
+] = createUtilityClasses('MuiDialogActions', ['root', 'spacing']);
 
-const dialogActionsClasses: DialogActionsClasses = generateUtilityClasses('MuiDialogActions', [
-  'root',
-  'spacing',
-]);
+export { getDialogActionsUtilityClass };
 
 export default dialogActionsClasses;

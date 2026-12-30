@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface SpeedDialIconClasses {
   /** Styles applied to the root element. */
@@ -18,11 +17,10 @@ export interface SpeedDialIconClasses {
 
 export type SpeedDialIconClassKey = keyof SpeedDialIconClasses;
 
-export function getSpeedDialIconUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiSpeedDialIcon', slot);
-}
-
-const speedDialIconClasses: SpeedDialIconClasses = generateUtilityClasses('MuiSpeedDialIcon', [
+const [speedDialIconClasses, getSpeedDialIconUtilityClass]: [
+  SpeedDialIconClasses,
+  (slot: string) => string,
+] = createUtilityClasses('MuiSpeedDialIcon', [
   'root',
   'icon',
   'iconOpen',
@@ -30,5 +28,7 @@ const speedDialIconClasses: SpeedDialIconClasses = generateUtilityClasses('MuiSp
   'openIcon',
   'openIconOpen',
 ]);
+
+export { getSpeedDialIconUtilityClass };
 
 export default speedDialIconClasses;

@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 
 export interface ToggleButtonGroupClasses {
   /** Styles applied to the root element. */
@@ -26,9 +26,7 @@ export interface ToggleButtonGroupClasses {
 
 export type ToggleButtonGroupClassKey = keyof ToggleButtonGroupClasses;
 
-export function getToggleButtonGroupUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiToggleButtonGroup', slot);
-}
+export const getToggleButtonGroupUtilityClass = createGetUtilityClass('MuiToggleButtonGroup');
 
 const toggleButtonGroupClasses: ToggleButtonGroupClasses = generateUtilityClasses(
   'MuiToggleButtonGroup',

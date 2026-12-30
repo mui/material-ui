@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface CollapseClasses {
   /** Styles applied to the root element. */
@@ -18,18 +17,17 @@ export interface CollapseClasses {
 
 export type CollapseClassKey = keyof CollapseClasses;
 
-export function getCollapseUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiCollapse', slot);
-}
+const [collapseClasses, getCollapseUtilityClass]: [CollapseClasses, (slot: string) => string] =
+  createUtilityClasses('MuiCollapse', [
+    'root',
+    'horizontal',
+    'vertical',
+    'entered',
+    'hidden',
+    'wrapper',
+    'wrapperInner',
+  ]);
 
-const collapseClasses: CollapseClasses = generateUtilityClasses('MuiCollapse', [
-  'root',
-  'horizontal',
-  'vertical',
-  'entered',
-  'hidden',
-  'wrapper',
-  'wrapperInner',
-]);
+export { getCollapseUtilityClass };
 
 export default collapseClasses;

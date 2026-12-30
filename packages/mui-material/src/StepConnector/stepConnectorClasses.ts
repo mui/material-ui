@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface StepConnectorClasses {
   /** Styles applied to the root element. */
@@ -22,11 +21,10 @@ export interface StepConnectorClasses {
 
 export type StepConnectorClassKey = keyof StepConnectorClasses;
 
-export function getStepConnectorUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiStepConnector', slot);
-}
-
-const stepConnectorClasses: StepConnectorClasses = generateUtilityClasses('MuiStepConnector', [
+const [stepConnectorClasses, getStepConnectorUtilityClass]: [
+  StepConnectorClasses,
+  (slot: string) => string,
+] = createUtilityClasses('MuiStepConnector', [
   'root',
   'horizontal',
   'vertical',
@@ -36,5 +34,7 @@ const stepConnectorClasses: StepConnectorClasses = generateUtilityClasses('MuiSt
   'disabled',
   'line',
 ]);
+
+export { getStepConnectorUtilityClass };
 
 export default stepConnectorClasses;

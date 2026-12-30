@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface AlertClasses {
   /** Styles applied to the root element. */
@@ -28,22 +27,21 @@ export interface AlertClasses {
 
 export type AlertClassKey = keyof AlertClasses;
 
-export function getAlertUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiAlert', slot);
-}
+const [alertClasses, getAlertUtilityClass]: [AlertClasses, (slot: string) => string] =
+  createUtilityClasses('MuiAlert', [
+    'root',
+    'action',
+    'icon',
+    'message',
+    'filled',
+    'colorSuccess',
+    'colorInfo',
+    'colorWarning',
+    'colorError',
+    'outlined',
+    'standard',
+  ]);
 
-const alertClasses: AlertClasses = generateUtilityClasses('MuiAlert', [
-  'root',
-  'action',
-  'icon',
-  'message',
-  'filled',
-  'colorSuccess',
-  'colorInfo',
-  'colorWarning',
-  'colorError',
-  'outlined',
-  'standard',
-]);
+export { getAlertUtilityClass };
 
 export default alertClasses;

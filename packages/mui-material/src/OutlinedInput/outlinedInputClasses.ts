@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 import { inputBaseClasses } from '../InputBase';
 
 export interface OutlinedInputClasses {
@@ -31,9 +31,7 @@ export interface OutlinedInputClasses {
 
 export type OutlinedInputClassKey = keyof OutlinedInputClasses;
 
-export function getOutlinedInputUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiOutlinedInput', slot);
-}
+export const getOutlinedInputUtilityClass = createGetUtilityClass('MuiOutlinedInput');
 
 const outlinedInputClasses: OutlinedInputClasses = {
   ...inputBaseClasses,

@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 
 export interface BottomNavigationActionClasses {
   /** Styles applied to the root element. */
@@ -14,9 +14,9 @@ export interface BottomNavigationActionClasses {
 
 export type BottomNavigationActionClassKey = keyof BottomNavigationActionClasses;
 
-export function getBottomNavigationActionUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiBottomNavigationAction', slot);
-}
+export const getBottomNavigationActionUtilityClass = createGetUtilityClass(
+  'MuiBottomNavigationAction',
+);
 
 const bottomNavigationActionClasses: BottomNavigationActionClasses = generateUtilityClasses(
   'MuiBottomNavigationAction',

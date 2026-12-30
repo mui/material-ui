@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface CardActionsClasses {
   /** Styles applied to the root element. */
@@ -10,13 +9,11 @@ export interface CardActionsClasses {
 
 export type CardActionsClassKey = keyof CardActionsClasses;
 
-export function getCardActionsUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiCardActions', slot);
-}
+const [cardActionsClasses, getCardActionsUtilityClass]: [
+  CardActionsClasses,
+  (slot: string) => string,
+] = createUtilityClasses('MuiCardActions', ['root', 'spacing']);
 
-const cardActionsClasses: CardActionsClasses = generateUtilityClasses('MuiCardActions', [
-  'root',
-  'spacing',
-]);
+export { getCardActionsUtilityClass };
 
 export default cardActionsClasses;

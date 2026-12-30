@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface SwitchBaseClasses {
   root: string;
@@ -12,11 +11,10 @@ export interface SwitchBaseClasses {
 
 export type SwitchBaseClassKey = keyof SwitchBaseClasses;
 
-export function getSwitchBaseUtilityClass(slot: string): string {
-  return generateUtilityClass('PrivateSwitchBase', slot);
-}
-
-const switchBaseClasses: SwitchBaseClasses = generateUtilityClasses('PrivateSwitchBase', [
+const [switchBaseClasses, getSwitchBaseUtilityClass]: [
+  SwitchBaseClasses,
+  (slot: string) => string,
+] = createUtilityClasses('PrivateSwitchBase', [
   'root',
   'checked',
   'disabled',
@@ -24,5 +22,7 @@ const switchBaseClasses: SwitchBaseClasses = generateUtilityClasses('PrivateSwit
   'edgeStart',
   'edgeEnd',
 ]);
+
+export { getSwitchBaseUtilityClass };
 
 export default switchBaseClasses;

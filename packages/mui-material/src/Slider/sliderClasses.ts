@@ -1,5 +1,5 @@
 import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import { createGetUtilityClass } from '../utils/createUtilityClasses';
 
 export interface SliderClasses {
   /** Styles applied to the root element. */
@@ -60,9 +60,7 @@ export interface SliderClasses {
 
 export type SliderClassKey = keyof SliderClasses;
 
-export function getSliderUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiSlider', slot);
-}
+export const getSliderUtilityClass = createGetUtilityClass('MuiSlider');
 
 const sliderClasses: SliderClasses = generateUtilityClasses('MuiSlider', [
   'root',

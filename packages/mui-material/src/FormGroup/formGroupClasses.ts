@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface FormGroupClasses {
   /** Styles applied to the root element. */
@@ -12,14 +11,9 @@ export interface FormGroupClasses {
 
 export type FormGroupClassKey = keyof FormGroupClasses;
 
-export function getFormGroupUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiFormGroup', slot);
-}
+const [formGroupClasses, getFormGroupUtilityClass]: [FormGroupClasses, (slot: string) => string] =
+  createUtilityClasses('MuiFormGroup', ['root', 'row', 'error']);
 
-const formGroupClasses: FormGroupClasses = generateUtilityClasses('MuiFormGroup', [
-  'root',
-  'row',
-  'error',
-]);
+export { getFormGroupUtilityClass };
 
 export default formGroupClasses;

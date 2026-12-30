@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface PaginationClasses {
   /** Styles applied to the root element. */
@@ -14,15 +13,11 @@ export interface PaginationClasses {
 
 export type PaginationClassKey = keyof PaginationClasses;
 
-export function getPaginationUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiPagination', slot);
-}
+const [paginationClasses, getPaginationUtilityClass]: [
+  PaginationClasses,
+  (slot: string) => string,
+] = createUtilityClasses('MuiPagination', ['root', 'ul', 'outlined', 'text']);
 
-const paginationClasses: PaginationClasses = generateUtilityClasses('MuiPagination', [
-  'root',
-  'ul',
-  'outlined',
-  'text',
-]);
+export { getPaginationUtilityClass };
 
 export default paginationClasses;

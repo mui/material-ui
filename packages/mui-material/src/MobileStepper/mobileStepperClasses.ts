@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface MobileStepperClasses {
   /** Styles applied to the root element. */
@@ -22,11 +21,10 @@ export interface MobileStepperClasses {
 
 export type MobileStepperClassKey = keyof MobileStepperClasses;
 
-export function getMobileStepperUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiMobileStepper', slot);
-}
-
-const mobileStepperClasses: MobileStepperClasses = generateUtilityClasses('MuiMobileStepper', [
+const [mobileStepperClasses, getMobileStepperUtilityClass]: [
+  MobileStepperClasses,
+  (slot: string) => string,
+] = createUtilityClasses('MuiMobileStepper', [
   'root',
   'positionBottom',
   'positionTop',
@@ -36,5 +34,7 @@ const mobileStepperClasses: MobileStepperClasses = generateUtilityClasses('MuiMo
   'dotActive',
   'progress',
 ]);
+
+export { getMobileStepperUtilityClass };
 
 export default mobileStepperClasses;

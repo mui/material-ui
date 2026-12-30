@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface TableRowClasses {
   /** Styles applied to the root element. */
@@ -16,16 +15,9 @@ export interface TableRowClasses {
 
 export type TableRowClassKey = keyof TableRowClasses;
 
-export function getTableRowUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiTableRow', slot);
-}
+const [tableRowClasses, getTableRowUtilityClass]: [TableRowClasses, (slot: string) => string] =
+  createUtilityClasses('MuiTableRow', ['root', 'selected', 'hover', 'head', 'footer']);
 
-const tableRowClasses: TableRowClasses = generateUtilityClasses('MuiTableRow', [
-  'root',
-  'selected',
-  'hover',
-  'head',
-  'footer',
-]);
+export { getTableRowUtilityClass };
 
 export default tableRowClasses;

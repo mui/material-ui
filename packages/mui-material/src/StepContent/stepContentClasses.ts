@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface StepContentClasses {
   /** Styles applied to the root element. */
@@ -12,14 +11,11 @@ export interface StepContentClasses {
 
 export type StepContentClassKey = keyof StepContentClasses;
 
-export function getStepContentUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiStepContent', slot);
-}
+const [stepContentClasses, getStepContentUtilityClass]: [
+  StepContentClasses,
+  (slot: string) => string,
+] = createUtilityClasses('MuiStepContent', ['root', 'last', 'transition']);
 
-const stepContentClasses: StepContentClasses = generateUtilityClasses('MuiStepContent', [
-  'root',
-  'last',
-  'transition',
-]);
+export { getStepContentUtilityClass };
 
 export default stepContentClasses;

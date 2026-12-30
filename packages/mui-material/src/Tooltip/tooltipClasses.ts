@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface TooltipClasses {
   /** Styles applied to the Popper component. */
@@ -30,23 +29,22 @@ export interface TooltipClasses {
 
 export type TooltipClassKey = keyof TooltipClasses;
 
-export function getTooltipUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiTooltip', slot);
-}
+const [tooltipClasses, getTooltipUtilityClass]: [TooltipClasses, (slot: string) => string] =
+  createUtilityClasses('MuiTooltip', [
+    'popper',
+    'popperInteractive',
+    'popperArrow',
+    'popperClose',
+    'tooltip',
+    'tooltipArrow',
+    'touch',
+    'tooltipPlacementLeft',
+    'tooltipPlacementRight',
+    'tooltipPlacementTop',
+    'tooltipPlacementBottom',
+    'arrow',
+  ]);
 
-const tooltipClasses: TooltipClasses = generateUtilityClasses('MuiTooltip', [
-  'popper',
-  'popperInteractive',
-  'popperArrow',
-  'popperClose',
-  'tooltip',
-  'tooltipArrow',
-  'touch',
-  'tooltipPlacementLeft',
-  'tooltipPlacementRight',
-  'tooltipPlacementTop',
-  'tooltipPlacementBottom',
-  'arrow',
-]);
+export { getTooltipUtilityClass };
 
 export default tooltipClasses;

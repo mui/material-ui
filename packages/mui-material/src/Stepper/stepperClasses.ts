@@ -1,5 +1,4 @@
-import generateUtilityClasses from '@mui/utils/generateUtilityClasses';
-import generateUtilityClass from '@mui/utils/generateUtilityClass';
+import createUtilityClasses from '../utils/createUtilityClasses';
 
 export interface StepperClasses {
   /** Styles applied to the root element. */
@@ -16,16 +15,15 @@ export interface StepperClasses {
 
 export type StepperClassKey = keyof StepperClasses;
 
-export function getStepperUtilityClass(slot: string): string {
-  return generateUtilityClass('MuiStepper', slot);
-}
+const [stepperClasses, getStepperUtilityClass]: [StepperClasses, (slot: string) => string] =
+  createUtilityClasses('MuiStepper', [
+    'root',
+    'horizontal',
+    'vertical',
+    'nonLinear',
+    'alternativeLabel',
+  ]);
 
-const stepperClasses: StepperClasses = generateUtilityClasses('MuiStepper', [
-  'root',
-  'horizontal',
-  'vertical',
-  'nonLinear',
-  'alternativeLabel',
-]);
+export { getStepperUtilityClass };
 
 export default stepperClasses;
