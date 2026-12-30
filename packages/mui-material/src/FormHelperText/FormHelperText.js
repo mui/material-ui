@@ -46,6 +46,9 @@ const FormHelperTextRoot = styled('p', {
     color: (theme.vars || theme).palette.text.secondary,
     ...theme.typography.caption,
     textAlign: 'left',
+    // Same as InputLabel: a stable layer keeps the text from flickering on
+    // Windows while another field animates (#42329).
+    willChange: 'transform',
     marginTop: 3,
     marginRight: 0,
     marginBottom: 0,
