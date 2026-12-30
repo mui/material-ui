@@ -9,6 +9,13 @@ export default function FieldDemo() {
       <NumberField label="Number Field" min={10} max={40} />
       <NumberField label="Number Field (Small)" size="small" />
       <NumberField
+        label="Number Field (Step 0.25)"
+        min={10}
+        max={40}
+        step={0.25}
+        format={{ maximumFractionDigits: 2 }}
+      />
+      <NumberField
         label="Number Field with Error"
         min={10}
         max={40}
