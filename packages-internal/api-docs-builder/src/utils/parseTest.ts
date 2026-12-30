@@ -29,12 +29,15 @@ async function parseTestFile(filename: string) {
   });
 }
 
-function findConformanceDescriptor(
-  file: babel.types.File,
-): null | { name: string; body: babel.types.ObjectExpression } {
+interface ConformanceDescriptor {
+  name: string;
+  body: babel.types.ObjectExpression;
+}
+
+function findConformanceDescriptors(file: babel.types.File): ConformanceDescriptor[] {
   const { types: t } = babel;
 
-  let descriptor = null;
+  const descriptors: ConformanceDescriptor[] = [];
   babel.traverse(file, {
     CallExpression(babelPath) {
       const { node: callExpression } = babelPath;
@@ -46,10 +49,10 @@ function findConformanceDescriptor(
           t.isObjectExpression(optionsFactory.body)
         ) {
           // describeConformance(element, () => options);
-          descriptor = {
+          descriptors.push({
             name: callee.name,
             body: optionsFactory.body,
-          };
+          });
         } else {
           throw new Error(
             `Only an arrow function returning an object expression is supported as the second argument to \`describeConformance\` ` +
@@ -60,22 +63,50 @@ function findConformanceDescriptor(
     },
   });
 
-  return descriptor;
+  return descriptors;
+}
+
+function unwrapExpression(node: babel.types.Node): babel.types.Node {
+  let current = node;
+  while (
+    babel.types.isTSAsExpression(current) ||
+    babel.types.isTSSatisfiesExpression(current) ||
+    babel.types.isTSTypeAssertion(current) ||
+    babel.types.isTSNonNullExpression(current)
+  ) {
+    current = current.expression;
+  }
+  return current;
+}
+
+function getPropertyKey(property: babel.types.ObjectProperty): string | undefined {
+  if (property.computed) {
+    return undefined;
+  }
+  if (babel.types.isIdentifier(property.key)) {
+    return property.key.name;
+  }
+  if (babel.types.isStringLiteral(property.key)) {
+    return property.key.value;
+  }
+  return undefined;
 }
 
 function getRefInstance(valueNode: babel.types.Node): string | undefined {
-  if (babel.types.isIdentifier(valueNode)) {
-    return valueNode.name;
+  const unwrappedValue = unwrapExpression(valueNode);
+
+  if (babel.types.isIdentifier(unwrappedValue)) {
+    return unwrappedValue.name === 'undefined' ? undefined : unwrappedValue.name;
   }
 
-  if (!babel.types.isMemberExpression(valueNode)) {
+  if (!babel.types.isMemberExpression(unwrappedValue)) {
     throw new Error(
       'Expected a member expression (for example window.HTMLDivElement) or a global identifier (for example Object) in refInstanceof. ' +
         'If the ref will not be resolved use `refInstanceof: undefined`.',
     );
   }
 
-  const { object, property } = valueNode;
+  const { object, property } = unwrappedValue;
   if (!babel.types.isIdentifier(object)) {
     throw new Error(
       `Expected an Identifier as the object of the MemberExpression of refInstanceOf but got '${object.type}'`,
@@ -83,7 +114,7 @@ function getRefInstance(valueNode: babel.types.Node): string | undefined {
   }
   if (!babel.types.isIdentifier(property)) {
     throw new Error(
-      `Expected an Identifier as the property of the MemberExpression of refInstanceOf but got '${object.type}'`,
+      `Expected an Identifier as the property of the MemberExpression of refInstanceOf but got '${property.type}'`,
     );
   }
 
@@ -98,24 +129,48 @@ function getRefInstance(valueNode: babel.types.Node): string | undefined {
 }
 
 function getInheritComponentName(valueNode: babel.types.Node): string | undefined {
-  return (valueNode as any).name;
+  const unwrappedValue = unwrapExpression(valueNode);
+  if (babel.types.isIdentifier(unwrappedValue) && unwrappedValue.name !== 'undefined') {
+    return unwrappedValue.name;
+  }
+  return undefined;
 }
 
-function getSkippedTests(valueNode: babel.types.Node): string[] {
-  if (!babel.types.isArrayExpression(valueNode)) {
+function getConformanceTests(
+  valueNode: babel.types.Node,
+  optionName: 'skip' | 'only',
+): string[] | undefined {
+  const unwrappedValue = unwrapExpression(valueNode);
+
+  if (babel.types.isIdentifier(unwrappedValue) && unwrappedValue.name === 'undefined') {
+    return undefined;
+  }
+
+  if (!babel.types.isArrayExpression(unwrappedValue)) {
     throw new TypeError(
-      `Unable to determine skipped tests from '${valueNode.type}'. Expected an 'ArrayExpression' i.e. \`skippedTests: ["a", "b"]\`.`,
+      `Unable to determine \`${optionName}\` tests from '${unwrappedValue.type}'. Expected an 'ArrayExpression' i.e. \`${optionName}: ["a", "b"]\`.`,
     );
   }
 
-  return valueNode.elements.map((element) => {
-    if (!babel.types.isStringLiteral(element)) {
+  return unwrappedValue.elements.map((element) => {
+    const unwrappedElement = element ? unwrapExpression(element) : null;
+    if (!babel.types.isStringLiteral(unwrappedElement)) {
       throw new TypeError(
-        `Unable to determine skipped test from '${element?.type}'. Expected a 'StringLiter' i.e. \`"a"\`.`,
+        `Unable to determine \`${optionName}\` test from '${unwrappedElement?.type}'. Expected a 'StringLiteral' i.e. \`"a"\`.`,
       );
     }
-    return element.value;
+    return unwrappedElement.value;
   });
+}
+
+function isTestIncluded(
+  testName: string,
+  onlyTests: string[] | undefined,
+  skippedTests: string[],
+): boolean {
+  return (
+    (onlyTests === undefined || onlyTests.includes(testName)) && !skippedTests.includes(testName)
+  );
 }
 
 export interface ParseResult {
@@ -135,7 +190,7 @@ export default async function parseTest(componentFilename: string): Promise<Pars
     return null;
   }
 
-  let descriptor: ReturnType<typeof findConformanceDescriptor> = null;
+  let descriptors: ConformanceDescriptor[] = [];
 
   for (const testFilename of testFilenames) {
     // eslint-disable-next-line no-await-in-loop -- stop parsing at the first file with a conformance descriptor
@@ -143,8 +198,8 @@ export default async function parseTest(componentFilename: string): Promise<Pars
     if (babelParseResult === null) {
       throw new Error(`Could not parse ${testFilename}.`);
     }
-    descriptor = findConformanceDescriptor(babelParseResult);
-    if (descriptor !== null) {
+    descriptors = findConformanceDescriptors(babelParseResult);
+    if (descriptors.length > 0) {
       break;
     }
   }
@@ -156,38 +211,65 @@ export default async function parseTest(componentFilename: string): Promise<Pars
     themeDefaultProps: null,
   };
 
-  if (descriptor === null) {
+  if (descriptors.length === 0) {
     return result;
   }
 
-  let skippedTests: string[] = [];
-  descriptor.body.properties.forEach((property) => {
-    if (!babel.types.isObjectProperty(property)) {
-      return;
+  let spread = false;
+  let hasStyledConformance = false;
+  let themeDefaultProps = false;
+
+  descriptors.forEach((descriptor) => {
+    let skippedTests: string[] = [];
+    let onlyTests: string[] | undefined;
+
+    descriptor.body.properties.forEach((property) => {
+      if (!babel.types.isObjectProperty(property)) {
+        return;
+      }
+
+      const key = getPropertyKey(property);
+
+      switch (key) {
+        case 'refInstanceof': {
+          const forwardsRefTo = getRefInstance(property.value);
+          if (forwardsRefTo !== undefined) {
+            result.forwardsRefTo = forwardsRefTo;
+          }
+          break;
+        }
+        case 'inheritComponent': {
+          const inheritComponent = getInheritComponentName(property.value);
+          if (inheritComponent !== undefined) {
+            result.inheritComponent = inheritComponent;
+          }
+          break;
+        }
+        case 'skip':
+          skippedTests = getConformanceTests(property.value, 'skip') ?? [];
+          break;
+        case 'only':
+          onlyTests = getConformanceTests(property.value, 'only');
+          break;
+        default:
+          break;
+      }
+    });
+
+    if (isTestIncluded('propsSpread', onlyTests, skippedTests)) {
+      spread = true;
     }
 
-    const key: string = (property.key as any).name;
-
-    switch (key) {
-      case 'refInstanceof':
-        result.forwardsRefTo = getRefInstance(property.value);
-        break;
-      case 'inheritComponent':
-        result.inheritComponent = getInheritComponentName(property.value);
-        break;
-      case 'skip':
-        skippedTests = getSkippedTests(property.value);
-        break;
-      default:
-        break;
+    if (descriptor.name !== 'describeConformanceUnstyled') {
+      hasStyledConformance = true;
+      if (isTestIncluded('themeDefaultProps', onlyTests, skippedTests)) {
+        themeDefaultProps = true;
+      }
     }
   });
 
-  result.spread = !skippedTests.includes('propsSpread');
-  result.themeDefaultProps =
-    descriptor.name === 'describeConformanceUnstyled'
-      ? undefined
-      : !skippedTests.includes('themeDefaultProps');
+  result.spread = spread;
+  result.themeDefaultProps = hasStyledConformance ? themeDefaultProps : undefined;
 
   return result;
 }
