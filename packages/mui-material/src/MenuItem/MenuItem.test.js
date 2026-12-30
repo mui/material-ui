@@ -5,6 +5,11 @@ import { act, createRenderer, fireEvent, screen, supportsTouch } from '@mui/inte
 import MenuItem, { menuItemClasses as classes } from '@mui/material/MenuItem';
 import MenuList from '@mui/material/MenuList';
 import ButtonBase from '@mui/material/ButtonBase';
+import {
+  createTheme,
+  ThemeProvider,
+  unstable_enhanceDensity as enhanceDensity,
+} from '@mui/material/styles';
 import ListItemText, { listItemTextClasses } from '@mui/material/ListItemText';
 import describeConformance from '../../test/describeConformance';
 import * as ripple from '../../test/ripple';
@@ -295,5 +300,52 @@ describe('<MenuItem />', () => {
 
       expect(screen.getByText('Dense item').parentElement).to.have.class(listItemTextClasses.dense);
     });
+  });
+
+  it('allows overriding minHeight above the `sm` breakpoint', () => {
+    render(
+      <MenuList>
+        <MenuItem sx={{ minHeight: 64 }}>Tall</MenuItem>
+      </MenuList>,
+    );
+
+    expect(screen.getByRole('menuitem')).toHaveComputedStyle({ minHeight: '64px' });
+  });
+
+  it('keeps the default minHeight below the `sm` breakpoint', () => {
+    // Wider than any test viewport, so that `up('sm')` never matches.
+    const theme = createTheme({ breakpoints: { values: { sm: 10000 } } });
+    render(
+      <ThemeProvider theme={theme}>
+        <MenuList>
+          <MenuItem>Regular</MenuItem>
+        </MenuList>
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByRole('menuitem')).toHaveComputedStyle({ minHeight: '48px' });
+  });
+
+  it('drops the default minHeight above the `sm` breakpoint', () => {
+    render(
+      <MenuList>
+        <MenuItem>Regular</MenuItem>
+      </MenuList>,
+    );
+
+    // Browsers can report `auto` as `0px`.
+    expect(window.getComputedStyle(screen.getByRole('menuitem')).minHeight).not.to.equal('48px');
+  });
+
+  it('allows overriding minHeight above the `sm` breakpoint with enhanceDensity', () => {
+    render(
+      <ThemeProvider theme={enhanceDensity(createTheme())}>
+        <MenuList>
+          <MenuItem sx={{ minHeight: 64 }}>Tall</MenuItem>
+        </MenuList>
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByRole('menuitem')).toHaveComputedStyle({ minHeight: '64px' });
   });
 });

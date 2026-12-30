@@ -375,16 +375,14 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
     ],
   });
   const smUp = enhanced.breakpoints.up('sm' as Breakpoint);
-  const menuItemHeight = `max(28px, ${touchTarget})`;
   addStyleOverride(enhanced.components, 'MuiMenuItem', 'root', {
     paddingBlock: spacing('xxSmall'),
     variants: [
       {
         props: { dense: false },
         style: {
-          minHeight: menuItemHeight,
+          minHeight: `max(28px, ${touchTarget})`,
           gap: spacing('xSmall'),
-          [smUp]: { minHeight: menuItemHeight },
         },
       },
       { props: { disableGutters: false }, style: { paddingInline: spacing('xSmall') } },

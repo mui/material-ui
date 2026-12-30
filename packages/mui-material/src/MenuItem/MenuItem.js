@@ -66,7 +66,9 @@ const MenuItemRoot = styled(ButtonBase, {
     alignItems: 'center',
     position: 'relative',
     textDecoration: 'none',
-    minHeight: 48,
+    // The media query below changes the variable, so that it doesn't override a custom `minHeight`.
+    '--_minHeight': '48px',
+    minHeight: 'var(--_minHeight)',
     paddingTop: 6,
     paddingBottom: 6,
     boxSizing: 'border-box',
@@ -151,7 +153,7 @@ const MenuItemRoot = styled(ButtonBase, {
         props: ({ ownerState }) => !ownerState.dense,
         style: {
           [theme.breakpoints.up('sm')]: {
-            minHeight: 'auto',
+            '--_minHeight': 'auto',
           },
         },
       },
