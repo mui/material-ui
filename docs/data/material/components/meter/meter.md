@@ -70,7 +70,7 @@ In this demo, the displayed text is short, while screen readers announce a full 
 
 Use the `color` prop to change the color of the bar.
 The default is `primary`.
-Use `inherit` to match the color of the surrounding text.
+Use `inherit` to give the bar, the label, and the value the color of the surrounding text.
 
 The Meter doesn't have thresholds, but you can compute the color from the value.
 In this demo, the color depends on the battery level of each device.

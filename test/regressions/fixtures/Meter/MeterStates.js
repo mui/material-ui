@@ -10,7 +10,9 @@ export default function MeterStates() {
     <div style={{ display: 'grid', gap: 16, width: 200 }}>
       <Meter value={60} label="A long label that wraps onto a second line" showValue />
       <Meter value={60} aria-label="No visible label" showValue />
-      <Meter value={60} label="Inherited color" color="inherit" />
+      <div style={{ padding: 8, backgroundColor: '#1976d2', color: '#fff' }}>
+        <Meter value={60} label="Inherited color" color="inherit" showValue />
+      </div>
       <ThemeProvider theme={layeredTheme}>
         <Meter value={60} label="CSS layers" />
       </ThemeProvider>

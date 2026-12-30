@@ -33,24 +33,33 @@ function getPaletteColors(theme: Theme) {
 const MeterLabel = styled('span', {
   name: 'MuiMeter',
   slot: 'label',
-})(
-  memoTheme(({ theme }) => ({
-    ...theme.typography.body2,
-    gridColumn: 1,
-    color: (theme.vars || theme).palette.text.primary,
-  })),
+})<MeterPartStyleProps>(
+  memoTheme(
+    ({ theme }) =>
+      ({
+        ...theme.typography.body2,
+        gridColumn: 1,
+        color: (theme.vars || theme).palette.text.primary,
+        variants: [{ props: { color: 'inherit' }, style: { color: 'inherit' } }],
+      }) satisfies Interpolation<MeterPartStyleProps>,
+  ),
 );
 
 const MeterValue = styled('span', {
   name: 'MuiMeter',
   slot: 'value',
-})(
-  memoTheme(({ theme }) => ({
-    ...theme.typography.body2,
-    gridColumn: 2,
-    textAlign: 'end',
-    color: (theme.vars || theme).palette.text.secondary,
-  })),
+})<MeterPartStyleProps>(
+  memoTheme(
+    ({ theme }) =>
+      ({
+        ...theme.typography.body2,
+        gridColumn: 2,
+        textAlign: 'end',
+        color: (theme.vars || theme).palette.text.secondary,
+        // Not lighter than the label: white text on a primary background has no contrast to spare.
+        variants: [{ props: { color: 'inherit' }, style: { color: 'inherit' } }],
+      }) satisfies Interpolation<MeterPartStyleProps>,
+  ),
 );
 
 const MeterTrack = styled('div', {
