@@ -50,15 +50,16 @@ gh api repos/mui/material-ui/pulls/50240/comments --paginate --jq '.[] | "\(.cre
 
 Merged code on the base branch wins, then NumberField and OTPField with their latest maintainer reviews, then Menu v2, then #49684. These points are already settled:
 
-| Topic                              | Do this                                                                                        | Not this                                                                   |
-| :--------------------------------- | :--------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------- |
-| `render` bridge                    | Shared `internal/RenderElement.tsx` with `getRenderElementProps`                               | A `RenderElement` file per component (#49684)                              |
-| Base UI props in the types         | Redeclare each one: `RootProps['min']` plus its own JSDoc                                      | A bare `Pick<…>` that inherits Base UI's wording (#49684)                  |
-| Data attributes                    | List them as strings in a docs table                                                           | Re-export the `*DataAttributes` constants (#49684)                         |
-| Live state in theme `variants`     | Add the owner state to `ComponentsOwnerStateList`, so `props: { scrubbing: true }` type-checks | Limit `variants` to props (#49684)                                         |
-| Typing styles that have `variants` | `satisfies Interpolation<StyleProps>` on the object that `memoTheme` returns                   | A new `memoTheme` overload (proposed in review, not adopted)               |
-| `overridesResolver`                | Never set it. Style nested elements and states through selectors in `root`                     | Copy the one in `OTPFieldInputElement`, a special case for its `input` key |
-| Base UI in the docs prose          | One sentence with a link in the intro, and the data attributes section                         | Explaining the component through Base UI                                   |
+| Topic                              | Do this                                                                                        | Not this                                                                           |
+| :--------------------------------- | :--------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------- |
+| `render` bridge                    | Shared `internal/RenderElement.tsx` with `getRenderElementProps`                               | A `RenderElement` file per component (#49684)                                      |
+| Base UI props in the types         | Redeclare each one: `RootProps['min']` plus its own JSDoc                                      | A bare `Pick<…>` that inherits Base UI's wording (#49684)                          |
+| Data attributes                    | List them as strings in a docs table                                                           | Re-export the `*DataAttributes` constants (#49684)                                 |
+| Live state in theme `variants`     | Add the owner state to `ComponentsOwnerStateList`, so `props: { scrubbing: true }` type-checks | Limit `variants` to props (#49684)                                                 |
+| Typing styles that have `variants` | `satisfies Interpolation<StyleProps>` on the object that `memoTheme` returns                   | A new `memoTheme` overload (proposed in review, not adopted)                       |
+| High contrast                      | `forced-colors` styles in the component, as in `Slider` and `Badge` (#48320)                   | New entries in `enhanceHighContrast`, an opt-in fix for older components (Menu v2) |
+| `overridesResolver`                | Never set it. Style nested elements and states through selectors in `root`                     | Copy the one in `OTPFieldInputElement`, a special case for its `input` key         |
+| Base UI in the docs prose          | One sentence with a link in the intro, and the data attributes section                         | Explaining the component through Base UI                                           |
 
 ## API rules
 

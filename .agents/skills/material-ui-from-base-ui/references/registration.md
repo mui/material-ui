@@ -75,14 +75,15 @@ export default function isRenderableNode(node: React.ReactNode) {
 | `src/styles/props.ts`                          | `Mui<Name>` in `ComponentsPropsList`, and in `ComponentsOwnerStateList` when it has live state          |
 | `src/styles/overrides.ts`                      | `Mui<Name>: <Name>ClassKey`. Use `Exclude<…>` for keys with no styled slot (`htmlInput`) and for states |
 
-Keep each list in alphabetical order.
+Keep each list in alphabetical order. The `exports` entry is required because the `./*` wildcard only finds `index.js`.
 
 ## Theme enhancers
 
-| File                            | Add an entry when                                                                                                       | Test                                   |
-| :------------------------------ | :---------------------------------------------------------------------------------------------------------------------- | :------------------------------------- |
-| `styles/enhanceDensity.ts`      | The component has a height, a touch target, or an icon that follows density                                             | `styles/densityContract.test.tsx`      |
-| `styles/enhanceHighContrast.ts` | Something is visible only through a background color (a bar, a track, a thumb). Copy `MuiLinearProgress` or `MuiSlider` | Emulate `forced-colors` in the browser |
+| File                       | Add an entry when                                                                                                  | Test                              |
+| :------------------------- | :----------------------------------------------------------------------------------------------------------------- | :-------------------------------- |
+| `styles/enhanceDensity.ts` | The component has a height, a touch target, an icon, or a gap that follows density. Skip values that stay the same | `styles/densityContract.test.tsx` |
+
+Don't add to `styles/enhanceHighContrast.ts`. High contrast styles go in the component: see [implementation.md, Styles](implementation.md#styles).
 
 ## Locales
 

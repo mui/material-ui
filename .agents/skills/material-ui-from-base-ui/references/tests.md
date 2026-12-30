@@ -69,6 +69,14 @@ One test, or one `it.each` table, per line. Skip a line that doesn't apply.
 - Split the file by topic when it passes about 900 lines (`NumberFieldLabels.test.tsx`, `NumberFieldSlots.test.tsx`). Don't move conformance.
 - The first Chromium run can fail with "Vite unexpectedly reloaded a test" while a new Base UI entry is optimized. Run it again before you read the result.
 
+When the component has forced-colors styles, test them in Chromium only, with the default theme and with `modularCssLayers`. Reset the value to `none` afterwards:
+
+```ts
+await cdp().send('Emulation.setEmulatedMedia', {
+  features: [{ name: 'forced-colors', value: 'active' }],
+});
+```
+
 ## Overlap check
 
 Do this before you call the tests done:
