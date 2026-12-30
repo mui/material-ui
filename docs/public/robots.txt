@@ -4,3 +4,5 @@ User-agent: *
 Allow: /
 
 Disallow: /experiments/
+
+Sitemap: https://mui.com/store/sitemap.xml
