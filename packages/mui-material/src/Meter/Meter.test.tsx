@@ -287,20 +287,27 @@ describe('<Meter />', () => {
     it('keeps the default elements and content when JavaScript passes component or children', () => {
       // The types reject these props, but a JavaScript caller can still pass them.
       const UntypedMeter = Meter as React.ElementType;
-      render(
-        <UntypedMeter
-          value={40}
-          label="Storage"
-          component="section"
-          slotProps={{
-            root: { component: 'section' },
-            label: () => ({ component: 'section' }),
-            track: { component: 'section' },
-          }}
-        >
-          Custom
-        </UntypedMeter>,
-      );
+      expect(() => {
+        render(
+          <UntypedMeter
+            value={40}
+            label="Storage"
+            component="section"
+            slotProps={{
+              root: { component: 'section' },
+              label: () => ({ component: 'section' }),
+              track: { component: 'section' },
+            }}
+          >
+            Custom
+          </UntypedMeter>,
+        );
+      }).toErrorDev([
+        "MUI: Meter doesn't support the `component` prop.",
+        "MUI: Meter doesn't support the `slotProps.label.component` prop.",
+        "MUI: Meter doesn't support the `slotProps.root.component` prop.",
+        "MUI: Meter doesn't support the `slotProps.track.component` prop.",
+      ]);
       // The label, then the visually hidden text from Base UI.
       expect(getSlot('root')).to.have.text('Storagex');
       expect(

@@ -11,6 +11,7 @@ import isRenderableNode from '../internal/isRenderableNode';
 import unwrapRenderElement from '../internal/unwrapRenderElement';
 import omitComponentFromSlotProps from '../utils/omitComponentFromSlotProps';
 import useId from '../utils/useId';
+import warnUnsupportedComponentProp from '../utils/warnUnsupportedComponentProp';
 import type { MeterOwnerState, MeterProps, MeterSlots } from './Meter.types';
 import { getMeterUtilityClass } from './meterClasses';
 import MeterPartSlot from './MeterPartSlot';
@@ -70,7 +71,8 @@ const Meter = React.forwardRef(function Meter(
   const classes = useUtilityClasses(ownerState);
 
   // Meter uses `render` to change elements, so useSlot must ignore `component`.
-  const slotProps = omitComponentFromSlotProps(slotPropsProp);
+  warnUnsupportedComponentProp('Meter', other);
+  const slotProps = omitComponentFromSlotProps(slotPropsProp, 'Meter');
   const externalForwardedProps = { ...other, component: undefined, slots, slotProps };
 
   const hasLabel = isRenderableNode(label);

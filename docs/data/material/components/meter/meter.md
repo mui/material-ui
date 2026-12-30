@@ -88,6 +88,21 @@ You can learn more about this in the [overrides documentation page](/material-ui
 
 Use the `render` prop to change the root element while keeping its styles and accessibility attributes.
 You can also use `render` in `slotProps` to change the element of an individual slot.
+Both accept an element or a callback:
+
+```jsx
+<Meter
+  label="Storage used"
+  value={62}
+  render={<Paper variant="outlined" sx={{ p: 2 }} />}
+  slotProps={{
+    label: { render: (props) => <div {...props} /> },
+  }}
+/>
+```
+
+Unlike most Material UI components, the Meter doesn't support the `component` prop.
+With `render`, you set the props of the custom element on the element itself, so they don't mix with the props of the Meter.
 
 When you use `render`, keep the following in mind:
 
