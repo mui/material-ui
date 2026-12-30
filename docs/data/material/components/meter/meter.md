@@ -50,7 +50,7 @@ Use the `locale` prop to set a specific one.
 :::warning
 Don't set `format={{ style: 'percent' }}` with the default range.
 A `value` of `62` is displayed as `6,200%`, because `Intl.NumberFormat` multiplies percentages by 100.
-To change how the percentage is formatted, use a range of 0 to 1, such as `value={0.625}` and `max={1}`.
+To change how the percentage is formatted, use a range of 0 to 1, such as `value={0.62}` and `max={1}`.
 :::
 
 ## Custom value text
