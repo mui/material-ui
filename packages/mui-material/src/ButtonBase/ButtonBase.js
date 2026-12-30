@@ -122,6 +122,7 @@ const ButtonBase = React.forwardRef(function ButtonBase(inProps, ref) {
     onMouseDown,
     onMouseLeave,
     onMouseUp,
+    onTouchCancel,
     onTouchEnd,
     onTouchMove,
     onTouchStart,
@@ -229,6 +230,7 @@ const ButtonBase = React.forwardRef(function ButtonBase(inProps, ref) {
   );
   const handleTouchStart = useRippleHandler(ripple, 'start', onTouchStart, disableTouchRipple);
   const handleTouchEnd = useRippleHandler(ripple, 'stop', onTouchEnd, disableTouchRipple);
+  const handleTouchCancel = useRippleHandler(ripple, 'stop', onTouchCancel, disableTouchRipple);
   const handleTouchMove = useRippleHandler(ripple, 'stop', onTouchMove, disableTouchRipple);
 
   const handleBlur = useRippleHandler(
@@ -306,6 +308,7 @@ const ButtonBase = React.forwardRef(function ButtonBase(inProps, ref) {
       onMouseLeave={handleMouseLeave}
       onMouseUp={handleMouseUp}
       onDragLeave={handleDragLeave}
+      onTouchCancel={handleTouchCancel}
       onTouchEnd={handleTouchEnd}
       onTouchMove={handleTouchMove}
       onTouchStart={handleTouchStart}
@@ -431,6 +434,7 @@ ButtonBase.propTypes /* remove-proptypes */ = {
   onMouseDown: PropTypes.func,
   onMouseLeave: PropTypes.func,
   onMouseUp: PropTypes.func,
+  onTouchCancel: PropTypes.func,
   onTouchEnd: PropTypes.func,
   onTouchMove: PropTypes.func,
   onTouchStart: PropTypes.func,
