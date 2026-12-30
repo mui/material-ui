@@ -11,9 +11,12 @@ type RootProps = BaseMeter.Root.Props;
 type OwnedContentProps = { children?: undefined };
 type MeterPartSlotProps<Element extends React.ElementType, Overrides> = SlotComponentProps<
   Element,
+  // A slot's own `color` would recolor only that slot, and `ownerState.color` wouldn't match it.
   // Without `apply`, a function also matches the object form, and its return value isn't checked.
   Overrides &
-    Partial<Record<'apply' | 'component', undefined>> & { sx?: SxProps<Theme> | undefined },
+    Partial<Record<'apply' | 'color' | 'component', undefined>> & {
+      sx?: SxProps<Theme> | undefined;
+    },
   MeterOwnerState
 >;
 

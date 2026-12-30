@@ -76,6 +76,10 @@ function BehaviorProps(props: Pick<MeterProps, BehaviorProp>) {
 <Meter value={20} slotProps={{ track: { component: 'section' } }} />;
 // @ts-expect-error Slot callbacks also cannot return component.
 <Meter value={20} slotProps={{ track: () => ({ component: 'section' }) }} />;
+// @ts-expect-error Use the component's color prop to change the color of every slot.
+<Meter value={20} slotProps={{ track: { color: 'secondary' } }} />;
+// @ts-expect-error Slot callbacks also cannot return color.
+<Meter value={20} slotProps={{ indicator: () => ({ color: 'secondary' }) }} />;
 // @ts-expect-error Use label to set the label content.
 <Meter value={20} slotProps={{ label: { children: 'Storage' } }} />;
 // @ts-expect-error Use renderValue to change the value text, including from slot callbacks.
