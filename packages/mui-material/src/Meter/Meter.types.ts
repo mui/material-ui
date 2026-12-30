@@ -9,7 +9,7 @@ type RootProps = BaseMeter.Root.Props;
 
 // Meter's own props and slots set the content of these slots.
 type OwnedContentProps = { children?: undefined };
-type MeterPartSlotProps<Element extends React.ElementType, Overrides> = SlotComponentProps<
+type MeterSlotProps<Element extends React.ElementType, Overrides> = SlotComponentProps<
   Element,
   // A slot's own `color` would recolor only that slot, and `ownerState.color` wouldn't match it.
   // Without `apply`, a function also matches the object form, and its return value isn't checked.
@@ -63,12 +63,12 @@ export type MeterSlotsAndSlotProps = CreateSlotsAndSlotProps<
      * Props forwarded to the root slot.
      * Use the `render` prop of the component to change the root element.
      */
-    root: MeterPartSlotProps<'div', MeterRootSlotPropsOverrides & OwnedContentProps>;
+    root: MeterSlotProps<'div', MeterRootSlotPropsOverrides & OwnedContentProps>;
     /**
      * Props forwarded to the label slot.
      * Use `render` to change the element while preserving Material styling.
      */
-    label: MeterPartSlotProps<
+    label: MeterSlotProps<
       'span',
       MeterLabelSlotPropsOverrides & OwnedContentProps & Pick<BaseMeter.Label.Props, 'render'>
     >;
@@ -77,7 +77,7 @@ export type MeterSlotsAndSlotProps = CreateSlotsAndSlotProps<
      * Use `render` to change the element while preserving Material styling.
      * Use the `renderValue` prop of the component to change the text.
      */
-    value: MeterPartSlotProps<
+    value: MeterSlotProps<
       'span',
       MeterValueSlotPropsOverrides & OwnedContentProps & Pick<BaseMeter.Value.Props, 'render'>
     >;
@@ -85,7 +85,7 @@ export type MeterSlotsAndSlotProps = CreateSlotsAndSlotProps<
      * Props forwarded to the track slot.
      * Use `render` to change the element while preserving Material styling.
      */
-    track: MeterPartSlotProps<
+    track: MeterSlotProps<
       'div',
       MeterTrackSlotPropsOverrides & OwnedContentProps & Pick<BaseMeter.Track.Props, 'render'>
     >;
@@ -93,7 +93,7 @@ export type MeterSlotsAndSlotProps = CreateSlotsAndSlotProps<
      * Props forwarded to the indicator slot.
      * Use `render` to change the element while preserving Material styling.
      */
-    indicator: MeterPartSlotProps<
+    indicator: MeterSlotProps<
       'div',
       MeterIndicatorSlotPropsOverrides & Pick<BaseMeter.Indicator.Props, 'render'>
     >;
