@@ -105,6 +105,20 @@ describe('locale', () => {
     expect(screen.getByText('2').closest('button')).to.have.attribute('aria-label', 'पृष्ठ 2 पर जाएँ');
   });
 
+  [
+    { value: 0.5, ruRU: '0.5 Звезды', ukUA: '0.5 Зірки' },
+    { value: 11, ruRU: '11 Звёзд', ukUA: '11 Зірок' },
+    { value: 14, ruRU: '14 Звёзд', ukUA: '14 Зірок' },
+    { value: 21, ruRU: '21 Звезда', ukUA: '21 Зірка' },
+    { value: 22, ruRU: '22 Звезды', ukUA: '22 Зірки' },
+    { value: 112, ruRU: '112 Звёзд', ukUA: '112 Зірок' },
+  ].forEach(({ value, ruRU, ukUA }) => {
+    it(`pluralizes Russian and Ukrainian Rating labels for ${value}`, () => {
+      expect(locales.ruRU.components?.MuiRating?.defaultProps.getLabelText?.(value)).to.equal(ruRU);
+      expect(locales.ukUA.components?.MuiRating?.defaultProps.getLabelText?.(value)).to.equal(ukUA);
+    });
+  });
+
   it('has no empty translations', () => {
     Object.entries(locales).forEach(([name, locale]) => {
       Object.values(locale.components ?? {}).forEach((component) => {
