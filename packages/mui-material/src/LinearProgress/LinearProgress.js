@@ -28,20 +28,23 @@ export function resetWarningFlags() {
   warnedInvalidMinMaxValueBuffer = false;
   warnedValueBufferRequired = false;
 }
+// The indeterminate keyframes use logical properties so the bars follow the writing direction.
+// They move right-to-left when the element is in a right-to-left context (dir="rtl"), with or
+// without the RTL stylis plugin, which leaves logical properties untouched.
 const indeterminate1Keyframe = keyframes`
   0% {
-    left: -35%;
-    right: 100%;
+    inset-inline-start: -35%;
+    inset-inline-end: 100%;
   }
 
   60% {
-    left: 100%;
-    right: -90%;
+    inset-inline-start: 100%;
+    inset-inline-end: -90%;
   }
 
   100% {
-    left: 100%;
-    right: -90%;
+    inset-inline-start: 100%;
+    inset-inline-end: -90%;
   }
 `;
 
@@ -57,18 +60,18 @@ const indeterminate1Animation =
 
 const indeterminate2Keyframe = keyframes`
   0% {
-    left: -200%;
-    right: 100%;
+    inset-inline-start: -200%;
+    inset-inline-end: 100%;
   }
 
   60% {
-    left: 107%;
-    right: -8%;
+    inset-inline-start: 107%;
+    inset-inline-end: -8%;
   }
 
   100% {
-    left: 107%;
-    right: -8%;
+    inset-inline-start: 107%;
+    inset-inline-end: -8%;
   }
 `;
 const indeterminate2Animation =

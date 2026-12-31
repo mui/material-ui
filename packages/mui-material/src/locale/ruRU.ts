@@ -35,10 +35,12 @@ export const ruRU: Localization = {
         getLabelText: (value) => {
           let pluralForm = 'Звёзд';
           const lastDigit = value % 10;
+          const lastTwoDigits = value % 100;
+          const isTeen = lastTwoDigits >= 11 && lastTwoDigits <= 14;
 
-          if (lastDigit > 1 && lastDigit < 5) {
+          if (!Number.isInteger(value) || (!isTeen && lastDigit >= 2 && lastDigit <= 4)) {
             pluralForm = 'Звезды';
-          } else if (lastDigit === 1) {
+          } else if (!isTeen && lastDigit === 1) {
             pluralForm = 'Звезда';
           }
 
