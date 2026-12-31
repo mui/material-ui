@@ -19,9 +19,14 @@ function areArraysSame({ array1, array2, parser = (value) => value }) {
   );
 }
 
+// Latin, Greek and Cyrillic accents, Hebrew points, and Arabic vowel marks and hamza.
+// The marks of other scripts, for example Hindi vowel signs, are letters: they change the word.
 // https://stackoverflow.com/questions/990904/remove-accents-diacritics-in-a-string-in-javascript
+const DIACRITICS =
+  /[\u0300-\u036f\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\u0610-\u061a\u064b-\u065f\u0670]/g;
+
 function stripDiacritics(string) {
-  return string.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return string.normalize('NFD').replace(DIACRITICS, '');
 }
 
 export function createFilterOptions(config = {}) {
