@@ -43,7 +43,7 @@ export interface TransitionHandlerProps {
 }
 
 export interface EasingProps {
-  easing: string | { enter?: string | undefined; exit?: string | undefined };
+  easing: string | { enter?: string | undefined; exit?: string | undefined } | undefined;
 }
 
 export type TransitionKeys =
