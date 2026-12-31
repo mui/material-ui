@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import prepareCssVars from './prepareCssVars';
+import createCssVarsTheme from './createCssVarsTheme';
 
 describe('prepareCssVars', () => {
   it('`getSelector` should always get a fresh copy of the css', () => {
@@ -204,6 +205,95 @@ describe('prepareCssVars', () => {
       { '.root': { '--mui-fontSize-base': '1rem' } },
       { '.dark': { '--mui-background': '#000' }, '.root, .dark': { '--mui-color': 'red' } },
       { '.light': { '--mui-color': 'green', '--mui-background': '#fff' } },
+    ]);
+  });
+
+  it('`generateStyleSheets` includes `:root` for the default `light` color scheme when `defaultColorScheme` is omitted', () => {
+    const result = prepareCssVars(
+      {
+        colorSchemes: {
+          light: {
+            color: 'green',
+          },
+          dark: {
+            color: 'red',
+          },
+        },
+      },
+      { colorSchemeSelector: 'data-color-scheme' },
+    );
+
+    expect(result.generateStyleSheets()).to.deep.equal([
+      { ':root, [data-color-scheme="light"]': { '--color': 'green' } },
+      { '[data-color-scheme="dark"]': { '--color': 'red' } },
+    ]);
+  });
+
+  it('`generateStyleSheets` uses `:root` for the default `light` color scheme in `media` mode when `defaultColorScheme` is omitted', () => {
+    const result = prepareCssVars(
+      {
+        colorSchemes: {
+          light: {
+            color: 'green',
+          },
+          dark: {
+            color: 'red',
+          },
+        },
+      },
+      { colorSchemeSelector: 'media' },
+    );
+
+    expect(result.generateStyleSheets()).to.deep.equal([
+      { ':root': { '--color': 'green' } },
+      {
+        '@media (prefers-color-scheme: dark)': {
+          ':root': { '--color': 'red' },
+        },
+      },
+    ]);
+  });
+
+  it('`generateStyleSheets` falls back to `light` when `defaultColorScheme` is empty', () => {
+    const result = prepareCssVars(
+      {
+        defaultColorScheme: '',
+        colorSchemes: {
+          light: {
+            color: 'green',
+          },
+          dark: {
+            color: 'red',
+          },
+        },
+      },
+      { colorSchemeSelector: 'data-color-scheme' },
+    );
+
+    expect(result.vars).to.deep.equal({
+      color: 'var(--color, green)',
+    });
+    expect(result.generateStyleSheets()).to.deep.equal([
+      { ':root, [data-color-scheme="light"]': { '--color': 'green' } },
+      { '[data-color-scheme="dark"]': { '--color': 'red' } },
+    ]);
+  });
+
+  it('`createCssVarsTheme` includes `:root` for the default `light` color scheme when `defaultColorScheme` is omitted', () => {
+    const theme = createCssVarsTheme({
+      colorSchemes: {
+        light: {
+          color: 'green',
+        },
+        dark: {
+          color: 'red',
+        },
+      },
+    });
+
+    expect(theme.generateStyleSheets()).to.deep.equal([
+      { ':root, [data-color-scheme="light"]': { '--color': 'green' } },
+      { '[data-color-scheme="dark"]': { '--color': 'red' } },
     ]);
   });
 });
