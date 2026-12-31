@@ -2806,6 +2806,28 @@ describe('<Autocomplete />', () => {
       checkHighlightIs(listbox, 'three');
     });
 
+    it('keeps zero highlighted when the options change', async () => {
+      const { user, setProps } = render(
+        <Autocomplete
+          open
+          autoHighlight
+          options={[-1, 0, 1]}
+          getOptionLabel={String}
+          renderInput={(params) => <TextField {...params} autoFocus />}
+        />,
+      );
+      const listbox = screen.getByRole('listbox');
+
+      await user.keyboard('{ArrowDown}');
+      checkHighlightIs(listbox, '0');
+
+      setProps({ options: [-2, -1, 0, 1] });
+      checkHighlightIs(listbox, '0');
+
+      await user.keyboard('{Enter}');
+      expect(screen.getByRole('combobox')).to.have.value('0');
+    });
+
     it('should keep focus on selected option when options updates and when options are provided as objects', () => {
       const view = render(
         <Autocomplete
