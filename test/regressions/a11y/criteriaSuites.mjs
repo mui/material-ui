@@ -27,6 +27,7 @@ export const CSS_LAYOUT_SUITES = [
     // The spinner renders no text, so the report rates 1.4.4 and 1.4.12 not applicable.
     skipCriteria: ['1.4.4', '1.4.12'],
   },
+  { component: 'Drawer', route: '/a11y-drawers/DrawerA11yTemporary' },
   // The badge count is the only documented text inside an IconButton.
   { component: 'IconButton', route: '/docs-components-buttons/IconButtonWithBadge' },
   {
@@ -135,6 +136,11 @@ export const FOCUS_VISIBLE_TARGETS = [
   },
 ];
 
+// Component-specific interaction tests in index.test.js, outside the shared layout suites.
+const INTERACTION_CRITERIA = {
+  Drawer: ['2.1.1', '2.1.2', '2.4.3', '2.4.11', '2.5.7', '4.1.2'],
+};
+
 /** The criteria the Playwright suites test for a component. */
 export function playwrightCriteria(component) {
   const layout = CSS_LAYOUT_SUITES.find((suite) => suite.component === component);
@@ -142,6 +148,7 @@ export function playwrightCriteria(component) {
     ...(layout
       ? LAYOUT_CRITERIA.filter((number) => !(layout.skipCriteria ?? []).includes(number))
       : []),
+    ...(INTERACTION_CRITERIA[component] ?? []),
     ...(FOCUS_VISIBLE_TARGETS.some((target) => target.component === component) ? ['2.4.7'] : []),
   ];
 }

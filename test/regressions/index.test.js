@@ -314,6 +314,106 @@ async function main() {
       });
     });
 
+    describe('Drawer', () => {
+      const temporary = '/a11y-drawers/DrawerA11yTemporary';
+      const docked = '/a11y-drawers/DrawerA11yDocked';
+      const swipeable = '/a11y-drawers/SwipeableDrawerA11yControls';
+
+      test.runIf(routes.includes(temporary))(
+        '2.1.2 No Keyboard Trap, 2.4.3 Focus Order: cycles within the dialog and restores focus on Escape',
+        async ({ pooled }) => {
+          const { page } = pooled;
+          await renderFixture(page, temporary);
+          const dialog = page.getByRole('dialog', { name: 'Folders' });
+          const trigger = page.getByRole('button', { name: 'Open folders' });
+          const close = dialog.getByRole('button', { name: 'Close folders' });
+          const focused = page.locator(':focus');
+
+          // The fixture starts open for axe. Reopen it from a focused trigger.
+          await close.click();
+          await trigger.focus();
+          await page.keyboard.press('Enter');
+          await dialog.and(focused).waitFor();
+          await page.keyboard.press('Tab');
+          await close.and(focused).waitFor();
+          await page.keyboard.press('Tab');
+          await dialog.getByRole('link').and(focused).waitFor();
+          await page.keyboard.press('Tab');
+          await close.and(focused).waitFor();
+          await page.keyboard.press('Escape');
+          await dialog.waitFor({ state: 'hidden' });
+          await trigger.and(focused).waitFor();
+          // A pooled page can reuse this fixture without remounting it.
+          await page.keyboard.press('Enter');
+          await dialog.waitFor();
+        },
+      );
+
+      test.runIf(routes.includes(docked))(
+        '2.4.3 Focus Order, 2.4.11 Focus Not Obscured (Minimum): tabs out of both docked drawers into visible content',
+        async ({ pooled }) => {
+          const { page } = pooled;
+          const testcase = await renderFixture(page, docked);
+          await startTabNavigationAt(testcase);
+          for (const name of ['Inbox', 'Settings']) {
+            await page.keyboard.press('Tab');
+            await page.getByRole('link', { name }).and(page.locator(':focus')).waitFor();
+          }
+          await page.keyboard.press('Tab');
+          const action = page.getByRole('button', { name: 'Compose' });
+          await action.and(page.locator(':focus')).waitFor();
+          // A fixed paper can cover the action even if it is in the viewport.
+          const exposed = await action.evaluate((element) => {
+            const { left, top, width, height } = element.getBoundingClientRect();
+            return element.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+          });
+          if (!exposed) {
+            throw new Error('The persistent Drawer covers the focused action');
+          }
+        },
+      );
+
+      test.runIf(routes.includes(swipeable))(
+        '2.5.7 Dragging Movements: operates SwipeableDrawer with single clicks',
+        async ({ pooled }) => {
+          const { page } = pooled;
+          await renderFixture(page, swipeable);
+          const dialog = page.getByRole('dialog', { name: 'Filters' });
+          await dialog.getByRole('button', { name: 'Close filters' }).click();
+          await dialog.waitFor({ state: 'hidden' });
+          await page.getByRole('button', { name: 'Open filters' }).click();
+          await dialog.waitFor();
+          // The hidden opener must also stay out of the tab cycle.
+          await page.keyboard.press('Tab');
+          await page.keyboard.press('Tab');
+          await dialog.getByRole('button').and(page.locator(':focus')).waitFor();
+        },
+      );
+
+      // The document can fit while the fixed paper itself scrolls horizontally.
+      test.runIf(routes.includes(temporary))(
+        '1.4.10 Reflow: long Drawer content scrolls only vertically at 320 CSS pixels',
+        async ({ pooled }) => {
+          const { page } = pooled;
+          await page.setViewportSize({ width: 320, height: 512 });
+          try {
+            await renderFixture(page, temporary);
+            const scrollsVerticallyOnly = await page
+              .getByRole('dialog')
+              .evaluate(
+                (paper) =>
+                  paper.scrollWidth <= paper.clientWidth && paper.scrollHeight > paper.clientHeight,
+              );
+            if (!scrollsVerticallyOnly) {
+              throw new Error('Expected the Drawer paper to scroll only vertically');
+            }
+          } finally {
+            await page.setViewportSize(DEFAULT_VIEWPORT);
+          }
+        },
+      );
+    });
+
     describe('Rating', () => {
       test('should handle focus-visible correctly', async ({ pooled }) => {
         const { page } = pooled;

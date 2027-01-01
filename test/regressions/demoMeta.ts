@@ -549,6 +549,19 @@ export const A11Y_RULES: A11yRule[] = [
     enabled: true,
     assertions: 'all',
   },
+  {
+    test: 'test/regressions/a11y/fixtures/drawers/DrawerA11yDocked',
+    enabled: true,
+    assertions: 'all',
+  },
+  // Modal hides the trigger with aria-hidden. axe cannot see the focus trap
+  // redirect Tab, so record the incomplete and check the cycle in Playwright.
+  {
+    test: 'test/regressions/a11y/fixtures/drawers/{DrawerA11yTemporary,SwipeableDrawerA11yControls}',
+    skipAssertions: ['aria-hidden-focus'],
+    enabled: true,
+    assertions: 'all',
+  },
   // A11y-only fixture under `test/regressions/a11y/fixtures/form-control-label/`.
   // FormControlLabel has no docs page, so the fixture owns the new
   // `form-control-label` slug and its results stay out of the control slugs.

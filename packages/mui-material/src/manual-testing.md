@@ -18,14 +18,14 @@ the component (○ Author).
 
 Run the rows matching what you touched, for the component you touched.
 
-| If your change touches…              | Re-check                                                                                                                                        |
-| :----------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Styling, theme, or palette           | 1.4.1 Use of Color; 1.4.3 Contrast (Minimum); 1.4.5 Images of Text; 1.4.10 Reflow; 1.4.11 Non-text Contrast; 1.4.12 Text Spacing                |
-| DOM structure, roles, or ARIA        | 1.1.1 Non-text Content; 1.3.1 Info and Relationships; 1.3.2 Meaningful Sequence; 4.1.2 Name, Role, Value; 4.1.3 Status Messages                 |
-| Keyboard, focus, or pointer handling | 2.1.1 Keyboard; 2.4.3 Focus Order; 2.4.4 Link Purpose (In Context); 2.4.6 Headings and Labels; 2.4.7 Focus Visible; 2.5.8 Target Size (Minimum) |
-| Labels, errors, or validation        | 3.3.2 Labels or Instructions                                                                                                                    |
-| Motion or timing                     | 2.2.2 Pause, Stop, Hide                                                                                                                         |
-| Other                                | 2.3.1 Three Flashes or Below Threshold                                                                                                          |
+| If your change touches…              | Re-check                                                                                                                                                                                                                                                                                                   |
+| :----------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Styling, theme, or palette           | 1.4.1 Use of Color; 1.4.3 Contrast (Minimum); 1.4.5 Images of Text; 1.4.10 Reflow; 1.4.11 Non-text Contrast; 1.4.12 Text Spacing                                                                                                                                                                           |
+| DOM structure, roles, or ARIA        | 1.1.1 Non-text Content; 1.3.1 Info and Relationships; 1.3.2 Meaningful Sequence; 4.1.2 Name, Role, Value; 4.1.3 Status Messages                                                                                                                                                                            |
+| Keyboard, focus, or pointer handling | 2.1.1 Keyboard; 2.1.2 No Keyboard Trap; 2.4.3 Focus Order; 2.4.4 Link Purpose (In Context); 2.4.6 Headings and Labels; 2.4.7 Focus Visible; 2.4.11 Focus Not Obscured (Minimum); 2.5.1 Pointer Gestures; 2.5.2 Pointer Cancellation; 2.5.7 Dragging Movements; 2.5.8 Target Size (Minimum); 3.2.1 On Focus |
+| Labels, errors, or validation        | 3.3.2 Labels or Instructions                                                                                                                                                                                                                                                                               |
+| Motion or timing                     | 2.2.2 Pause, Stop, Hide                                                                                                                                                                                                                                                                                    |
+| Other                                | 2.3.1 Three Flashes or Below Threshold                                                                                                                                                                                                                                                                     |
 
 ## Accordion
 
@@ -136,6 +136,25 @@ Run the rows matching what you touched, for the component you touched.
 - [ ] 🔁 **2.4.6 Headings and Labels** — every name describes its operation.
 - [ ] 🔁 **4.1.2 Name, Role, Value** — name, role, and value are correct for every variant, and the track is silent.
 - [ ] 🔍 **4.1.3 Status Messages** — the change is announced without the user moving focus to it. It is not by default; add a polite live region in the application to convey it.
+
+## Drawer
+
+14 checks · full procedures in [`Drawer/accessibility.md`](./Drawer/accessibility.md)
+
+- [ ] 🔁 **1.3.1 Info and Relationships** — the closed panel is absent from the reading order. When open, the reader announces the dialog and can read its content.
+- [ ] 🔍 **1.3.2 Meaningful Sequence** — the two navigation regions have distinct names and the reading order makes sense without seeing their positions.
+- [ ] 🔁 **1.4.3 Contrast (Minimum)** — normal text reaches 4.5:1 and large text reaches 3:1.
+- [ ] 🔁 **1.4.10 Reflow** — all content is reachable by scrolling vertically, without horizontal scrolling.
+- [ ] 🔁 **2.1.2 No Keyboard Trap** — focus stays inside the open dialog and returns to the opener when the dialog closes.
+- [ ] 🔁 **2.4.3 Focus Order** — focus enters the temporary panel and returns on close. Tab leaves the permanent and persistent panels in turn and reaches the main action.
+- [ ] 🔍 **2.4.6 Headings and Labels** — the heading describes the panel and the labels distinguish opening it from closing it.
+- [ ] 🔁 **2.4.7 Focus Visible** — the current control has a visible focus indicator at each tab stop.
+- [ ] 🔁 **2.4.11 Focus Not Obscured (Minimum)** — the fixed panel never completely hides a focused control.
+- [ ] 🔍 **2.5.1 Pointer Gestures** — both actions work without a directional gesture.
+- [ ] 🔍 **2.5.2 Pointer Cancellation** — the panel stays open after each canceled action.
+- [ ] 🔁 **2.5.7 Dragging Movements** — each tap changes the open state without dragging.
+- [ ] 🔍 **3.2.1 On Focus** — focus alone neither toggles the panel nor navigates to another page.
+- [ ] 🔁 **4.1.2 Name, Role, Value** — the reader announces the supplied name and dialog role on open. The unnamed default is a known gap.
 
 ## Fab
 
