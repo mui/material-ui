@@ -35,5 +35,28 @@ describe('@mui/codemod', () => {
         }
       },
     );
+
+    it.each([
+      { title: 'not change CSS files with --dry', flags: ['--dry'], changed: false },
+      { title: 'change CSS files without --dry', flags: [], changed: true },
+    ])('should $title', ({ flags, changed }) => {
+      const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'mui-codemod-'));
+      const file = path.join(directory, 'index.css');
+      const css = '.MuiButton-textInherit { color: red; }\n';
+      fs.writeFileSync(file, css);
+
+      try {
+        const { status } = spawnSync(
+          process.execPath,
+          [path.join(__dirname, 'codemod.js'), 'deprecations/button-classes', directory, ...flags],
+          { cwd: os.tmpdir(), env: { ...process.env, NODE_PATH: '' }, encoding: 'utf8' },
+        );
+
+        expect(status).to.equal(0);
+        expect(fs.readFileSync(file, 'utf8') !== css).to.equal(changed);
+      } finally {
+        fs.rmSync(directory, { recursive: true });
+      }
+    });
   });
 });
