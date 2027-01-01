@@ -1,7 +1,7 @@
 import type * as React from 'react';
 
 /**
- * TODO v5: consider making it private
+ * TODO [>=10]: consider making it private
  *
  * passes {value} to {ref}
  *

@@ -37,7 +37,7 @@ const {
 
 let warnedOnce = false;
 
-// TODO: remove in v7
+// TODO [>=10]: remove (planned for v7)
 // eslint-disable-next-line @typescript-eslint/naming-convention
 function Experimental_CssVarsProvider(props: any) {
   if (process.env.NODE_ENV !== 'production') {
@@ -60,7 +60,7 @@ function Experimental_CssVarsProvider(props: any) {
 
 let warnedInitScriptOnce = false;
 
-// TODO: remove in v7
+// TODO [>=10]: remove (planned for v7)
 const getInitColorSchemeScript: typeof deprecatedGetInitColorSchemeScript = (params) => {
   if (!warnedInitScriptOnce) {
     console.warn(
@@ -78,7 +78,7 @@ const getInitColorSchemeScript: typeof deprecatedGetInitColorSchemeScript = (par
 };
 
 /**
- * TODO: remove this export in v7
+ * TODO [>=10]: remove this export (planned for v7)
  * @deprecated
  * The `CssVarsProvider` component has been deprecated and ported into `ThemeProvider`.
  *

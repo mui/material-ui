@@ -533,7 +533,7 @@ const Tabs = React.forwardRef(function Tabs(inProps, ref) {
     },
   );
 
-  // TODO Remove <ScrollbarSize /> as browser support for hiding the scrollbar
+  // TODO: Remove <ScrollbarSize /> as browser support for hiding the scrollbar
   // with CSS improves.
   const handleScrollbarSizeChange = React.useCallback(
     (scrollbarWidth) => {
@@ -649,7 +649,8 @@ const Tabs = React.forwardRef(function Tabs(inProps, ref) {
       // ResizeObserver's handler that runs because of the change in the layout is trying to
       // access a dom node that is no longer there (as the fallback component is being shown instead).
       // See https://github.com/mui/material-ui/issues/33276
-      // TODO: Add tests that will ensure the component is not failing when
+      // eslint-disable-next-line unicorn/expiring-todo-comments
+      // TODO [react@>=18]: Add tests that will ensure the component is not failing when
       // replaced by Suspense with a fallback, once React is updated to version 18
       if (tabsRef.current) {
         updateIndicatorState();

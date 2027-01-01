@@ -134,7 +134,7 @@ export function ThemeProvider(props: React.PropsWithChildren) {
 
   useLazyCSS('/static/styles/prism-okaidia.css', '#prismjs');
 
-  // TODO replace with useColorScheme once all pages support css vars
+  // TODO: replace with useColorScheme once all pages support css vars
   const { mode, systemMode } = useColorSchemeShim();
   const calculatedMode = mode === 'system' ? systemMode : mode;
 

@@ -6,7 +6,7 @@ import { Link } from '@mui/internal-core-docs/Link';
 import { useTranslate } from '@mui/internal-core-docs/i18n';
 
 const NativeLink = styled('a')(({ theme }) => ({
-  boxSizing: 'border-box', // TODO have CssBaseline in the Next.js layout
+  boxSizing: 'border-box', // TODO: have CssBaseline in the Next.js layout
   width: '100%',
   height: 60,
   display: 'flex',

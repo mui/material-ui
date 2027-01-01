@@ -48,7 +48,7 @@ export function getTranslatedHeader(t: Translate, header: ApiHeaderKeys) {
     'source-code': t('api-docs.source-code'),
   };
 
-  // TODO Drop runtime type-checking once we type-check this file
+  // TODO: Drop runtime type-checking once we type-check this file
   if (!translations.hasOwnProperty(header)) {
     throw new TypeError(
       `Unable to translate header '${header}'. Did you mean one of '${Object.keys(

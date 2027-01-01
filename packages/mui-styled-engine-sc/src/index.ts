@@ -128,7 +128,7 @@ export function internal_mutateStyles(
 }
 
 // Not needed anymore, but fixes https://github.com/mui/material-ui/issues/44112
-// TODO: Remove it in v7
+// TODO [>=10]: Remove it (planned for v7)
 export function internal_processStyles(
   tag: React.ElementType,
   processor: (styles: any) => any,

@@ -86,7 +86,7 @@ export function useSetUserLanguage() {
 
 const warnedOnce: Record<string, boolean> = {};
 
-// TODO, migrate to use warnOnce() helper
+// TODO: migrate to use warnOnce() helper
 const warn = (userLanguage: string, key: string, ignoreWarning: boolean) => {
   const fullKey = `${userLanguage}:${key}`;
   // No warnings in CI env

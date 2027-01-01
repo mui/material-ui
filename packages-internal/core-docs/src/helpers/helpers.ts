@@ -28,12 +28,12 @@ export function pageToTitle(page: Page): string | null {
   const path = page.subheader || page.pathname;
   const name = path.replace(/.*\//, '').replace('react-', '').replace(/\..*/, '');
 
-  // TODO remove post migration
+  // TODO: remove once no page uses the legacy `/api-docs/` path.
   if (path.includes('/api-docs/')) {
     return pascalCase(name);
   }
 
-  // TODO support more than React component API (PascalCase)
+  // TODO: support more than React component API (PascalCase)
   if (path.includes('/api/')) {
     return name.startsWith('use') ? camelCase(name) : pascalCase(name);
   }

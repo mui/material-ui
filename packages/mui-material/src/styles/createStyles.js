@@ -1,6 +1,6 @@
 let warnedOnce = false;
 
-// To remove in v6
+// TODO [>=10]: remove (planned for v6)
 export default function createStyles(styles) {
   if (!warnedOnce) {
     console.warn(

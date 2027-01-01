@@ -115,7 +115,7 @@ describe.skipIf(isJsdom())('<Popper />', () => {
       if (isSafari) {
         expect(window.scrollY, 'focus caused scroll').to.equal(scrollYBeforeOpen);
       } else {
-        // FIXME: should equal
+        // FIXME: focus shouldn't scroll the page here either, so this should equal `scrollYBeforeOpen` as it does in Safari.
         expect(window.scrollY, 'focus caused scroll').not.to.equal(scrollYBeforeOpen);
       }
     });

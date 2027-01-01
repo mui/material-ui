@@ -112,7 +112,7 @@ type UseStorageStateHookResult = [
   React.Dispatch<React.SetStateAction<string | null>>,
 ];
 
-// TODO React 17: Remove `useSyncExternalStoreOld` once React 17 support is removed
+// TODO [peer:react@>=18]: Remove `useSyncExternalStoreOld` once React 17 support is removed
 function useSyncExternalStoreOld(
   subscribeToStore: (onStoreChange: () => void) => () => void,
   getStoreSnapshot: () => string | null,

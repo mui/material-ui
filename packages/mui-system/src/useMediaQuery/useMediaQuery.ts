@@ -30,7 +30,7 @@ export interface UseMediaQueryOptions {
   ssrMatchMedia?: ((query: string) => { matches: boolean }) | undefined;
 }
 
-// TODO React 17: Remove `useMediaQueryOld` once React 17 support is removed
+// TODO [peer:react@>=18]: Remove `useMediaQueryOld` once React 17 support is removed
 function useMediaQueryOld(
   query: string,
   defaultMatches: boolean,

@@ -352,7 +352,6 @@ jobs:
           ignore-workspace: true
       - run:
           name: Test fixture
-          # TODO: Known failure
           command: pnpm start
   test_bundling_next_webpack4:
     <<: *default-job

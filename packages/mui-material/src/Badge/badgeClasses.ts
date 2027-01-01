@@ -78,7 +78,7 @@ const badgeClasses: BadgeClasses = generateUtilityClasses('MuiBadge', [
   'colorWarning',
   'overlapRectangular',
   'overlapCircular',
-  // TODO: v6 remove the overlap value from these class keys
+  // TODO [>=10]: remove the overlap value from these class keys
   'anchorOriginTopLeftCircular',
   'anchorOriginTopLeftRectangular',
   'anchorOriginTopRightCircular',
