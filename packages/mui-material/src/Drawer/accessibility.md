@@ -144,7 +144,7 @@ The two navigation landmarks in `DrawerA11yDocked` come from the application's `
 
 **Manual testing steps**
 
-1. Use NVDA with Chrome, then VoiceOver with Safari. In Safari, enable “Press Tab to highlight each item”.
+1. Use NVDA with Chrome, then VoiceOver with Safari. In Safari, enable "Press Tab to highlight each item".
 2. In `DrawerA11yTemporary`, activate **Close folders**. Read past **Open folders** in browse mode.
 3. Activate **Open folders**. Read the heading and the folder list.
 4. Repeat with **Close filters** and **Open filters** in `SwipeableDrawerA11yControls`.
@@ -294,7 +294,7 @@ Tested by: Playwright · axe-core `aria-allowed-attr` ✅, `aria-conditional-att
 
 <!-- 4.1.2:start -->
 
-A label on Drawer goes to the root. The dialog role is on the paper. In Chromium, both Drawer and SwipeableDrawer exposed an unnamed dialog by default and with `aria-label` on the root. With `slotProps={{ paper: { 'aria-label': 'Filters' } }}`, the dialog had the name “Filters”. A visible heading can supply the name through `slotProps.paper['aria-labelledby']`.
+A label on Drawer goes to the root. The dialog role is on the paper. In Chromium, both Drawer and SwipeableDrawer exposed an unnamed dialog by default and with `aria-label` on the root. With `slotProps={{ paper: { 'aria-label': 'Filters' } }}`, the dialog had the name "Filters". A visible heading can supply the name through `slotProps.paper['aria-labelledby']`.
 
 For the two modal fixtures, axe reports `aria-hidden-focus` as incomplete on the hidden opener. Playwright checks that Tab stays inside each open dialog. Screen reader behavior still needs verification.
 

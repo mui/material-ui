@@ -355,13 +355,14 @@ async function main() {
           const { page } = pooled;
           const testcase = await renderFixture(page, docked);
           await startTabNavigationAt(testcase);
-          for (const name of ['Inbox', 'Settings']) {
-            await page.keyboard.press('Tab');
-            await page.getByRole('link', { name }).and(page.locator(':focus')).waitFor();
-          }
+          const focused = page.locator(':focus');
+          await page.keyboard.press('Tab');
+          await page.getByRole('link', { name: 'Inbox' }).and(focused).waitFor();
+          await page.keyboard.press('Tab');
+          await page.getByRole('link', { name: 'Settings' }).and(focused).waitFor();
           await page.keyboard.press('Tab');
           const action = page.getByRole('button', { name: 'Compose' });
-          await action.and(page.locator(':focus')).waitFor();
+          await action.and(focused).waitFor();
           // A fixed paper can cover the action even if it is in the viewport.
           const exposed = await action.evaluate((element) => {
             const { left, top, width, height } = element.getBoundingClientRect();
