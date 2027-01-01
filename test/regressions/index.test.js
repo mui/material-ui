@@ -362,14 +362,27 @@ async function main() {
           await page.getByRole('link', { name: 'Settings' }).and(focused).waitFor();
           await page.keyboard.press('Tab');
           const action = page.getByRole('button', { name: 'Compose' });
-          await action.and(focused).waitFor();
-          // A fixed paper can cover the action even if it is in the viewport.
-          const exposed = await action.evaluate((element) => {
-            const { left, top, width, height } = element.getBoundingClientRect();
-            return element.contains(document.elementFromPoint(left + width / 2, top + height / 2));
-          });
-          if (!exposed) {
-            throw new Error('The persistent Drawer covers the focused action');
+          async function checkFocusedAction() {
+            await action.and(focused).waitFor();
+            // A fixed panel can cover one edge while the center still receives clicks.
+            const exposed = await action.evaluate((element) => {
+              const { left, right, top, height } = element.getBoundingClientRect();
+              const y = top + height / 2;
+              return [left + 1, (left + right) / 2, right - 1].every((x) =>
+                element.contains(document.elementFromPoint(x, y)),
+              );
+            });
+            if (!exposed) {
+              throw new Error('A docked Drawer covers part of the focused Compose button');
+            }
+          }
+
+          await checkFocusedAction();
+          await page.setViewportSize({ width: 320, height: 512 });
+          try {
+            await checkFocusedAction();
+          } finally {
+            await page.setViewportSize(DEFAULT_VIEWPORT);
           }
         },
       );

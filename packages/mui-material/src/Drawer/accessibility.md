@@ -36,6 +36,8 @@ For a temporary Drawer, give the paper an accessible name. For a docked Drawer, 
 
 Moving a docked Drawer to a different edge changes its visual position. The application controls where it occurs in the reading order.
 
+In Safari, VoiceOver read the Mail navigation and its Inbox link, then the Account navigation and its Settings link, then the main region and the Compose button.
+
 **Manual testing steps**
 
 1. Open `DrawerA11yDocked` with NVDA and Chrome, then VoiceOver and Safari.
@@ -102,12 +104,14 @@ SwipeableDrawer accepts directional swipes. The author can expose the same state
 
 <!-- 2.5.2:start -->
 
-Modal requests a close on a backdrop click. SwipeableDrawer decides whether to open or close at touch end using the distance and velocity of the swipe.
+Modal requests a close on a backdrop click. SwipeableDrawer uses the distance and velocity at touch end. Dragging across most of the paper can count as a closing swipe even when the gesture starts on the backdrop.
+
+Both cancellation steps below kept the panel open in Chromium. In a separate test, sending `touchcancel` during a swipe without a subsequent `touchend` left the paper partially displaced for at least three seconds. This happened during both opening and closing. Tapping the backdrop closed the panel. This interruption needs verification on a touch device.
 
 **Manual testing steps**
 
-1. Press the backdrop, move onto the paper, and release.
-2. Begin a slow closing swipe, return to the starting edge, pause, and release.
+1. In `DrawerA11yTemporary`, press the backdrop with a mouse, move onto the paper, and release.
+2. In `SwipeableDrawerA11yControls`, begin a slow closing swipe, return to the starting point, pause, and release.
 
 <!-- 2.5.2:end -->
 
@@ -142,9 +146,11 @@ The temporary paper exposes `role="dialog"` and `aria-modal="true"`. Modal hides
 
 The two navigation landmarks in `DrawerA11yDocked` come from the application's `nav` elements.
 
+In Safari, VoiceOver identified Folders and Filters as web dialogs. Inside Folders it read the level 2 heading, close button, instructions, and a list of 24 items. After each dialog closed, only its opener remained available to VoiceOver. Reopening restored the dialog and its contents.
+
 **Manual testing steps**
 
-1. Use NVDA with Chrome, then VoiceOver with Safari. In Safari, enable "Press Tab to highlight each item".
+1. Use NVDA with Chrome, then VoiceOver with Safari. In Safari, enable "Press Tab to highlight each item" or use <kbd>Option</kbd>+<kbd>Tab</kbd>.
 2. In `DrawerA11yTemporary`, activate **Close folders**. Read past **Open folders** in browse mode.
 3. Activate **Open folders**. Read the heading and the folder list.
 4. Repeat with **Close filters** and **Open filters** in `SwipeableDrawerA11yControls`.
@@ -162,6 +168,8 @@ Tested by: axe-core `color-contrast` ✅
 <!-- 1.4.3:start -->
 
 The paper provides a surface. The author supplies the text. The default fixture colors pass the axe contrast checks.
+
+The lowest measured text contrast in Chrome was 9.4:1 for links on white, including on hover. The fixtures have no selected navigation item.
 
 **Manual testing steps**
 
@@ -182,6 +190,8 @@ Tested by: Playwright
 
 The fixed paper scrolls separately from the page. Playwright measures both the page and the paper in `DrawerA11yTemporary` at 320 × 512 CSS pixels.
 
+In Chrome and WebKit, vertical scrolling reached **Show all folders** and returned to the heading. Neither the paper nor the page scrolled horizontally.
+
 **Manual testing steps**
 
 1. Set the viewport to 320 CSS pixels wide and open **Folders**.
@@ -200,6 +210,8 @@ Tested by: Playwright
 <!-- 2.1.2:start -->
 
 Modal keeps focus inside the temporary Drawer until the application responds to the close request. Playwright checks the forward tab cycle and the Escape key.
+
+In Safari, after opening each dialog from its button, forward and reverse keyboard navigation stayed inside the dialog. Escape returned focus to the opener.
 
 **Manual testing steps**
 
@@ -221,6 +233,8 @@ Tested by: Playwright
 
 Playwright checks focus on the temporary paper, its children, and the opener. It also checks the two docked variants in the same page.
 
+In Safari, focus moved from **Inbox** to **Settings** to **Compose** and back in reverse order. Focusing the links left the page unchanged.
+
 **Manual testing steps**
 
 1. Open **Folders** with the keyboard, tab through the controls, then close it with <kbd>Escape</kbd>.
@@ -236,7 +250,7 @@ Playwright checks focus on the temporary paper, its children, and the opener. It
 
 <!-- 2.4.7:start -->
 
-The temporary paper receives initial programmatic focus and has no outline. Its children provide their own focus indicators.
+The temporary paper receives initial programmatic focus and has no outline. In Chrome and WebKit, the close buttons and the **Show all folders** link showed a focus ring when reached by keyboard.
 
 **Manual testing steps**
 
@@ -255,13 +269,15 @@ Tested by: Playwright
 
 <!-- 2.4.11:start -->
 
-Docked paper is fixed. A persistent Drawer can cover content when the application leaves no room for it. In `DrawerA11yDocked`, Playwright checks that the focused **Compose** button receives hits at its center.
+Docked paper is fixed. With two 120 px panels at a viewport width of 320 CSS pixels, the right panel covered part of **Compose** while the center still received clicks. The fixture now shrinks both panels on narrow screens.
+
+Playwright checks the center and both edges of the focused button at the default width and at 320 CSS pixels. All three points remained exposed in Chrome and WebKit at eight widths from 320 to 1536 CSS pixels.
 
 **Manual testing steps**
 
 1. Open the persistent Drawer alongside the main content.
 2. Tab through the main actions with the panel open, including those nearest its edge.
-3. Repeat at each breakpoint where the persistent variant is used.
+3. Repeat at 320 CSS pixels and at each breakpoint where the persistent variant is used.
 
 <!-- 2.4.11:end -->
 
@@ -276,6 +292,8 @@ Tested by: Playwright
 <!-- 2.5.7:start -->
 
 SwipeableDrawer does not supply its own open and close buttons. The fixture wires both controls to the same open state as the swipe callbacks. Playwright exercises both controls with a mouse.
+
+With touch emulation in Chromium, one tap on each button closed and reopened Filters. Full swipes also changed the open state.
 
 **Manual testing steps**
 
@@ -296,7 +314,9 @@ Tested by: Playwright · axe-core `aria-allowed-attr` ✅, `aria-conditional-att
 
 A label on Drawer goes to the root. The dialog role is on the paper. In Chromium, both Drawer and SwipeableDrawer exposed an unnamed dialog by default and with `aria-label` on the root. With `slotProps={{ paper: { 'aria-label': 'Filters' } }}`, the dialog had the name "Filters". A visible heading can supply the name through `slotProps.paper['aria-labelledby']`.
 
-For the two modal fixtures, axe reports `aria-hidden-focus` as incomplete on the hidden opener. Playwright checks that Tab stays inside each open dialog. Screen reader behavior still needs verification.
+In a separate example with a visible Folders heading and no explicit label on the paper, VoiceOver in Safari read "Folders" with the dialog role. Chrome exposed an empty dialog name. Associate the heading explicitly with `aria-labelledby` for a consistent name.
+
+For the two modal fixtures, axe reports `aria-hidden-focus` as incomplete on the hidden opener. Playwright checks that Tab stays inside each open dialog. In Chrome and Safari, the opener was absent from the accessibility tree while the dialog was open.
 
 **Manual testing steps**
 
@@ -373,8 +393,10 @@ Tested by: Playwright
 
 <!-- scope:start -->
 
-Chromium checks covered the three fixtures in `test/regressions/a11y/fixtures/drawers`. The automated results cover the tested layouts, keyboard interactions, and mouse clicks. They do not establish screen reader announcements or touch behavior.
+The three fixtures in `test/regressions/a11y/fixtures/drawers` ran in an isolated `TestViewer` with the published component version above.
 
-Manual verification is pending for NVDA with Chrome, VoiceOver with Safari, and touch gestures.
+- On macOS 26.6.2, keyboard checks used Safari 26.6.2 with Option+Tab and Shift+Option+Tab. Screen reader checks used VoiceOver navigation and its last spoken phrase. The docked reading order was checked before the width adjustment.
+- Playwright checks covered layout and focus in Chrome 159 and WebKit 26.6. Chromium 161 ran the targeted regression tests, axe-core 4.14.1, and emulated touch input.
+- NVDA with Chrome and physical touch testing remain pending.
 
 <!-- scope:end -->
