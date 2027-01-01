@@ -37,7 +37,7 @@ catalogs:
     '@emotion/react': '^11.14.0'
     '@emotion/server': '^11.11.0'
     '@emotion/styled': '^11.14.1'
-    '@mui/internal-docs-infra': '0.13.1-canary.62'
+    '@mui/internal-docs-infra': '0.13.1-canary.63'
 
 overrides:
   # Bundled twice in the docs build
@@ -54,7 +54,7 @@ overrides:
   # TODO: drop once they release with minimatch >= 11.0.10.
   'lerna@10.1.3>minimatch': '11.0.10'
   'nx@24.1.1>minimatch': '11.0.10'
-  '@nx/devkit@24.1.1>minimatch': '11.0.10'
+  '@nx/devkit@24.1.1>minimatch': '11.0.25'
 
 allowBuilds:
   '@vvago/vale': true

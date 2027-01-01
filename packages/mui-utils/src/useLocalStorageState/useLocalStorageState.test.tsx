@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import * as React from 'react';
 import { act, createRenderer, screen } from '@mui/internal-test-utils';
 import useLocalStorageState from './useLocalStorageState';
@@ -116,5 +116,40 @@ describe('useLocalStorageState', () => {
 
     expect(screen.getByTestId('value')).to.have.text('local');
     expect(window.localStorage.getItem(STORAGE_KEY)).to.equal(null);
+  });
+
+  describe('when localStorage cannot be read', () => {
+    beforeEach(() => {
+      // Browsers throw a SecurityError when site data is blocked.
+      vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+        throw new DOMException('Access is denied for this document.', 'SecurityError');
+      });
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('keeps the value in memory and shares it with hooks that use the same key', () => {
+      const setValueRef = React.createRef<SetValue>();
+      render(
+        <React.Fragment>
+          <TestComponent
+            storageKey={STORAGE_KEY}
+            initialValue="initial"
+            setValueRef={setValueRef}
+          />
+          <TestComponent storageKey={STORAGE_KEY} initialValue="initial" testId="other-value" />
+        </React.Fragment>,
+      );
+
+      expect(screen.getByTestId('value')).to.have.text('initial');
+
+      act(() => {
+        setValueRef.current!('local');
+      });
+
+      expect(screen.getByTestId('other-value')).to.have.text('local');
+    });
   });
 });

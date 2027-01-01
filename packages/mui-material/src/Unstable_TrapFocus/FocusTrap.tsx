@@ -218,7 +218,7 @@ function FocusTrap(props: FocusTrapProps): React.JSX.Element {
           nodeBeforeRestore.current = focusedNode as HTMLElement;
         }
         ignoreNextEnforceFocus.current = true;
-        (nodeToRestore.current as HTMLElement).focus();
+        (nodeToRestore.current as HTMLElement).focus({ preventScroll: true });
         nodeToRestore.current = null;
       }
     };

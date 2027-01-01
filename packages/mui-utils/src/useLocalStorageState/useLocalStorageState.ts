@@ -84,6 +84,27 @@ function setValue(area: Storage, key: string | null, value: string | null) {
   emitCurrentTabStorageChange(key);
 }
 
+// Used when the page can't access localStorage, so hooks with the same key still share the value.
+const memoryStorage = new Map<string, string>();
+const memoryArea = {
+  getItem: (key: string) => memoryStorage.get(key) ?? null,
+  setItem: (key: string, value: string) => {
+    memoryStorage.set(key, value);
+  },
+  removeItem: (key: string) => {
+    memoryStorage.delete(key);
+  },
+} as Storage;
+
+function getLocalStorage(): Storage {
+  try {
+    return window.localStorage;
+  } catch {
+    // Reading the property throws a SecurityError when site data is blocked.
+    return memoryArea;
+  }
+}
+
 type Initializer = () => string | null;
 
 type UseStorageStateHookResult = [
@@ -159,7 +180,7 @@ function useLocalStorageStateBrowser(
   initializer: string | null | Initializer = null,
 ): UseStorageStateHookResult {
   const [initialValue] = React.useState(initializer);
-  const area = window.localStorage;
+  const area = getLocalStorage();
   const subscribeKey = React.useCallback(
     (callback: () => void) => subscribe(area, key, callback),
     [area, key],
