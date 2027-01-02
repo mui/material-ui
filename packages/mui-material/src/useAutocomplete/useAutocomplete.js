@@ -636,7 +636,7 @@ function useAutocomplete(props) {
     ) {
       const previousHighlightedOption = previousProps.filteredOptions[highlightedIndexRef.current];
 
-      if (previousHighlightedOption) {
+      if (previousHighlightedOption != null) {
         return filteredOptions.findIndex((option) => {
           return getOptionLabel(option) === getOptionLabel(previousHighlightedOption);
         });
