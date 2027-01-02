@@ -60,59 +60,21 @@ const SpeedDialRoot = styled('div', {
     alignItems: 'center',
     pointerEvents: 'none',
     variants: [
-      {
-        props: {
-          direction: 'up',
-        },
-        style: {
-          flexDirection: 'column-reverse',
-          [`& .${speedDialClasses.actions}`]: {
-            flexDirection: 'column-reverse',
-            marginBottom: -dialRadius,
-            paddingBottom: spacingActions + dialRadius,
-          },
-        },
-      },
-      {
-        props: {
-          direction: 'down',
-        },
-        style: {
-          flexDirection: 'column',
-          [`& .${speedDialClasses.actions}`]: {
-            flexDirection: 'column',
-            marginTop: -dialRadius,
-            paddingTop: spacingActions + dialRadius,
-          },
+      ['up', 'column-reverse', 'Bottom'],
+      ['down', 'column', 'Top'],
+      ['left', 'row-reverse', 'Right'],
+      ['right', 'row', 'Left'],
+    ].map(([direction, flexDirection, side]) => ({
+      props: { direction },
+      style: {
+        flexDirection,
+        [`& .${speedDialClasses.actions}`]: {
+          flexDirection,
+          [`margin${side}`]: -dialRadius,
+          [`padding${side}`]: spacingActions + dialRadius,
         },
       },
-      {
-        props: {
-          direction: 'left',
-        },
-        style: {
-          flexDirection: 'row-reverse',
-          [`& .${speedDialClasses.actions}`]: {
-            flexDirection: 'row-reverse',
-            marginRight: -dialRadius,
-            paddingRight: spacingActions + dialRadius,
-          },
-        },
-      },
-      {
-        props: {
-          direction: 'right',
-        },
-        style: {
-          flexDirection: 'row',
-          [`& .${speedDialClasses.actions}`]: {
-            flexDirection: 'row',
-            marginLeft: -dialRadius,
-            paddingLeft: spacingActions + dialRadius,
-          },
-        },
-      },
-    ],
+    })),
   })),
 );
 
