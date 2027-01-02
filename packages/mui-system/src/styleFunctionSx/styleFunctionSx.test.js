@@ -127,6 +127,29 @@ describe('styleFunctionSx', () => {
       });
     });
 
+    it('resolves logical border colors against the palette', () => {
+      const result = styleFunctionSx({
+        theme,
+        sx: {
+          borderBlockColor: 'primary.main',
+          borderBlockStartColor: 'secondary.main',
+          borderBlockEndColor: 'primary.main',
+          borderInlineColor: 'secondary.main',
+          borderInlineStartColor: 'primary.main',
+          borderInlineEndColor: 'secondary.main',
+        },
+      });
+
+      expect(result).to.deep.equal({
+        borderBlockColor: 'rgb(0, 0, 255)',
+        borderBlockStartColor: 'rgb(0, 255, 0)',
+        borderBlockEndColor: 'rgb(0, 0, 255)',
+        borderInlineColor: 'rgb(0, 255, 0)',
+        borderInlineStartColor: 'rgb(0, 0, 255)',
+        borderInlineEndColor: 'rgb(0, 255, 0)',
+      });
+    });
+
     it('resolves system typography', () => {
       const result = styleFunctionSx({
         theme,
