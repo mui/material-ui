@@ -161,11 +161,12 @@ Run `pnpm extract-error-codes` to update `docs/data/errors/error-codes.json`.
 
 ```text
 packages/mui-material/src/Button/
-├── Button.tsx           # Component implementation
+├── Button.js            # Component implementation
 ├── Button.d.ts          # TypeScript declarations (for JSDoc API docs)
 ├── Button.test.js       # Unit tests
 ├── buttonClasses.ts     # CSS classes
-└── index.ts             # Public exports
+├── index.js             # Public exports
+└── index.d.ts           # Public type exports
 ```
 
 ### Testing
@@ -264,7 +265,7 @@ Read the relevant `AGENTS.md` when helping users with those topics.
 3. `pnpm typescript` - Pass type checking
 4. `pnpm test:unit` - Pass unit tests
 5. If API changed: `pnpm proptypes && pnpm docs:api`
-6. If `.md` files changed: `pnpm vale <file1> <file2> ...` - Check prose style and grammar
+6. If `.md` files changed: `pnpm valelint` - Check prose style and grammar
 
 ## PR Title Format
 
