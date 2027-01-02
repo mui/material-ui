@@ -1262,14 +1262,17 @@ function useAutocomplete(props) {
     // came from keyboard navigation or was set programmatically (autoHighlight).
     // Mouse hover and touch should not trigger selection — the user may have
     // moved the pointer over an option without intending to commit to it.
+    // A disabled option can be highlighted with `disabledItemsFocusable`, but not selected.
+    const highlightedOption = filteredOptions[highlightedIndexRef.current];
     if (
       autoSelect &&
       highlightedIndexRef.current !== -1 &&
       popupOpen &&
       highlightReasonRef.current !== 'mouse' &&
-      highlightReasonRef.current !== 'touch'
+      highlightReasonRef.current !== 'touch' &&
+      !getOptionDisabled?.(highlightedOption)
     ) {
-      selectNewValue(event, filteredOptions[highlightedIndexRef.current], 'blur');
+      selectNewValue(event, highlightedOption, 'blur');
     } else if (autoSelect && freeSolo && inputValue !== '') {
       selectNewValue(event, inputValue, 'blur', 'freeSolo');
     } else if (clearOnBlur) {
