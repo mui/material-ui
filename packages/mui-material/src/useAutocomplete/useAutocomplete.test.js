@@ -253,6 +253,41 @@ describe('useAutocomplete', () => {
       });
     });
 
+    describe('option: ignoreAccents in Arabic and Hebrew', () => {
+      const getOptionLabel = (option) => option;
+
+      it('ignores the hamza and the vowel marks by default', () => {
+        const filterOptions = createFilterOptions();
+        const options = ['أحمد', 'مُحَمَّد', 'שָׁלוֹם'];
+
+        expect(filterOptions(options, { inputValue: 'احمد', getOptionLabel })).to.deep.equal([
+          'أحمد',
+        ]);
+        expect(filterOptions(options, { inputValue: 'محمد', getOptionLabel })).to.deep.equal([
+          'مُحَمَّد',
+        ]);
+        expect(filterOptions(options, { inputValue: 'שלום', getOptionLabel })).to.deep.equal([
+          'שָׁלוֹם',
+        ]);
+      });
+
+      it('does not ignore them when ignoreAccents is false', () => {
+        const filterOptions = createFilterOptions({ ignoreAccents: false });
+
+        expect(
+          filterOptions(['أحمد', 'احمد'], { inputValue: 'احمد', getOptionLabel }),
+        ).to.deep.equal(['احمد']);
+      });
+
+      it('keeps the vowel signs that make another word', () => {
+        const filterOptions = createFilterOptions();
+
+        expect(filterOptions(['दिन', 'दान'], { inputValue: 'दिन', getOptionLabel })).to.deep.equal([
+          'दिन',
+        ]);
+      });
+    });
+
     describe('option: ignoreCase', () => {
       it('matches results with case insensitive', () => {
         const filterOptions = createFilterOptions({ ignoreCase: false });
