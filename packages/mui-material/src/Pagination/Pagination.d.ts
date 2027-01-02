@@ -7,7 +7,7 @@ import { UsePaginationItem, UsePaginationProps } from '../usePagination/usePagin
 import { PaginationClasses } from './paginationClasses';
 
 export interface PaginationRenderItemParams extends UsePaginationItem {
-  'aria-label': string;
+  'aria-label'?: string | undefined;
   color: PaginationProps['color'];
   shape: PaginationProps['shape'];
   size: PaginationProps['size'];
