@@ -83,7 +83,7 @@
     "directory": "build"
   },
   "engines": {
-    "node": ">=22.24.0"
+    "node": ">=24.24.0"
   },
   "exports": {
     "./*": "./src/*/index.ts",
