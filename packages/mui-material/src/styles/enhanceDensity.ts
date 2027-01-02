@@ -105,15 +105,19 @@ export default function enhanceDensity<T extends EnhanceableTheme>(
 function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhancedTheme<T>): void {
   const touchTarget = enhanced.vars?.touchTarget ?? enhanced.touchTarget;
   const iconSize = enhanced.vars?.iconSize ?? enhanced.iconSize;
-  const { spacing } = enhanced;
-  const tableRowHeight = `calc(${touchTarget} + 2*${spacing('xxSmall')})`;
-  const tableRowHeightDense = `calc(${touchTarget} + ${spacing('xxSmall')})`;
-  const tinyBox = `calc(${touchTarget} - ${spacing('small')})`;
-  const miniBox = `calc(${touchTarget} - ${spacing('xSmall')})`;
-  const smallBox = `calc(${touchTarget} - ${spacing('xxSmall')})`;
-  const largeBox = `calc(${touchTarget} + ${spacing('small')})`;
-  const hugeBox = `calc(${touchTarget} + ${spacing('medium')})`;
-  const iconSmall = `calc(${iconSize} - ${spacing('xxSmall')})`;
+  const { components, spacing } = enhanced;
+  const xxSmallSpacing = spacing('xxSmall');
+  const xSmallSpacing = spacing('xSmall');
+  const smallSpacing = spacing('small');
+  const mediumSpacing = spacing('medium');
+  const tableRowHeight = `calc(${touchTarget} + 2*${xxSmallSpacing})`;
+  const tableRowHeightDense = `calc(${touchTarget} + ${xxSmallSpacing})`;
+  const tinyBox = `calc(${touchTarget} - ${smallSpacing})`;
+  const miniBox = `calc(${touchTarget} - ${xSmallSpacing})`;
+  const smallBox = `calc(${touchTarget} - ${xxSmallSpacing})`;
+  const largeBox = `calc(${touchTarget} + ${smallSpacing})`;
+  const hugeBox = `calc(${touchTarget} + ${mediumSpacing})`;
+  const iconSmall = `calc(${iconSize} - ${xxSmallSpacing})`;
   const iconLarge = `calc(${iconSize} + 8px)`;
   const inputMediumPadBlock = `calc((${touchTarget} - 1lh) / 2)`;
   const wcagTargetSize = '24px';
@@ -125,9 +129,9 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
   const shrinkLabelY = (contentTop: string) =>
     `clamp(-0.475lh, (${contentTop} - ${shrinkLabelOverhang}) * 999, -0.375lh)`;
   const collapsedBreadcrumbButton = `& li:not(.${breadcrumbsClasses.li})>.${buttonBaseClasses.root}`;
-  const inputSmallPadBlock = `calc((${touchTarget} - ${spacing('xxSmall')} - 1lh) / 2)`;
-  const filledInputMediumPadTop = `calc(${spacing('medium')} + (${touchTarget} - 1lh) / 2)`;
-  const filledInputSmallPadTop = `calc(${spacing('medium')} + (${touchTarget} - 1lh) / 4)`;
+  const inputSmallPadBlock = `calc((${touchTarget} - ${xxSmallSpacing} - 1lh) / 2)`;
+  const filledInputMediumPadTop = `calc(${mediumSpacing} + (${touchTarget} - 1lh) / 2)`;
+  const filledInputSmallPadTop = `calc(${mediumSpacing} + (${touchTarget} - 1lh) / 4)`;
   // With modularCssLayers, the theme layer beats Select's own resets in the
   // components layer whatever their specificity, so these rules skip Select.
   // :where() keeps the specificity unchanged when layers are off.
@@ -180,7 +184,7 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     ],
   };
-  addStyleOverride(enhanced.components, 'MuiChip', 'deleteIcon', {
+  addStyleOverride(components, 'MuiChip', 'deleteIcon', {
     position: 'relative',
     margin: 0,
     width: 'var(--_childSize)',
@@ -189,9 +193,9 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
     fontSize: 22,
     variants: [{ props: { size: 'small' }, style: { fontSize: 16 } }],
   });
-  addStyleOverride(enhanced.components, 'MuiAccordionSummary', 'root', {
+  addStyleOverride(components, 'MuiAccordionSummary', 'root', {
     minHeight: touchTarget,
-    padding: `0 ${spacing('xSmall')}`,
+    padding: `0 ${xSmallSpacing}`,
     variants: [
       {
         props: ({ ownerState }) => !ownerState.disableGutters,
@@ -201,32 +205,32 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiAccordionSummary', 'content', {
-    marginBlock: spacing('xxSmall'),
+  addStyleOverride(components, 'MuiAccordionSummary', 'content', {
+    marginBlock: xxSmallSpacing,
     alignItems: 'center',
-    gap: spacing('xSmall'),
+    gap: xSmallSpacing,
     variants: [
       {
         props: { disableGutters: false },
-        style: { [`&.${accordionSummaryClasses.expanded}`]: { marginBlock: spacing('xxSmall') } },
+        style: { [`&.${accordionSummaryClasses.expanded}`]: { marginBlock: xxSmallSpacing } },
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiAccordionDetails', 'root', {
-    padding: `${spacing('xxSmall')} ${spacing('small')} ${spacing('small')}`,
+  addStyleOverride(components, 'MuiAccordionDetails', 'root', {
+    padding: `${xxSmallSpacing} ${smallSpacing} ${smallSpacing}`,
   });
-  addStyleOverride(enhanced.components, 'MuiButton', 'root', {
+  addStyleOverride(components, 'MuiButton', 'root', {
     ...enhanced.typography?.button,
     paddingBlock: 0,
-    gap: spacing('xSmall'),
+    gap: xSmallSpacing,
     paddingInline: 'var(--_padInline)',
-    '--_padInline': spacing('medium'),
+    '--_padInline': mediumSpacing,
     variants: [
       {
         props: { size: 'small' },
         style: {
           minHeight: smallBox,
-          '--_padInline': spacing('small'),
+          '--_padInline': smallSpacing,
           '--_touchMargin': `max(0px, (${wcagTargetSize} - ${smallBox}) / 2)`,
           marginBlock: 'var(--_touchMargin)',
           '&::before': {
@@ -249,27 +253,27 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiButton', 'startIcon', {
+  addStyleOverride(components, 'MuiButton', 'startIcon', {
     margin: 0,
     '& > *:nth-of-type(1)': { fontSize: '0.8lh' },
     variants: [
       {
         props: { loading: true, loadingPosition: 'start', fullWidth: true },
-        style: { marginRight: `calc(-${buttonSpinnerSize}px - ${spacing('xSmall')})` },
+        style: { marginRight: `calc(-${buttonSpinnerSize}px - ${xSmallSpacing})` },
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiButton', 'endIcon', {
+  addStyleOverride(components, 'MuiButton', 'endIcon', {
     margin: 0,
     '& > *:nth-of-type(1)': { fontSize: '0.8lh' },
     variants: [
       {
         props: { loading: true, loadingPosition: 'end', fullWidth: true },
-        style: { marginLeft: `calc(-${buttonSpinnerSize}px - ${spacing('xSmall')})` },
+        style: { marginLeft: `calc(-${buttonSpinnerSize}px - ${xSmallSpacing})` },
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiButton', 'loadingIndicator', {
+  addStyleOverride(components, 'MuiButton', 'loadingIndicator', {
     variants: [
       {
         props: { loadingPosition: 'start' },
@@ -289,7 +293,7 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiIconButton', 'root', {
+  addStyleOverride(components, 'MuiIconButton', 'root', {
     padding: 0,
     fontSize: iconSize,
     variants: [
@@ -345,7 +349,7 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiButtonGroup', 'root', {
+  addStyleOverride(components, 'MuiButtonGroup', 'root', {
     variants: [
       {
         props: { size: 'small', orientation: 'horizontal' },
@@ -353,7 +357,7 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiButtonGroup', 'grouped', {
+  addStyleOverride(components, 'MuiButtonGroup', 'grouped', {
     minWidth: touchTarget,
     '--_touchMargin': '0px',
     variants: [
@@ -367,7 +371,7 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
     ],
   });
 
-  addStyleOverride(enhanced.components, 'MuiSvgIcon', 'root', {
+  addStyleOverride(components, 'MuiSvgIcon', 'root', {
     variants: [
       { props: { fontSize: 'small' }, style: { fontSize: iconSmall } },
       { props: { fontSize: 'medium' }, style: { fontSize: iconSize } },
@@ -376,54 +380,54 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
   });
   const smUp = enhanced.breakpoints.up('sm' as Breakpoint);
   const menuItemHeight = `max(28px, ${touchTarget})`;
-  addStyleOverride(enhanced.components, 'MuiMenuItem', 'root', {
-    paddingBlock: spacing('xxSmall'),
+  addStyleOverride(components, 'MuiMenuItem', 'root', {
+    paddingBlock: xxSmallSpacing,
     variants: [
       {
         props: { dense: false },
         style: {
           minHeight: menuItemHeight,
-          gap: spacing('xSmall'),
+          gap: xSmallSpacing,
           [smUp]: { minHeight: menuItemHeight },
         },
       },
-      { props: { disableGutters: false }, style: { paddingInline: spacing('xSmall') } },
+      { props: { disableGutters: false }, style: { paddingInline: xSmallSpacing } },
       {
         props: { dense: true },
         style: {
-          gap: spacing('xSmall'),
+          gap: xSmallSpacing,
           minHeight: `max(24px, ${smallBox})`,
           [`& .${listItemIconClasses.root}`]: { minWidth: '0.8lh' },
           [`& .${listItemIconClasses.root} svg`]: { fontSize: '0.8lh' },
           [`& .${listItemTextClasses.inset}`]: {
-            paddingLeft: `calc(0.8lh + ${spacing('xSmall')})`,
+            paddingLeft: `calc(0.8lh + ${xSmallSpacing})`,
           },
           [`& + .${dividerClasses.inset}`]: {
             fontFamily: body2?.fontFamily,
             fontSize: body2?.fontSize,
             lineHeight: body2?.lineHeight,
-            marginLeft: `calc(0.8lh + 2*${spacing('xSmall')})`,
+            marginLeft: `calc(0.8lh + 2*${xSmallSpacing})`,
           },
         },
       },
     ],
     [`& + .${dividerClasses.inset}`]: {
-      marginLeft: `calc(${iconSize} + 2*${spacing('xSmall')})`,
+      marginLeft: `calc(${iconSize} + 2*${xSmallSpacing})`,
     },
     [`& .${listItemTextClasses.inset}`]: {
-      paddingLeft: `calc(${iconSize} + ${spacing('xSmall')})`,
+      paddingLeft: `calc(${iconSize} + ${xSmallSpacing})`,
     },
     [`& .${listItemIconClasses.root}`]: { minWidth: iconSize },
   });
 
-  addStyleOverride(enhanced.components, 'MuiTooltip', 'tooltip', {
+  addStyleOverride(components, 'MuiTooltip', 'tooltip', {
     variants: [
       {
         props: ({ ownerState }) => !ownerState.touch,
         style: {
           ...enhanced.typography?.caption,
           lineHeight: 16 / 12,
-          padding: `${spacing('xSmall')} ${spacing('small')}`,
+          padding: `${xSmallSpacing} ${smallSpacing}`,
           '--_spacing': '4px',
         },
       },
@@ -433,24 +437,24 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiTooltip', 'arrow', {
+  addStyleOverride(components, 'MuiTooltip', 'arrow', {
     fontSize: `${tooltipArrowSize}px`,
   });
-  addStyleOverride(enhanced.components, 'MuiInputBase', 'root', {
+  addStyleOverride(components, 'MuiInputBase', 'root', {
     lineHeight: enhanced.typography?.body1?.lineHeight,
-    gap: spacing('xSmall'),
+    gap: xSmallSpacing,
     variants: [
-      { props: { size: 'small' }, style: { gap: spacing('xxSmall') } },
+      { props: { size: 'small' }, style: { gap: xxSmallSpacing } },
       {
         props: { multiline: true },
         style: {
-          paddingBlock: spacing('xxSmall'),
+          paddingBlock: xxSmallSpacing,
           [`:has(.${inputAdornmentClasses.positionStart})`]: { alignItems: 'flex-start' },
         },
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiInputBase', 'input', {
+  addStyleOverride(components, 'MuiInputBase', 'input', {
     paddingBlock: inputMediumPadBlock,
     variants: [
       { props: { multiline: false }, style: { [notAutoHeightInput]: { height: '1lh' } } },
@@ -461,11 +465,11 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiOutlinedInput', 'root', {
+  addStyleOverride(components, 'MuiOutlinedInput', 'root', {
     '--_outlinedInputPadBlock': inputMediumPadBlock,
     [`.${inputLabelClasses.root}:has(~ &)`]: {
       '--_restY': inputMediumPadBlock,
-      '--_inlinePad': dirSign === 1 ? spacing('small') : `calc(-1 * ${spacing('small')})`,
+      '--_inlinePad': dirSign === 1 ? smallSpacing : `calc(-1 * ${smallSpacing})`,
     },
     variants: [
       {
@@ -479,23 +483,23 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
         props: { multiline: true },
         style: {
           paddingBlock: 'var(--_outlinedInputPadBlock)',
-          paddingInline: spacing('small'),
+          paddingInline: smallSpacing,
         },
       },
       {
         props: ({ ownerState }) => !!ownerState.startAdornment,
-        style: { paddingLeft: spacing('small') },
+        style: { paddingLeft: smallSpacing },
       },
       {
         props: ({ ownerState }) => !!ownerState.endAdornment,
-        style: { [notSelectRoot]: { '--_trailingPad': spacing('small') } },
+        style: { [notSelectRoot]: { '--_trailingPad': smallSpacing } },
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiOutlinedInput', 'input', {
+  addStyleOverride(components, 'MuiOutlinedInput', 'input', {
     paddingBlock: 'var(--_outlinedInputPadBlock)',
-    paddingLeft: spacing('small'),
-    [notSelectInput]: { paddingRight: spacing('small') },
+    paddingLeft: smallSpacing,
+    [notSelectInput]: { paddingRight: smallSpacing },
     variants: [
       {
         props: { multiline: true },
@@ -511,11 +515,11 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiFilledInput', 'input', {
+  addStyleOverride(components, 'MuiFilledInput', 'input', {
     paddingTop: 'var(--_filledInputPadTop)',
     paddingBottom: 'var(--_filledInputPadBottom)',
-    paddingLeft: spacing('small'),
-    [notSelectInput]: { paddingRight: spacing('small') },
+    paddingLeft: smallSpacing,
+    [notSelectInput]: { paddingRight: smallSpacing },
     variants: [
       {
         props: { hiddenLabel: true },
@@ -539,13 +543,13 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiFilledInput', 'root', {
+  addStyleOverride(components, 'MuiFilledInput', 'root', {
     '--_filledInputPadTop': filledInputMediumPadTop,
     '--_filledInputPadBottom': inputMediumPadBlock,
     [`.${inputLabelClasses.root}:has(~ &)`]: {
       '--_restY': `calc((${filledInputMediumPadTop} + ${inputMediumPadBlock}) / 2)`,
       '--_shrinkY': '6px',
-      '--_inlinePad': dirSign === 1 ? spacing('small') : `calc(-1 * ${spacing('small')})`,
+      '--_inlinePad': dirSign === 1 ? smallSpacing : `calc(-1 * ${smallSpacing})`,
     },
     variants: [
       {
@@ -564,7 +568,7 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
         style: {
           paddingTop: 'var(--_filledInputPadTop)',
           paddingBottom: 'var(--_filledInputPadBottom)',
-          paddingInline: spacing('small'),
+          paddingInline: smallSpacing,
         },
       },
       {
@@ -577,24 +581,24 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
       {
         props: ({ ownerState }) => !!ownerState.startAdornment,
-        style: { paddingLeft: spacing('small') },
+        style: { paddingLeft: smallSpacing },
       },
       {
         props: ({ ownerState }) => !!ownerState.endAdornment,
-        style: { [notSelectRoot]: { '--_trailingPad': spacing('small') } },
+        style: { [notSelectRoot]: { '--_trailingPad': smallSpacing } },
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiInput', 'root', {
+  addStyleOverride(components, 'MuiInput', 'root', {
     '--_inputPadBlock': inputMediumPadBlock,
     [`.${inputLabelClasses.root}:has(~ &)`]: {
-      '--_restY': `calc(${spacing('small')} + ${inputMediumPadBlock})`,
+      '--_restY': `calc(${smallSpacing} + ${inputMediumPadBlock})`,
     },
     variants: [
       {
         props: ({ ownerState }) => !!ownerState.formControl,
         style: {
-          [`label + &, .${inputLabelClasses.root} + &`]: { marginTop: spacing('small') },
+          [`label + &, .${inputLabelClasses.root} + &`]: { marginTop: smallSpacing },
         },
       },
       {
@@ -602,7 +606,7 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
         style: {
           '--_inputPadBlock': inputSmallPadBlock,
           [`.${inputLabelClasses.root}:has(~ &)`]: {
-            '--_restY': `calc(${spacing('small')} + ${inputSmallPadBlock})`,
+            '--_restY': `calc(${smallSpacing} + ${inputSmallPadBlock})`,
           },
         },
       },
@@ -612,7 +616,7 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiInput', 'input', {
+  addStyleOverride(components, 'MuiInput', 'input', {
     paddingBlock: 'var(--_inputPadBlock)',
     variants: [
       {
@@ -621,7 +625,7 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiInputLabel', 'root', {
+  addStyleOverride(components, 'MuiInputLabel', 'root', {
     variants: [
       { props: { variant: 'standard' }, style: { '--_restY': '20px' } },
       { props: { variant: 'standard', size: 'small' }, style: { '--_restY': '17px' } },
@@ -677,26 +681,26 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiFormGroup', 'root', {
-    columnGap: spacing('medium'),
+  addStyleOverride(components, 'MuiFormGroup', 'root', {
+    columnGap: mediumSpacing,
   });
-  addStyleOverride(enhanced.components, 'MuiFormLabel', 'root', {
+  addStyleOverride(components, 'MuiFormLabel', 'root', {
     lineHeight: enhanced.typography?.body1?.lineHeight,
   });
-  addStyleOverride(enhanced.components, 'MuiFormHelperText', 'root', {
-    marginTop: spacing('xSmall'),
+  addStyleOverride(components, 'MuiFormHelperText', 'root', {
+    marginTop: xSmallSpacing,
     variants: [
       {
         props: { contained: true },
-        style: { marginInline: spacing('xSmall') },
+        style: { marginInline: xSmallSpacing },
       },
       {
         props: { size: 'small' },
-        style: { marginTop: spacing('xxSmall') },
+        style: { marginTop: xxSmallSpacing },
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiInputAdornment', 'root', {
+  addStyleOverride(components, 'MuiInputAdornment', 'root', {
     variants: [
       { props: { position: 'start' }, style: { margin: 0 } },
       { props: { position: 'end' }, style: { margin: 0 } },
@@ -716,33 +720,33 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiFormControlLabel', 'root', {
+  addStyleOverride(components, 'MuiFormControlLabel', 'root', {
     marginLeft: 'var(--_labelMarginLeft, 0px)',
     marginRight: 'var(--_labelMarginRight, 0px)',
   });
-  addStyleOverride(enhanced.components, 'MuiCheckbox', 'root', sharedCheckboxRadio);
-  addStyleOverride(enhanced.components, 'MuiRadio', 'root', sharedCheckboxRadio);
-  addStyleOverride(enhanced.components, 'MuiBreadcrumbs', 'ol', {
-    gap: spacing('xSmall'),
+  addStyleOverride(components, 'MuiCheckbox', 'root', sharedCheckboxRadio);
+  addStyleOverride(components, 'MuiRadio', 'root', sharedCheckboxRadio);
+  addStyleOverride(components, 'MuiBreadcrumbs', 'ol', {
+    gap: xSmallSpacing,
     '*:where(&) :where(a)': {
       display: 'inline-flex',
-      paddingInline: spacing('xSmall'),
+      paddingInline: xSmallSpacing,
     },
     [collapsedBreadcrumbButton]: {
-      paddingInline: spacing('xSmall'),
+      paddingInline: xSmallSpacing,
       height: touchTarget,
       margin: 0,
       '& svg': { width: '1em', height: '1em' },
     },
   });
-  addStyleOverride(enhanced.components, 'MuiBreadcrumbs', 'li', {
+  addStyleOverride(components, 'MuiBreadcrumbs', 'li', {
     [`&:has(a:not(.${buttonBaseClasses.root}))`]: { lineHeight: touchTarget },
     '&:not(:has(a))': {
-      paddingInline: spacing('xSmall'),
+      paddingInline: xSmallSpacing,
     },
   });
-  addStyleOverride(enhanced.components, 'MuiBreadcrumbs', 'separator', { marginInline: 0 });
-  addStyleOverride(enhanced.components, 'MuiToggleButton', 'root', {
+  addStyleOverride(components, 'MuiBreadcrumbs', 'separator', { marginInline: 0 });
+  addStyleOverride(components, 'MuiToggleButton', 'root', {
     ...enhanced.typography?.button,
     '--_size': touchTarget,
     paddingBlock: 0,
@@ -779,14 +783,14 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     ],
   });
-  const switchPullIn = `calc((${spacing('medium')} - ${touchTarget}) / 2)`;
-  const switchSmallPullIn = `calc((${spacing('medium')} - 4px - ${smallTargetBox}) / 2)`;
+  const switchPullIn = `calc((${mediumSpacing} - ${touchTarget}) / 2)`;
+  const switchSmallPullIn = `calc((${mediumSpacing} - 4px - ${smallTargetBox}) / 2)`;
   const switchThumbPadding = 'calc((var(--_touchSize) - var(--_thumbHeight)) / 2)';
   const switchCheckedTransform = `translateX(calc(${dirSign} * (var(--_trackWidth) - var(--_trackHeight) - (var(--_thumbWidth) - var(--_thumbHeight)))))`;
-  addStyleOverride(enhanced.components, 'MuiSwitch', 'root', {
+  addStyleOverride(components, 'MuiSwitch', 'root', {
     '--_touchSize': touchTarget,
-    '--_thumbWidth': spacing('medium'),
-    '--_thumbHeight': spacing('medium'),
+    '--_thumbWidth': mediumSpacing,
+    '--_thumbHeight': mediumSpacing,
     '--_trackWidth': 'calc(var(--_thumbHeight) * 1.7)',
     '--_trackHeight': 'calc(var(--_thumbHeight) * 0.7)',
     '--_edgePull': 'calc((max(var(--_thumbHeight), var(--_trackHeight)) - var(--_touchSize)) / 2)',
@@ -813,8 +817,8 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
         props: { size: 'small' },
         style: {
           '--_touchSize': smallTargetBox,
-          '--_thumbWidth': `calc(${spacing('medium')} - 4px)`,
-          '--_thumbHeight': `calc(${spacing('medium')} - 4px)`,
+          '--_thumbWidth': `calc(${mediumSpacing} - 4px)`,
+          '--_thumbHeight': `calc(${mediumSpacing} - 4px)`,
           '--_defaultPull': switchSmallPullIn,
           [`.${formControlLabelClasses.labelPlacementEnd}:has(&)`]: {
             '--_labelMarginLeft': switchSmallPullIn,
@@ -836,20 +840,20 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       { props: { edge: 'end' }, style: { marginRight: 'var(--_edgePull)' } },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiSwitch', 'switchBase', {
+  addStyleOverride(components, 'MuiSwitch', 'switchBase', {
     padding: switchThumbPadding,
     borderRadius: 'var(--_touchSize)',
     [`&.${switchClasses.checked}`]: { transform: switchCheckedTransform },
   });
-  addStyleOverride(enhanced.components, 'MuiSwitch', 'thumb', {
+  addStyleOverride(components, 'MuiSwitch', 'thumb', {
     width: 'var(--_thumbWidth)',
     height: 'var(--_thumbHeight)',
     borderRadius: 'var(--_touchSize)',
   });
-  addStyleOverride(enhanced.components, 'MuiSwitch', 'track', {
+  addStyleOverride(components, 'MuiSwitch', 'track', {
     borderRadius: 'var(--_trackHeight)',
   });
-  addStyleOverride(enhanced.components, 'MuiAutocomplete', 'root', {
+  addStyleOverride(components, 'MuiAutocomplete', 'root', {
     [`& .${outlinedInputClasses.root} .${autocompleteClasses.input}, & .${outlinedInputClasses.root}.${inputBaseClasses.sizeSmall} .${autocompleteClasses.input}`]:
       { paddingLeft: '4px' },
     [`& .${autocompleteClasses.inputRoot} .${autocompleteClasses.input}.${inputBaseClasses.input}`]:
@@ -861,18 +865,18 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
     [`&.${autocompleteClasses.hasPopupIcon}.${autocompleteClasses.hasClearIcon} .${autocompleteClasses.inputRoot}`]:
       { paddingRight: `calc(2 * ${smallTargetBox} + var(--_endOffset, 0px))` },
     [`& .${outlinedInputClasses.root}, & .${filledInputClasses.root}`]: {
-      '--_endOffset': `calc(${spacing('xSmall')} / 2)`,
+      '--_endOffset': `calc(${xSmallSpacing} / 2)`,
       [`& .${autocompleteClasses.endAdornment}`]: { right: 'var(--_endOffset)' },
     },
     [`&:has(.${autocompleteClasses.tag})`]: {
-      '--_labelContentTop': `min(${inputMediumPadBlock}, ${spacing('xSmall')} / 2)`,
+      '--_labelContentTop': `min(${inputMediumPadBlock}, ${xSmallSpacing} / 2)`,
     },
     variants: [
       {
         props: { size: 'small' },
         style: {
           [`&:has(.${autocompleteClasses.tag})`]: {
-            '--_labelContentTop': `min(${inputSmallPadBlock}, (${spacing('small')} - ${spacing('xxSmall')}) / 2)`,
+            '--_labelContentTop': `min(${inputSmallPadBlock}, (${smallSpacing} - ${xxSmallSpacing}) / 2)`,
           },
         },
       },
@@ -880,7 +884,7 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
   });
   const rowPad = (pad: string) => `calc(${pad} + (1lh - var(--_tagHeight)) / 2)`;
   const filledLabelled = `:where(.${filledInputClasses.root}:not(.${inputBaseClasses.hiddenLabel}))`;
-  addStyleOverride(enhanced.components, 'MuiAutocomplete', 'inputRoot', {
+  addStyleOverride(components, 'MuiAutocomplete', 'inputRoot', {
     gap: '2px',
     '--_tagHeight': miniBox,
     paddingTop: rowPad('var(--_fieldPadTop)'),
@@ -889,14 +893,14 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
     [`&:where(.${outlinedInputClasses.root})`]: {
       '--_fieldPadTop': 'var(--_outlinedInputPadBlock)',
       '--_fieldPadBottom': 'var(--_outlinedInputPadBlock)',
-      '--_fieldPadLeft': `calc(${spacing('small')} - 4px)`,
+      '--_fieldPadLeft': `calc(${smallSpacing} - 4px)`,
     },
     [`&${filledLabelled}`]: {
       '--_fieldPadTop': 'var(--_filledInputPadTop)',
       '--_fieldPadBottom': 'var(--_filledInputPadBottom)',
     },
     [`&:where(.${filledInputClasses.root})`]: {
-      '--_fieldPadLeft': `calc(${spacing('small')} - 4px)`,
+      '--_fieldPadLeft': `calc(${smallSpacing} - 4px)`,
     },
     [`&:where(.${filledInputClasses.root}.${inputBaseClasses.hiddenLabel})`]: {
       '--_fieldPadTop': inputMediumPadBlock,
@@ -929,36 +933,36 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     }),
   });
-  addStyleOverride(enhanced.components, 'MuiAutocomplete', 'input', {
+  addStyleOverride(components, 'MuiAutocomplete', 'input', {
     height: 'var(--_tagHeight)',
   });
-  addStyleOverride(enhanced.components, 'MuiAutocomplete', 'clearIndicator', {
+  addStyleOverride(components, 'MuiAutocomplete', 'clearIndicator', {
     minWidth: smallTargetBox,
     minHeight: smallTargetBox,
   });
-  addStyleOverride(enhanced.components, 'MuiAutocomplete', 'popupIndicator', {
+  addStyleOverride(components, 'MuiAutocomplete', 'popupIndicator', {
     minWidth: smallTargetBox,
     minHeight: smallTargetBox,
   });
-  addStyleOverride(enhanced.components, 'MuiAutocomplete', 'listbox', {
-    '--_subheaderInline': spacing('xSmall'),
+  addStyleOverride(components, 'MuiAutocomplete', 'listbox', {
+    '--_subheaderInline': xSmallSpacing,
     [`& .${autocompleteClasses.option}`]: {
       minHeight: touchTarget,
-      paddingBlock: spacing('xxSmall'),
-      paddingInline: spacing('xSmall'),
+      paddingBlock: xxSmallSpacing,
+      paddingInline: xSmallSpacing,
     },
   });
-  addStyleOverride(enhanced.components, 'MuiAutocomplete', 'groupUl', {
-    [`& .${autocompleteClasses.option}`]: { paddingLeft: spacing('small') },
+  addStyleOverride(components, 'MuiAutocomplete', 'groupUl', {
+    [`& .${autocompleteClasses.option}`]: { paddingLeft: smallSpacing },
   });
-  addStyleOverride(enhanced.components, 'MuiAutocomplete', 'tag', {
+  addStyleOverride(components, 'MuiAutocomplete', 'tag', {
     margin: 0,
     '--_height': miniBox,
     [`&.${autocompleteClasses.tagSizeSmall}`]: {
       '--_height': tinyBox,
     },
   });
-  addStyleOverride(enhanced.components, 'MuiStep', 'root', {
+  addStyleOverride(components, 'MuiStep', 'root', {
     variants: [
       {
         props: { orientation: 'horizontal', alternativeLabel: false, hasConnector: false },
@@ -970,10 +974,10 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiStepLabel', 'root', {
+  addStyleOverride(components, 'MuiStepLabel', 'root', {
     variants: [{ props: { orientation: 'vertical' }, style: { paddingBlock: '0px' } }],
   });
-  addStyleOverride(enhanced.components, 'MuiStepLabel', 'label', {
+  addStyleOverride(components, 'MuiStepLabel', 'label', {
     variants: [
       {
         props: { orientation: 'horizontal', alternativeLabel: true },
@@ -981,18 +985,18 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiStepLabel', 'iconContainer', {
+  addStyleOverride(components, 'MuiStepLabel', 'iconContainer', {
     padding: '0px',
     justifyContent: 'center',
     minWidth: touchTarget,
     minHeight: touchTarget,
     alignItems: 'center',
   });
-  addStyleOverride(enhanced.components, 'MuiStepIcon', 'root', {
-    fontSize: `calc(${touchTarget} - ${spacing('small')} + 2px)`,
+  addStyleOverride(components, 'MuiStepIcon', 'root', {
+    fontSize: `calc(${touchTarget} - ${smallSpacing} + 2px)`,
   });
-  addStyleOverride(enhanced.components, 'MuiStepIcon', 'text', { fontSize: 14 });
-  addStyleOverride(enhanced.components, 'MuiStepConnector', 'root', {
+  addStyleOverride(components, 'MuiStepIcon', 'text', { fontSize: 14 });
+  addStyleOverride(components, 'MuiStepConnector', 'root', {
     variants: [
       {
         props: { orientation: 'horizontal', alternativeLabel: true },
@@ -1008,10 +1012,10 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiStepConnector', 'line', {
-    variants: [{ props: { orientation: 'vertical' }, style: { minHeight: spacing('medium') } }],
+  addStyleOverride(components, 'MuiStepConnector', 'line', {
+    variants: [{ props: { orientation: 'vertical' }, style: { minHeight: mediumSpacing } }],
   });
-  addStyleOverride(enhanced.components, 'MuiStepContent', 'root', {
+  addStyleOverride(components, 'MuiStepContent', 'root', {
     variants: [
       {
         props: { alternativeLabel: false },
@@ -1029,51 +1033,51 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiSnackbarContent', 'root', {
-    padding: `8px ${spacing('medium')}`,
-    gap: spacing('small'),
+  addStyleOverride(components, 'MuiSnackbarContent', 'root', {
+    padding: `8px ${mediumSpacing}`,
+    gap: smallSpacing,
   });
-  addStyleOverride(enhanced.components, 'MuiSnackbarContent', 'message', {
-    paddingBlock: spacing('xSmall'),
+  addStyleOverride(components, 'MuiSnackbarContent', 'message', {
+    paddingBlock: xSmallSpacing,
   });
-  addStyleOverride(enhanced.components, 'MuiSnackbarContent', 'action', {
+  addStyleOverride(components, 'MuiSnackbarContent', 'action', {
     paddingLeft: 0,
     marginRight: spacing('-xSmall'),
   });
-  addStyleOverride(enhanced.components, 'MuiDialogTitle', 'root', {
+  addStyleOverride(components, 'MuiDialogTitle', 'root', {
     // Logical properties instead of a 4-value `padding`: the rtl stylis plugin
     // (cssjanus) cannot swap 4-value shorthands that contain var(), which every
     // value does on a CSS variables theme.
-    paddingBlock: spacing('small'),
-    paddingInlineStart: spacing('medium'),
-    paddingInlineEnd: spacing('small'),
+    paddingBlock: smallSpacing,
+    paddingInlineStart: mediumSpacing,
+    paddingInlineEnd: smallSpacing,
   });
-  addStyleOverride(enhanced.components, 'MuiDialogContent', 'root', {
+  addStyleOverride(components, 'MuiDialogContent', 'root', {
     variants: [
       {
         props: { dividers: false },
         style: {
-          padding: spacing('medium'),
+          padding: mediumSpacing,
           [`.${dialogTitleClasses.root} + &`]: { paddingTop: 0 },
         },
       },
-      { props: { dividers: true }, style: { padding: spacing('medium') } },
+      { props: { dividers: true }, style: { padding: mediumSpacing } },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiDialogActions', 'root', {
-    padding: spacing('medium'),
+  addStyleOverride(components, 'MuiDialogActions', 'root', {
+    padding: mediumSpacing,
     variants: [
       {
         props: { disableSpacing: false },
-        style: { gap: spacing('small'), '& > :not(style) ~ :not(style)': { marginLeft: 0 } },
+        style: { gap: smallSpacing, '& > :not(style) ~ :not(style)': { marginLeft: 0 } },
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiDialog', 'paper', {
+  addStyleOverride(components, 'MuiDialog', 'paper', {
     '--_dialogMargin': spacing('large'),
   });
-  addStyleOverride(enhanced.components, 'MuiList', 'root', {
-    '&:where([role="menu"], [role="listbox"])': { '--_subheaderInline': spacing('xSmall') },
+  addStyleOverride(components, 'MuiList', 'root', {
+    '&:where([role="menu"], [role="listbox"])': { '--_subheaderInline': xSmallSpacing },
     variants: [
       {
         props: ({ ownerState }) => !ownerState.disablePadding && !ownerState.subheader,
@@ -1085,19 +1089,19 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiListSubheader', 'root', {
+  addStyleOverride(components, 'MuiListSubheader', 'root', {
     fontSize: enhanced.typography?.body2?.fontSize,
     lineHeight: touchTarget,
   });
-  addStyleOverride(enhanced.components, 'MuiListSubheader', 'gutters', {
-    paddingInline: `var(--_subheaderInline, ${spacing('small')})`,
+  addStyleOverride(components, 'MuiListSubheader', 'gutters', {
+    paddingInline: `var(--_subheaderInline, ${smallSpacing})`,
   });
-  addStyleOverride(enhanced.components, 'MuiListSubheader', 'inset', {
-    paddingLeft: `calc(${spacing('small')} + ${iconSize} + ${spacing('xSmall')})`,
+  addStyleOverride(components, 'MuiListSubheader', 'inset', {
+    paddingLeft: `calc(${smallSpacing} + ${iconSize} + ${xSmallSpacing})`,
   });
-  addStyleOverride(enhanced.components, 'MuiListItemButton', 'root', {
-    gap: spacing('xSmall'),
-    paddingBlock: spacing('xxSmall'),
+  addStyleOverride(components, 'MuiListItemButton', 'root', {
+    gap: xSmallSpacing,
+    paddingBlock: xxSmallSpacing,
     variants: [
       {
         props: { dense: false },
@@ -1106,140 +1110,140 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       { props: { dense: true }, style: { minHeight: smallTargetBox } },
       {
         props: { dense: false, disableGutters: false },
-        style: { paddingInline: spacing('small') },
+        style: { paddingInline: smallSpacing },
       },
       {
         props: { dense: true, disableGutters: false },
-        style: { paddingInline: spacing('xSmall') },
+        style: { paddingInline: xSmallSpacing },
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiListItemIcon', 'root', { minWidth: iconSize });
-  addStyleOverride(enhanced.components, 'MuiListItemAvatar', 'root', {
+  addStyleOverride(components, 'MuiListItemIcon', 'root', { minWidth: iconSize });
+  addStyleOverride(components, 'MuiListItemAvatar', 'root', {
     minWidth: 0,
-    variants: [{ props: { alignItems: 'flex-start' }, style: { marginTop: spacing('xSmall') } }],
+    variants: [{ props: { alignItems: 'flex-start' }, style: { marginTop: xSmallSpacing } }],
   });
-  addStyleOverride(enhanced.components, 'MuiListItemText', 'root', {
+  addStyleOverride(components, 'MuiListItemText', 'root', {
     margin: 0,
     variants: [
       {
         props: { inset: true },
-        style: { paddingLeft: `calc(${iconSize} + ${spacing('xSmall')})` },
+        style: { paddingLeft: `calc(${iconSize} + ${xSmallSpacing})` },
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiDivider', 'root', {
+  addStyleOverride(components, 'MuiDivider', 'root', {
     variants: [
       {
         props: { variant: 'inset' },
         style: {
-          marginLeft: `var(--_insetStart, calc(${spacing('small')} + ${touchTarget} + ${spacing('xSmall')}))`,
+          marginLeft: `var(--_insetStart, calc(${smallSpacing} + ${touchTarget} + ${xSmallSpacing}))`,
           [`*:not(:has(.${listItemAvatarClasses.root})) + &`]: {
-            '--_insetStart': `calc(${spacing('small')} + ${iconSize} + ${spacing('xSmall')})`,
+            '--_insetStart': `calc(${smallSpacing} + ${iconSize} + ${xSmallSpacing})`,
           },
         },
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiListItem', 'root', {
-    gap: spacing('xSmall'),
+  addStyleOverride(components, 'MuiListItem', 'root', {
+    gap: xSmallSpacing,
     variants: [
       {
         props: { dense: false, disablePadding: false },
-        style: { paddingBlock: spacing('xSmall') },
+        style: { paddingBlock: xSmallSpacing },
       },
       {
         props: { dense: true, disablePadding: false },
-        style: { paddingBlock: spacing('xxSmall'), minHeight: smallTargetBox },
+        style: { paddingBlock: xxSmallSpacing, minHeight: smallTargetBox },
       },
       {
         props: { dense: false, disableGutters: false, disablePadding: false },
-        style: { paddingInline: spacing('small') },
+        style: { paddingInline: smallSpacing },
       },
       {
         props: { dense: true, disableGutters: false, disablePadding: false },
-        style: { paddingInline: spacing('xSmall') },
+        style: { paddingInline: xSmallSpacing },
       },
       {
         props: ({ ownerState }) => !ownerState.disablePadding && !!ownerState.secondaryAction,
         style: {
-          paddingRight: `calc(${touchTarget} + ${spacing('xSmall')})`,
+          paddingRight: `calc(${touchTarget} + ${xSmallSpacing})`,
         },
       },
       {
         props: ({ ownerState }) => !!ownerState.secondaryAction,
         style: {
           [`& > .${listItemButtonClasses.root}`]: {
-            paddingRight: `calc(${touchTarget} + ${spacing('xSmall')})`,
+            paddingRight: `calc(${touchTarget} + ${xSmallSpacing})`,
           },
         },
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiListItemSecondaryAction', 'root', {
-    variants: [{ props: { disableGutters: false }, style: { right: spacing('small') } }],
+  addStyleOverride(components, 'MuiListItemSecondaryAction', 'root', {
+    variants: [{ props: { disableGutters: false }, style: { right: smallSpacing } }],
   });
-  addStyleOverride(enhanced.components, 'MuiCardContent', 'root', {
-    padding: spacing('medium'),
-    '&:last-child': { paddingBottom: spacing('medium') },
+  addStyleOverride(components, 'MuiCardContent', 'root', {
+    padding: mediumSpacing,
+    '&:last-child': { paddingBottom: mediumSpacing },
   });
-  addStyleOverride(enhanced.components, 'MuiCardActions', 'root', {
-    padding: spacing('medium'),
-    paddingTop: `var(--_padTop, ${spacing('medium')})`,
+  addStyleOverride(components, 'MuiCardActions', 'root', {
+    padding: mediumSpacing,
+    paddingTop: `var(--_padTop, ${mediumSpacing})`,
     [`.${cardContentClasses.root} + &`]: { '--_padTop': 0 },
     variants: [
       {
         props: { disableSpacing: false },
-        style: { gap: spacing('xSmall'), '& > :not(style) ~ :not(style)': { marginLeft: 0 } },
+        style: { gap: xSmallSpacing, '& > :not(style) ~ :not(style)': { marginLeft: 0 } },
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiCardHeader', 'root', {
-    padding: spacing('medium'),
-    gap: spacing('small'),
+  addStyleOverride(components, 'MuiCardHeader', 'root', {
+    padding: mediumSpacing,
+    gap: smallSpacing,
   });
-  addStyleOverride(enhanced.components, 'MuiCardHeader', 'avatar', { marginRight: 0 });
-  addStyleOverride(enhanced.components, 'MuiCardHeader', 'action', {
+  addStyleOverride(components, 'MuiCardHeader', 'avatar', { marginRight: 0 });
+  addStyleOverride(components, 'MuiCardHeader', 'action', {
     marginBlock: spacing('-xxSmall'),
     marginRight: spacing('-xSmall'),
   });
-  addStyleOverride(enhanced.components, 'MuiSelect', 'select', {
+  addStyleOverride(components, 'MuiSelect', 'select', {
     minHeight: 'auto',
     [`.${inputBaseClasses.root}:has(> &)`]: {
-      '--_caret': `calc(${iconSize} + ${spacing('small')})`,
+      '--_caret': `calc(${iconSize} + ${smallSpacing})`,
     },
     [`.${inputBaseClasses.root}:has(> & ~ .${inputAdornmentClasses.root})`]: {
       '--_endAdornment': iconSize,
     },
     '&&': { paddingRight: 'calc(var(--_caret) + var(--_endAdornment, 0px))' },
   });
-  addStyleOverride(enhanced.components, 'MuiSelect', 'icon', { right: spacing('xSmall') });
-  addStyleOverride(enhanced.components, 'MuiAlert', 'root', {
-    paddingBlock: spacing('xSmall'),
-    paddingInline: spacing('small'),
-    gap: spacing('xSmall'),
+  addStyleOverride(components, 'MuiSelect', 'icon', { right: xSmallSpacing });
+  addStyleOverride(components, 'MuiAlert', 'root', {
+    paddingBlock: xSmallSpacing,
+    paddingInline: smallSpacing,
+    gap: xSmallSpacing,
   });
-  addStyleOverride(enhanced.components, 'MuiAlert', 'icon', {
+  addStyleOverride(components, 'MuiAlert', 'icon', {
     marginRight: 0,
     paddingBlock: `max(0px, calc((${touchTarget} - 1em) / 2))`,
     fontSize: '1.1lh',
   });
-  addStyleOverride(enhanced.components, 'MuiAlert', 'action', {
+  addStyleOverride(components, 'MuiAlert', 'action', {
     padding: 0,
     marginRight: 0,
   });
-  addDefaultProps(enhanced.components, 'MuiAlert', {
+  addDefaultProps(components, 'MuiAlert', {
     slotProps: { closeButton: { size: 'medium' } },
   });
-  addStyleOverride(enhanced.components, 'MuiAlert', 'message', {
+  addStyleOverride(components, 'MuiAlert', 'message', {
     paddingBlock: `max(0px, calc((${touchTarget} - 1lh) / 2))`,
   });
-  addStyleOverride(enhanced.components, 'MuiTab', 'root', {
+  addStyleOverride(components, 'MuiTab', 'root', {
     minHeight: touchTarget,
     lineHeight: enhanced.typography?.button?.lineHeight,
     paddingBlock: 0,
-    paddingInline: spacing('small'),
-    gap: spacing('xxSmall'),
+    paddingInline: smallSpacing,
+    gap: xxSmallSpacing,
     [`& > .${tabClasses.icon}`]: { margin: 0 },
     variants: [
       {
@@ -1249,40 +1253,40 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
           (ownerState.iconPosition === 'top' || ownerState.iconPosition === 'bottom'),
         style: {
           minHeight: hugeBox,
-          paddingBlock: spacing('xxSmall'),
+          paddingBlock: xxSmallSpacing,
         },
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiTabs', 'root', { minHeight: touchTarget });
-  addStyleOverride(enhanced.components, 'MuiTabScrollButton', 'root', {
+  addStyleOverride(components, 'MuiTabs', 'root', { minHeight: touchTarget });
+  addStyleOverride(components, 'MuiTabScrollButton', 'root', {
     variants: [
       { props: { orientation: 'horizontal' }, style: { width: touchTarget } },
       { props: { orientation: 'vertical' }, style: { height: touchTarget } },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiAvatar', 'root', {
+  addStyleOverride(components, 'MuiAvatar', 'root', {
     '--_size': touchTarget,
     width: 'var(--_size)',
     height: 'var(--_size)',
     fontSize: 'calc(var(--_size) / 2)',
   });
-  addStyleOverride(enhanced.components, 'MuiLinearProgress', 'root', { height: 4 });
-  addDefaultProps(enhanced.components, 'MuiCircularProgress', { size: touchTarget });
-  addStyleOverride(enhanced.components, 'MuiSlider', 'root', {
+  addStyleOverride(components, 'MuiLinearProgress', 'root', { height: 4 });
+  addDefaultProps(components, 'MuiCircularProgress', { size: touchTarget });
+  addStyleOverride(components, 'MuiSlider', 'root', {
     padding: 0,
     '@media (pointer: coarse)': { padding: 0 },
-    '--_trackSize': `calc(${spacing('small')} / 4)`,
+    '--_trackSize': `calc(${smallSpacing} / 4)`,
     variants: [
       { props: { orientation: 'horizontal' }, style: { height: touchTarget } },
       { props: { orientation: 'vertical' }, style: { width: touchTarget } },
-      { props: { size: 'small' }, style: { '--_trackSize': `calc(${spacing('xSmall')} / 4)` } },
+      { props: { size: 'small' }, style: { '--_trackSize': `calc(${xSmallSpacing} / 4)` } },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiSlider', 'valueLabel', {
-    padding: `${spacing('xxSmall')} ${spacing('xSmall')}`,
+  addStyleOverride(components, 'MuiSlider', 'valueLabel', {
+    padding: `${xxSmallSpacing} ${xSmallSpacing}`,
   });
-  addStyleOverride(enhanced.components, 'MuiSlider', 'markLabel', {
+  addStyleOverride(components, 'MuiSlider', 'markLabel', {
     variants: [
       {
         props: { orientation: 'horizontal' },
@@ -1295,41 +1299,39 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
     ],
   });
   for (const slot of ['rail', 'track'] as const) {
-    addStyleOverride(enhanced.components, 'MuiSlider', slot, {
+    addStyleOverride(components, 'MuiSlider', slot, {
       variants: [
         { props: { orientation: 'horizontal' }, style: { height: 'var(--_trackSize)' } },
         { props: { orientation: 'vertical' }, style: { width: 'var(--_trackSize)' } },
       ],
     });
   }
-  addStyleOverride(enhanced.components, 'MuiSlider', 'thumb', {
-    width: spacing('medium'),
-    height: spacing('medium'),
-    variants: [
-      { props: { size: 'small' }, style: { width: spacing('small'), height: spacing('small') } },
-    ],
+  addStyleOverride(components, 'MuiSlider', 'thumb', {
+    width: mediumSpacing,
+    height: mediumSpacing,
+    variants: [{ props: { size: 'small' }, style: { width: smallSpacing, height: smallSpacing } }],
     '&::after': {
       width: touchTarget,
       height: touchTarget,
     },
   });
 
-  addStyleOverride(enhanced.components, 'MuiTableCell', 'root', {
+  addStyleOverride(components, 'MuiTableCell', 'root', {
     boxSizing: 'border-box',
-    paddingBlock: spacing('xxSmall'),
+    paddingBlock: xxSmallSpacing,
     variants: [
       {
         props: { size: 'medium' },
         style: {
           height: tableRowHeight,
-          paddingInline: spacing('small'),
+          paddingInline: smallSpacing,
         },
       },
       {
         props: { size: 'small' },
         style: {
           height: tableRowHeightDense,
-          paddingInline: spacing('xSmall'),
+          paddingInline: xSmallSpacing,
           [`&.${tableCellClasses.paddingCheckbox}`]: {
             width: tableRowHeightDense,
             padding: '0 0 0 4px',
@@ -1349,15 +1351,15 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       { props: { padding: 'none' }, style: { padding: 0 } },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiTableSortLabel', 'icon', {
+  addStyleOverride(components, 'MuiTableSortLabel', 'icon', {
     fontSize: `calc(${iconSize} + 2px)`,
-    marginInline: spacing('xxSmall'),
+    marginInline: xxSmallSpacing,
   });
-  addStyleOverride(enhanced.components, 'MuiTablePagination', 'root', {
+  addStyleOverride(components, 'MuiTablePagination', 'root', {
     '&:last-child': { padding: 0 },
     [`& .${tablePaginationClasses.select}`]: enhanced.typography?.body2 ?? {},
   });
-  addStyleOverride(enhanced.components, 'MuiTablePagination', 'toolbar', {
+  addStyleOverride(components, 'MuiTablePagination', 'toolbar', {
     minHeight: hugeBox,
     paddingRight: 2,
     [`${enhanced.breakpoints.up('xs' as Breakpoint)} and (orientation: landscape)`]: {
@@ -1365,8 +1367,8 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
     },
     [smUp]: { minHeight: hugeBox, paddingRight: 2 },
   });
-  const toolbarHeight = `calc(${touchTarget} + 2*${spacing('xSmall')})`;
-  const toolbarDenseHeight = `calc(${touchTarget} + 2*${spacing('xxSmall')})`;
+  const toolbarHeight = `calc(${touchTarget} + 2*${xSmallSpacing})`;
+  const toolbarDenseHeight = `calc(${touchTarget} + 2*${xxSmallSpacing})`;
   const toolbarRegular = {
     minHeight: toolbarHeight,
     [enhanced.breakpoints.up('xs' as Breakpoint)]: {
@@ -1378,57 +1380,57 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
     ...enhanced.mixins,
     toolbar: { ...enhanced.mixins.toolbar, ...toolbarRegular },
   };
-  addStyleOverride(enhanced.components, 'MuiToolbar', 'root', {
+  addStyleOverride(components, 'MuiToolbar', 'root', {
     variants: [
       {
         props: { disableGutters: false },
         style: {
-          paddingInline: spacing('medium'),
-          [smUp]: { paddingInline: spacing('medium') },
+          paddingInline: mediumSpacing,
+          [smUp]: { paddingInline: mediumSpacing },
         },
       },
       { props: { variant: 'dense' }, style: { minHeight: toolbarDenseHeight } },
       { props: { variant: 'regular' }, style: toolbarRegular },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiFab', 'root', {
+  addStyleOverride(components, 'MuiFab', 'root', {
     minHeight: 0,
     variants: [
       {
         props: { variant: 'circular', size: 'small' },
         style: {
-          width: `calc(${touchTarget} + ${spacing('xxSmall')})`,
-          height: `calc(${touchTarget} + ${spacing('xxSmall')})`,
+          width: `calc(${touchTarget} + ${xxSmallSpacing})`,
+          height: `calc(${touchTarget} + ${xxSmallSpacing})`,
         },
       },
       {
         props: { variant: 'circular', size: 'medium' },
         style: {
-          width: `calc(${touchTarget} + ${spacing('xSmall')})`,
-          height: `calc(${touchTarget} + ${spacing('xSmall')})`,
+          width: `calc(${touchTarget} + ${xSmallSpacing})`,
+          height: `calc(${touchTarget} + ${xSmallSpacing})`,
         },
       },
       {
         props: { variant: 'circular', size: 'large' },
         style: {
-          width: `calc(${touchTarget} + ${spacing('medium')})`,
-          height: `calc(${touchTarget} + ${spacing('medium')})`,
+          width: `calc(${touchTarget} + ${mediumSpacing})`,
+          height: `calc(${touchTarget} + ${mediumSpacing})`,
         },
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiPagination', 'ul', { gap: spacing('xSmall') });
-  addStyleOverride(enhanced.components, 'MuiPaginationItem', 'icon', {
+  addStyleOverride(components, 'MuiPagination', 'ul', { gap: xSmallSpacing });
+  addStyleOverride(components, 'MuiPaginationItem', 'icon', {
     fontSize: pxToRem(20),
     variants: [
       { props: { size: 'small' }, style: { fontSize: pxToRem(18) } },
       { props: { size: 'large' }, style: { fontSize: pxToRem(22) } },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiPaginationItem', 'root', {
+  addStyleOverride(components, 'MuiPaginationItem', 'root', {
     margin: 0,
     paddingBlock: 0,
-    paddingInline: spacing('xxSmall'),
+    paddingInline: xxSmallSpacing,
     variants: [
       { props: { shape: 'circular' }, style: { borderRadius: touchTarget } },
       {
@@ -1463,21 +1465,21 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiBottomNavigation', 'root', {
+  addStyleOverride(components, 'MuiBottomNavigation', 'root', {
     height: spacing('xxLarge'),
   });
-  addStyleOverride(enhanced.components, 'MuiBottomNavigationAction', 'root', {
-    gap: spacing('xxSmall'),
-    paddingInline: spacing('small'),
+  addStyleOverride(components, 'MuiBottomNavigationAction', 'root', {
+    gap: xxSmallSpacing,
+    paddingInline: smallSpacing,
     variants: [
       {
         props: ({ ownerState }) =>
           !ownerState.showLabel && !ownerState.selected && Boolean(ownerState.label),
-        style: { paddingTop: spacing('medium') },
+        style: { paddingTop: mediumSpacing },
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiBadge', 'badge', {
+  addStyleOverride(components, 'MuiBadge', 'badge', {
     borderRadius: 99,
     variants: [
       {
@@ -1485,37 +1487,37 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
         style: {
           height: 'auto',
           lineHeight: 4 / 3,
-          minWidth: `calc(1lh + 2*${spacing('xxSmall')})`,
-          paddingBlock: spacing('xxSmall'),
-          paddingInline: spacing('xSmall'),
+          minWidth: `calc(1lh + 2*${xxSmallSpacing})`,
+          paddingBlock: xxSmallSpacing,
+          paddingInline: xSmallSpacing,
         },
       },
       {
         props: { variant: 'dot' },
         style: {
-          height: spacing('small'),
-          minWidth: spacing('small'),
+          height: smallSpacing,
+          minWidth: smallSpacing,
         },
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiChip', 'root', {
-    '--_childSize': `calc(var(--_height) - ${spacing('xSmall')})`,
+  addStyleOverride(components, 'MuiChip', 'root', {
+    '--_childSize': `calc(var(--_height) - ${xSmallSpacing})`,
     '--_offset': `calc(var(--_height)/2 - var(--_childSize)/2 - var(--_paddingInline))`,
     height: 'var(--_height)',
     paddingInline: 'var(--_paddingInline)',
     borderRadius: 'var(--_height)',
     ...enhanced.typography?.body1,
     '--_height': touchTarget,
-    '--_paddingInline': spacing('small'),
-    gap: spacing('xSmall'),
+    '--_paddingInline': smallSpacing,
+    gap: xSmallSpacing,
     variants: [
       {
         props: { size: 'small' },
         style: {
           '--_height': smallBox,
-          '--_paddingInline': spacing('xSmall'),
-          gap: spacing('xxSmall'),
+          '--_paddingInline': xSmallSpacing,
+          gap: xxSmallSpacing,
           ...enhanced.typography?.body2,
         },
       },
@@ -1535,8 +1537,8 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
       },
     ],
   });
-  addStyleOverride(enhanced.components, 'MuiChip', 'label', { paddingInline: 0 });
-  addStyleOverride(enhanced.components, 'MuiChip', 'avatar', {
+  addStyleOverride(components, 'MuiChip', 'label', { paddingInline: 0 });
+  addStyleOverride(components, 'MuiChip', 'avatar', {
     margin: 0,
     width: 'var(--_childSize)',
     height: 'var(--_childSize)',
@@ -1544,7 +1546,7 @@ function emitComponentDensity<T extends EnhanceableTheme>(enhanced: DensityEnhan
     fontSize: pxToRem(12),
     variants: [{ props: { size: 'small' }, style: { fontSize: pxToRem(10) } }],
   });
-  addStyleOverride(enhanced.components, 'MuiChip', 'icon', {
+  addStyleOverride(components, 'MuiChip', 'icon', {
     margin: 0,
     fontSize: iconSize,
     variants: [{ props: { size: 'small' }, style: { fontSize: iconSmall } }],
