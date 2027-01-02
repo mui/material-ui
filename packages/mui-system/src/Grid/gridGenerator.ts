@@ -11,14 +11,10 @@ interface Props {
   ownerState: GridOwnerState;
 }
 
-function getSelfSpacingVar(axis: 'row' | 'column') {
-  return `--Grid-${axis}Spacing`;
-}
-
-function getParentSpacingVar(axis: 'row' | 'column') {
-  return `--Grid-parent-${axis}Spacing`;
-}
-
+const selfRowSpacingVar = '--Grid-rowSpacing';
+const parentRowSpacingVar = '--Grid-parent-rowSpacing';
+const selfColumnSpacingVar = '--Grid-columnSpacing';
+const parentColumnSpacingVar = '--Grid-parent-columnSpacing';
 const selfColumnsVar = '--Grid-columns';
 const parentColumnsVar = '--Grid-parent-columns';
 
@@ -49,7 +45,7 @@ export const generateGridSizeStyles = ({ theme, ownerState }: Props) => {
         style = {
           flexGrow: 0,
           flexBasis: 'auto',
-          width: `calc(100% * ${value} / var(${parentColumnsVar}) - (var(${parentColumnsVar}) - ${value}) * (var(${getParentSpacingVar('column')}) / var(${parentColumnsVar})))`,
+          width: `calc(100% * ${value} / var(${parentColumnsVar}) - (var(${parentColumnsVar}) - ${value}) * (var(${parentColumnSpacingVar}) / var(${parentColumnsVar})))`,
         };
       }
       appendStyle(styles, style);
@@ -75,7 +71,7 @@ export const generateGridOffsetStyles = ({ theme, ownerState }: Props) => {
           marginLeft:
             value === 0
               ? '0px'
-              : `calc(100% * ${value} / var(${parentColumnsVar}) + var(${getParentSpacingVar('column')}) * ${value} / var(${parentColumnsVar}))`,
+              : `calc(100% * ${value} / var(${parentColumnsVar}) + var(${parentColumnSpacingVar}) * ${value} / var(${parentColumnsVar}))`,
         };
       }
       appendStyle(styles, style);
@@ -114,9 +110,9 @@ export const generateGridRowSpacingStyles = ({ theme, ownerState }: Props) => {
     (appendStyle, value) => {
       const spacing = theme.spacing ? getValue(theme.spacing as any, value) : value;
       appendStyle(styles, {
-        [getSelfSpacingVar('row')]: spacing,
+        [selfRowSpacingVar]: spacing,
         '> *': {
-          [getParentSpacingVar('row')]: spacing,
+          [parentRowSpacingVar]: spacing,
         },
       });
     },
@@ -135,9 +131,9 @@ export const generateGridColumnSpacingStyles = ({ theme, ownerState }: Props) =>
     (appendStyle, value) => {
       const spacing = theme.spacing ? getValue(theme.spacing as any, value) : value;
       appendStyle(styles, {
-        [getSelfSpacingVar('column')]: spacing,
+        [selfColumnSpacingVar]: spacing,
         '> *': {
-          [getParentSpacingVar('column')]: spacing,
+          [parentColumnSpacingVar]: spacing,
         },
       });
     },
@@ -166,12 +162,8 @@ export const generateGridStyles = ({ ownerState }: Props): {} => {
     boxSizing: 'border-box',
     ...(ownerState.container && {
       display: 'flex',
-      flexWrap: 'wrap',
-      ...(ownerState.wrap &&
-        ownerState.wrap !== 'wrap' && {
-          flexWrap: ownerState.wrap,
-        }),
-      gap: `var(${getSelfSpacingVar('row')}) var(${getSelfSpacingVar('column')})`,
+      flexWrap: ownerState.wrap || 'wrap',
+      gap: `var(${selfRowSpacingVar}) var(${selfColumnSpacingVar})`,
     }),
   };
 };
@@ -222,9 +214,9 @@ export const generateDirectionClasses = (
   if (direction === undefined) {
     return [];
   }
+  const classNames: string[] = [];
   if (Array.isArray(direction)) {
     // A responsive array is indexed by breakpoint, as in the styles.
-    const classNames: string[] = [];
     direction.forEach((value, index) => {
       if (value != null && keys[index]) {
         classNames.push(`direction-${keys[index]}-${value}`);
@@ -233,9 +225,12 @@ export const generateDirectionClasses = (
     return classNames;
   }
   if (typeof direction === 'object') {
-    return Object.entries(direction)
-      .filter(([, value]) => value != null)
-      .map(([key, value]) => `direction-${key}-${value}`);
+    Object.entries(direction).forEach(([key, value]) => {
+      if (value != null) {
+        classNames.push(`direction-${key}-${value}`);
+      }
+    });
+    return classNames;
   }
 
   return [`direction-${keys[0]}-${String(direction)}`];
