@@ -50,7 +50,8 @@ function useSnackbar(parameters: UseSnackbarParameters = {}): UseSnackbarReturnV
   });
 
   const setAutoHideTimer = useEventCallback((autoHideDurationParam: number | null) => {
-    if (!onClose || autoHideDurationParam == null) {
+    // The Snackbar stays mounted during the exit transition, so interactions can still end after it closed.
+    if (!open || !onClose || autoHideDurationParam == null) {
       return;
     }
 

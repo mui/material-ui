@@ -449,6 +449,28 @@ describe('<Snackbar />', () => {
         expect(handleClose.args[0]).to.deep.equal([null, 'timeout']);
       });
 
+      it('should not call onClose when the interaction ends during the exit transition', () => {
+        const handleClose = spy();
+        const autoHideDuration = 2e3;
+
+        const { container, setProps } = render(
+          <Snackbar
+            action={<button>undo</button>}
+            open
+            onClose={handleClose}
+            message="message"
+            autoHideDuration={autoHideDuration}
+          />,
+        );
+
+        userInteraction.enter(container.querySelector('div'));
+        setProps({ open: false });
+        userInteraction.leave(container.querySelector('div'));
+        clock.tick(autoHideDuration);
+
+        expect(handleClose.callCount).to.equal(0);
+      });
+
       it('should call onClose immediately after user interaction when 0', () => {
         const handleClose = spy();
         const autoHideDuration = 6e3;
