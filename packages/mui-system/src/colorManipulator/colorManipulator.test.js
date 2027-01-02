@@ -18,6 +18,12 @@ import {
 
 describe('utils/colorManipulator', () => {
   describe('recomposeColor', () => {
+    it('truncates small channels written in exponential notation toward zero', () => {
+      expect(recomposeColor({ type: 'rgb', values: [9e-7, 1e-7, 127.5] })).to.equal(
+        'rgb(0, 0, 127)',
+      );
+    });
+
     it('converts a decomposed rgb color object to a string', () => {
       expect(
         recomposeColor({
