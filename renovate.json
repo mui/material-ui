@@ -36,12 +36,6 @@
       "matchPackageNames": ["@docsearch/react", "@docsearch/css"]
     },
     {
-      "description": "Engines in public packages are a compatibility contract with consumers, not the Node.js version this repository runs on. Raise them by hand.",
-      "matchDepTypes": ["engines"],
-      "matchFileNames": ["packages/**/package.json"],
-      "enabled": false
-    },
-    {
       "groupName": "MUI X",
       "matchPackageNames": ["@mui/x-*"]
     },
