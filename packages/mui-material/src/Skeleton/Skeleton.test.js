@@ -16,6 +16,20 @@ describe('<Skeleton />', () => {
     testVariantProps: { variant: 'circular', animation: 'wave' },
   }));
 
+  it('only infers the dimension that was omitted when the other one is zero', () => {
+    const { container, setProps } = render(
+      <Skeleton width={0}>
+        <span>Content</span>
+      </Skeleton>,
+    );
+    const root = container.firstChild;
+    expect(root).not.to.have.class(classes.fitContent);
+    expect(root).to.have.class(classes.heightAuto);
+    setProps({ width: undefined, height: 0 });
+    expect(root).to.have.class(classes.fitContent);
+    expect(root).not.to.have.class(classes.heightAuto);
+  });
+
   it('should render', () => {
     const { container } = render(<Skeleton />);
 
