@@ -197,39 +197,34 @@ const Collapse = React.forwardRef(function Collapse(inProps, ref) {
     }
   });
 
-  const handleEntering = normalizedTransitionCallback(nodeRef, (node, isAppearing) => {
+  const applyTransition = (node, mode) => {
     const wrapperSize = getWrapperSize();
 
-    if (wrapperRef.current && isHorizontal) {
+    if (mode === 'enter' && wrapperRef.current && isHorizontal) {
       // Restore normal layout after measuring the horizontal content.
       wrapperRef.current.style.position = '';
     }
 
-    const { duration: transitionDuration, easing: transitionTimingFunction } = getTransitionProps(
-      { style, timeout, easing },
-      {
-        mode: 'enter',
-      },
-    );
+    const transition = getTransitionProps({ style, timeout, easing }, { mode });
+    // getAutoHeightDuration also works for width; it calculates duration from size.
+    autoTransitionDuration.current =
+      timeout === 'auto' && !reducedMotion.shouldReduceMotion
+        ? theme.transitions.getAutoHeightDuration(wrapperSize)
+        : null;
 
-    if (timeout === 'auto' && !reducedMotion.shouldReduceMotion) {
-      const duration2 = theme.transitions.getAutoHeightDuration(wrapperSize);
-      autoTransitionDuration.current = duration2;
-    } else {
-      autoTransitionDuration.current = null;
-    }
-    const transitionTiming = reducedMotion.getTransitionTiming({
-      duration: autoTransitionDuration.current ?? transitionDuration,
+    const { duration: transitionDuration } = reducedMotion.getTransitionTiming({
+      duration: autoTransitionDuration.current ?? transition.duration,
       delay: undefined,
     });
 
     node.style.transitionDuration =
-      typeof transitionTiming.duration === 'string'
-        ? transitionTiming.duration
-        : `${transitionTiming.duration}ms`;
+      typeof transitionDuration === 'string' ? transitionDuration : `${transitionDuration}ms`;
+    node.style[size] = mode === 'enter' ? `${wrapperSize}px` : collapsedSize;
+    node.style.transitionTimingFunction = transition.easing;
+  };
 
-    node.style[size] = `${wrapperSize}px`;
-    node.style.transitionTimingFunction = transitionTimingFunction;
+  const handleEntering = normalizedTransitionCallback(nodeRef, (node, isAppearing) => {
+    applyTransition(node, 'enter');
 
     if (onEntering) {
       onEntering(node, isAppearing);
@@ -255,33 +250,7 @@ const Collapse = React.forwardRef(function Collapse(inProps, ref) {
   const handleExited = normalizedTransitionCallback(nodeRef, onExited);
 
   const handleExiting = normalizedTransitionCallback(nodeRef, (node) => {
-    const wrapperSize = getWrapperSize();
-    const { duration: transitionDuration, easing: transitionTimingFunction } = getTransitionProps(
-      { style, timeout, easing },
-      {
-        mode: 'exit',
-      },
-    );
-
-    if (timeout === 'auto' && !reducedMotion.shouldReduceMotion) {
-      // getAutoHeightDuration also works for width; it calculates duration from size.
-      const duration2 = theme.transitions.getAutoHeightDuration(wrapperSize);
-      autoTransitionDuration.current = duration2;
-    } else {
-      autoTransitionDuration.current = null;
-    }
-    const transitionTiming = reducedMotion.getTransitionTiming({
-      duration: autoTransitionDuration.current ?? transitionDuration,
-      delay: undefined,
-    });
-
-    node.style.transitionDuration =
-      typeof transitionTiming.duration === 'string'
-        ? transitionTiming.duration
-        : `${transitionTiming.duration}ms`;
-
-    node.style[size] = collapsedSize;
-    node.style.transitionTimingFunction = transitionTimingFunction;
+    applyTransition(node, 'exit');
 
     if (onExiting) {
       onExiting(node);
