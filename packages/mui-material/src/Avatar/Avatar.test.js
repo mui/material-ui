@@ -106,6 +106,69 @@ describe('<Avatar />', () => {
         globalThis.Image = originalImage;
       }
     });
+
+    [
+      { name: 'a flag', alt: '\u{1F1FA}\u{1F1FF} Uzbekistan', expected: '\u{1F1FA}\u{1F1FF}' },
+      {
+        name: 'an emoji with a skin tone',
+        alt: '\u{1F44D}\u{1F3FD} Like',
+        expected: '\u{1F44D}\u{1F3FD}',
+      },
+      {
+        name: 'an emoji joined with a zero width joiner',
+        alt: '\u{1F469}\u200D\u{1F4BB} Developer',
+        expected: '\u{1F469}\u200D\u{1F4BB}',
+      },
+      {
+        // "Йорген" in NFD, the first code point alone is another letter, "И".
+        name: 'a letter with a combining mark',
+        alt: '\u0418\u0306\u043E\u0440\u0433\u0435\u043D',
+        expected: '\u0418\u0306',
+      },
+    ].forEach(({ name, alt, expected }) => {
+      it(`should fall back to the whole first character of alt when it is ${name}`, () => {
+        const originalImage = globalThis.Image;
+        const image = {};
+        globalThis.Image = function Image() {
+          return image;
+        };
+
+        try {
+          const { container } = render(<Avatar src="/fake.png" alt={alt} />);
+          act(() => {
+            image.onerror();
+          });
+
+          expect(container.firstChild).to.have.text(expected);
+        } finally {
+          globalThis.Image = originalImage;
+        }
+      });
+    });
+
+    it('should fall back to the first code point of alt when Intl.Segmenter is not supported', () => {
+      const originalImage = globalThis.Image;
+      const originalSegmenter = Intl.Segmenter;
+      const image = {};
+      globalThis.Image = function Image() {
+        return image;
+      };
+      Intl.Segmenter = undefined;
+
+      try {
+        const { container } = render(
+          <Avatar src="/fake.png" alt={'\u{1F1FA}\u{1F1FF} Uzbekistan'} />,
+        );
+        act(() => {
+          image.onerror();
+        });
+
+        expect(container.firstChild).to.have.text('\u{1F1FA}');
+      } finally {
+        globalThis.Image = originalImage;
+        Intl.Segmenter = originalSegmenter;
+      }
+    });
   });
 
   describe('image avatar with unrendered children', () => {

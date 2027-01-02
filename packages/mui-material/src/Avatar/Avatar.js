@@ -147,6 +147,20 @@ function useLoaded(src, srcSet, crossOrigin, referrerPolicy) {
   return loaded;
 }
 
+let segmenter;
+
+// A flag, an emoji with a skin tone or a letter with a combining mark
+// is a single character made of several code points.
+function getFirstCharacter(text) {
+  if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+    segmenter ??= new Intl.Segmenter();
+
+    return segmenter.segment(text).containing(0).segment;
+  }
+
+  return [...text][0];
+}
+
 const Avatar = React.forwardRef(function Avatar(inProps, ref) {
   const props = useDefaultProps({ props: inProps, name: 'MuiAvatar' });
   const {
@@ -224,7 +238,7 @@ const Avatar = React.forwardRef(function Avatar(inProps, ref) {
   } else if (!!childrenProp || childrenProp === 0) {
     children = childrenProp;
   } else if (hasImg && alt) {
-    children = [...alt][0];
+    children = getFirstCharacter(alt);
   } else {
     children = <FallbackSlot {...fallbackSlotProps} />;
   }
