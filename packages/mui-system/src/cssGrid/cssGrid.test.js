@@ -52,6 +52,19 @@ describe('grid', () => {
     });
   });
 
+  it('keeps column and row gaps independent at each breakpoint', () => {
+    const output = grid({
+      theme: { spacing: 4 },
+      columnGap: [0, 2],
+      rowGap: { xs: 1, sm: '12px' },
+    });
+
+    expect(output).to.deep.equal({
+      '@media (min-width:0px)': { columnGap: 0, rowGap: 4 },
+      '@media (min-width:600px)': { columnGap: 8, rowGap: '12px' },
+    });
+  });
+
   it('should support container queries', () => {
     const output1 = grid({
       gap: {
