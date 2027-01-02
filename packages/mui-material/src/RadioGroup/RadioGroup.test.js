@@ -23,6 +23,28 @@ describe('<RadioGroup />', () => {
     skip: ['componentProp', 'themeStyleOverrides', 'themeVariants'],
   }));
 
+  it('ignores non-radio controls when focusing the selected or first available radio', async () => {
+    const actionsRef = React.createRef();
+    const { setProps } = render(
+      <RadioGroup actions={actionsRef} value="two">
+        <input aria-label="Custom answer" />
+        <input type="checkbox" defaultChecked />
+        <Radio value="one" />
+        <Radio value="two" />
+      </RadioGroup>,
+    );
+    const radios = screen.getAllByRole('radio');
+    await act(async () => {
+      actionsRef.current.focus();
+    });
+    expect(radios[1]).toHaveFocus();
+    setProps({ value: '' });
+    await act(async () => {
+      actionsRef.current.focus();
+    });
+    expect(radios[0]).toHaveFocus();
+  });
+
   it('should fire the onBlur callback', () => {
     const handleBlur = spy();
     const { container } = render(<RadioGroup value="" onBlur={handleBlur} />);

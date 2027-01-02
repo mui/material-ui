@@ -49,10 +49,10 @@ const RadioGroup = React.forwardRef(function RadioGroup(inProps, ref) {
     actions,
     () => ({
       focus: () => {
-        let input = rootRef.current.querySelector('input:not(:disabled):checked');
+        let input = rootRef.current.querySelector('input[type="radio"]:not(:disabled):checked');
 
         if (!input) {
-          input = rootRef.current.querySelector('input:not(:disabled)');
+          input = rootRef.current.querySelector('input[type="radio"]:not(:disabled)');
         }
 
         if (input) {
