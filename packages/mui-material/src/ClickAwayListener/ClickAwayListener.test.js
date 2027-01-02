@@ -105,7 +105,10 @@ describe('<ClickAwayListener />', () => {
         </ClickAwayListener>,
       );
 
-      fireEvent.click(screen.getByText('Inside a portal'));
+      const portaledElement = screen.getByText('Inside a portal');
+      fireEvent.mouseDown(portaledElement);
+      fireEvent.mouseUp(portaledElement);
+      fireEvent.click(portaledElement, { detail: 1 });
       expect(handleClickAway.callCount).to.equal(1);
     });
 
@@ -183,7 +186,7 @@ describe('<ClickAwayListener />', () => {
       });
     });
 
-    it('should be called if an element is interleaved between mousedown and mouseup', () => {
+    it('should not be called if an element is interleaved between mousedown and mouseup', () => {
       /**
        * @param {Element} element
        * @returns {Element[]}
@@ -246,9 +249,65 @@ describe('<ClickAwayListener />', () => {
       // https://w3c.github.io/uievents/#events-mouseevent-event-order
       const clickTarget = findNearestCommonAncestor(mouseDownTarget, mouseUpTarget);
       fireEvent.mouseUp(mouseUpTarget);
-      fireEvent.click(clickTarget);
+      fireEvent.click(clickTarget, { detail: 1 });
 
-      expect(onClickAway.callCount).to.equal(1);
+      expect(onClickAway.callCount).to.equal(0);
+    });
+
+    it('should ignore a click that starts in a portal even if mousedown propagation stops', () => {
+      const handleClickAway = spy();
+      render(
+        <ClickAwayListener onClickAway={handleClickAway}>
+          <div>
+            <Portal>
+              <input onMouseDown={(event) => event.stopPropagation()} />
+            </Portal>
+          </div>
+        </ClickAwayListener>,
+      );
+
+      fireEvent.mouseDown(screen.getByRole('textbox'));
+      fireEvent.mouseUp(document.body);
+      fireEvent.click(document.body, { detail: 1 });
+
+      expect(handleClickAway.callCount).to.equal(0);
+    });
+
+    it('should handle a programmatic click independently of a pending mouse click', () => {
+      const handleClickAway = spy();
+      render(
+        <ClickAwayListener onClickAway={handleClickAway}>
+          <input />
+        </ClickAwayListener>,
+      );
+
+      fireEvent.mouseDown(screen.getByRole('textbox'));
+      fireEvent.click(document.body, { detail: 0 });
+      expect(handleClickAway.callCount).to.equal(1);
+
+      fireEvent.mouseUp(document.body);
+      fireEvent.click(document.body, { detail: 1 });
+      expect(handleClickAway.callCount).to.equal(1);
+    });
+
+    it('should allow the next outside click after a press without a click', () => {
+      const handleClickAway = spy();
+      render(
+        <React.Fragment>
+          <ClickAwayListener onClickAway={handleClickAway}>
+            <input />
+          </ClickAwayListener>
+          <button type="button" onMouseDown={(event) => event.stopPropagation()} />
+        </React.Fragment>,
+      );
+
+      fireEvent.mouseDown(screen.getByRole('textbox'));
+      const button = screen.getByRole('button');
+      fireEvent.mouseDown(button);
+      fireEvent.mouseUp(button);
+      fireEvent.click(button, { detail: 1 });
+
+      expect(handleClickAway.callCount).to.equal(1);
     });
   });
 

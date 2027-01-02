@@ -79,6 +79,7 @@ function ClickAwayListener(props: ClickAwayListenerProps): React.JSX.Element {
   const nodeRef = React.useRef<Element>(null);
   const activatedRef = React.useRef(false);
   const syntheticEventRef = React.useRef(false);
+  const mouseDownInsideRef = React.useRef(false);
 
   React.useEffect(() => {
     // Ensure that this component is not "activated" synchronously.
@@ -124,6 +125,13 @@ function ClickAwayListener(props: ClickAwayListenerProps): React.JSX.Element {
       return;
     }
 
+    // A click targets the common ancestor of the press and release. Keyboard and
+    // programmatic clicks have no corresponding press and report a detail of zero.
+    if (event.type === 'click' && event.detail > 0 && mouseDownInsideRef.current) {
+      mouseDownInsideRef.current = false;
+      return;
+    }
+
     let insideDOM;
 
     // If not enough, can use https://github.com/DieterHolvoet/event-propagation-path/blob/master/propagationPath.js
@@ -154,7 +162,7 @@ function ClickAwayListener(props: ClickAwayListenerProps): React.JSX.Element {
 
   const childrenProps: { ref: React.Ref<Element> } & Pick<
     React.DOMAttributes<Element>,
-    ClickAwayMouseEventHandler | ClickAwayTouchEventHandler
+    ClickAwayMouseEventHandler | ClickAwayTouchEventHandler | 'onMouseDownCapture'
   > = { ref: handleRef };
 
   if (touchEvent !== false) {
@@ -186,14 +194,39 @@ function ClickAwayListener(props: ClickAwayListenerProps): React.JSX.Element {
     childrenProps[mouseEvent] = createHandleSynthetic(mouseEvent);
   }
 
+  if (mouseEvent === 'onClick' && !disableReactTree) {
+    childrenProps.onMouseDownCapture = (event) => {
+      if (event.button === 0) {
+        mouseDownInsideRef.current = true;
+      }
+      children.props.onMouseDownCapture?.(event);
+    };
+  }
+
   React.useEffect(() => {
     if (mouseEvent !== false) {
       const mappedMouseEvent = mapEventPropToEvent(mouseEvent);
       const doc = ownerDocument(nodeRef.current);
 
+      // Capture every new press before React handles portals, even if propagation stops
+      // or the previous press never produced a click.
+      const handleMouseDown = (event: MouseEvent) => {
+        if (event.button === 0) {
+          const node = nodeRef.current;
+          mouseDownInsideRef.current =
+            node !== null &&
+            (event.composedPath?.().includes(node) ?? contains(node, event.target as Element));
+        }
+      };
+
+      if (mouseEvent === 'onClick') {
+        doc.addEventListener('mousedown', handleMouseDown, true);
+      }
       doc.addEventListener(mappedMouseEvent, handleClickAway);
 
       return () => {
+        doc.removeEventListener('mousedown', handleMouseDown, true);
+        mouseDownInsideRef.current = false;
         doc.removeEventListener(mappedMouseEvent, handleClickAway);
       };
     }

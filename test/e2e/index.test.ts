@@ -282,6 +282,19 @@ describe('e2e', () => {
     });
   });
 
+  describe('<ClickAwayListener />', () => {
+    it('should not call onClickAway when opening a Select', async () => {
+      await renderFixture('ClickAwayListener/WithSelect');
+
+      await page.getByRole('button', { name: 'Outside' }).click();
+      await expect(page.locator('output')).toHaveText('1');
+
+      await page.getByRole('combobox').click();
+      await expect(page.getByRole('listbox')).toBeVisible();
+      expect(await page.locator('output').textContent()).toEqual('1');
+    });
+  });
+
   describe('<Select />', () => {
     it('should not show focus-visible on menu item when opened by mouse', async () => {
       await renderFixture('Select/SelectFocusVisible');
