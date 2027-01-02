@@ -5,6 +5,7 @@ import PropTypes from 'prop-types';
 import clsx from 'clsx';
 import integerPropType from '@mui/utils/integerPropType';
 import composeClasses from '@mui/utils/composeClasses';
+import useEnhancedEffect from '@mui/utils/useEnhancedEffect';
 import useSlotProps from '@mui/utils/useSlotProps';
 import { styled } from '../zero-styled';
 import { useDefaultProps } from '../DefaultPropsProvider';
@@ -114,18 +115,21 @@ const Breadcrumbs = React.forwardRef(function Breadcrumbs(inProps, ref) {
   });
 
   const listRef = React.useRef(null);
+
+  useEnhancedEffect(() => {
+    if (expanded) {
+      // The expansion button has been removed. Move focus to a link or button
+      // in the updated list so screen readers announce the new location.
+      const focusable = listRef.current?.querySelector(
+        'a[href],button:not(:disabled),[tabindex]:not(:disabled)',
+      );
+      focusable?.focus();
+    }
+  }, [expanded]);
+
   const renderItemsBeforeAndAfter = (allItems) => {
     const handleClickExpand = () => {
       setExpanded(true);
-
-      // The clicked element received the focus but gets removed from the DOM.
-      // Let's keep the focus in the component after expanding.
-      // Moving it to the <ol> or <nav> does not cause any announcement in NVDA.
-      // By moving it to some link/button at least we have some announcement.
-      const focusable = listRef.current.querySelector('a[href],button,[tabindex]');
-      if (focusable) {
-        focusable.focus();
-      }
     };
 
     // This defends against someone passing weird input, to ensure that if all

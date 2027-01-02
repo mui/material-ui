@@ -84,6 +84,24 @@ describe('<Breadcrumbs />', () => {
     expect(screen.getAllByRole('listitem', { hidden: false })).to.have.length(9);
   });
 
+  it('moves focus to a newly revealed link when the leading button is disabled', async () => {
+    const { user } = render(
+      <Breadcrumbs maxItems={2}>
+        <button type="button" disabled>
+          Start
+        </button>
+        <a href="#projects">Projects</a>
+        <span>Current project</span>
+      </Breadcrumbs>,
+    );
+    const expand = screen.getByRole('button', { name: 'Show path' });
+    act(() => {
+      expand.focus();
+    });
+    await user.keyboard('{Enter}');
+    expect(document.activeElement).to.equal(screen.getByRole('link', { name: 'Projects' }));
+  });
+
   it('should warn about invalid input', () => {
     expect(() => {
       render(
