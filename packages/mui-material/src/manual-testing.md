@@ -122,7 +122,7 @@ Run the rows matching what you touched, for the component you touched.
 - [ ] 🔁 **2.4.6 Headings and Labels** — each label describes the item or the filter.
 - [ ] 🔁 **2.4.7 Focus Visible** — each focused chip shows a visible change.
 - [ ] 🔁 **2.5.8 Target Size (Minimum)** — the delete icon is at least 24 by 24 CSS px. Or, a 24 px circle on its center touches no other target. The default icon is 22 by 22 px on a `medium` chip, and 16 by 16 px on a `small` chip.
-- [ ] 🔁 **4.1.2 Name, Role, Value** — each action exposes its name, role, and disabled state where applicable. A disabled delete-only chip lacks its disabled state. A chip with `clickable={false}` and only an `onClick` handler lacks a button role on its default root.
+- [ ] 🔁 **4.1.2 Name, Role, Value** — each action exposes its name, role, and disabled state where applicable. A chip with `clickable={false}` and only an `onClick` handler lacks a button role on its default root.
 
 ## CircularProgress
 

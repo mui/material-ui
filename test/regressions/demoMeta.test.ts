@@ -257,7 +257,7 @@ describe('getConfig', () => {
       getConfig(A11Y_RULES, 'test/regressions/a11y/fixtures/chips/ChipA11ySemanticStates'),
     ).not.to.have.property('skipAssertions');
     expect(
-      getConfig(A11Y_RULES, 'test/regressions/a11y/fixtures/chips/ChipA11yKnownGaps'),
+      getConfig(A11Y_RULES, 'test/regressions/a11y/fixtures/chips/ChipA11yColorMatrix'),
     ).to.deep.include({ skipAssertions: ['color-contrast'] });
     expect(getConfig(A11Y_RULES, 'docs/data/material/components/chips/ChipsPlayground')).to.equal(
       undefined,

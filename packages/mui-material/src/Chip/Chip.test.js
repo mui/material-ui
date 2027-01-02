@@ -508,6 +508,41 @@ describe('<Chip />', () => {
 
       expect(handleDelete.callCount).to.equal(1);
     });
+
+    it('does not call onDelete when clicking the delete icon on a disabled delete-only chip', () => {
+      const handleDelete = spy();
+
+      render(
+        <Chip
+          label="Design"
+          disabled
+          onDelete={handleDelete}
+          deleteIcon={<div data-testid="delete-icon" />}
+        />,
+      );
+
+      fireEvent.click(screen.getByTestId('delete-icon'));
+
+      expect(handleDelete.callCount).to.equal(0);
+    });
+
+    it('does not call onDelete when clicking the delete icon on a disabled clickable and deletable chip', () => {
+      const handleDelete = spy();
+
+      render(
+        <Chip
+          label="Design"
+          disabled
+          onClick={() => {}}
+          onDelete={handleDelete}
+          deleteIcon={<div data-testid="delete-icon" />}
+        />,
+      );
+
+      fireEvent.click(screen.getByTestId('delete-icon'));
+
+      expect(handleDelete.callCount).to.equal(0);
+    });
   });
 
   describe('2.1.1 Keyboard: reacts to keyboard chip', () => {
@@ -604,6 +639,172 @@ describe('<Chip />', () => {
         fireEvent.keyUp(chip, { key: 'Backspace' });
 
         expect(handleDelete.callCount).to.equal(0);
+      });
+
+      it('does not synthesize or bubble clicks on Enter or Space when disabled and prevents default on Space', () => {
+        const handleParentClick = spy();
+        render(
+          <div onClick={handleParentClick}>
+            <Chip label="Design" disabled onDelete={() => {}} />
+          </div>,
+        );
+        const chip = screen.getByRole('button', { name: 'Design' });
+        act(() => {
+          chip.focus();
+        });
+
+        const enterKeyDown = new window.KeyboardEvent('keydown', {
+          key: 'Enter',
+          bubbles: true,
+          cancelable: true,
+        });
+        fireEvent(chip, enterKeyDown);
+        expect(enterKeyDown.defaultPrevented).to.equal(true);
+        fireEvent.keyUp(chip, { key: 'Enter' });
+
+        const spaceKeyDown = new window.KeyboardEvent('keydown', {
+          key: ' ',
+          bubbles: true,
+          cancelable: true,
+        });
+        fireEvent(chip, spaceKeyDown);
+        expect(spaceKeyDown.defaultPrevented).to.equal(true);
+
+        const spaceKeyUp = new window.KeyboardEvent('keyup', {
+          key: ' ',
+          bubbles: true,
+          cancelable: true,
+        });
+        fireEvent(chip, spaceKeyUp);
+        expect(spaceKeyUp.defaultPrevented).to.equal(true);
+
+        expect(handleParentClick.callCount).to.equal(0);
+      });
+
+      it('does not set defaultMuiPrevented on non-activation keys when disabled', () => {
+        const keyDownDefaultMuiPrevented = [];
+        const keyUpDefaultMuiPrevented = [];
+
+        render(
+          <div
+            onKeyDown={(event) => {
+              keyDownDefaultMuiPrevented.push(Boolean(event.defaultMuiPrevented));
+            }}
+            onKeyUp={(event) => {
+              keyUpDefaultMuiPrevented.push(Boolean(event.defaultMuiPrevented));
+            }}
+          >
+            <Chip label="Design" disabled onDelete={() => {}} />
+          </div>,
+        );
+
+        const chip = screen.getByRole('button', { name: 'Design' });
+        act(() => {
+          chip.focus();
+        });
+
+        ['ArrowRight', 'Escape'].forEach((key) => {
+          fireEvent.keyDown(chip, { key });
+          fireEvent.keyUp(chip, { key });
+        });
+
+        expect(keyDownDefaultMuiPrevented).to.deep.equal([false, false]);
+        expect(keyUpDefaultMuiPrevented).to.deep.equal([false, false]);
+      });
+
+      it('prevents native keyboard activation and bubbling clicks on a disabled delete-only native button chip', async () => {
+        const handleParentClick = spy();
+        const keyDownPrevented = [];
+        const keyUpPrevented = [];
+
+        const { user } = render(
+          <div
+            onClick={handleParentClick}
+            onKeyDown={(event) => {
+              keyDownPrevented.push([event.key, event.defaultPrevented]);
+            }}
+            onKeyUp={(event) => {
+              keyUpPrevented.push([event.key, event.defaultPrevented]);
+            }}
+          >
+            <Chip component="button" label="Design" disabled onDelete={() => {}} />
+          </div>,
+        );
+
+        const chip = screen.getByRole('button', { name: 'Design' });
+        await user.tab();
+        expect(chip).toHaveFocus();
+        keyDownPrevented.length = 0;
+        keyUpPrevented.length = 0;
+
+        await user.keyboard('{Enter}');
+        await user.keyboard(' ');
+
+        expect(keyDownPrevented).to.deep.equal([
+          ['Enter', true],
+          [' ', true],
+        ]);
+        expect(keyUpPrevented).to.deep.equal([
+          ['Enter', false],
+          [' ', true],
+        ]);
+        expect(handleParentClick.callCount).to.equal(0);
+      });
+
+      it('prevents native Enter activation and bubbling clicks on a disabled delete-only link chip', async () => {
+        const handleParentClick = spy();
+        const keyDownPrevented = [];
+
+        const { user } = render(
+          <div
+            onClick={handleParentClick}
+            onKeyDown={(event) => {
+              keyDownPrevented.push([event.key, event.defaultPrevented]);
+            }}
+          >
+            <Chip component="a" href="#test" label="Design" disabled onDelete={() => {}} />
+          </div>,
+        );
+
+        const chip = screen.getByRole('link', { name: 'Design' });
+        await user.tab();
+        expect(chip).toHaveFocus();
+
+        await user.keyboard('{Enter}');
+
+        expect(keyDownPrevented).to.deep.equal([['Enter', true]]);
+        expect(handleParentClick.callCount).to.equal(0);
+      });
+
+      it('does not invoke onClick or bubble synthesized clicks when disabled with clickable={false} and onDelete', () => {
+        const handleParentClick = spy();
+        const handleClick = spy();
+        render(
+          <div onClick={handleParentClick}>
+            <Chip
+              label="Design"
+              disabled
+              clickable={false}
+              onClick={handleClick}
+              onDelete={() => {}}
+            />
+          </div>,
+        );
+        const chip = screen.getByRole('button', { name: 'Design' });
+        act(() => {
+          chip.focus();
+        });
+
+        fireEvent.keyDown(chip, { key: 'Enter' });
+        fireEvent.keyUp(chip, { key: 'Enter' });
+        fireEvent.keyDown(chip, { key: ' ' });
+        fireEvent.keyUp(chip, { key: ' ' });
+
+        expect(handleClick.callCount).to.equal(0);
+        expect(handleParentClick.callCount).to.equal(0);
+
+        fireEvent.click(chip);
+        expect(handleClick.callCount).to.equal(0);
       });
 
       it('should not prevent default on input', () => {
@@ -804,6 +1005,22 @@ describe('<Chip />', () => {
 
     it('should reset the focused state', () => {
       const { container, setProps } = render(<Chip label="Test Chip" onClick={() => {}} />);
+      const chip = container.querySelector(`.${classes.root}`);
+
+      simulatePointerDevice();
+      focusVisible(chip);
+
+      expect(chip).to.have.class(classes.focusVisible);
+
+      setProps({ disabled: true });
+
+      expect(chip).not.to.have.class(classes.focusVisible);
+    });
+
+    it('should reset the focused state on a deletable chip with skipFocusWhenDisabled', () => {
+      const { container, setProps } = render(
+        <Chip label="Test Chip" onDelete={() => {}} skipFocusWhenDisabled />,
+      );
       const chip = container.querySelector(`.${classes.root}`);
 
       simulatePointerDevice();
@@ -1056,14 +1273,71 @@ describe('<Chip />', () => {
         expect(screen.queryByRole('button')).to.equal(null);
       });
 
-      it('does not expose the disabled state of a disabled delete-only chip (documented gap)', async () => {
-        const { user } = render(<Chip label="Design" onDelete={() => {}} disabled />);
-        const chip = screen.getByRole('button');
+      it('gives a static disabled chip neither an interactive role nor aria-disabled', () => {
+        const { container } = render(<Chip label="Static" disabled />);
+        const chip = container.querySelector(`.${classes.root}`);
 
-        // When this fails, the gap is fixed: update Chip/accessibility.md and knownGaps.json.
+        expect(screen.queryByRole('button')).to.equal(null);
+        expect(chip).not.to.have.attribute('role');
         expect(chip).not.to.have.attribute('aria-disabled');
+      });
+
+      it('exposes the disabled state of a disabled delete-only chip while keeping it focusable by default', async () => {
+        const { user } = render(<Chip label="Design" onDelete={() => {}} disabled />);
+        const chip = screen.getByRole('button', { name: 'Design' });
+
+        expect(chip).to.have.attribute('aria-disabled', 'true');
         await user.tab();
         expect(chip).toHaveFocus();
+      });
+
+      it('exposes the disabled state and removes a disabled delete-only chip from the tab order with skipFocusWhenDisabled', async () => {
+        const { user } = render(
+          <React.Fragment>
+            <Chip label="Design" onDelete={() => {}} disabled skipFocusWhenDisabled />
+            <button type="button">After</button>
+          </React.Fragment>,
+        );
+        const chip = screen.getByRole('button', { name: 'Design' });
+
+        expect(chip).to.have.attribute('aria-disabled', 'true');
+        expect(chip).to.have.property('tabIndex', -1);
+        await user.tab();
+        expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+      });
+
+      it('exposes the disabled state on a disabled delete-only chip rendered as a native button', () => {
+        const { setProps } = render(
+          <Chip component="button" label="Design" onDelete={() => {}} disabled />,
+        );
+        const chip = screen.getByRole('button', { name: 'Design' });
+
+        expect(chip).to.have.tagName('BUTTON');
+        expect(chip).to.have.attribute('type', 'button');
+        expect(chip).to.have.attribute('aria-disabled', 'true');
+        expect(chip).not.to.have.attribute('disabled');
+
+        setProps({ skipFocusWhenDisabled: true });
+
+        expect(chip).to.have.attribute('type', 'button');
+        expect(chip).to.have.attribute('disabled');
+        expect(chip).not.to.have.attribute('aria-disabled');
+        expect(chip).to.have.attribute('tabindex', '-1');
+      });
+
+      it('exposes the disabled state and prevents navigation on a disabled delete-only link chip', () => {
+        render(<Chip component="a" href="#test" label="Design" onDelete={() => {}} disabled />);
+        const chip = screen.getByRole('link', { name: 'Design' });
+
+        expect(chip).to.have.tagName('A');
+        expect(chip).to.have.attribute('aria-disabled', 'true');
+
+        const clickEvent = new window.MouseEvent('click', {
+          bubbles: true,
+          cancelable: true,
+        });
+        fireEvent(chip, clickEvent);
+        expect(clickEvent.defaultPrevented).to.equal(true);
       });
 
       it('exposes the disabled state of a disabled clickable chip', () => {

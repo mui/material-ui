@@ -16,6 +16,8 @@ export default function ChipA11ySemanticStates() {
       <Stack direction="row" spacing={1}>
         <Chip label="Documentation" component="a" href="#chip-a11y-link" clickable />
         <Chip label="Disabled clickable" onClick={noop} disabled />
+        <Chip label="Disabled deletable" onDelete={noop} disabled />
+        <Chip label="Disabled deletable skipped" onDelete={noop} disabled skipFocusWhenDisabled />
       </Stack>
       <Stack direction="row" spacing={1}>
         <Chip label="Small deletable" size="small" onDelete={noop} />
