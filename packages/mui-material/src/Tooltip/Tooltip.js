@@ -268,6 +268,7 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
   const enterTimer = useTimeout();
   const leaveTimer = useTimeout();
   const touchTimer = useTimeout();
+  const tooltipPressTimer = useTimeout();
 
   const [openState, setOpenState] = useControlled({
     controlled: openProp,
@@ -453,8 +454,20 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
     handleMouseOver(event);
   };
 
+  // The browser moves the focus in the same task as the `mousedown`, so the timer is only pending
+  // for a blur that the press causes.
+  const handleInteractiveWrapperMouseDown = () => {
+    tooltipPressTimer.start(0, () => {});
+  };
+
   const [, setChildIsFocusVisible] = React.useState(false);
   const handleBlur = (event) => {
+    // Pressing inside the tooltip takes the focus away from the trigger, but the pointer is still
+    // over the tooltip. It closes when the pointer leaves.
+    if (tooltipPressTimer.currentId !== null) {
+      return;
+    }
+
     // Needed for https://github.com/mui/material-ui/issues/45373
     const target = event?.target ?? childNode;
     if (!target || target.disabled || !isFocusVisible(target)) {
@@ -633,6 +646,7 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
     if (!disableInteractive) {
       interactiveWrapperListeners.onMouseOver = handleInteractiveWrapperMouseOver;
       interactiveWrapperListeners.onMouseLeave = handleMouseLeave;
+      interactiveWrapperListeners.onMouseDownCapture = handleInteractiveWrapperMouseDown;
     }
   }
 

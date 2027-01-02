@@ -1404,6 +1404,107 @@ describe('<Tooltip />', () => {
     });
   });
 
+  // https://github.com/mui/material-ui/issues/34813
+  describe('pressing inside the tooltip while the trigger is focused', () => {
+    function TestCase({ onContentClick, ...props }) {
+      return (
+        <AwayFromRealPointer>
+          <Tooltip
+            enterDelay={0}
+            slotProps={{ transition: { timeout: 0 } }}
+            title={
+              // Not focusable: simulated focus matches `:focus-visible`, which keeps the tooltip open.
+              <span
+                data-testid="content"
+                onMouseDown={(event) => event.stopPropagation()}
+                onClick={onContentClick}
+              >
+                Hello World
+              </span>
+            }
+            {...props}
+          >
+            <button>Trigger</button>
+          </Tooltip>
+          <div data-testid="outside">Outside</div>
+        </AwayFromRealPointer>
+      );
+    }
+
+    // Enough for the close that a blur schedules with the default `leaveDelay`.
+    async function waitForPendingClose() {
+      await act(async () => {
+        await new Promise((resolve) => {
+          setTimeout(resolve, 20);
+        });
+      });
+    }
+
+    beforeEach(() => {
+      clock.restore();
+    });
+
+    it('stays open until the pointer leaves, so that the content receives the click', async () => {
+      const handleClose = spy();
+      const handleContentClick = spy();
+      const { user } = render(
+        <TestCase onClose={handleClose} onContentClick={handleContentClick} />,
+      );
+
+      await user.click(screen.getByRole('button'));
+      const content = await screen.findByTestId('content');
+      expect(screen.getByRole('button')).toHaveFocus();
+
+      await user.pointer({ keys: '[MouseLeft>]', target: content });
+      await waitForPendingClose();
+      expect(screen.getByRole('button')).not.toHaveFocus();
+      expect(handleClose.callCount).to.equal(0);
+
+      await user.pointer({ keys: '[/MouseLeft]', target: content });
+      expect(handleContentClick.callCount).to.equal(1);
+
+      await user.hover(screen.getByTestId('outside'));
+      await waitFor(() => {
+        expect(screen.queryByRole('tooltip')).to.equal(null);
+      });
+      expect(handleClose.callCount).to.equal(1);
+    });
+
+    it('still closes on a later blur', async () => {
+      const handleClose = spy();
+      const { user } = render(<TestCase onClose={handleClose} />);
+      const button = screen.getByRole('button');
+
+      await user.click(button);
+      await user.click(await screen.findByTestId('content'));
+      await waitForPendingClose();
+      expect(handleClose.callCount).to.equal(0);
+
+      await act(async () => {
+        button.focus();
+      });
+      await act(async () => {
+        button.blur();
+      });
+      await waitFor(() => {
+        expect(screen.queryByRole('tooltip')).to.equal(null);
+      });
+      expect(handleClose.callCount).to.equal(1);
+    });
+
+    it('closes with disableHoverListener, since leaving the tooltip would not close it', async () => {
+      const handleClose = spy();
+      const { user } = render(<TestCase disableHoverListener onClose={handleClose} />);
+
+      await user.tab();
+      await user.click(await screen.findByTestId('content'));
+      await waitFor(() => {
+        expect(screen.queryByRole('tooltip')).to.equal(null);
+      });
+      expect(handleClose.callCount).to.equal(1);
+    });
+  });
+
   describe('prop: slotProps.popper', () => {
     it('should pass slotProps to Popper Component', () => {
       render(
