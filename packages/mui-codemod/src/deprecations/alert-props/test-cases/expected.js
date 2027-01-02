@@ -30,3 +30,52 @@ import Alert from '@mui/material/Alert';
     ...componentsIconProps,
     ...slotsIconProps
   } }} />;
+// `components` stays if its keys are unknown, they need another case in `slots`
+<Alert components={components} slotProps={componentsProps} />;
+<Alert components={{ CloseButton: ComponentsButton, ...components }} />;
+<Alert
+  slots={{
+    closeButton: ComponentsButton,
+    ...slots
+  }} />;
+<Alert
+  slots={{
+    closeButton: ComponentsButton,
+    ...slots
+  }} />;
+<Alert
+  slotProps={{
+    closeButton: componentsButtonProps,
+    ...slotProps
+  }} />;
+<Alert
+  slotProps={{
+    ...componentsProps,
+    closeButton: slotsButtonProps
+  }} />;
+<Alert
+  slotProps={{
+    ...componentsProps,
+
+    closeButton: {
+      ...componentsButtonProps,
+      ...slotsButtonProps
+    }
+  }} />;
+<Alert
+  slotProps={{ closeButton: {
+    ...componentsButtonProps,
+    ...slotsButtonProps
+  } }}
+  slots={{
+    closeButton: ComponentsButton
+  }} />;
+<Alert
+  slotProps={{
+    ...componentsProps,
+
+    'closeButton': {
+      ...componentsButtonProps,
+      ...slotsButtonProps
+    }
+  }} />;

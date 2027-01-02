@@ -39,3 +39,23 @@ fn({
     },
   },
 });
+
+fn({
+  MuiAlert: {
+    defaultProps: {
+      components: alertComponents,
+      componentsProps: alertComponentsProps,
+    },
+  },
+});
+
+fn({
+  MuiAlert: {
+    defaultProps: {
+      components: { CloseButton: ComponentsButton },
+      slots: alertSlots,
+      componentsProps: { closeButton: componentsButtonProps },
+      slotProps: alertSlotProps,
+    },
+  },
+});

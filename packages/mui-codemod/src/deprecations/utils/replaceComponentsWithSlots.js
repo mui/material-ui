@@ -7,22 +7,85 @@ function componentsKeyToSlotsKey(str) {
   return str[0].toLowerCase() + str.slice(1);
 }
 
+/**
+ * Name of a property like `root` or `'root'`, and `undefined` for any other key or a spread.
+ */
+function getKeyName({ key, computed }) {
+  const name = key?.type === 'Identifier' ? key.name : key?.value;
+  return !computed && /^[a-z_$][\w$]*$/i.test(name) ? name : undefined;
+}
+
+/**
+ * Whether all keys of an object are known, so that it can be merged key by key.
+ */
+function hasKnownKeys(node) {
+  return (
+    node.type === 'ObjectExpression' &&
+    node.properties.every((prop) => getKeyName(prop) !== undefined)
+  );
+}
+
+/**
+ * Merges two expressions into one object. Like in the components, the second one has priority.
+ * With `mergeValues`, the values of keys in both objects are merged as well.
+ */
+function mergeObjects(j, first, second, mergeValues) {
+  const getProperties = (node) =>
+    node.type === 'ObjectExpression' ? node.properties : [j.spreadElement(node)];
+  const firstProperties = getProperties(first);
+  const secondProperties = getProperties(second);
+  const findKey = (properties, prop) => {
+    const name = getKeyName(prop);
+    return name !== undefined && properties.find((other) => getKeyName(other) === name);
+  };
+
+  return j.objectExpression([
+    ...firstProperties.filter((prop) => !findKey(secondProperties, prop)),
+    ...secondProperties.map((prop) => {
+      const firstProp = mergeValues && findKey(firstProperties, prop);
+      return firstProp
+        ? j.objectProperty(
+            prop.key,
+            j.objectExpression([j.spreadElement(firstProp.value), j.spreadElement(prop.value)]),
+          )
+        : prop;
+    }),
+  ]);
+}
+
+function componentsToSlots(j, components) {
+  return j.objectExpression(
+    components.properties.map((prop) =>
+      j.objectProperty(j.identifier(componentsKeyToSlotsKey(getKeyName(prop))), prop.value),
+    ),
+  );
+}
+
 function replaceJsxComponentsProp(j, elementPath) {
   const element = elementPath.node;
   const index = element.openingElement.attributes.findIndex(
     (attr) => attr.type === 'JSXAttribute' && attr.name.name === 'components',
   );
-  if (index !== -1) {
+  // the keys change from PascalCase to camelCase, so they must be known
+  if (index !== -1 && hasKnownKeys(element.openingElement.attributes[index].value.expression)) {
     const removed = element.openingElement.attributes.splice(index, 1);
     const camelCaseComponents = removed[0].value.expression.properties.reduce((acc, prop) => {
-      return { ...acc, [componentsKeyToSlotsKey(prop.key.name)]: prop.value };
+      return { ...acc, [componentsKeyToSlotsKey(getKeyName(prop))]: prop.value };
     }, {});
     let hasNode = false;
     element.openingElement.attributes.forEach((attr) => {
       if (attr.name?.name === 'slots') {
         hasNode = true;
+        if (!hasKnownKeys(attr.value.expression)) {
+          attr.value.expression = mergeObjects(
+            j,
+            componentsToSlots(j, removed[0].value.expression),
+            attr.value.expression,
+          );
+          return;
+        }
         const slots = attr.value.expression.properties.reduce((acc, prop) => {
-          return { ...acc, [prop.key.name]: prop.value };
+          return { ...acc, [getKeyName(prop)]: prop.value };
         }, {});
         Object.entries(camelCaseComponents).forEach(([slot, value]) => {
           if (!slots[slot]) {
@@ -59,27 +122,36 @@ function replaceJsxComponentsPropsProp(j, element) {
     element.openingElement.attributes.forEach((attr) => {
       if (attr.name?.name === 'slotProps') {
         hasNode = true;
+        if (!hasKnownKeys(removed[0].value.expression) || !hasKnownKeys(attr.value.expression)) {
+          attr.value.expression = mergeObjects(
+            j,
+            removed[0].value.expression,
+            attr.value.expression,
+            true,
+          );
+          return;
+        }
         const slotProps = attr.value.expression.properties.reduce((acc, prop) => {
-          return { ...acc, [prop.key.name]: prop.value };
+          return { ...acc, [getKeyName(prop)]: prop.value };
         }, {});
         removed[0].value.expression.properties.forEach((prop) => {
-          if (!slotProps[prop.key.name]) {
+          if (!slotProps[getKeyName(prop)]) {
             assignObject(j, {
               target: attr,
-              key: prop.key.name,
+              key: getKeyName(prop),
               expression: prop.value,
             });
           } else {
             attr.value.expression.properties = attr.value.expression.properties.filter(
-              (p) => p?.key?.name !== prop.key.name,
+              (p) => getKeyName(p) !== getKeyName(prop),
             );
 
             assignObject(j, {
               target: attr,
-              key: prop.key.name,
+              key: getKeyName(prop),
               expression: j.objectExpression([
                 j.spreadElement(prop.value),
-                j.spreadElement(slotProps[prop.key.name]),
+                j.spreadElement(slotProps[getKeyName(prop)]),
               ]),
             });
           }
@@ -99,18 +171,28 @@ function replaceJsxComponentsPropsProp(j, element) {
 function replaceDefaultPropsComponentsProp(j, defaultPropsPathCollection) {
   defaultPropsPathCollection
     .find(j.ObjectProperty, { key: { name: 'components' } })
+    .filter((path) => hasKnownKeys(path.value.value))
     .forEach((path) => {
       const { properties: defaultPropsProperties } = path.parent.value;
 
       const components = path.value.value.properties.reduce((acc, prop) => {
-        return { ...acc, [componentsKeyToSlotsKey(prop.key.name)]: prop.value };
+        return { ...acc, [componentsKeyToSlotsKey(getKeyName(prop))]: prop.value };
       }, {});
 
-      const existingSlots = defaultPropsProperties.find((prop) => prop.key.name === 'slots');
+      const existingSlots = defaultPropsProperties.find((prop) => prop.key?.name === 'slots');
+      if (existingSlots && !hasKnownKeys(existingSlots.value)) {
+        existingSlots.value = mergeObjects(
+          j,
+          componentsToSlots(j, path.value.value),
+          existingSlots.value,
+        );
+        path.prune();
+        return;
+      }
 
       const slots = existingSlots
         ? existingSlots.value.properties.reduce((acc, prop) => {
-            return { ...acc, [prop.key.name]: prop.value };
+            return { ...acc, [getKeyName(prop)]: prop.value };
           }, {})
         : {};
 
@@ -136,19 +218,31 @@ function replaceDefaultPropsComponentsPropsProp(j, defaultPropsPathCollection) {
     .forEach((path) => {
       const { properties: defaultPropsProperties } = path.parent.value;
 
-      const components = path.value.value.properties.reduce((acc, prop) => {
-        return { ...acc, [prop.key.name]: prop.value };
-      }, {});
+      const existingSlots = defaultPropsProperties.find((prop) => prop.key?.name === 'slotProps');
+      if (
+        !hasKnownKeys(path.value.value) ||
+        (existingSlots && !hasKnownKeys(existingSlots.value))
+      ) {
+        if (existingSlots) {
+          existingSlots.value = mergeObjects(j, path.value.value, existingSlots.value, true);
+          path.prune();
+        } else {
+          path.value.key = j.identifier('slotProps');
+        }
+        return;
+      }
 
-      const existingSlots = defaultPropsProperties.find((prop) => prop.key.name === 'slotProps');
+      const components = path.value.value.properties.reduce((acc, prop) => {
+        return { ...acc, [getKeyName(prop)]: prop.value };
+      }, {});
 
       const slots = existingSlots
         ? existingSlots.value.properties.reduce((acc, prop) => {
             return {
               ...acc,
-              [prop.key.name]: components[prop.key.name]
+              [getKeyName(prop)]: components[getKeyName(prop)]
                 ? j.objectExpression([
-                    j.spreadElement(components[prop.key.name]),
+                    j.spreadElement(components[getKeyName(prop)]),
                     j.spreadElement(prop.value),
                   ])
                 : prop.value,
