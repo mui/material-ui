@@ -13,6 +13,34 @@ describe('debounce', () => {
     clock.restore();
   });
 
+  it('restarts the delay with the latest receiver and arguments', () => {
+    const handler = spy();
+    const debounced = debounce(handler, 20);
+    const first = { id: 1 };
+    const last = { id: 2 };
+    debounced.call(first, 'old');
+    clock.tick(15);
+    debounced.call(last, 'new', 0);
+    clock.tick(19);
+    expect(handler.callCount).to.equal(0);
+    clock.tick(1);
+    expect(handler.args).to.deep.equal([['new', 0]]);
+    expect(handler.firstCall.thisValue).to.equal(last);
+  });
+
+  it('permits a new schedule after clearing a pending call', () => {
+    const handler = spy();
+    const debounced = debounce(handler, 10);
+    debounced('discard');
+    clock.tick(5);
+    debounced.clear();
+    debounced('keep');
+    clock.tick(5);
+    expect(handler.callCount).to.equal(0);
+    clock.tick(5);
+    expect(handler.args).to.deep.equal([['keep']]);
+  });
+
   it('should debounce', () => {
     const handler = spy();
     const expectedContext = { foo: 'bar' };
