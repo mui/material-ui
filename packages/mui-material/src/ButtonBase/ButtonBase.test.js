@@ -180,6 +180,7 @@ describe('<ButtonBase />', () => {
       const onDragEnd = spy();
       const onTouchStart = spy();
       const onTouchEnd = spy();
+      const onTouchCancel = spy();
 
       const { user } = render(
         <ButtonBase
@@ -195,6 +196,7 @@ describe('<ButtonBase />', () => {
           onDragEnd={onDragEnd}
           onTouchEnd={onTouchEnd}
           onTouchStart={onTouchStart}
+          onTouchCancel={onTouchCancel}
         >
           Hello
         </ButtonBase>,
@@ -211,6 +213,9 @@ describe('<ButtonBase />', () => {
         fireEvent.touchEnd(button, { touches: [touch] });
         expect(onTouchEnd.callCount).to.equal(1);
       }
+
+      fireEvent.touchCancel(button);
+      expect(onTouchCancel.callCount).to.equal(1);
 
       if (canFireDragEvents) {
         fireEvent.dragEnd(button);
@@ -351,6 +356,32 @@ describe('<ButtonBase />', () => {
 
         await ripple.startTouch(button);
         await ripple.stopTouch(button);
+
+        expect(button.querySelectorAll('.ripple-visible .child-leaving')).to.have.lengthOf(1);
+        expect(
+          button.querySelectorAll('.ripple-visible .child:not(.child-leaving)'),
+        ).to.have.lengthOf(0);
+      });
+
+      it('should stop the ripple on touchcancel', async () => {
+        render(
+          <ButtonBase
+            TouchRippleProps={{
+              classes: {
+                rippleVisible: 'ripple-visible',
+                child: 'child',
+                childLeaving: 'child-leaving',
+              },
+            }}
+          />,
+        );
+
+        const button = screen.getByRole('button');
+
+        await ripple.startTouch(button);
+        await act(async () => {
+          fireEvent.touchCancel(button);
+        });
 
         expect(button.querySelectorAll('.ripple-visible .child-leaving')).to.have.lengthOf(1);
         expect(

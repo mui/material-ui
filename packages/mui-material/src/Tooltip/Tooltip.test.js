@@ -734,6 +734,39 @@ describe('<Tooltip />', () => {
       expect(screen.queryByRole('tooltip')).to.equal(null);
     });
 
+    it('should close on touchcancel', async () => {
+      const enterTouchDelay = 700;
+      const enterDelay = 100;
+      const leaveTouchDelay = 1500;
+      const transitionTimeout = 10;
+      render(
+        <Tooltip
+          enterTouchDelay={enterTouchDelay}
+          enterDelay={enterDelay}
+          leaveTouchDelay={leaveTouchDelay}
+          title="Hello World"
+          slotProps={{
+            transition: { timeout: transitionTimeout },
+          }}
+        >
+          <button type="submit">Hello World</button>
+        </Tooltip>,
+      );
+      fireEvent.touchStart(screen.getByRole('button'));
+      clock.tick(enterTouchDelay + enterDelay);
+
+      expect(screen.getByRole('tooltip')).toBeVisible();
+
+      fireEvent.touchCancel(screen.getByRole('button'));
+      await act(async () => {
+        screen.getByRole('button').blur();
+      });
+      clock.tick(leaveTouchDelay);
+      clock.tick(transitionTimeout);
+
+      expect(screen.queryByRole('tooltip')).to.equal(null);
+    });
+
     it('should not open if disableTouchListener', () => {
       render(
         <Tooltip title="Hello World" disableTouchListener>
@@ -902,6 +935,7 @@ describe('<Tooltip />', () => {
     [
       'onTouchStart',
       'onTouchEnd',
+      'onTouchCancel',
       'onMouseEnter',
       'onMouseMove',
       'onMouseOver',
@@ -2098,6 +2132,21 @@ describe('<Tooltip />', () => {
       expect(document.body.style.WebkitUserSelect).to.equal('none');
 
       fireEvent.touchEnd(screen.getByRole('button'));
+      expect(document.body.style.WebkitUserSelect).to.equal('text');
+    });
+
+    it('restores text-selection after touchcancel', () => {
+      render(
+        <Tooltip title="Hello World">
+          <button type="submit">Hello World</button>
+        </Tooltip>,
+      );
+      document.body.style.WebkitUserSelect = 'text';
+
+      fireEvent.touchStart(screen.getByRole('button'));
+      expect(document.body.style.WebkitUserSelect).to.equal('none');
+
+      fireEvent.touchCancel(screen.getByRole('button'));
       expect(document.body.style.WebkitUserSelect).to.equal('text');
     });
 
