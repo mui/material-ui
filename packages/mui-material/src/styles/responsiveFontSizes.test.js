@@ -99,6 +99,13 @@ describe('responsiveFontSizes', () => {
     ]);
   });
 
+  it('should keep a font size that can not be converted to rem', () => {
+    const theme = createTheme({ typography: { h1: { fontSize: 'clamp(2rem, 5vw, 4rem)' } } });
+    const { typography } = responsiveFontSizes(theme);
+
+    expect(typography.h1).to.deep.equal(theme.typography.h1);
+  });
+
   it('should handle variants that have been reset to undefined', () => {
     const theme = createTheme({
       typography: {

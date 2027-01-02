@@ -41,7 +41,8 @@ export default function responsiveFontSizes(themeInput, options = {}) {
 
     const remFontSize = parseFloat(convert(style.fontSize, 'rem'));
 
-    if (remFontSize <= 1) {
+    // NaN when the font size can't be converted to rem, e.g. `clamp()`, `var()` or `inherit`.
+    if (Number.isNaN(remFontSize) || remFontSize <= 1) {
       return;
     }
 
