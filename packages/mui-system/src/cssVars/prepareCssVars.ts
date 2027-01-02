@@ -29,8 +29,14 @@ function prepareCssVars<T extends DefaultCssVarsTheme, ThemeVars extends Record<
     colorSchemeSelector: selector,
     enableContrastVars,
   } = parserConfig;
-  // @ts-expect-error - ignore components do not exist
-  const { colorSchemes = {}, components, defaultColorScheme = 'light', ...otherTheme } = theme;
+  const {
+    colorSchemes = {},
+    // @ts-expect-error - ignore components do not exist
+    components,
+    defaultColorScheme: defaultColorSchemeInput,
+    ...otherTheme
+  } = theme;
+  const defaultColorScheme = defaultColorSchemeInput || 'light';
   const {
     vars: rootVars,
     css: rootCss,
@@ -69,8 +75,9 @@ function prepareCssVars<T extends DefaultCssVarsTheme, ThemeVars extends Record<
       rule = `[${selector}="%s"]`;
     }
     if (colorScheme) {
+      const resolvedDefaultColorScheme = theme.defaultColorScheme || 'light';
       if (rule === 'media') {
-        if (theme.defaultColorScheme === colorScheme) {
+        if (resolvedDefaultColorScheme === colorScheme) {
           return ':root';
         }
         const mode = colorSchemes[colorScheme as string]?.palette?.mode || colorScheme;
@@ -81,7 +88,7 @@ function prepareCssVars<T extends DefaultCssVarsTheme, ThemeVars extends Record<
         };
       }
       if (rule) {
-        if (theme.defaultColorScheme === colorScheme) {
+        if (resolvedDefaultColorScheme === colorScheme) {
           return `:root, ${rule.replace('%s', String(colorScheme))}`;
         }
         return rule.replace('%s', String(colorScheme));
