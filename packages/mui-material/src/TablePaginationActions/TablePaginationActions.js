@@ -131,40 +131,27 @@ const TablePaginationActions = React.forwardRef(function TablePaginationActions(
     nextButton?.focus();
   });
 
-  const handleFirstPageButtonClick = (event) => {
-    onPageChange(event, 0);
-  };
+  const lastPage = Math.ceil(count / rowsPerPage) - 1;
 
-  const handleBackButtonClick = (event) => {
-    onPageChange(event, page - 1);
-  };
-
-  const handleNextButtonClick = (event) => {
-    onPageChange(event, page + 1);
-  };
-
-  const handleLastPageButtonClick = (event) => {
-    onPageChange(event, Math.max(0, Math.ceil(count / rowsPerPage) - 1));
-  };
-
-  const FirstButton = slots.firstButton ?? TablePaginationActionsButton;
-  const LastButton = slots.lastButton ?? TablePaginationActionsButton;
-  const NextButton = slots.nextButton ?? TablePaginationActionsButton;
-  const PreviousButton = slots.previousButton ?? TablePaginationActionsButton;
-  const FirstButtonIcon = slots.firstButtonIcon ?? FirstPageIconDefault;
-  const LastButtonIcon = slots.lastButtonIcon ?? LastPageIconDefault;
-  const NextButtonIcon = slots.nextButtonIcon ?? KeyboardArrowRight;
-  const PreviousButtonIcon = slots.previousButtonIcon ?? KeyboardArrowLeft;
-
-  const FirstButtonSlot = isRtl ? LastButton : FirstButton;
-  const PreviousButtonSlot = isRtl ? NextButton : PreviousButton;
-  const NextButtonSlot = isRtl ? PreviousButton : NextButton;
-  const LastButtonSlot = isRtl ? FirstButton : LastButton;
-
-  const firstButtonSlotProps = isRtl ? slotProps.lastButton : slotProps.firstButton;
-  const previousButtonSlotProps = isRtl ? slotProps.nextButton : slotProps.previousButton;
-  const nextButtonSlotProps = isRtl ? slotProps.previousButton : slotProps.nextButton;
-  const lastButtonSlotProps = isRtl ? slotProps.firstButton : slotProps.lastButton;
+  // The four actions in visual order. In RTL the slots (and their props and
+  // icons) are mirrored — first/last and previous/next swap — while the
+  // action each position performs stays the same, so slot lookup uses the
+  // mirrored index.
+  const buttonSlots = ['firstButton', 'previousButton', 'nextButton', 'lastButton'];
+  const iconSlots = ['firstButtonIcon', 'previousButtonIcon', 'nextButtonIcon', 'lastButtonIcon'];
+  const defaultIcons = [
+    FirstPageIconDefault,
+    KeyboardArrowLeft,
+    KeyboardArrowRight,
+    LastPageIconDefault,
+  ];
+  const targetPages = [0, page - 1, page + 1, Math.max(0, lastPage)];
+  const disabledStates = [
+    disabled || page === 0,
+    disabled || page === 0,
+    disabled || (count !== -1 && page >= lastPage),
+    disabled || page >= lastPage,
+  ];
 
   return (
     <TablePaginationActionsRoot
@@ -174,68 +161,28 @@ const TablePaginationActions = React.forwardRef(function TablePaginationActions(
       onFocus={handleFocus}
       onBlur={handleBlur}
     >
-      {showFirstButton && (
-        <FirstButtonSlot
-          onClick={handleFirstPageButtonClick}
-          disabled={disabled || page === 0}
-          aria-label={getItemAriaLabel('first', page)}
-          title={getItemAriaLabel('first', page)}
-          data-mui-pagination-action="first"
-          {...firstButtonSlotProps}
-        >
-          {isRtl ? (
-            <LastButtonIcon {...slotProps.lastButtonIcon} />
-          ) : (
-            <FirstButtonIcon {...slotProps.firstButtonIcon} />
-          )}
-        </FirstButtonSlot>
-      )}
-      <PreviousButtonSlot
-        onClick={handleBackButtonClick}
-        disabled={disabled || page === 0}
-        color="inherit"
-        aria-label={getItemAriaLabel('previous', page)}
-        title={getItemAriaLabel('previous', page)}
-        data-mui-pagination-action="previous"
-        {...previousButtonSlotProps}
-      >
-        {isRtl ? (
-          <NextButtonIcon {...slotProps.nextButtonIcon} />
-        ) : (
-          <PreviousButtonIcon {...slotProps.previousButtonIcon} />
-        )}
-      </PreviousButtonSlot>
-      <NextButtonSlot
-        onClick={handleNextButtonClick}
-        disabled={disabled || (count !== -1 ? page >= Math.ceil(count / rowsPerPage) - 1 : false)}
-        color="inherit"
-        aria-label={getItemAriaLabel('next', page)}
-        title={getItemAriaLabel('next', page)}
-        data-mui-pagination-action="next"
-        {...nextButtonSlotProps}
-      >
-        {isRtl ? (
-          <PreviousButtonIcon {...slotProps.previousButtonIcon} />
-        ) : (
-          <NextButtonIcon {...slotProps.nextButtonIcon} />
-        )}
-      </NextButtonSlot>
-      {showLastButton && (
-        <LastButtonSlot
-          onClick={handleLastPageButtonClick}
-          disabled={disabled || page >= Math.ceil(count / rowsPerPage) - 1}
-          aria-label={getItemAriaLabel('last', page)}
-          title={getItemAriaLabel('last', page)}
-          data-mui-pagination-action="last"
-          {...lastButtonSlotProps}
-        >
-          {isRtl ? (
-            <FirstButtonIcon {...slotProps.firstButtonIcon} />
-          ) : (
-            <LastButtonIcon {...slotProps.lastButtonIcon} />
-          )}
-        </LastButtonSlot>
-      )}
+      {['first', 'previous', 'next', 'last'].map((type, index) => {
+        if ((index === 0 && !showFirstButton) || (index === 3 && !showLastButton)) {
+          return null;
+        }
+        const slotIndex = isRtl ? 3 - index : index;
+        const Button = slots[buttonSlots[slotIndex]] ?? TablePaginationActionsButton;
+        const Icon = slots[iconSlots[slotIndex]] ?? defaultIcons[slotIndex];
+        return (
+          <Button
+            key={type}
+            onClick={(event) => onPageChange(event, targetPages[index])}
+            disabled={disabledStates[index]}
+            {...((index === 1 || index === 2) && { color: 'inherit' })}
+            aria-label={getItemAriaLabel(type, page)}
+            title={getItemAriaLabel(type, page)}
+            data-mui-pagination-action={type}
+            {...slotProps[buttonSlots[slotIndex]]}
+          >
+            <Icon {...slotProps[iconSlots[slotIndex]]} />
+          </Button>
+        );
+      })}
     </TablePaginationActionsRoot>
   );
 });
