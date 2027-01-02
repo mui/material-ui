@@ -2,6 +2,18 @@ import { describe, it, expect, afterEach } from 'vitest';
 import fastDeepAssign from './fastDeepAssign';
 
 describe('fastDeepAssign', () => {
+  it('replaces existing objects with built-ins just as it does for new keys', () => {
+    const date = new Date(123);
+    const pattern = /item/i;
+    const target = { start: { day: 1 }, filter: { pattern: {}, enabled: true } };
+    const result = fastDeepAssign(target, { start: date, filter: { pattern }, end: date });
+    expect(result).to.equal(target);
+    expect(result.start).to.equal(date);
+    expect(result.end).to.equal(date);
+    expect(result.filter.pattern).to.equal(pattern);
+    expect(result.filter.enabled).to.equal(true);
+  });
+
   it('merges shallow objects', () => {
     expect(fastDeepAssign({ a: 1 } as Record<string, unknown>, { b: 2 })).to.deep.equal({
       a: 1,

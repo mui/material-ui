@@ -15,7 +15,7 @@ export default function fastDeepAssign<T extends Record<string, any>>(target: T,
   const sourceIsArray = Array.isArray(source);
   const targetIsArray = Array.isArray(target);
 
-  if (isPrimitive(source)) {
+  if (isPrimitiveOrBuiltIn(source)) {
     return source;
   } else if (isPrimitiveOrBuiltIn(target)) {
     return clone(source);
@@ -65,10 +65,6 @@ function isMergeableObject(value: any) {
     !(value instanceof RegExp) &&
     !(value instanceof Date)
   );
-}
-
-function isPrimitive(value: any) {
-  return typeof value !== 'object' || value === null;
 }
 
 function isPrimitiveOrBuiltIn(value: any) {
