@@ -42,6 +42,28 @@ describe('<SpeedDial />', () => {
     ],
   }));
 
+  it('keeps focus and stays open when the keyboard action was canceled', async () => {
+    const onClose = spy();
+    const { setProps } = render(
+      <SpeedDial {...defaultProps} onKeyDown={(event) => event.preventDefault()} onClose={onClose}>
+        <SpeedDialAction slotProps={{ tooltip: { title: 'Action' } }} />
+      </SpeedDial>,
+    );
+    const fab = screen.getByRole('button', { expanded: true });
+    await act(async () => {
+      fab.focus();
+    });
+    clock.runAll();
+    fireEvent.keyDown(fab, { key: 'ArrowUp' });
+    expect(fab).toHaveFocus();
+    fireEvent.keyDown(fab, { key: 'Escape' });
+    expect(onClose.callCount).to.equal(0);
+    setProps({ onKeyDown: undefined });
+    fireEvent.keyDown(fab, { key: 'Escape' });
+    expect(onClose.callCount).to.equal(1);
+    expect(onClose.args[0][1]).to.equal('escapeKeyDown');
+  });
+
   it('should render a Fade transition', () => {
     const { container } = render(
       <SpeedDial {...defaultProps}>
