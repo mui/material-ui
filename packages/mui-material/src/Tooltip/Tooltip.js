@@ -545,7 +545,7 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
      * @param {KeyboardEvent} nativeEvent
      */
     function handleKeyDown(nativeEvent) {
-      if (nativeEvent.key === 'Escape') {
+      if (nativeEvent.key === 'Escape' && !nativeEvent.isComposing) {
         handleClose(nativeEvent);
       }
     }

@@ -145,6 +145,23 @@ describe('<Tooltip />', () => {
     }),
   );
 
+  it('leaves an Escape used to cancel composition to the input method', () => {
+    const onClose = spy();
+    render(
+      <Tooltip title="Hint" open onClose={onClose}>
+        <input />
+      </Tooltip>,
+    );
+    const input = screen.getByRole('textbox');
+    act(() => {
+      input.focus();
+    });
+    fireEvent.keyDown(input, { key: 'Escape', isComposing: true });
+    expect(onClose.callCount).to.equal(0);
+    fireEvent.keyDown(input, { key: 'Escape' });
+    expect(onClose.callCount).to.equal(1);
+  });
+
   it('should render a popper', () => {
     render(
       <Tooltip title="Hello World" open>
