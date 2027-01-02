@@ -209,6 +209,21 @@ describe('<Snackbar />', () => {
   });
 
   describe('prop: autoHideDuration', () => {
+    it('starts a fresh timer when onClose becomes available while open', () => {
+      const handleClose = spy();
+      const { setProps } = render(<Snackbar open message="message" autoHideDuration={1000} />);
+      clock.tick(1000);
+      setProps({ onClose: handleClose });
+      clock.tick(600);
+      setProps({ onClose: undefined });
+      clock.tick(100);
+      setProps({ onClose: handleClose });
+      clock.tick(999);
+      expect(handleClose.callCount).to.equal(0);
+      clock.tick(1);
+      expect(handleClose.args).to.deep.equal([[null, 'timeout']]);
+    });
+
     it('should call onClose when the timer is done', () => {
       const handleClose = spy();
       const autoHideDuration = 2e3;

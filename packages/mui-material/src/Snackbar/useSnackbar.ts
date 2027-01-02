@@ -59,13 +59,14 @@ function useSnackbar(parameters: UseSnackbarParameters = {}): UseSnackbarReturnV
     });
   });
 
+  const hasOnClose = Boolean(onClose);
   React.useEffect(() => {
-    if (open) {
+    if (open && hasOnClose) {
       setAutoHideTimer(autoHideDuration);
     }
 
     return timerAutoHide.clear;
-  }, [open, autoHideDuration, setAutoHideTimer, timerAutoHide]);
+  }, [open, hasOnClose, autoHideDuration, setAutoHideTimer, timerAutoHide]);
 
   const handleClickAway = (event: React.SyntheticEvent<any> | Event) => {
     onClose?.(event, 'clickaway');
