@@ -206,8 +206,8 @@ catalogs:
       specifier: ^11.14.1
       version: 11.14.1
     '@mui/internal-docs-infra':
-      specifier: 0.13.1-canary.63
-      version: 0.13.1-canary.63
+      specifier: 0.13.1-canary.65
+      version: 0.13.1-canary.65
     stylis:
       specifier: 4.2.0
       version: 4.2.0
@@ -256,7 +256,7 @@ importers:
         version: 0.1.1-canary.59(47e0c239f160a91262ac5607731a4134)
       '@mui/internal-docs-infra':
         specifier: catalog:docs
-        version: 0.13.1-canary.63(@types/react@19.3.3)(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(next@16.5.0(@babel/core@8.1.8)(@opentelemetry/api@1.9.0)(@playwright/test@1.65.2)(@types/node@22.20.8)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(prettier@3.10.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(webpack@5.109.2(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(uglify-js@3.19.3))
+        version: 0.13.1-canary.65(@types/react@19.3.3)(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(next@16.5.0(@babel/core@8.1.8)(@opentelemetry/api@1.9.0)(@playwright/test@1.65.2)(@types/node@22.20.8)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(prettier@3.10.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(webpack@5.109.2(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(uglify-js@3.19.3))
       '@mui/internal-docs-utils':
         specifier: workspace:^
         version: link:packages-internal/docs-utils/build
@@ -433,7 +433,7 @@ importers:
         version: link:../packages-internal/core-docs/build
       '@mui/internal-docs-infra':
         specifier: catalog:docs
-        version: 0.13.1-canary.63(@types/react@19.3.3)(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(next@16.5.0(@babel/core@8.1.8)(@opentelemetry/api@1.9.0)(@playwright/test@1.65.2)(@types/node@22.20.8)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(prettier@3.10.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(webpack@5.109.2(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(uglify-js@3.19.3))
+        version: 0.13.1-canary.65(@types/react@19.3.3)(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(next@16.5.0(@babel/core@8.1.8)(@opentelemetry/api@1.9.0)(@playwright/test@1.65.2)(@types/node@22.20.8)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(prettier@3.10.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(webpack@5.109.2(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(uglify-js@3.19.3))
       '@mui/internal-markdown':
         specifier: workspace:^
         version: link:../packages-internal/markdown
@@ -815,7 +815,7 @@ importers:
         version: 11.14.1(@emotion/react@11.14.0(@types/react@19.3.3)(react@19.3.1)(supports-color@11.0.0))(@types/react@19.3.3)(react@19.3.1)(supports-color@11.0.0)
       '@mui/internal-docs-infra':
         specifier: catalog:docs
-        version: 0.13.1-canary.63(@types/react@19.3.3)(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(next@16.5.0(@babel/core@8.1.8)(@opentelemetry/api@1.9.0)(@playwright/test@1.65.2)(@types/node@22.20.8)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(prettier@3.10.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(webpack@5.109.2(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(uglify-js@3.19.3))
+        version: 0.13.1-canary.65(@types/react@19.3.3)(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(next@16.5.0(@babel/core@8.1.8)(@opentelemetry/api@1.9.0)(@playwright/test@1.65.2)(@types/node@22.20.8)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(prettier@3.10.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(webpack@5.109.2(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(uglify-js@3.19.3))
       '@mui/internal-markdown':
         specifier: workspace:^
         version: link:../markdown
@@ -950,7 +950,7 @@ importers:
         version: 8.1.8
       '@mui/internal-docs-infra':
         specifier: catalog:docs
-        version: 0.13.1-canary.63(@types/react@19.3.3)(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(next@16.5.0(@babel/core@8.1.8)(@opentelemetry/api@1.9.0)(@playwright/test@1.65.2)(@types/node@22.20.8)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(prettier@3.10.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(webpack@5.109.2(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(uglify-js@3.19.3))
+        version: 0.13.1-canary.65(@types/react@19.3.3)(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(next@16.5.0(@babel/core@8.1.8)(@opentelemetry/api@1.9.0)(@playwright/test@1.65.2)(@types/node@22.20.8)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(prettier@3.10.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(webpack@5.109.2(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(uglify-js@3.19.3))
       '@mui/internal-docs-utils':
         specifier: workspace:^
         version: link:../docs-utils/build
@@ -3689,8 +3689,8 @@ packages:
       typescript:
         optional: true
 
-  '@mui/internal-docs-infra@0.13.1-canary.63':
-    resolution: {integrity: sha512-Abys8JYjbQPUeVEcYpexWkHRXIwhRp8EsI1LSo98Ix9ieNn2IfXt27pNqx9mlfdskcFxpBJrnH27zNRX+90uUA==}
+  '@mui/internal-docs-infra@0.13.1-canary.65':
+    resolution: {integrity: sha512-J4Bw4IedELEd/ecZ3y2OpCWVjCr/60tMZPT7SuS4uA304jvYDsW7uesRqqr60DhqtkHHNVaytLrXVAVqPgD5vA==}
     engines: {node: '>=22.18.0'}
     hasBin: true
     peerDependencies:
@@ -3740,8 +3740,8 @@ packages:
       '@types/react':
         optional: true
 
-  '@mui/internal-typescript-api-extractor@0.1.1-canary.14':
-    resolution: {integrity: sha512-5yTkJ7EP9IQm5jKv0mnwOqR3FS1T81RSIKFMjNF//K3kYLDmnGEQxy+SlpyRtjargvusifOxka2M2AHrvvAwsA==}
+  '@mui/internal-typescript-api-extractor@0.1.1-canary.15':
+    resolution: {integrity: sha512-VSmyvKwW+0+FwOzPiJalhU/8KY7WCuxB1ywpydRAoQfw3xy+P87aiKe9sMCa4U/PnmEDsyQYWX3NqrWL8+kNnA==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       typescript: ^5.8 || ^6.0 || ^7.0.0
@@ -6618,13 +6618,13 @@ packages:
     resolution: {integrity: sha512-xVHoI+wNrM4tDB9iC1idf/8D0tYnVimlBp/5zHW+x1sGjjRD69NvR9th3Z1JAYGN/BTW4he6aZFYV6kzy+k+jw==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
 
-  codsen-format-diagnostic-value@1.1.1:
-    resolution: {integrity: sha512-h/5wY3WiUCVOYvJG5aWu9kh/+Ik+rv3qEvM0UNner4E4bPPbs6YYzvIt/Ilz9gnkNp7Tw5aC1nMqDkUGQ57k7g==}
-    engines: {node: '>=18.20.8'}
+  codsen-format-diagnostic-value@2.0.0:
+    resolution: {integrity: sha512-4gu/3gInCm4Dh6pDcbflvPAsDNC0RtWKWgdDBMn67zGe8eavJQSwAkmWxN+2Yzz/nYaXdf4/6BTZGefTeaVMgg==}
+    engines: {node: '>=20.19.4'}
 
-  codsen-utils@1.10.3:
-    resolution: {integrity: sha512-55URKxFAk+3rsLy0/NIW3YSiA9gO0b8gEzGcfCr239ve73xWMujPxu0cG+HF3yQJowGO0TdSu+roMqqaZ5Ts4w==}
-    engines: {node: '>=18.20.8'}
+  codsen-utils@2.0.0:
+    resolution: {integrity: sha512-MffKO9V7yMmH0aTxW+I9Cl3YiAqoZlkjB+fTInMsgKU9gR1dFuvui1TkFjF3uke5SW0VYPiMKhivi2KiUw6I5w==}
+    engines: {node: '>=20.19.4'}
 
   collapse-white-space@2.1.0:
     resolution: {integrity: sha512-loKTxY1zCOuG4j9f6EPnuyyYkf58RnhhWTvRoZEokgB+WbdXehfjFviyOVYkqzEWz1Q5kRiZdBYS5SwxbQYwzw==}
@@ -10085,21 +10085,21 @@ packages:
     resolution: {integrity: sha512-hek2mFQpPuI4E1BBKrSto+BU3e3x4xuarsbiwr3+lf7p44juvFMV0XFWQAP3xUyqXA4RrXLIoaSUGbSt056ZMw==}
     engines: {node: '>= 0.6'}
 
-  ranges-apply@7.2.6:
-    resolution: {integrity: sha512-CFOjYFPvX/rM6crewKQhETVhw29zrhBXymQf4WPJL/VTB+KsEARkgUmi5+m1rlcYeqvzSVyCMdVJkr633V5+TA==}
-    engines: {node: '>=18.20.8'}
+  ranges-apply@8.0.0:
+    resolution: {integrity: sha512-y3p2WY/xlRkzvm2mQDFYf7cfJekuE5lTaggQ5ZVR/9dppM9kfSLbL73XMlKIs+znD6qgWxRode70xX5vgZTHAA==}
+    engines: {node: '>=20.19.4'}
 
-  ranges-merge@9.2.6:
-    resolution: {integrity: sha512-mrZE731+mERehnYglYEKDP6WH09oRy2rOJu56b5JQikT6jLknPb1Ze2nzQ/N6Op3Uc/bQs1Wq/3PDZhku/6k/g==}
-    engines: {node: '>=18.20.8'}
+  ranges-merge@10.0.0:
+    resolution: {integrity: sha512-1eFDE1YGNqKzuIEn/krLK5eBLYuYGZ3hGQW/kwbOMaJ6ydSpwxs3vPqY0Eb4P6c+YmsRW8ivMn90tYWJ1CLo4Q==}
+    engines: {node: '>=20.19.4'}
 
-  ranges-push@7.3.3:
-    resolution: {integrity: sha512-hoUfb5IiwaRbzoXFKGsmEvXiKWzdsMQOxBXCAM6ud9XtTEhfVb7bsoOyuL7NqYw0+C+1vVKormSlEvRXfL0TwA==}
-    engines: {node: '>=18.20.8'}
+  ranges-push@8.0.0:
+    resolution: {integrity: sha512-0F24SAc3SMYy9dMt2lBK7wkKUd6jcxJ8ls8acRH5dKXtilIZdT5x2ZsaRiPa5SwcxyGLzZmnXRQgIoFpLjFIFg==}
+    engines: {node: '>=20.19.4'}
 
-  ranges-sort@6.2.5:
-    resolution: {integrity: sha512-kzUI1uc0m8p52TmH+GVz5KbJnvph8PU7DoNBeo0CuCINqwHP46wIO8SvEgpwkZ1tO1YToLx+VA5kgnAgqi3tHg==}
-    engines: {node: '>=18.20.8'}
+  ranges-sort@7.0.0:
+    resolution: {integrity: sha512-h4Z2PEl13+MpTZnnVvkzERPorfDS0gG4YayK1elfKelS/PEos6w8uP5TKzzShZ0knPOF4Frfwq4wlAmy5EGnSg==}
+    engines: {node: '>=20.19.4'}
 
   raw-body@3.0.2:
     resolution: {integrity: sha512-K5zQjDllxWkf7Z5xJdV0/B0WTNqx6vxG70zJE4N0kBs4LovmEYWJzQGxC9bS9RAKu3bgM40lrd5zoLJ12MQ5BA==}
@@ -10401,9 +10401,9 @@ packages:
   remark-stringify@11.0.0:
     resolution: {integrity: sha512-1OSmLd3awB/t8qdoEOMazZkNsfVTeY4fTsgzcQFdXNq8ToTN4ZGwrMnlda4K6smTFKD+GRV6O48i6Z4iKgPPpw==}
 
-  remark-typography@0.8.11:
-    resolution: {integrity: sha512-zJ2c11YMIqCZE04pSyxrM99ajNQt/rXT4vWtuC3qi4fgg9V5uAjpJNtmeFxlPRUlFYP+vcCXbawVQmpmwW7lmg==}
-    engines: {node: '>=18.20.8'}
+  remark-typography@0.9.0:
+    resolution: {integrity: sha512-r7ShVtonXDjZpZO9Ky8eoPulQOd1oQuU3F0XeKcoAjQEyP4E/gMgrPrMXUzFredC1YW00RDKFdedNwfvg9GOpQ==}
+    engines: {node: '>=20.19.4'}
 
   remark@15.0.1:
     resolution: {integrity: sha512-Eht5w30ruCXgFmxVUSlNWQ9iiimq07URKeFS3hNc8cUWy1llX4KDWfyEDZRycMc+znsN9Ux5/tJ/BFdgdOwA3A==}
@@ -10817,28 +10817,28 @@ packages:
     resolution: {integrity: sha512-eLoXW/DHyl62zxY4SCaIgnRhuMr6ri4juEYARS8E6sCEqzKpOiE521Ucofdx+KnDZl5xmvGYaaKCk5FEOxJCoQ==}
     engines: {node: '>= 0.4'}
 
-  string-apostrophes@4.2.7:
-    resolution: {integrity: sha512-vuMuVK7NJCDM7elnzvQjpNRF+tndoxHqa1kpcyMHCwN286GU6ydwxRCEp2a+or7VaY+tg5TYrZoORbEx2fYi7Q==}
-    engines: {node: '>=18.20.8'}
+  string-apostrophes@5.0.0:
+    resolution: {integrity: sha512-6KN579nhs2XVC6n1P24TEqRPkizNxgIUXl12/2wseUUdJf9RkwFB4Zp0wjd0atokfBZlSdRx1XZHOw35htY30w==}
+    engines: {node: '>=20.19.4'}
 
-  string-collapse-leading-whitespace@7.3.1:
-    resolution: {integrity: sha512-u+EW373wuRHByj93sqlOx9hSIXAo0PYs1W/dgM5rc3Vyl4IRzsLHS1cRzMNre+SEEcc6sCe84QR12nhtzVd4DA==}
-    engines: {node: '>=18.20.8'}
+  string-collapse-leading-whitespace@8.0.0:
+    resolution: {integrity: sha512-lYXMgCJ0xcPvz1WjtBHn1Wf/A1hVQrYRPJ6L97d+2Pk1PJ4KH4fktSTnU7Oc1KDl0c4BP0kgJYwNJklAyK5Mkg==}
+    engines: {node: '>=20.19.4'}
 
   string-convert@0.2.1:
     resolution: {integrity: sha512-u/1tdPl4yQnPBjnVrmdLo9gtuLvELKsAoRapekWggdiQNvvvum+jYF329d84NAa660KQw7pB2n36KrIKVoXa3A==}
 
-  string-dashes@1.4.7:
-    resolution: {integrity: sha512-ClwHqAoknadOMiDIb384Hy4vphuy+XL9dVkfffuB4eSmNPIIc1nlOwH5RczKW8A3FcsgAe6nsKF08JhL13GBfQ==}
-    engines: {node: '>=18.20.8'}
+  string-dashes@2.0.0:
+    resolution: {integrity: sha512-pNkmrJMNZkRVR0LmFdrfJXmb0MjDOTAgP/dZrnncpe7UZWgBNmHUo+lIFh55ovUAHvwwFyx1lZmAZnD97o5naA==}
+    engines: {node: '>=20.19.4'}
 
-  string-left-right@6.2.5:
-    resolution: {integrity: sha512-oc7BSa7LWJMFARfOtTS5X0cHao+XVGGp7YrT+fBmI3t7HMYlAchwSBwug2myCOb2ZCAWA5/8tH4wJwtisZ96Mw==}
-    engines: {node: '>=18.20.8'}
+  string-left-right@7.0.0:
+    resolution: {integrity: sha512-QbQVEGMlncIEJggHI7+pY2KlZ6iFHK6JcdJXN70urzFrNIyjbYrr6s4jgS0crt6nSNbVs6pluvSTH4fZMLFYFw==}
+    engines: {node: '>=20.19.4'}
 
-  string-remove-widows@4.2.11:
-    resolution: {integrity: sha512-IeotQ9gLGg0nOMVydRNWpTfT5Wc2a127CqueqZThAEiZfzWvFBwUA/qtNXVc5reBkGRGK8tavV+mPaLbSLci0g==}
-    engines: {node: '>=18.20.8'}
+  string-remove-widows@5.0.0:
+    resolution: {integrity: sha512-gG374sdS9zs2m82DbQbPZsqDDDSIVyjiOayp5Vm3DXhqiI0B/Sayqdt8LWNk9EqLkS8q2iUuffZdBqMcr5mRGA==}
+    engines: {node: '>=20.19.4'}
 
   string-width@4.2.3:
     resolution: {integrity: sha512-wKyQRQpjJ0sIp62ErSZdGsjMJWsap5oRNihHhu6G7JVO/9jIB6UyevL+tXuOqrng8j/cxKTWyWUwvSTriiZz/g==}
@@ -14078,13 +14078,13 @@ snapshots:
       - vitest
       - vue-tsc
 
-  '@mui/internal-docs-infra@0.13.1-canary.63(@types/react@19.3.3)(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(next@16.5.0(@babel/core@8.1.8)(@opentelemetry/api@1.9.0)(@playwright/test@1.65.2)(@types/node@22.20.8)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(prettier@3.10.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(webpack@5.109.2(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(uglify-js@3.19.3))':
+  '@mui/internal-docs-infra@0.13.1-canary.65(@types/react@19.3.3)(eslint@10.16.0(jiti@2.7.0)(supports-color@11.0.0))(next@16.5.0(@babel/core@8.1.8)(@opentelemetry/api@1.9.0)(@playwright/test@1.65.2)(@types/node@22.20.8)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(prettier@3.10.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@11.0.0)(webpack@5.109.2(csso@5.0.5)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.35)(uglify-js@3.19.3))':
     dependencies:
       '@babel/runtime': 8.1.8
       '@csstools/postcss-light-dark-function': 3.0.9(postcss@8.5.35)
       '@csstools/postcss-relative-color-syntax': 4.0.17(postcss@8.5.35)
       '@csstools/postcss-stepped-value-functions': 5.0.10(postcss@8.5.35)
-      '@mui/internal-typescript-api-extractor': 0.1.1-canary.14(@typescript/typescript6@6.0.2)
+      '@mui/internal-typescript-api-extractor': 0.1.1-canary.15(@typescript/typescript6@6.0.2)
       '@orama/orama': 3.1.18
       '@orama/plugin-qps': 3.1.18
       '@orama/stemmers': 3.1.18
@@ -14121,7 +14121,7 @@ snapshots:
       remark-parse: 11.0.0(supports-color@11.0.0)
       remark-rehype: 11.1.2
       remark-stringify: 11.0.0
-      remark-typography: 0.8.11
+      remark-typography: 0.9.0
       sucrase: 3.35.1
       typescript: '@typescript/typescript6@6.0.2'
       uint8-to-base64: 0.2.1
@@ -14175,7 +14175,7 @@ snapshots:
       - '@vitest/utils'
       - vite
 
-  '@mui/internal-typescript-api-extractor@0.1.1-canary.14(@typescript/typescript6@6.0.2)':
+  '@mui/internal-typescript-api-extractor@0.1.1-canary.15(@typescript/typescript6@6.0.2)':
     dependencies:
       '@babel/runtime': 8.1.8
       typescript: '@typescript/typescript6@6.0.2'
@@ -17102,11 +17102,11 @@ snapshots:
 
   cmd-shim@9.0.2: {}
 
-  codsen-format-diagnostic-value@1.1.1: {}
+  codsen-format-diagnostic-value@2.0.0: {}
 
-  codsen-utils@1.10.3:
+  codsen-utils@2.0.0:
     dependencies:
-      codsen-format-diagnostic-value: 1.1.1
+      codsen-format-diagnostic-value: 2.0.0
 
   collapse-white-space@2.1.0: {}
 
@@ -21260,25 +21260,25 @@ snapshots:
 
   range-parser@1.3.0: {}
 
-  ranges-apply@7.2.6:
+  ranges-apply@8.0.0:
     dependencies:
-      codsen-utils: 1.10.3
-      ranges-merge: 9.2.6
+      codsen-utils: 2.0.0
+      ranges-merge: 10.0.0
 
-  ranges-merge@9.2.6:
+  ranges-merge@10.0.0:
     dependencies:
-      codsen-utils: 1.10.3
-      ranges-sort: 6.2.5
+      codsen-utils: 2.0.0
+      ranges-sort: 7.0.0
 
-  ranges-push@7.3.3:
+  ranges-push@8.0.0:
     dependencies:
-      codsen-utils: 1.10.3
-      ranges-sort: 6.2.5
-      string-collapse-leading-whitespace: 7.3.1
+      codsen-utils: 2.0.0
+      ranges-sort: 7.0.0
+      string-collapse-leading-whitespace: 8.0.0
 
-  ranges-sort@6.2.5:
+  ranges-sort@7.0.0:
     dependencies:
-      codsen-utils: 1.10.3
+      codsen-utils: 2.0.0
 
   raw-body@3.0.2:
     dependencies:
@@ -21760,13 +21760,13 @@ snapshots:
       mdast-util-to-markdown: 2.1.2
       unified: 11.0.5
 
-  remark-typography@0.8.11:
+  remark-typography@0.9.0:
     dependencies:
       '@types/mdast': 4.0.4
-      codsen-utils: 1.10.3
-      string-apostrophes: 4.2.7
-      string-dashes: 1.4.7
-      string-remove-widows: 4.2.11
+      codsen-utils: 2.0.0
+      string-apostrophes: 5.0.0
+      string-dashes: 2.0.0
+      string-remove-widows: 5.0.0
       unified: 11.0.5
       vfile: 6.0.3
 
@@ -22277,31 +22277,31 @@ snapshots:
       es-errors: 1.3.0
       internal-slot: 1.1.0
 
-  string-apostrophes@4.2.7:
+  string-apostrophes@5.0.0:
     dependencies:
-      codsen-utils: 1.10.3
-      ranges-apply: 7.2.6
+      codsen-utils: 2.0.0
+      ranges-apply: 8.0.0
 
-  string-collapse-leading-whitespace@7.3.1: {}
+  string-collapse-leading-whitespace@8.0.0: {}
 
   string-convert@0.2.1: {}
 
-  string-dashes@1.4.7:
+  string-dashes@2.0.0:
     dependencies:
-      codsen-utils: 1.10.3
-      ranges-apply: 7.2.6
-      string-left-right: 6.2.5
+      codsen-utils: 2.0.0
+      ranges-apply: 8.0.0
+      string-left-right: 7.0.0
 
-  string-left-right@6.2.5:
+  string-left-right@7.0.0:
     dependencies:
-      codsen-utils: 1.10.3
+      codsen-utils: 2.0.0
 
-  string-remove-widows@4.2.11:
+  string-remove-widows@5.0.0:
     dependencies:
-      codsen-utils: 1.10.3
-      ranges-apply: 7.2.6
-      ranges-push: 7.3.3
-      string-left-right: 6.2.5
+      codsen-utils: 2.0.0
+      ranges-apply: 8.0.0
+      ranges-push: 8.0.0
+      string-left-right: 7.0.0
 
   string-width@4.2.3:
     dependencies:
