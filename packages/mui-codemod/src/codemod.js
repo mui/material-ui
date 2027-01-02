@@ -107,7 +107,7 @@ const parseCssFilePaths = async (files) => {
   return cssFiles.filter(Boolean);
 };
 
-async function runPostcssTransform(transform, files) {
+async function runPostcssTransform(transform, files, flags) {
   // local postcss plugins are loaded through config files https://github.com/postcss/postcss-load-config/issues/17#issuecomment-253125559
   const paths = [
     path.resolve(__dirname, './src', `${transform}/postcss.config.js`),
@@ -138,6 +138,13 @@ async function runPostcssTransform(transform, files) {
     const cssPaths = await parseCssFilePaths(files);
 
     if (cssPaths.length > 0) {
+      if (flags.dry) {
+        // postcss-cli has no dry mode, `--replace` always writes the files
+        // eslint-disable-next-line no-console -- debug information
+        console.log(`Skipping postcss in dry mode: ${cssPaths.join(' ')}`);
+        return;
+      }
+
       const args = [
         postcssExecutable,
         ...cssPaths,
@@ -163,7 +170,7 @@ function run(argv) {
   const files = paths.map((filePath) => path.resolve(filePath));
 
   runJscodeshiftTransform(codemod, files, flags, argv._);
-  runPostcssTransform(codemod, files);
+  runPostcssTransform(codemod, files, flags);
 }
 
 yargs(hideBin(process.argv))
