@@ -6,6 +6,7 @@ import FormControl from '@mui/material/FormControl';
 import { inputBaseClasses } from '@mui/material/InputBase';
 import MenuItem from '@mui/material/MenuItem';
 import { outlinedInputClasses } from '@mui/material/OutlinedInput';
+import { ThemeProvider, createTheme } from '@mui/material/styles';
 import TextField, { textFieldClasses as classes } from '@mui/material/TextField';
 import describeConformance from '../../test/describeConformance';
 
@@ -187,6 +188,19 @@ describe('<TextField />', () => {
         expect(container.querySelector('legend')).toHaveComputedStyle({ maxWidth: '100%' });
       },
     );
+
+    it.skipIf(isJsdom())('should notch the outline when the theme shrinks the label', () => {
+      const theme = createTheme({
+        components: { MuiInputLabel: { defaultProps: { shrink: true } } },
+      });
+      const { container } = render(
+        <ThemeProvider theme={theme}>
+          <TextField label="Orbit" />
+        </ThemeProvider>,
+      );
+
+      expect(container.querySelector('legend')).toHaveComputedStyle({ maxWidth: '100%' });
+    });
 
     it('should render `0` label properly', () => {
       const { container } = render(
