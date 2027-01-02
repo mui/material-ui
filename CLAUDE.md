@@ -2,4 +2,6 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-See [AGENTS.md](./AGENTS.md) for codebase documentation.
+See [AGENTS.md](./AGENTS.md) for codebase documentation. Claude Code loads it through this import:
+
+@AGENTS.md
