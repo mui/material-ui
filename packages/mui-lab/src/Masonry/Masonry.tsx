@@ -405,6 +405,8 @@ const Masonry = React.forwardRef(function Masonry(
       handleResize();
     });
 
+    // Fixed-width children can stay the same size when the container gains or loses a column.
+    resizeObserver.observe(masonry);
     Array.from(masonry.childNodes).forEach((childNode) => {
       if (childNode instanceof HTMLElement && childNode.dataset.class !== 'line-break') {
         resizeObserver.observe(childNode);

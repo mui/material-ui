@@ -4,6 +4,7 @@ import {
   reactMajor,
   act,
   screen,
+  waitFor,
   flushEffects,
   isJsdom,
 } from '@mui/internal-test-utils';
@@ -74,6 +75,28 @@ describe('<Masonry />', () => {
         marginLeft: childMargin,
         width: `${width / columns - defaultThemeSpacing * spacing}px`,
       });
+    });
+
+    it.skipIf(isJsdom())('updates columns when only the container width changes', async () => {
+      const itemStyle = { width: 100, height: 20 };
+      render(
+        <div data-testid="parent" style={{ width: 200 }}>
+          <Masonry columns={1} spacing={0} data-testid="masonry">
+            <div style={itemStyle} />
+            <div style={itemStyle} />
+          </Masonry>
+        </div>,
+      );
+
+      const parent = screen.getByTestId('parent');
+      const masonry = screen.getByTestId('masonry');
+      await waitFor(() => expect(masonry.clientHeight).to.equal(20));
+
+      parent.style.width = '100px';
+      await waitFor(() => expect(masonry.clientHeight).to.equal(40));
+
+      parent.style.width = '200px';
+      await waitFor(() => expect(masonry.clientHeight).to.equal(20));
     });
 
     // only run on browser
