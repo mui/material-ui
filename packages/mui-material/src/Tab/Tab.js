@@ -245,7 +245,7 @@ const Tab = React.forwardRef(function Tab(inProps, ref) {
     selected,
     icon: !!iconProp,
     iconPosition,
-    label: !!label,
+    label: !!label || label === 0,
     fullWidth,
     textColor,
     wrapped,
@@ -253,7 +253,7 @@ const Tab = React.forwardRef(function Tab(inProps, ref) {
 
   const classes = useUtilityClasses(ownerState);
   const icon =
-    iconProp && label && React.isValidElement(iconProp)
+    ownerState.label && React.isValidElement(iconProp)
       ? React.cloneElement(iconProp, {
           className: clsx(classes.icon, iconProp.props.className),
         })
