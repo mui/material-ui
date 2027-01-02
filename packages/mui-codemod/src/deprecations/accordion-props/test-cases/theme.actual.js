@@ -24,3 +24,14 @@ fn({
     },
   },
 });
+
+fn({
+  MuiAccordion: {
+    defaultProps: {
+      TransitionComponent: CustomTransition,
+      TransitionProps: { unmountOnExit: true },
+      slots: slots,
+      slotProps: slotProps,
+    },
+  },
+});
