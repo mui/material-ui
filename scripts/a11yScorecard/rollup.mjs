@@ -31,8 +31,12 @@ function resolveReport(source, defaults, resolveParent) {
   const overrides = data.criteria;
   const ownNotApplicable = new Set(data.notApplicable ?? []);
   const parent = data.inherits ? resolveParent(data.inherits) : null;
+  // What the parent rates: its own criteria and, when it inherits too, its inherited ones.
+  const parentRated = new Map(
+    (parent?.ratedCriteria ?? []).map((criterion) => [criterion.number, criterion]),
+  );
   // A criterion the parent rates stays applicable, even when it is not applicable by default.
-  const parentRates = new Set((parent?.criteria ?? []).map(({ number }) => number));
+  const parentRates = new Set(parentRated.keys());
   const isNotApplicable = (number) =>
     ownNotApplicable.has(number) ||
     (Boolean(defaults.data.criteria[number]?.notApplicable) &&
@@ -75,9 +79,6 @@ function resolveReport(source, defaults, resolveParent) {
   );
 
   const rated = new Set(criteria.map(({ number }) => number));
-  const parentRated = new Map(
-    (parent?.criteria ?? []).map((criterion) => [criterion.number, criterion]),
-  );
   const inheritedCriteria = WCAG_CRITERIA.filter(
     ({ number }) => parentRated.has(number) && !rated.has(number) && !isNotApplicable(number),
   );
@@ -116,6 +117,8 @@ function resolveReport(source, defaults, resolveParent) {
     },
     // The criteria that the parent rates. `validateReport` reads it, so the two cannot drift.
     parentRates,
+    // Every criterion this component rates, its own and inherited, for a component that inherits from it.
+    ratedCriteria: [...criteria, ...inheritedCriteria.map(({ number }) => parentRated.get(number))],
     playwright: [...playwright],
     unaccounted: WCAG_CRITERIA.filter(
       ({ number }) =>
