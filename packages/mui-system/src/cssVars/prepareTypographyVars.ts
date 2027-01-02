@@ -10,8 +10,11 @@ export default function prepareTypographyVars<T extends Record<string, any>>(typ
   entries.forEach((entry) => {
     const [key, value] = entry;
     if (typeof value === 'object') {
+      const fontSize = value.fontSize || '';
+      const lineHeight = value.lineHeight ? `/${value.lineHeight}` : '';
+      const fontFamily = value.fontFamily || '';
       vars[key] =
-        `${value.fontStyle ? `${value.fontStyle} ` : ''}${value.fontVariant ? `${value.fontVariant} ` : ''}${value.fontWeight ? `${value.fontWeight} ` : ''}${value.fontStretch ? `${value.fontStretch} ` : ''}${value.fontSize || ''}${value.lineHeight ? `/${value.lineHeight} ` : ''}${value.fontFamily || ''}`;
+        `${value.fontStyle ? `${value.fontStyle} ` : ''}${value.fontVariant ? `${value.fontVariant} ` : ''}${value.fontWeight ? `${value.fontWeight} ` : ''}${value.fontStretch ? `${value.fontStretch} ` : ''}${fontSize}${lineHeight}${(fontSize || lineHeight) && fontFamily ? ' ' : ''}${fontFamily}`;
     }
   });
   return vars as ExtractTypographyTokens<T>;
