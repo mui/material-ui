@@ -69,6 +69,7 @@ export interface UsePaginationItem {
   page: number | null;
   selected: boolean;
   disabled: boolean;
+  'aria-current'?: 'page' | undefined;
 }
 
 export interface UsePaginationResult {
