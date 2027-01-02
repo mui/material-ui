@@ -661,6 +661,21 @@ describe('createTheme', () => {
         expect(insetOf({ boxShadow: 'none' }).boxShadow).to.equal('none');
       });
 
+      it('draws every layer of a two-color focus ring inset', () => {
+        const boxShadow = '0 0 0 2px #fff, 0 0 0 4px #1976d2';
+        expect(insetOf({ boxShadow }).boxShadow).to.equal(
+          'inset 0 0 0 2px #fff, inset 0 0 0 4px #1976d2',
+        );
+      });
+
+      it('keeps inset layers and commas inside CSS functions intact', () => {
+        const inner = 'inset 0 0 0 1px rgba(0, 0, 0, 0.5)';
+        const outer = '0 0 0 3px var(--ring, rgb(0, 0, 255))';
+        expect(insetOf({ boxShadow: `${inner}, ${outer}` }).boxShadow).to.equal(
+          `${inner}, inset ${outer}`,
+        );
+      });
+
       it('merges insetOverrides over the derived inset ring', () => {
         const inside = insetOf({
           outlineOffset: 1,
