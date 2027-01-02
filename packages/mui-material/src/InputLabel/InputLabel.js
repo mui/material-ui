@@ -60,6 +60,9 @@ const InputLabelRoot = styled(FormLabel, {
     overflow: 'hidden',
     textOverflow: 'ellipsis',
     maxWidth: '100%',
+    // Keep the label on its own compositor layer, so it doesn't switch layers
+    // when another field animates, which makes its text flicker on Windows (#42329).
+    willChange: 'transform',
     variants: [
       {
         props: ({ ownerState }) => ownerState.formControl,
