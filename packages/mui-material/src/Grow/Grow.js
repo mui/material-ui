@@ -2,17 +2,8 @@
 import * as React from 'react';
 import PropTypes from 'prop-types';
 import elementAcceptingRef from '@mui/utils/elementAcceptingRef';
-import getReactElementRef from '@mui/utils/getReactElementRef';
 import Transition from '../internal/Transition';
-import useReducedMotion from '../transitions/useReducedMotion';
-import { useTheme } from '../zero-styled';
-import {
-  normalizedTransitionCallback,
-  getTransitionProps,
-  getTransitionChildStyle,
-  reflow,
-} from '../transitions/utils';
-import useForkRef from '../utils/useForkRef';
+import useStyleTransition from '../internal/useStyleTransition';
 
 function getScale(value) {
   return `scale(${value}, ${value ** 2})`;
@@ -32,188 +23,56 @@ const hiddenStyles = { opacity: 0, transform: getScale(0.75), visibility: 'hidde
  * [Popover](/material-ui/react-popover/) components.
  */
 const Grow = React.forwardRef(function Grow(props, ref) {
-  const {
-    addEndListener,
-    appear = true,
-    children,
-    disablePrefersReducedMotion = false,
-    easing,
-    in: inProp,
-    onEnter,
-    onEntered,
-    onEntering,
-    onExit,
-    onExited,
-    onExiting,
-    style,
-    timeout = 'auto',
-    ...other
-  } = props;
+  const { appear = true, disablePrefersReducedMotion = false, timeout = 'auto', ...other } = props;
   const autoTimeout = React.useRef(null);
-  const theme = useTheme();
-  const reducedMotion = useReducedMotion(theme.motion.reducedMotion, disablePrefersReducedMotion);
 
-  const nodeRef = React.useRef(null);
-  const handleRef = useForkRef(nodeRef, getReactElementRef(children), ref);
-
-  const handleEntering = normalizedTransitionCallback(nodeRef, onEntering);
-
-  const handleEnter = normalizedTransitionCallback(nodeRef, (node, isAppearing) => {
-    if (!reducedMotion.shouldReduceMotion) {
-      reflow(node); // Force layout so the animation starts from the initial styles.
-    }
-
-    const {
-      duration: transitionDuration,
-      delay,
-      easing: transitionTimingFunction,
-    } = getTransitionProps(
-      { style, timeout, easing },
-      {
-        mode: 'enter',
-      },
-    );
-
-    let duration;
+  const startTransition = (node, mode, transitionProps, reducedMotion, theme) => {
+    let { duration } = transitionProps;
+    autoTimeout.current = null;
     if (timeout === 'auto' && !reducedMotion.shouldReduceMotion) {
       duration = theme.transitions.getAutoHeightDuration(node.clientHeight);
       autoTimeout.current = duration;
-    } else {
-      duration = transitionDuration;
-      autoTimeout.current = null;
     }
     const transitionTiming = reducedMotion.getTransitionTiming({
       duration,
-      delay,
+      delay: transitionProps.delay,
     });
+    const scaleDuration = (factor) =>
+      typeof transitionTiming.duration === 'string'
+        ? transitionTiming.duration
+        : transitionTiming.duration * factor;
 
     node.style.transition = [
-      theme.transitions.create('opacity', {
-        duration: transitionTiming.duration,
-        delay: transitionTiming.delay,
-      }),
+      theme.transitions.create('opacity', transitionTiming),
       theme.transitions.create('transform', {
-        duration:
-          typeof transitionTiming.duration === 'string'
-            ? transitionTiming.duration
-            : transitionTiming.duration * 0.666,
-        delay: transitionTiming.delay,
-        easing: transitionTimingFunction,
-      }),
-    ].join(',');
-
-    if (onEnter) {
-      onEnter(node, isAppearing);
-    }
-  });
-
-  const handleEntered = normalizedTransitionCallback(nodeRef, onEntered);
-
-  const handleExiting = normalizedTransitionCallback(nodeRef, onExiting);
-
-  const handleExit = normalizedTransitionCallback(nodeRef, (node) => {
-    const {
-      duration: transitionDuration,
-      delay,
-      easing: transitionTimingFunction,
-    } = getTransitionProps(
-      { style, timeout, easing },
-      {
-        mode: 'exit',
-      },
-    );
-
-    let duration;
-    if (timeout === 'auto' && !reducedMotion.shouldReduceMotion) {
-      duration = theme.transitions.getAutoHeightDuration(node.clientHeight);
-      autoTimeout.current = duration;
-    } else {
-      duration = transitionDuration;
-      autoTimeout.current = null;
-    }
-    const transitionTiming = reducedMotion.getTransitionTiming({
-      duration,
-      delay,
-    });
-
-    node.style.transition = [
-      theme.transitions.create('opacity', {
-        duration: transitionTiming.duration,
-        delay: transitionTiming.delay,
-      }),
-      theme.transitions.create('transform', {
-        duration:
-          typeof transitionTiming.duration === 'string'
-            ? transitionTiming.duration
-            : transitionTiming.duration * 0.666,
+        duration: scaleDuration(0.666),
         delay:
-          transitionTiming.delay ||
-          (typeof transitionTiming.duration === 'string'
-            ? transitionTiming.duration
-            : transitionTiming.duration * 0.333),
-        easing: transitionTimingFunction,
+          mode === 'exit' ? transitionTiming.delay || scaleDuration(0.333) : transitionTiming.delay,
+        easing: transitionProps.easing,
       }),
     ].join(',');
 
-    node.style.opacity = 0;
-    node.style.transform = getScale(0.75);
-
-    if (onExit) {
-      onExit(node);
+    if (mode === 'exit') {
+      node.style.opacity = 0;
+      node.style.transform = getScale(0.75);
     }
-  });
+  };
 
-  const handleExited = normalizedTransitionCallback(nodeRef, (node) => {
-    node.style.transition = '';
-
-    if (onExited) {
-      onExited(node);
-    }
-  });
-
-  const handleAddEndListener = addEndListener
-    ? (next) => {
-        addEndListener(nodeRef.current, next);
-      }
-    : undefined;
-
-  return (
-    <Transition
-      appear={appear}
-      in={inProp}
-      nodeRef={nodeRef}
-      onEnter={handleEnter}
-      onEntered={handleEntered}
-      onEntering={handleEntering}
-      onExit={handleExit}
-      onExited={handleExited}
-      onExiting={handleExiting}
-      addEndListener={handleAddEndListener}
-      getAutoTimeout={timeout === 'auto' ? () => autoTimeout.current : undefined}
-      reduceMotion={reducedMotion.shouldReduceMotion}
-      timeout={timeout === 'auto' ? null : timeout}
-      {...other}
-    >
-      {(state, { ownerState, ...restChildProps }) => {
-        // Do not pass ownerState to a DOM child. ownerState is only for
-        // Material UI styling, and React would treat it as an invalid DOM attribute.
-        const childStyle = getTransitionChildStyle(
-          state,
-          inProp,
-          styles,
-          hiddenStyles,
-          style,
-          children.props.style,
-        );
-
-        return React.cloneElement(children, {
-          style: childStyle,
-          ref: handleRef,
-          ...restChildProps,
-        });
-      }}
-    </Transition>
+  const rootProps = useStyleTransition(
+    {
+      appear,
+      disablePrefersReducedMotion,
+      timeout,
+      getAutoTimeout: timeout === 'auto' ? () => autoTimeout.current : undefined,
+      ...other,
+    },
+    ref,
+    styles,
+    hiddenStyles,
+    startTransition,
   );
+
+  return <Transition {...rootProps} />;
 });
 
 Grow.propTypes /* remove-proptypes */ = {
@@ -260,31 +119,6 @@ Grow.propTypes /* remove-proptypes */ = {
    * If `true`, the component will transition in.
    */
   in: PropTypes.bool,
-  /**
-   * @ignore
-   */
-  onEnter: PropTypes.func,
-  /**
-   * @ignore
-   */
-  onEntered: PropTypes.func,
-  /**
-   * @ignore
-   */
-  onEntering: PropTypes.func,
-  /**
-   * @ignore
-   */
-  onExit: PropTypes.func,
-  /**
-   * @ignore
-   */
-  onExited: PropTypes.func,
-  /**
-   * @ignore
-   */
-  onExiting: PropTypes.func,
-  style: PropTypes.object,
   /**
    * The duration for the transition, in milliseconds.
    * You may specify a single timeout for all transitions, or individually with an object.
