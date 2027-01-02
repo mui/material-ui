@@ -41,16 +41,17 @@ function prepareCssVars<T extends DefaultCssVarsTheme, ThemeVars extends Record<
   const colorSchemesMap: Record<string, { css: Record<string, string | number>; vars: ThemeVars }> =
     {};
   const { [defaultColorScheme]: defaultScheme, ...otherColorSchemes } = colorSchemes;
-  Object.entries(otherColorSchemes || {}).forEach(([key, scheme]) => {
+  const parseColorScheme = (key: string, scheme: Record<string, any>) => {
     const { vars, css, varsWithDefaults } = cssVarsParser<ThemeVars>(scheme, parserConfig);
     themeVars = deepmerge(themeVars, varsWithDefaults);
     colorSchemesMap[key] = { css, vars };
+  };
+  Object.entries(otherColorSchemes || {}).forEach(([key, scheme]) => {
+    parseColorScheme(key, scheme);
   });
   if (defaultScheme) {
     // default color scheme vars should be merged last to set as default
-    const { css, vars, varsWithDefaults } = cssVarsParser<ThemeVars>(defaultScheme, parserConfig);
-    themeVars = deepmerge(themeVars, varsWithDefaults);
-    colorSchemesMap[defaultColorScheme] = { css, vars };
+    parseColorScheme(defaultColorScheme, defaultScheme);
   }
 
   function defaultGetSelector(
@@ -110,27 +111,22 @@ function prepareCssVars<T extends DefaultCssVarsTheme, ThemeVars extends Record<
 
     const { [colorScheme]: defaultSchemeVal, ...other } = colorSchemesMap;
 
+    const insertColorSchemeStyleSheet = (key: string, css: Record<string, string | number>) => {
+      const cssColorScheme = colorSchemes[key]?.palette?.mode;
+      const finalCss =
+        !disableCssColorScheme && cssColorScheme
+          ? { colorScheme: cssColorScheme, ...css }
+          : { ...css };
+      insertStyleSheet(getSelector(key as keyof T['colorSchemes'], { ...finalCss }), finalCss);
+    };
+
     if (defaultSchemeVal) {
       // default color scheme has to come before other color schemes
-      const { css } = defaultSchemeVal;
-      const cssColorSheme = colorSchemes[colorScheme]?.palette?.mode;
-      const finalCss =
-        !disableCssColorScheme && cssColorSheme
-          ? { colorScheme: cssColorSheme, ...css }
-          : { ...css };
-      insertStyleSheet(
-        getSelector(colorScheme as keyof T['colorSchemes'], { ...finalCss }),
-        finalCss,
-      );
+      insertColorSchemeStyleSheet(colorScheme, defaultSchemeVal.css);
     }
 
     Object.entries(other).forEach(([key, { css }]) => {
-      const cssColorSheme = colorSchemes[key]?.palette?.mode;
-      const finalCss =
-        !disableCssColorScheme && cssColorSheme
-          ? { colorScheme: cssColorSheme, ...css }
-          : { ...css };
-      insertStyleSheet(getSelector(key as keyof T['colorSchemes'], { ...finalCss }), finalCss);
+      insertColorSchemeStyleSheet(key, css);
     });
 
     if (enableContrastVars) {
