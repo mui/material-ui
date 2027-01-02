@@ -10,7 +10,7 @@ import capitalize from '../utils/capitalize';
 import ButtonBase from '../ButtonBase';
 import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
-import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
+import getSimplePaletteEntries from '../utils/getSimplePaletteEntries';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import rootShouldForwardProp from '../styles/rootShouldForwardProp';
 import chipClasses, { getChipUtilityClass } from './chipClasses';
@@ -163,23 +163,21 @@ const ChipRoot = styled('div', {
             },
           },
         },
-        ...Object.entries(theme.palette)
-          .filter(createSimplePaletteValueFilter(['contrastText']))
-          .map(([color]) => {
-            return {
-              props: { color },
-              style: {
-                backgroundColor: (theme.vars || theme).palette[color].main,
-                color: (theme.vars || theme).palette[color].contrastText,
-                [`& .${chipClasses.deleteIcon}`]: {
-                  color: theme.alpha((theme.vars || theme).palette[color].contrastText, 0.7),
-                  '&:hover, &:active': {
-                    color: (theme.vars || theme).palette[color].contrastText,
-                  },
+        ...getSimplePaletteEntries(theme.palette, 'contrastText').map(([color]) => {
+          return {
+            props: { color },
+            style: {
+              backgroundColor: (theme.vars || theme).palette[color].main,
+              color: (theme.vars || theme).palette[color].contrastText,
+              [`& .${chipClasses.deleteIcon}`]: {
+                color: theme.alpha((theme.vars || theme).palette[color].contrastText, 0.7),
+                '&:hover, &:active': {
+                  color: (theme.vars || theme).palette[color].contrastText,
                 },
               },
-            };
-          }),
+            },
+          };
+        }),
         {
           props: (props) => props.iconColor === props.color,
           style: {
@@ -207,18 +205,16 @@ const ChipRoot = styled('div', {
             },
           },
         },
-        ...Object.entries(theme.palette)
-          .filter(createSimplePaletteValueFilter(['dark']))
-          .map(([color]) => {
-            return {
-              props: { color, onDelete: true },
-              style: !theme.focusVisible && {
-                [`&.${chipClasses.focusVisible}`]: {
-                  background: (theme.vars || theme).palette[color].dark,
-                },
+        ...getSimplePaletteEntries(theme.palette, 'dark').map(([color]) => {
+          return {
+            props: { color, onDelete: true },
+            style: !theme.focusVisible && {
+              [`&.${chipClasses.focusVisible}`]: {
+                background: (theme.vars || theme).palette[color].dark,
               },
-            };
-          }),
+            },
+          };
+        }),
         {
           props: { clickable: true },
           style: {
@@ -244,21 +240,19 @@ const ChipRoot = styled('div', {
             },
           },
         },
-        ...Object.entries(theme.palette)
-          .filter(createSimplePaletteValueFilter(['dark']))
-          .map(([color]) => ({
-            props: { color, clickable: true },
-            style: {
-              '&:hover': {
+        ...getSimplePaletteEntries(theme.palette, 'dark').map(([color]) => ({
+          props: { color, clickable: true },
+          style: {
+            '&:hover': {
+              backgroundColor: (theme.vars || theme).palette[color].dark,
+            },
+            ...(!theme.focusVisible && {
+              [`&.${chipClasses.focusVisible}`]: {
                 backgroundColor: (theme.vars || theme).palette[color].dark,
               },
-              ...(!theme.focusVisible && {
-                [`&.${chipClasses.focusVisible}`]: {
-                  backgroundColor: (theme.vars || theme).palette[color].dark,
-                },
-              }),
-            },
-          })),
+            }),
+          },
+        })),
         {
           props: { variant: 'outlined' },
           style: {
@@ -301,8 +295,7 @@ const ChipRoot = styled('div', {
             },
           },
         },
-        ...Object.entries(theme.palette)
-          .filter(createSimplePaletteValueFilter()) // no need to check for mainChannel as it's calculated from main
+        ...getSimplePaletteEntries(theme.palette) // no need to check for mainChannel as it's calculated from main
           .map(([color]) => ({
             props: { variant: 'outlined', color },
             style: {

@@ -9,7 +9,7 @@ import fabClasses, { getFabUtilityClass } from './fabClasses';
 import rootShouldForwardProp from '../styles/rootShouldForwardProp';
 import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
-import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
+import getSimplePaletteEntries from '../utils/getSimplePaletteEntries';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import { getTransitionStyles } from '../transitions/utils';
 
@@ -140,8 +140,7 @@ const FabRoot = styled(ButtonBase, {
   })),
   memoTheme(({ theme }) => ({
     variants: [
-      ...Object.entries(theme.palette)
-        .filter(createSimplePaletteValueFilter(['dark', 'contrastText'])) // check all the used fields in the style below
+      ...getSimplePaletteEntries(theme.palette, 'dark', 'contrastText') // check all the used fields in the style below
         .map(([color]) => ({
           props: { color },
           style: {

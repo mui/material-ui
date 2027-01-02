@@ -8,7 +8,7 @@ import InputBase from '../InputBase';
 import rootShouldForwardProp from '../styles/rootShouldForwardProp';
 import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
-import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
+import getSimplePaletteEntries from '../utils/getSimplePaletteEntries';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import inputLabelClasses from '../InputLabel/inputLabelClasses';
 import inputClasses, { getInputUtilityClass } from './inputClasses';
@@ -127,16 +127,14 @@ const InputRoot = styled(InputBaseRoot, {
             },
           },
         },
-        ...Object.entries(theme.palette)
-          .filter(createSimplePaletteValueFilter())
-          .map(([color]) => ({
-            props: { color, disableUnderline: false },
-            style: {
-              '&::after': {
-                borderBottom: `2px solid ${(theme.vars || theme).palette[color].main}`,
-              },
+        ...getSimplePaletteEntries(theme.palette).map(([color]) => ({
+          props: { color, disableUnderline: false },
+          style: {
+            '&::after': {
+              borderBottom: `2px solid ${(theme.vars || theme).palette[color].main}`,
             },
-          })),
+          },
+        })),
       ],
     };
   }),

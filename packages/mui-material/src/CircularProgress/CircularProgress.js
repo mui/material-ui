@@ -8,7 +8,7 @@ import { keyframes, css, styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import capitalize from '../utils/capitalize';
-import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
+import getSimplePaletteEntries from '../utils/getSimplePaletteEntries';
 import { getReducedMotionStyles, getTransitionStyles } from '../transitions/utils';
 import { getCircularProgressUtilityClass } from './circularProgressClasses';
 
@@ -126,14 +126,12 @@ const CircularProgressRoot = styled('span', {
               },
             ]
           : []),
-        ...Object.entries(theme.palette)
-          .filter(createSimplePaletteValueFilter())
-          .map(([color]) => ({
-            props: { color },
-            style: {
-              color: (theme.vars || theme).palette[color].main,
-            },
-          })),
+        ...getSimplePaletteEntries(theme.palette).map(([color]) => ({
+          props: { color },
+          style: {
+            color: (theme.vars || theme).palette[color].main,
+          },
+        })),
       ],
     };
   }),

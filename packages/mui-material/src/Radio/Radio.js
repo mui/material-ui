@@ -14,7 +14,7 @@ import radioClasses, { getRadioUtilityClass } from './radioClasses';
 import rootShouldForwardProp from '../styles/rootShouldForwardProp';
 import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
-import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
+import getSimplePaletteEntries from '../utils/getSimplePaletteEntries';
 import useSlot from '../utils/useSlot';
 import { useDefaultProps } from '../DefaultPropsProvider';
 
@@ -68,29 +68,25 @@ const RadioRoot = styled(SwitchBase, {
           },
         },
       },
-      ...Object.entries(theme.palette)
-        .filter(createSimplePaletteValueFilter())
-        .map(([color]) => ({
-          props: { color, disabled: false, disableRipple: false },
-          style: {
-            '&:hover': {
-              backgroundColor: theme.alpha(
-                (theme.vars || theme).palette[color].main,
-                (theme.vars || theme).palette.action.hoverOpacity,
-              ),
-            },
+      ...getSimplePaletteEntries(theme.palette).map(([color]) => ({
+        props: { color, disabled: false, disableRipple: false },
+        style: {
+          '&:hover': {
+            backgroundColor: theme.alpha(
+              (theme.vars || theme).palette[color].main,
+              (theme.vars || theme).palette.action.hoverOpacity,
+            ),
           },
-        })),
-      ...Object.entries(theme.palette)
-        .filter(createSimplePaletteValueFilter())
-        .map(([color]) => ({
-          props: { color, disabled: false },
-          style: {
-            [`&.${radioClasses.checked}`]: {
-              color: (theme.vars || theme).palette[color].main,
-            },
+        },
+      })),
+      ...getSimplePaletteEntries(theme.palette).map(([color]) => ({
+        props: { color, disabled: false },
+        style: {
+          [`&.${radioClasses.checked}`]: {
+            color: (theme.vars || theme).palette[color].main,
           },
-        })),
+        },
+      })),
       {
         // Should be last to override other colors
         props: { disableRipple: false },

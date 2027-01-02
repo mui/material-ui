@@ -8,7 +8,7 @@ import { useFormControlState } from '../FormControl/useFormControl';
 import rootShouldForwardProp from '../styles/rootShouldForwardProp';
 import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
-import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
+import getSimplePaletteEntries from '../utils/getSimplePaletteEntries';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import outlinedInputClasses, { getOutlinedInputUtilityClass } from './outlinedInputClasses';
 import selectClasses from '../Select/selectClasses';
@@ -64,16 +64,14 @@ const OutlinedInputRoot = styled(InputBaseRoot, {
         borderWidth: 2,
       },
       variants: [
-        ...Object.entries(theme.palette)
-          .filter(createSimplePaletteValueFilter())
-          .map(([color]) => ({
-            props: { color },
-            style: {
-              [`&.${outlinedInputClasses.focused} .${outlinedInputClasses.notchedOutline}`]: {
-                borderColor: (theme.vars || theme).palette[color].main,
-              },
+        ...getSimplePaletteEntries(theme.palette).map(([color]) => ({
+          props: { color },
+          style: {
+            [`&.${outlinedInputClasses.focused} .${outlinedInputClasses.notchedOutline}`]: {
+              borderColor: (theme.vars || theme).palette[color].main,
             },
-          })),
+          },
+        })),
         {
           props: {}, // to override the above style
           style: {

@@ -7,7 +7,7 @@ import { useFormControlState } from '../FormControl/useFormControl';
 import capitalize from '../utils/capitalize';
 import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
-import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
+import getSimplePaletteEntries from '../utils/getSimplePaletteEntries';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import formLabelClasses, { getFormLabelUtilityClasses } from './formLabelClasses';
 
@@ -48,16 +48,14 @@ export const FormLabelRoot = styled('label', {
     padding: 0,
     position: 'relative',
     variants: [
-      ...Object.entries(theme.palette)
-        .filter(createSimplePaletteValueFilter())
-        .map(([color]) => ({
-          props: { color },
-          style: {
-            [`&.${formLabelClasses.focused}`]: {
-              color: (theme.vars || theme).palette[color].main,
-            },
+      ...getSimplePaletteEntries(theme.palette).map(([color]) => ({
+        props: { color },
+        style: {
+          [`&.${formLabelClasses.focused}`]: {
+            color: (theme.vars || theme).palette[color].main,
           },
-        })),
+        },
+      })),
       {
         props: {},
         style: {

@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 import clsx from 'clsx';
 import composeClasses from '@mui/utils/composeClasses';
 import capitalize from '../utils/capitalize';
-import createSimplePaletteValueFilter from '../utils/createSimplePaletteValueFilter';
+import getSimplePaletteEntries from '../utils/getSimplePaletteEntries';
 import SwitchBase from '../internal/SwitchBase';
 import { styled } from '../zero-styled';
 import memoTheme from '../utils/memoTheme';
@@ -180,8 +180,7 @@ const SwitchSwitchBase = styled(SwitchBase, {
       },
     },
     variants: [
-      ...Object.entries(theme.palette)
-        .filter(createSimplePaletteValueFilter(['light'])) // check all the used fields in the style below
+      ...getSimplePaletteEntries(theme.palette, 'light') // check all the used fields in the style below
         .map(([color]) => ({
           props: { color },
           style: {
