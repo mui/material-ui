@@ -124,6 +124,16 @@ After 1.0 second, you can display a loader to keep user's flow of thought uninte
 
 {{"component": "file://./demos/delaying-appearance/index.ts"}}
 
+## Right-to-left
+
+In a right-to-left app, the determinate and buffer variants of `LinearProgress` fill from right to left.
+Some progress bars, such as media playback progress, should keep filling from left to right.
+Set `dir="ltr"` on the component to opt out of mirroring, or `dir="rtl"` to opt in within a left-to-right app:
+
+```jsx
+<LinearProgress variant="determinate" value={50} dir="ltr" />
+```
+
 ## Accessibility
 
 Progress bars must be given an accessible name by either setting `aria-labelledby` that points to the `id` of a visible text label, or using the `aria-label` attribute.
