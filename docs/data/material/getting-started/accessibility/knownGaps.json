@@ -138,5 +138,11 @@
       { "component": "IconButton", "note": "`loading`" }
     ],
     "workaround": "Move focus to a nearby element before you set `loading`, and back when it ends"
+  },
+  {
+    "gap": "A temporary Drawer has no accessible name by default. A label on the root does not name the dialog on the paper",
+    "criteria": ["4.1.2"],
+    "affected": ["Drawer"],
+    "workaround": "Set `aria-labelledby` or `aria-label` on `slotProps.paper` for Drawer and SwipeableDrawer"
   }
 ]
