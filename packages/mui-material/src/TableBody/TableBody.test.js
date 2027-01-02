@@ -40,5 +40,21 @@ describe('<TableBody />', () => {
       const { container } = render(<TableBody component="div" />);
       expect(container.firstChild).to.have.attribute('role', 'rowgroup');
     });
+
+    it('keeps an explicit role and merges root classes on a custom component', () => {
+      render(
+        <TableBody
+          component="div"
+          role="group"
+          classes={{ root: 'body-root' }}
+          className="custom"
+        />,
+      );
+
+      const group = screen.getByRole('group');
+      expect(group).to.have.class(classes.root);
+      expect(group).to.have.class('body-root');
+      expect(group).to.have.class('custom');
+    });
   });
 });

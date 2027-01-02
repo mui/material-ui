@@ -95,6 +95,10 @@ const useExternalDocumentation: Record<string, '*' | readonly string[]> = {
     'variant',
   ],
   Tab: ['disableRipple'],
+  // The table sections read these props in getTableSectionProps.
+  TableBody: ['className', 'component'],
+  TableFooter: ['className', 'component'],
+  TableHead: ['className', 'component'],
   TextField: ['margin'],
   ToggleButton: ['disableRipple'],
 };
