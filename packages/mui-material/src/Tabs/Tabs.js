@@ -724,13 +724,13 @@ const Tabs = React.forwardRef(function Tabs(inProps, ref) {
       };
 
       const handleScrollButtonStart = (entries) => {
-        setDisplayStartScroll(!entries[0].isIntersecting);
+        setDisplayStartScroll(!entries[entries.length - 1].isIntersecting);
       };
       const firstObserver = new IntersectionObserver(handleScrollButtonStart, observerOptions);
       firstObserver.observe(firstTab);
 
       const handleScrollButtonEnd = (entries) => {
-        setDisplayEndScroll(!entries[0].isIntersecting);
+        setDisplayEndScroll(!entries[entries.length - 1].isIntersecting);
       };
       const lastObserver = new IntersectionObserver(handleScrollButtonEnd, observerOptions);
       lastObserver.observe(lastTab);
