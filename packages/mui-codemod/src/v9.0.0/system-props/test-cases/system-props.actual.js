@@ -63,3 +63,15 @@ function Copyright(props) {
 // Dynamic color values (expression, not string literal)
 <Typography color={dynamicColor} mb={2}>Dynamic</Typography>;
 <Link color={linkColor} href="#">Dynamic Link</Link>;
+
+// CSS color keywords
+<Typography color="white">White</Typography>;
+<Typography color={'red'} variant="h6">Red</Typography>;
+<Typography color="currentColor" mb={2}>Current color</Typography>;
+<Typography color="initial">Initial</Typography>;
+<DialogContentText color="black">Black</DialogContentText>;
+<TimelineContent color="grey">Grey</TimelineContent>;
+
+// Possible custom palette color, and a color that Link supports
+<Typography color="violet">Custom palette color</Typography>;
+<Link color="white" href="#">White Link</Link>;

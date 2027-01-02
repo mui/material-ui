@@ -141,6 +141,25 @@ const components = [
   'TimelineOppositeContent',
 ];
 
+// Common CSS color names, and the CSS keywords that are valid for the `color` property.
+// The list is short on purpose: the codemod can't read the theme, and less common names,
+// such as `violet`, are more likely to be custom palette colors, which only work in the `color` prop.
+const cssColorKeywords = [
+  'white',
+  'black',
+  'gray',
+  'grey',
+  'red',
+  'currentColor',
+  'currentcolor',
+  'inherit',
+  'initial',
+  'revert',
+  'revert-layer',
+  'transparent',
+  'unset',
+];
+
 /**
  * @param {import('jscodeshift').FileInfo} file
  * @param {import('jscodeshift').API} api
@@ -157,7 +176,7 @@ export default function removeSystemProps(file, api, options) {
   const typographyColorMatcher = {
     matcher: (key, val) =>
       key !== 'color' ||
-      val.value === 'inherit' ||
+      cssColorKeywords.includes(val.value) ||
       val.value?.includes('.') ||
       val.value === 'divider' ||
       val.value?.startsWith('#') ||
