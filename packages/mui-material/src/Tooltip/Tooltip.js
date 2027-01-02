@@ -211,15 +211,6 @@ export function testReset() {
   hystersisTimer.clear();
 }
 
-function composeEventHandler(handler, eventHandler) {
-  return (event, ...params) => {
-    if (eventHandler) {
-      eventHandler(event, ...params);
-    }
-    handler(event, ...params);
-  };
-}
-
 const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
   const props = useDefaultProps({ props: inProps, name: 'MuiTooltip' });
   const {
@@ -503,10 +494,7 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
   const detectTouchStart = (event) => {
     ignoreNonTouchEvents.current = true;
 
-    const childrenProps = children.props;
-    if (childrenProps.onTouchStart) {
-      childrenProps.onTouchStart(event);
-    }
+    children.props.onTouchStart?.(event);
   };
 
   const handleTouchStart = (event) => {
@@ -526,9 +514,7 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
   };
 
   const handleTouchEnd = (event) => {
-    if (children.props.onTouchEnd) {
-      children.props.onTouchEnd(event);
-    }
+    children.props.onTouchEnd?.(event);
 
     stopTouchInteraction();
     leaveTimer.start(leaveTouchDelay, () => {
@@ -566,10 +552,7 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
   }
 
   const handleMouseMove = (event) => {
-    const childrenProps = children.props;
-    if (childrenProps.onMouseMove) {
-      childrenProps.onMouseMove(event);
-    }
+    children.props.onMouseMove?.(event);
 
     cursorPosition = { x: event.clientX, y: event.clientY };
 
@@ -624,11 +607,14 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
   }
 
   if (!disableHoverListener) {
-    childrenProps.onMouseOver = composeEventHandler(
-      handleTriggerMouseOver,
+    childrenProps.onMouseOver = createChainedFunction(
       childrenProps.onMouseOver,
+      handleTriggerMouseOver,
     );
-    childrenProps.onMouseLeave = composeEventHandler(handleMouseLeave, childrenProps.onMouseLeave);
+    childrenProps.onMouseLeave = createChainedFunction(
+      childrenProps.onMouseLeave,
+      handleMouseLeave,
+    );
 
     if (!disableInteractive) {
       interactiveWrapperListeners.onMouseOver = handleInteractiveWrapperMouseOver;
@@ -637,8 +623,8 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
   }
 
   if (!disableFocusListener) {
-    childrenProps.onFocus = composeEventHandler(handleFocus, childrenProps.onFocus);
-    childrenProps.onBlur = composeEventHandler(handleBlur, childrenProps.onBlur);
+    childrenProps.onFocus = createChainedFunction(childrenProps.onFocus, handleFocus);
+    childrenProps.onBlur = createChainedFunction(childrenProps.onBlur, handleBlur);
 
     if (!disableInteractive) {
       interactiveWrapperListeners.onFocus = handleFocus;
