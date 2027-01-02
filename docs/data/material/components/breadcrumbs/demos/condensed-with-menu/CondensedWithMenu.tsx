@@ -8,6 +8,9 @@ import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
 
 export default function CondensedWithMenu() {
   // @focus-start @padding 1
+  const id = React.useId();
+  const buttonId = `${id}-button`;
+  const menuId = `${id}-menu`;
   const [anchorEl, setAnchorEl] = React.useState<HTMLButtonElement | null>(null);
   const open = Boolean(anchorEl);
 
@@ -27,7 +30,12 @@ export default function CondensedWithMenu() {
         anchorEl={anchorEl}
         open={open}
         onClose={handleClose}
-        aria-labelledby="with-menu-demo-breadcrumbs"
+        slotProps={{
+          list: {
+            id: menuId,
+            'aria-labelledby': buttonId,
+          },
+        }}
       >
         <MenuItem onClick={handleClose}>Breadcrumb 2</MenuItem>
         <MenuItem onClick={handleClose}>Breadcrumb 3</MenuItem>
@@ -37,7 +45,16 @@ export default function CondensedWithMenu() {
         <Link color="primary" href="#condensed-with-menu">
           Breadcrumb 1
         </Link>
-        <IconButton color="primary" size="small" onClick={handleClick}>
+        <IconButton
+          id={buttonId}
+          color="primary"
+          size="small"
+          aria-label="More breadcrumbs"
+          aria-controls={open ? menuId : undefined}
+          aria-haspopup="true"
+          aria-expanded={open}
+          onClick={handleClick}
+        >
           <MoreHorizIcon />
         </IconButton>
         <Link color="primary" href="#condensed-with-menu">
