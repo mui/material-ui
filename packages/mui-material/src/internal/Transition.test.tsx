@@ -266,6 +266,16 @@ describe('<Transition />', () => {
       expect(onEntered.callCount).to.equal(1);
     });
 
+    it('uses timeout.appear=0 instead of falling back to timeout.enter', () => {
+      const onEntered = spy();
+      render(
+        <TestHarness in appear timeout={{ appear: 0, enter: 150 }} handlers={{ onEntered }} />,
+      );
+      expect(onEntered.callCount).to.equal(0);
+      clock.tick(0);
+      expect(onEntered.callCount).to.equal(1);
+    });
+
     it('timeout=null with addEndListener relies entirely on the listener', () => {
       const onEntered = spy();
       let done: (() => void) | null = null;
@@ -408,6 +418,41 @@ describe('<Transition />', () => {
       } finally {
         clearTimeoutSpy.restore();
       }
+    });
+
+    it('ignores repeated addEndListener completions and preserves subsequent exit completion', () => {
+      const onEntered = spy();
+      const onExited = spy();
+      const completions: Array<() => void> = [];
+      const addEndListener = (_node: HTMLElement, next: () => void) => {
+        completions.push(next);
+      };
+      const { setProps } = render(
+        <TestHarness
+          in={false}
+          timeout={null}
+          addEndListener={addEndListener}
+          handlers={{ onEntered, onExited }}
+        />,
+      );
+
+      setProps({ in: true });
+      act(() => {
+        completions[0]();
+        completions[0]();
+      });
+      expect(onEntered.callCount).to.equal(1);
+
+      setProps({ in: false });
+      act(() => {
+        completions[0]();
+      });
+      expect(onExited.callCount).to.equal(0);
+
+      act(() => {
+        completions[1]();
+      });
+      expect(onExited.callCount).to.equal(1);
     });
   });
 

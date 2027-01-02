@@ -242,4 +242,24 @@ describe('useReducedMotion', () => {
     expect(changedValue).not.to.equal(stableValue);
     expect(screen.getByTestId('result')).to.have.attribute('data-should-reduce', 'true');
   });
+
+  it('re-reads media query state when returning to system mode after never', () => {
+    installMatchMedia(false);
+
+    const { setProps } = render(<Test mode="system" />);
+    expect(screen.getByTestId('result')).to.have.attribute('data-should-reduce', 'false');
+
+    setProps({ mode: 'never' });
+    expect(screen.getByTestId('result')).to.have.attribute('data-should-reduce', 'false');
+
+    Object.defineProperty(instance, 'matches', {
+      configurable: true,
+      value: true,
+    });
+
+    setProps({ mode: 'system' });
+    expect(screen.getByTestId('result')).to.have.attribute('data-should-reduce', 'true');
+    expect(screen.getByTestId('result')).to.have.attribute('data-duration', '0');
+    expect(screen.getByTestId('result')).to.have.attribute('data-delay', '0ms');
+  });
 });
