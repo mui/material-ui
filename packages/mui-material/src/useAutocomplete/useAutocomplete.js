@@ -21,7 +21,13 @@ function areArraysSame({ array1, array2, parser = (value) => value }) {
 
 // https://stackoverflow.com/questions/990904/remove-accents-diacritics-in-a-string-in-javascript
 function stripDiacritics(string) {
-  return string.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return (
+    string
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      // The Turkish dotless ı is a letter of its own, NFD doesn't split it.
+      .replace(/ı/g, 'i')
+  );
 }
 
 export function createFilterOptions(config = {}) {

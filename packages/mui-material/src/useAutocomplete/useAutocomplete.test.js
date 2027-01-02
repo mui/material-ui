@@ -251,6 +251,26 @@ describe('useAutocomplete', () => {
           options[2],
         ]);
       });
+
+      it('matches the Turkish dotless ı with i by default', () => {
+        const filterOptions = createFilterOptions();
+        const getOptionLabel = (option) => option;
+        const options = ['Işık', 'Kasım'];
+
+        ['ışık', 'IŞIK', 'isik'].forEach((inputValue) => {
+          expect(filterOptions(options, { inputValue, getOptionLabel })).to.deep.equal(['Işık']);
+        });
+        ['kasım', 'KASIM', 'kasim'].forEach((inputValue) => {
+          expect(filterOptions(options, { inputValue, getOptionLabel })).to.deep.equal(['Kasım']);
+        });
+      });
+
+      it('does not match the Turkish dotless ı with i when false', () => {
+        const filterOptions = createFilterOptions({ ignoreAccents: false });
+        const getOptionLabel = (option) => option;
+
+        expect(filterOptions(['Kasım'], { inputValue: 'kasim', getOptionLabel })).to.deep.equal([]);
+      });
     });
 
     describe('option: ignoreCase', () => {
