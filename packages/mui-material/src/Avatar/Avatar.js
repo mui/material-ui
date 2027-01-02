@@ -107,7 +107,7 @@ const AvatarFallback = styled(Person, {
   height: '75%',
 });
 
-function useLoaded(src, srcSet, crossOrigin, referrerPolicy) {
+function useLoaded(src, srcSet, sizes, crossOrigin, referrerPolicy) {
   const [loaded, setLoaded] = React.useState(false);
 
   React.useEffect(() => {
@@ -134,15 +134,20 @@ function useLoaded(src, srcSet, crossOrigin, referrerPolicy) {
     };
     image.crossOrigin = crossOrigin;
     image.referrerPolicy = referrerPolicy;
-    image.src = src;
+    if (sizes) {
+      image.sizes = sizes;
+    }
     if (srcSet) {
       image.srcset = srcSet;
+    }
+    if (src) {
+      image.src = src;
     }
 
     return () => {
       active = false;
     };
-  }, [crossOrigin, referrerPolicy, src, srcSet]);
+  }, [crossOrigin, referrerPolicy, sizes, src, srcSet]);
 
   return loaded;
 }
@@ -174,7 +179,7 @@ const Avatar = React.forwardRef(function Avatar(inProps, ref) {
   const { crossOrigin, referrerPolicy } =
     (typeof slotProps.img === 'function' ? slotProps.img(ownerState) : slotProps.img) ?? {};
   // Use a hook instead of onError on the img element to support server-side rendering.
-  const loaded = useLoaded(src, srcSet, crossOrigin, referrerPolicy);
+  const loaded = useLoaded(src, srcSet, sizes, crossOrigin, referrerPolicy);
   const hasImg = src || srcSet;
   const hasImgNotFailing = hasImg && loaded !== 'error';
 
