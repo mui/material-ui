@@ -25,6 +25,37 @@ describe('<ClickAwayListener />', () => {
     return result;
   }
 
+  it('keeps consecutive leading touches independent after a drag', () => {
+    const handleClickAway = spy();
+    render(
+      <ClickAwayListener onClickAway={handleClickAway} touchEvent="onTouchStart">
+        <span />
+      </ClickAwayListener>,
+    );
+    fireEvent.touchStart(document.body);
+    fireEvent.touchMove(document.body);
+    fireEvent.touchEnd(document.body);
+    fireEvent.touchStart(document.body);
+    expect(handleClickAway.callCount).to.equal(2);
+  });
+
+  it('allows mouse and touch input after a canceled drag', () => {
+    const handleClickAway = spy();
+    render(
+      <ClickAwayListener onClickAway={handleClickAway}>
+        <span />
+      </ClickAwayListener>,
+    );
+    fireEvent.touchStart(document.body);
+    fireEvent.touchMove(document.body);
+    fireEvent.touchCancel(document.body);
+    fireEvent.click(document.body);
+    expect(handleClickAway.callCount).to.equal(1);
+    fireEvent.touchStart(document.body);
+    fireEvent.touchEnd(document.body);
+    expect(handleClickAway.callCount).to.equal(2);
+  });
+
   it('should render the children', () => {
     const children = <span />;
     const { container } = render(

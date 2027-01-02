@@ -119,7 +119,7 @@ function ClickAwayListener(props: ClickAwayListenerProps): React.JSX.Element {
     }
 
     // Do not act if user performed touchmove
-    if (movedRef.current) {
+    if (event.type === 'touchend' && movedRef.current) {
       movedRef.current = false;
       return;
     }
@@ -166,16 +166,24 @@ function ClickAwayListener(props: ClickAwayListenerProps): React.JSX.Element {
       const mappedTouchEvent = mapEventPropToEvent(touchEvent);
       const doc = ownerDocument(nodeRef.current);
 
+      const handleTouchStart = () => {
+        movedRef.current = false;
+      };
       const handleTouchMove = () => {
         movedRef.current = true;
       };
 
       doc.addEventListener(mappedTouchEvent, handleClickAway);
-      doc.addEventListener('touchmove', handleTouchMove);
+      if (mappedTouchEvent === 'touchend') {
+        doc.addEventListener('touchstart', handleTouchStart);
+        doc.addEventListener('touchmove', handleTouchMove);
+      }
 
       return () => {
         doc.removeEventListener(mappedTouchEvent, handleClickAway);
+        doc.removeEventListener('touchstart', handleTouchStart);
         doc.removeEventListener('touchmove', handleTouchMove);
+        movedRef.current = false;
       };
     }
 
