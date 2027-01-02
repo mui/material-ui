@@ -207,7 +207,6 @@
     "/material-ui/discover-more/changelog": "Changelog",
     "/material-ui/design-resources": "Design resources",
     "/material-ui/design-resources/material-ui-for-figma": "Figma Design Kit",
-    "/material-ui/design-resources/material-ui-sync": "Figma Sync plugin",
-    "https://mui.com/store/?utm_source=docs&utm_medium=referral&utm_campaign=sidenav": "Template store"
+    "/material-ui/design-resources/material-ui-sync": "Figma Sync plugin"
   }
 }

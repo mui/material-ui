@@ -38,10 +38,11 @@ const faqData = [
     summary: 'The Design Kit got an update. How do I get it?',
     detail: (
       <React.Fragment>
-        We&apos;ll send you an email when a new release is available. You can access the item on the{' '}
-        <InternalLink href="https://mui.com/store/account/downloads/">download</InternalLink> page
-        of your store account and find a detailed description of the changes under
-        the&quot;Changelog&quot; tab on this page.
+        We&apos;ll send you an email when a new release is available. You can get it from the{' '}
+        <InternalLink href="https://console.mui.com/products/design-kits/downloads">
+          downloads
+        </InternalLink>{' '}
+        page of the MUI Console.
       </React.Fragment>
     ),
   },
@@ -64,15 +65,6 @@ const faqData = [
         clearly indicating that you are a member of the respective institution. An email from your
         official account which bears your signature is sufficient in most cases. For more
         information on how to qualify for a discount, please contact sales.
-      </React.Fragment>
-    ),
-  },
-  {
-    summary: 'Figma or Sketch?',
-    detail: (
-      <React.Fragment>
-        We aim to keep feature parity between the Figma and Sketch kits where possible. We have a
-        50% off coupon for past customers who want to switch between them.
       </React.Fragment>
     ),
   },

@@ -10,7 +10,6 @@ export type IconImageProps = {
     | 'product-core'
     | 'product-advanced'
     | 'product-toolpad'
-    | 'product-templates'
     | 'product-designkits'
     | 'pricing/x-plan-pro'
     | 'pricing/x-plan-premium'

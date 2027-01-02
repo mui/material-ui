@@ -781,7 +781,7 @@ The annual survey is one of the most important resources we have for deciding on
 We appreciate all the time you invested in answering our questions, and we can't stress enough how much we value your input.
 
 In 2021, we released the largest update that MUI has ever seen.
-We also began investing in complementary products, such as [MUI X](/x/), our [design kits](/design-kits/), and [premium templates](/templates/).
+We also began investing in complementary products, such as [MUI X](/x/), our [design kits](/design-kits/), and premium templates.
 
 Your feedback from this survey helped us to better understand the areas where we need to improve:
 

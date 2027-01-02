@@ -99,10 +99,6 @@ For how-to questions that don't involve making changes to the code base, please 
 
 Our documentation features [a collection of example projects](https://github.com/mui/material-ui/tree/master/examples).
 
-## Premium templates
-
-You can find complete templates and themes in the [MUI Store](https://mui.com/store/?utm_source=docs&utm_medium=referral&utm_campaign=readme-store).
-
 ## Contributing
 
 Read the [contributing guide](/CONTRIBUTING.md) to learn about our development process, how to propose bug fixes and improvements, and how to build and test your changes.

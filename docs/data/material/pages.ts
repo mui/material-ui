@@ -1,4 +1,3 @@
-import { standardNavIcons } from '@mui/internal-core-docs/AppLayout';
 import pagesApi from 'docs/data/material/pagesApi';
 import type { MuiPage } from '@mui/internal-core-docs/MuiPage';
 
@@ -433,11 +432,6 @@ const pages: MuiPage[] = [
         deprecated: true,
       },
     ],
-  },
-  {
-    pathname: 'https://mui.com/store/?utm_source=docs&utm_medium=referral&utm_campaign=sidenav',
-    title: 'Template store',
-    icon: standardNavIcons.WebIcon,
   },
 ];
 

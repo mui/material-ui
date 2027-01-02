@@ -65,13 +65,8 @@ const PRODUCTS = [
     href: ROUTES.productAdvanced,
   },
   {
-    name: 'Templates',
-    description: 'Fully built templates for your application.',
-    href: ROUTES.productTemplates,
-  },
-  {
     name: 'Design Kits',
-    description: 'Material UI components in your favorite design tool.',
+    description: 'Material UI components in Figma.',
     href: ROUTES.productDesignKits,
   },
 ];

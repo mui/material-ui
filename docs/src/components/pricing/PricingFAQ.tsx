@@ -178,18 +178,6 @@ const faqData = [
       </React.Fragment>
     ),
   },
-  {
-    summary: 'What is the validity of the Priority Support add-on?',
-    detail: (
-      <React.Fragment>
-        The Priority Support add-on is valid for 1 year from the date of purchase. It is same for
-        perpetual or annual license model.{' '}
-        <Link target="_blank" href="https://mui.com/legal/technical-support-sla/#support-plans">
-          Support plans.
-        </Link>
-      </React.Fragment>
-    ),
-  },
 ];
 
 const Accordion = styled(MuiAccordion)(({ theme }) => ({
@@ -281,7 +269,6 @@ export default function PricingFAQ() {
           {renderItem(5)}
           {renderItem(6)}
           {renderItem(7)}
-          {renderItem(8)}
         </Grid>
         <Grid size={{ xs: 12, md: 4 }}>
           <Paper

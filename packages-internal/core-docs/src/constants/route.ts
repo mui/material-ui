@@ -4,7 +4,6 @@ export const ROUTES = {
   productMaterial: '/material-ui/',
   productAdvanced: '/x/',
   productToolpad: '/toolpad/',
-  productTemplates: '/templates/',
   productDesignKits: '/design-kits/',
   careers: '/careers/',
   pricing: '/pricing/',
@@ -60,5 +59,5 @@ export const ROUTES = {
   rssFeed: '/feed/blog/rss.xml',
   handbook: 'https://mui-org.notion.site',
   privacyPolicy: 'https://mui.com/legal/privacy/',
-  store: 'https://mui.com/store/',
+  store: 'https://console.mui.com/products/mui-x',
 };

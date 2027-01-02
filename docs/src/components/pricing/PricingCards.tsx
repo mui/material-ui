@@ -282,17 +282,6 @@ export function PlanPrice(props: PlanPriceProps) {
     return '';
   };
 
-  const getProStoreUrl = (license: string, isMultiApp: boolean) => {
-    if (isMultiApp) {
-      return license === 'annual'
-        ? 'https://mui.com/store/items/mui-x-pro/?addons=mui-x-multi-app-license'
-        : 'https://mui.com/store/items/mui-x-pro-perpetual/?addons=mui-x-multi-app-license';
-    }
-    return license === 'annual'
-      ? 'https://mui.com/store/items/mui-x-pro/'
-      : 'https://mui.com/store/items/mui-x-pro-perpetual/';
-  };
-
   if (plan === 'pro') {
     const annualValue = 299;
     const perpetualValue = 657;
@@ -328,7 +317,7 @@ export function PlanPrice(props: PlanPriceProps) {
         price={mainDisplayValue}
         priceUnit={priceUnit}
         priceExplanation={getPriceExplanation(priceForExplanation)}
-        href={getProStoreUrl(licenseModel, multiApp)}
+        href={getBuyUrl('pro', annual, multiApp)}
         buttonVariant="outlined"
       />
     );
@@ -339,16 +328,16 @@ export function PlanPrice(props: PlanPriceProps) {
     const premiumPerpetualValue = 1318;
     const premiumMonthlyValueForAnnual = premiumAnnualValue / 12;
 
-    const premiumAnnualValueWithPrioritySupport = 999;
-    const premiumPerpetualValueWithPrioritySupport = 2198;
-    const premiumMonthlyValueForAnnualWithPrioritySupport =
-      Math.round((premiumAnnualValueWithPrioritySupport / 12) * 100) / 100;
+    const premiumAnnualValueWithMultiApp = 999;
+    const premiumPerpetualValueWithMultiApp = 2198;
+    const premiumMonthlyValueForAnnualWithMultiApp =
+      Math.round((premiumAnnualValueWithMultiApp / 12) * 100) / 100;
 
     let premiumDisplayedValue: number = premiumAnnualValue;
     if (annual && multiApp) {
-      premiumDisplayedValue = premiumAnnualValueWithPrioritySupport;
+      premiumDisplayedValue = premiumAnnualValueWithMultiApp;
     } else if (!annual && multiApp) {
-      premiumDisplayedValue = premiumPerpetualValueWithPrioritySupport;
+      premiumDisplayedValue = premiumPerpetualValueWithMultiApp;
     } else if (annual && !multiApp) {
       premiumDisplayedValue = premiumAnnualValue;
     } else if (!annual && !multiApp) {
@@ -360,9 +349,9 @@ export function PlanPrice(props: PlanPriceProps) {
         price={premiumDisplayedValue}
         priceUnit={priceUnit}
         priceExplanation={getPriceExplanation(
-          multiApp ? premiumMonthlyValueForAnnualWithPrioritySupport : premiumMonthlyValueForAnnual,
+          multiApp ? premiumMonthlyValueForAnnualWithMultiApp : premiumMonthlyValueForAnnual,
         )}
-        href={getHref(annual, multiApp)}
+        href={getBuyUrl('premium', annual, multiApp)}
       />
     );
   }
@@ -387,17 +376,16 @@ export function PlanPrice(props: PlanPriceProps) {
   return null;
 }
 
-function getHref(annual: boolean, prioritySupport: boolean): string {
-  if (annual && prioritySupport) {
-    return 'https://mui.com/store/items/mui-x-premium/?addons=mui-x-priority-support';
-  }
-  if (!annual && prioritySupport) {
-    return 'https://mui.com/store/items/mui-x-premium-perpetual/?addons=mui-x-priority-support';
-  }
-  if (annual && !prioritySupport) {
-    return 'https://mui.com/store/items/mui-x-premium/';
-  }
-  return 'https://mui.com/store/items/mui-x-premium-perpetual/';
+function getBuyUrl(plan: 'pro' | 'premium', annual: boolean, multiApp: boolean): string {
+  const params = new URLSearchParams({
+    planScope: plan,
+    licenseModel: annual ? 'annual' : 'perpetual',
+    appType: multiApp ? 'multi' : 'single',
+    utm_source: 'marketing',
+    utm_medium: 'referral',
+    utm_campaign: `pricing-${plan}`,
+  });
+  return `https://console.mui.com/products/mui-x?${params}`;
 }
 
 export function FeatureItem({ feature, idPrefix }: { feature: Feature; idPrefix?: string }) {

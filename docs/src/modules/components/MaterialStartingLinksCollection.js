@@ -39,7 +39,7 @@ const content = [
   },
   {
     title: 'Design resources',
-    description: 'The Material UI components in your favorite design tool.',
+    description: 'The Material UI components in Figma.',
     link: 'https://www.figma.com/community/file/912837788133317724/material-ui-for-figma-and-mui-x',
     icon: (
       <img

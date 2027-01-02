@@ -132,11 +132,6 @@ export function MaterialDesignKitInfo() {
         </Typography>
         <Box sx={{ display: 'flex', gap: 1, '& >img': { width: 20, height: 20 } }}>
           <img src="/static/branding/design-kits/figma-logo.svg" alt="Figma logo." loading="lazy" />
-          <img
-            src="/static/branding/design-kits/sketch-logo.svg"
-            alt="Sketch logo."
-            loading="lazy"
-          />
         </Box>
       </Box>
       <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
@@ -148,7 +143,7 @@ export function MaterialDesignKitInfo() {
           variant="contained"
           size="small"
           noLinkStyle
-          href="https://mui.com/store/?utm_source=marketing&utm_medium=referral&utm_campaign=design-cta2#design"
+          href="https://console.mui.com/products/design-kits?utm_source=marketing&utm_medium=referral&utm_campaign=design-cta2"
           endIcon={<ChevronRightRoundedIcon />}
         >
           Buy it now
@@ -206,7 +201,7 @@ export default function DesignKitsDemo() {
             ))}
             <More
               component={Link}
-              href="https://mui.com/store/?utm_source=marketing&utm_medium=referral&utm_campaign=design-cta3#design"
+              href="https://console.mui.com/products/design-kits?utm_source=marketing&utm_medium=referral&utm_campaign=design-cta3"
               noLinkStyle
             />
           </Group>

@@ -15,8 +15,8 @@ export default function DesignKits() {
   return (
     <BrandingCssVarsProvider>
       <Head
-        title="Material UI in your favorite design tool"
-        description="Pick your favorite design tool to enjoy and use Material UI components. Boost consistency and facilitate communication when working with developers."
+        title="Material UI in Figma"
+        description="Design with the same Material UI components your developers use. Boost consistency and make handoff easier."
         card="/static/social-previews/designkits-preview.jpg"
       />
       <AppHeaderBanner />

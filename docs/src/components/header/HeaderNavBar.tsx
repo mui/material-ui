@@ -65,12 +65,7 @@ const Navigation = styled('nav')(({ theme }) => [
   }),
 ]);
 
-const PRODUCT_IDS = [
-  'product-core',
-  'product-advanced',
-  'product-templates',
-  'product-design',
-] as const;
+const PRODUCT_IDS = ['product-core', 'product-advanced', 'product-design'] as const;
 
 type ProductSubMenuProps = {
   icon: React.ReactElement<unknown>;
@@ -307,19 +302,10 @@ export default function HeaderNavBar() {
                     <li>
                       <ProductSubMenu
                         id={PRODUCT_IDS[2]}
-                        href={ROUTES.productTemplates}
-                        icon={<IconImage name="product-templates" />}
-                        name="Templates"
-                        description="Fully built templates for your application."
-                      />
-                    </li>
-                    <li>
-                      <ProductSubMenu
-                        id={PRODUCT_IDS[3]}
                         href={ROUTES.productDesignKits}
                         icon={<IconImage name="product-designkits" />}
                         name="Design Kits"
-                        description="Material UI components in your favorite design tool."
+                        description="Material UI components in Figma."
                       />
                     </li>
                   </ul>
