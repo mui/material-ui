@@ -40,7 +40,7 @@
   },
   "devDependencies": {
     "@types/doctrine": "0.0.9",
-    "@types/node": "22.20.8",
+    "@types/node": "24.19.5",
     "@types/react": "19.3.3",
     "fast-glob": "3.3.3",
     "prettier": "3.10.2",

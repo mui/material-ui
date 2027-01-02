@@ -32,7 +32,7 @@
   "devDependencies": {
     "@types/doctrine": "0.0.9",
     "@types/mdast": "4.0.4",
-    "@types/node": "22.20.8",
+    "@types/node": "24.19.5",
     "@types/sinon": "22.0.2",
     "sinon": "22.1.0"
   },
@@ -44,6 +44,6 @@
     "directory": "build"
   },
   "engines": {
-    "node": ">=22.24.0"
+    "node": ">=24.24.0"
   }
 }
