@@ -86,6 +86,21 @@ describe('<SvgIcon />', () => {
       expect(screen.queryByText('Network')).not.to.equal(null);
       expect(container.firstChild).not.to.have.attribute('aria-hidden');
     });
+
+    it('should give an accessible name to a component that renders its own children', () => {
+      // Like an SVG file imported as a React component with svgr.
+      function StarIcon(props) {
+        return (
+          <svg {...props}>
+            <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+          </svg>
+        );
+      }
+
+      render(<SvgIcon component={StarIcon} titleAccess="Favorite" />);
+
+      expect(screen.getByRole('img', { name: 'Favorite' })).not.to.have.attribute('aria-hidden');
+    });
   });
 
   describe('prop: color', () => {
