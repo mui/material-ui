@@ -406,6 +406,29 @@ describe('useCurrentColorScheme', () => {
       });
     });
 
+    it('applies and stores the valid scheme when the other scheme is unsupported', () => {
+      function Data() {
+        const { setColorScheme, lightColorScheme, darkColorScheme } = useCurrentColorScheme({
+          defaultLightColorScheme: 'light',
+          defaultDarkColorScheme: 'dark',
+          supportedColorSchemes: ['light', 'dark', 'dim'],
+        });
+        return (
+          <button onClick={() => setColorScheme({ light: 'unknown', dark: 'dim' })}>
+            {lightColorScheme}/{darkColorScheme}
+          </button>
+        );
+      }
+
+      render(<Data />);
+      const button = screen.getByRole('button');
+      expect(() => fireEvent.click(button)).toErrorDev(
+        '`unknown` does not exist in `theme.colorSchemes`.',
+      );
+      expect(button.textContent).to.equal('light/dim');
+      expect(storage).to.deep.equal({ [`${DEFAULT_COLOR_SCHEME_STORAGE_KEY}-dark`]: 'dim' });
+    });
+
     it('change only the mode specified as key', () => {
       function Data() {
         const { setColorScheme, ...data } = useCurrentColorScheme({
