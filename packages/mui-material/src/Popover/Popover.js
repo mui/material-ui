@@ -55,6 +55,42 @@ function getTransformOriginValue(transformOrigin) {
     .join(' ');
 }
 
+function getScale(element, rect) {
+  // Use the longer side to minimize rounding errors in the integer layout dimensions.
+  const size = Math.max(rect.width, rect.height);
+  const layoutSize = Math.max(element.offsetWidth, element.offsetHeight);
+  return size && layoutSize && Math.round(size) !== layoutSize ? size / layoutSize : 1;
+}
+
+function getPaperScale(element) {
+  const win = ownerWindow(element);
+  let root = element.parentElement;
+
+  // While Grow transforms the parent paper, the root of an inline submenu is positioned inside it.
+  const paperClass = getPopoverUtilityClass('paper');
+  let parentPaper = root?.parentElement;
+  while (parentPaper && !parentPaper.classList.contains(paperClass)) {
+    parentPaper = parentPaper.parentElement;
+  }
+  if (parentPaper && win.getComputedStyle(parentPaper).transform !== 'none') {
+    root = parentPaper.parentElement;
+  }
+
+  const rect = root?.getBoundingClientRect();
+  const scale = rect && rect.left === 0 && rect.top === 0 ? getScale(root, rect) : 1;
+  if (scale === 1) {
+    return 1;
+  }
+
+  // Don't mistake the root's opening animation for CSS zoom.
+  const { transform, scale: rootScale = 'none' } = win.getComputedStyle(root);
+  if (transform !== 'none' || rootScale !== 'none') {
+    return 1;
+  }
+
+  return scale * (Number(win.getComputedStyle(element).zoom) || 1);
+}
+
 function resolveAnchorEl(anchorEl) {
   return typeof anchorEl === 'function' ? anchorEl() : anchorEl;
 }
@@ -138,6 +174,8 @@ const Popover = React.forwardRef(function Popover(inProps, ref) {
   // Returns the top/left offset of the position
   // to attach to on the anchor element (or body if none is provided)
   const getAnchorOffset = React.useCallback(() => {
+    const scale = getPaperScale(paperRef.current);
+
     if (anchorReference === 'anchorPosition') {
       if (process.env.NODE_ENV !== 'production') {
         if (!anchorPosition) {
@@ -147,7 +185,7 @@ const Popover = React.forwardRef(function Popover(inProps, ref) {
           );
         }
       }
-      return anchorPosition;
+      return { top: anchorPosition.top, left: anchorPosition.left, scale };
     }
 
     const resolvedAnchorEl = resolveAnchorEl(anchorEl);
@@ -179,9 +217,17 @@ const Popover = React.forwardRef(function Popover(inProps, ref) {
       }
     }
 
+    // Numeric origins are local CSS pixels. Named origins already use the client rect.
+    function scaleOrigin(origin) {
+      return typeof origin === 'number' && scale !== 1
+        ? origin * getScale(anchorElement, anchorRect)
+        : origin;
+    }
+
     return {
-      top: anchorRect.top + getOffsetTop(anchorRect, anchorOrigin.vertical),
-      left: anchorRect.left + getOffsetLeft(anchorRect, anchorOrigin.horizontal),
+      scale,
+      top: anchorRect.top + getOffsetTop(anchorRect, scaleOrigin(anchorOrigin.vertical)),
+      left: anchorRect.left + getOffsetLeft(anchorRect, scaleOrigin(anchorOrigin.horizontal)),
     };
   }, [anchorEl, anchorOrigin.horizontal, anchorOrigin.vertical, anchorPosition, anchorReference]);
 
@@ -214,12 +260,11 @@ const Popover = React.forwardRef(function Popover(inProps, ref) {
         };
       }
 
-      // Get the offset of the anchoring element
+      // Convert viewport coordinates to the paper's CSS pixels before applying its origin.
       const anchorOffset = getAnchorOffset();
-
-      // Calculate element positioning
-      let top = anchorOffset.top - elemTransformOrigin.vertical;
-      let left = anchorOffset.left - elemTransformOrigin.horizontal;
+      const { scale } = anchorOffset;
+      let top = anchorOffset.top / scale - elemTransformOrigin.vertical;
+      let left = anchorOffset.left / scale - elemTransformOrigin.horizontal;
       const bottom = top + elemRect.height;
       const right = left + elemRect.width;
 
@@ -227,8 +272,8 @@ const Popover = React.forwardRef(function Popover(inProps, ref) {
       const containerWindow = ownerWindow(resolveAnchorEl(anchorEl));
 
       // Window thresholds taking required margin into account
-      const heightThreshold = containerWindow.innerHeight - marginThreshold;
-      const widthThreshold = containerWindow.innerWidth - marginThreshold;
+      const heightThreshold = containerWindow.innerHeight / scale - marginThreshold;
+      const widthThreshold = containerWindow.innerWidth / scale - marginThreshold;
 
       // Check if the vertical axis needs shifting
       if (marginThreshold != null && top < marginThreshold) {
