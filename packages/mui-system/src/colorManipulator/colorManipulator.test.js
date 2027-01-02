@@ -252,6 +252,11 @@ describe('utils/colorManipulator', () => {
   });
 
   describe('getLuminance', () => {
+    it('clamps RGB channels before calculating luminance', () => {
+      expect(getLuminance('rgb(300, -20, 211)')).to.equal(getLuminance('#ff00d3'));
+      expect(getLuminance('rgba(-20, -20, -20, 1)')).to.equal(0);
+    });
+
     it('returns a valid luminance for rgb black', () => {
       expect(getLuminance('rgba(0, 0, 0)')).to.equal(0);
       expect(getLuminance('rgb(0, 0, 0)')).to.equal(0);

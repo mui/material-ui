@@ -229,7 +229,7 @@ export function getLuminance(color: string): number {
       : (color as any).values;
   rgb = rgb.map((val: any) => {
     if ((color as any).type !== 'color') {
-      val /= 255; // normalized
+      val = clamp(val, 0, 255) / 255;
     }
     return val <= 0.03928 ? val / 12.92 : ((val + 0.055) / 1.055) ** 2.4;
   });
