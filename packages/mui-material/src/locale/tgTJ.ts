@@ -47,6 +47,12 @@ export const tgTJ: Localization = {
         openText: 'Кушодан',
       },
     },
+    MuiOTPField: {
+      defaultProps: {
+        getAriaLabel: (position, length) =>
+          `Аломати ${formatNumber(position)} аз ${formatNumber(length)}`,
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Пӯшидан',

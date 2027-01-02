@@ -47,6 +47,12 @@ export const khKH: Localization = {
         openText: 'បើក',
       },
     },
+    MuiOTPField: {
+      defaultProps: {
+        getAriaLabel: (position, length) =>
+          `តួអក្សរទី ${formatNumber(position)} ក្នុងចំណោម ${formatNumber(length)}`,
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'បិទ',
