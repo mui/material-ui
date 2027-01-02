@@ -412,6 +412,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     }
 
     newValue = clamp(newValue, min, max);
+    let activeIndex = index;
 
     if (range) {
       // Bound the new value to the thumb's neighbours.
@@ -422,8 +423,6 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
       const previousValue = newValue;
       newValue = setValueIndex(values, newValue, index);
 
-      let activeIndex = index;
-
       // Potentially swap the index if needed.
       if (!disableSwap) {
         activeIndex = newValue.indexOf(previousValue);
@@ -433,7 +432,7 @@ export function useSlider(parameters: UseSliderParameters): UseSliderReturnValue
     }
 
     setValueState(newValue);
-    setFocusedThumbIndex(index);
+    setFocusedThumbIndex(activeIndex);
 
     if (onChange && !areValuesEqual(newValue, valueDerived)) {
       handleChange(event, newValue, index);
