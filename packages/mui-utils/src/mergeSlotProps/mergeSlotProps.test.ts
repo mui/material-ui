@@ -279,6 +279,20 @@ describe('mergeSlotProps', () => {
     expect(merged.props).to.deep.equal({});
   });
 
+  it('keeps external handlers and their precedence when there is no getSlotProps', () => {
+    const onClick = () => {};
+    const onFocus = () => {};
+
+    const merged = mergeSlotProps({
+      externalForwardedProps: { onClick: () => {}, onFocus },
+      externalSlotProps: { onClick },
+    });
+
+    expect(merged.props.onClick).to.equal(onClick);
+    expect(merged.props.onFocus).to.equal(onFocus);
+    expect(merged.internalRef).to.equal(undefined);
+  });
+
   it('passes the external event handlers to the getSlotProps function (if defined)', () => {
     const externalClickHandler = () => {};
     const externalMouseOverHandler = () => {};
