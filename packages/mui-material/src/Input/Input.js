@@ -149,7 +149,7 @@ const InputInput = styled(InputBaseInput, {
 })({});
 
 const Input = React.forwardRef(function Input(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiInput' });
+  const props = useDefaultProps(inProps, 'MuiInput');
   const {
     disableUnderline = false,
     fullWidth = false,

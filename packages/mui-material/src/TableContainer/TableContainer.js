@@ -26,7 +26,7 @@ const TableContainerRoot = styled('div', {
 });
 
 const TableContainer = React.forwardRef(function TableContainer(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiTableContainer' });
+  const props = useDefaultProps(inProps, 'MuiTableContainer');
   const { className, component = 'div', ...other } = props;
 
   const ownerState = {

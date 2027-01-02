@@ -221,7 +221,7 @@ const CircularProgressTrack = styled('circle', {
  * attribute to `true` on that region until it has finished loading.
  */
 const CircularProgress = React.forwardRef(function CircularProgress(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiCircularProgress' });
+  const props = useDefaultProps(inProps, 'MuiCircularProgress');
   const {
     className,
     color = 'primary',

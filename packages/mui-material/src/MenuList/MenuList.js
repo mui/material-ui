@@ -77,7 +77,7 @@ function focusInitialItem(element, focusSource) {
  * the focus is placed inside the component it is fully keyboard accessible.
  */
 const MenuList = React.forwardRef(function MenuList(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiMenuList' });
+  const props = useDefaultProps(inProps, 'MuiMenuList');
   const {
     // private
     // eslint-disable-next-line react/prop-types

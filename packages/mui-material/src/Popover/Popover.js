@@ -93,7 +93,7 @@ export const PopoverPaper = styled(PaperBase, {
 });
 
 const Popover = React.forwardRef(function Popover(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiPopover' });
+  const props = useDefaultProps(inProps, 'MuiPopover');
   const {
     action,
     anchorEl,

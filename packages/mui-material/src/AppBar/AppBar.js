@@ -172,7 +172,7 @@ const AppBarRoot = styled(Paper, {
 );
 
 const AppBar = React.forwardRef(function AppBar(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiAppBar' });
+  const props = useDefaultProps(inProps, 'MuiAppBar');
   const {
     className,
     color = 'primary',

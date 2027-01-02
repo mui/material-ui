@@ -247,7 +247,7 @@ const ButtonGroupRoot = styled('div', {
 );
 
 const ButtonGroup = React.forwardRef(function ButtonGroup(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiButtonGroup' });
+  const props = useDefaultProps(inProps, 'MuiButtonGroup');
   const {
     children,
     className,

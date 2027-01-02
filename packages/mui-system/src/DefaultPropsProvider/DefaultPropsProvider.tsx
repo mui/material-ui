@@ -51,7 +51,7 @@ function getThemeProps<
   return props;
 }
 
-export function useDefaultProps<Props>({ props, name }: { props: Props; name: string }) {
+export function useDefaultProps<Props>(props: Props, name: string) {
   const ctx = React.useContext(PropsContext);
   return getThemeProps({ props, name, theme: { components: ctx } });
 }

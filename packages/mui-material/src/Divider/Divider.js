@@ -208,7 +208,7 @@ const DividerWrapper = styled('span', {
 );
 
 const Divider = React.forwardRef(function Divider(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiDivider' });
+  const props = useDefaultProps(inProps, 'MuiDivider');
   const {
     absolute = false,
     children,

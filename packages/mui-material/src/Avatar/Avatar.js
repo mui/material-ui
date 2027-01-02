@@ -148,7 +148,7 @@ function useLoaded(src, srcSet, crossOrigin, referrerPolicy) {
 }
 
 const Avatar = React.forwardRef(function Avatar(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiAvatar' });
+  const props = useDefaultProps(inProps, 'MuiAvatar');
   const {
     alt,
     children: childrenProp,

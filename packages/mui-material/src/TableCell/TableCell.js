@@ -172,7 +172,7 @@ const TableCellRoot = styled('td', {
  * or otherwise a `<td>` element.
  */
 const TableCell = React.forwardRef(function TableCell(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiTableCell' });
+  const props = useDefaultProps(inProps, 'MuiTableCell');
   const {
     align = 'inherit',
     className,

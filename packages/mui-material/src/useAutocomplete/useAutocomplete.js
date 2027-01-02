@@ -142,11 +142,7 @@ function useAutocomplete(props) {
     value: valueProp,
   } = props;
 
-  const [value, setValueState] = useControlled({
-    controlled: valueProp,
-    default: defaultValue,
-    name: componentName,
-  });
+  const [value, setValueState] = useControlled(valueProp, defaultValue, componentName);
 
   const {
     getOptionValue,
@@ -227,12 +223,12 @@ function useAutocomplete(props) {
     ),
   );
 
-  const [inputValue, setInputValueState] = useControlled({
-    controlled: inputValueProp,
-    default: initialInputValue,
-    name: componentName,
-    state: 'inputValue',
-  });
+  const [inputValue, setInputValueState] = useControlled(
+    inputValueProp,
+    initialInputValue,
+    componentName,
+    'inputValue',
+  );
 
   const [focused, setFocused] = React.useState(false);
 
@@ -280,12 +276,7 @@ function useAutocomplete(props) {
     ],
   );
 
-  const [open, setOpenState] = useControlled({
-    controlled: openProp,
-    default: false,
-    name: componentName,
-    state: 'open',
-  });
+  const [open, setOpenState] = useControlled(openProp, false, componentName, 'open');
 
   const [inputPristine, setInputPristine] = React.useState(true);
 

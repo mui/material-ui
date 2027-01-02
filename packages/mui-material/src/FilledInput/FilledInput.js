@@ -281,7 +281,7 @@ const FilledInputInput = styled(InputBaseInput, {
 );
 
 const FilledInput = React.forwardRef(function FilledInput(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiFilledInput' });
+  const props = useDefaultProps(inProps, 'MuiFilledInput');
 
   const {
     disableUnderline = false,

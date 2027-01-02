@@ -149,7 +149,7 @@ const ListItemButtonRoot = styled(ButtonBase, {
 );
 
 const ListItemButton = React.forwardRef(function ListItemButton(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiListItemButton' });
+  const props = useDefaultProps(inProps, 'MuiListItemButton');
   const {
     alignItems = 'center',
     autoFocus = false,

@@ -46,10 +46,7 @@ const FormGroupRoot = styled('div', {
  * For the `Radio`, you should be using the `RadioGroup` component instead of this one.
  */
 const FormGroup = React.forwardRef(function FormGroup(inProps, ref) {
-  const props = useDefaultProps({
-    props: inProps,
-    name: 'MuiFormGroup',
-  });
+  const props = useDefaultProps(inProps, 'MuiFormGroup');
 
   const { className, row = false, ...other } = props;
   const [fcs] = useFormControlState({

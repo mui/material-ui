@@ -32,7 +32,7 @@ const BottomNavigationRoot = styled('div', {
 );
 
 const BottomNavigation = React.forwardRef(function BottomNavigation(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiBottomNavigation' });
+  const props = useDefaultProps(inProps, 'MuiBottomNavigation');
   const {
     children,
     className,

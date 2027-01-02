@@ -152,7 +152,7 @@ const defaultIconMapping = {
 };
 
 const Alert = React.forwardRef(function Alert(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiAlert' });
+  const props = useDefaultProps(inProps, 'MuiAlert');
   const {
     action,
     children,

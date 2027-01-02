@@ -135,7 +135,7 @@ const CollapseWrapperInner = styled('div', {
  * [Vertical Stepper](/material-ui/react-stepper/#vertical-stepper) StepContent component.
  */
 const Collapse = React.forwardRef(function Collapse(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiCollapse' });
+  const props = useDefaultProps(inProps, 'MuiCollapse');
   const {
     addEndListener,
     children,

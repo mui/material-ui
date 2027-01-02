@@ -67,7 +67,7 @@ const ScopedCssBaselineRoot = styled('div', {
 );
 
 const ScopedCssBaseline = React.forwardRef(function ScopedCssBaseline(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiScopedCssBaseline' });
+  const props = useDefaultProps(inProps, 'MuiScopedCssBaseline');
   const { className, component = 'div', enableColorScheme, ...other } = props;
 
   const ownerState = {

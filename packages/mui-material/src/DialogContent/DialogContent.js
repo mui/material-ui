@@ -59,10 +59,7 @@ const DialogContentRoot = styled('div', {
 );
 
 const DialogContent = React.forwardRef(function DialogContent(inProps, ref) {
-  const props = useDefaultProps({
-    props: inProps,
-    name: 'MuiDialogContent',
-  });
+  const props = useDefaultProps(inProps, 'MuiDialogContent');
 
   const { className, dividers = false, ...other } = props;
   const ownerState = { ...props, dividers };

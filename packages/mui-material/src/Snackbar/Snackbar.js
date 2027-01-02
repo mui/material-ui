@@ -94,7 +94,7 @@ const SnackbarRoot = styled('div', {
 );
 
 const Snackbar = React.forwardRef(function Snackbar(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiSnackbar' });
+  const props = useDefaultProps(inProps, 'MuiSnackbar');
   const theme = useTheme();
   const defaultTransitionDuration = {
     enter: theme.transitions.duration.enteringScreen,

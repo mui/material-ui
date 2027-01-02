@@ -108,7 +108,7 @@ const AsteriskComponent = styled('span', {
  * Use this component if you want to display an extra label.
  */
 const FormControlLabel = React.forwardRef(function FormControlLabel(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiFormControlLabel' });
+  const props = useDefaultProps(inProps, 'MuiFormControlLabel');
   const {
     checked,
     className,

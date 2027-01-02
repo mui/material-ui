@@ -32,7 +32,7 @@ const tablelvl2 = {
 const defaultComponent = 'tbody';
 
 const TableBody = React.forwardRef(function TableBody(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiTableBody' });
+  const props = useDefaultProps(inProps, 'MuiTableBody');
   const { className, component = defaultComponent, ...other } = props;
 
   const ownerState = {

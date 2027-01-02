@@ -311,7 +311,7 @@ describe('ThemeProvider', () => {
 
   it('theme scope: should pass scoped theme to DefaultPropsProvider', () => {
     function Test(props) {
-      const defaultProps = useDefaultProps({ props, name: 'MuiTest' });
+      const defaultProps = useDefaultProps(props, 'MuiTest');
       return defaultProps.text;
     }
     const { container } = render(

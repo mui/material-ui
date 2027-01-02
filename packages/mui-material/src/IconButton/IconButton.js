@@ -166,7 +166,7 @@ const IconButtonLoadingIndicator = styled('span', {
  * regarding the available icon options.
  */
 const IconButton = React.forwardRef(function IconButton(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiIconButton' });
+  const props = useDefaultProps(inProps, 'MuiIconButton');
   const {
     edge = false,
     children,

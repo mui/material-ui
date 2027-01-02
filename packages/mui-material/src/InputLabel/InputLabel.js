@@ -174,7 +174,7 @@ const InputLabelRoot = styled(FormLabel, {
 );
 
 const InputLabel = React.forwardRef(function InputLabel(inProps, ref) {
-  const props = useDefaultProps({ name: 'MuiInputLabel', props: inProps });
+  const props = useDefaultProps(inProps, 'MuiInputLabel');
   const {
     disableAnimation = false,
     margin,

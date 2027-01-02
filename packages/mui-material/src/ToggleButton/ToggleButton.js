@@ -155,7 +155,7 @@ const ToggleButton = React.forwardRef(function ToggleButton(inProps, ref) {
     { ...contextProps, selected: isValueSelected(inProps.value, contextValue) },
     inProps,
   );
-  const props = useDefaultProps({ props: resolvedProps, name: 'MuiToggleButton' });
+  const props = useDefaultProps(resolvedProps, 'MuiToggleButton');
   const {
     children,
     className,

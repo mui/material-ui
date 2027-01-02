@@ -73,7 +73,7 @@ const TextFieldRoot = styled(FormControl, {
  * - using the underlying components directly as shown in the demos
  */
 const TextField = React.forwardRef(function TextField(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiTextField' });
+  const props = useDefaultProps(inProps, 'MuiTextField');
   const {
     autoComplete,
     autoFocus = false,

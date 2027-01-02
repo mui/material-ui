@@ -96,7 +96,7 @@ const TableSortLabelIcon = styled('span', {
  * A button based label for placing inside `TableCell` for column sorting.
  */
 const TableSortLabel = React.forwardRef(function TableSortLabel(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiTableSortLabel' });
+  const props = useDefaultProps(inProps, 'MuiTableSortLabel');
   const {
     active = false,
     children,

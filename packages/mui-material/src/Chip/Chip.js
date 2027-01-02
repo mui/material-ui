@@ -377,7 +377,7 @@ function isDeleteKeyboardEvent(keyboardEvent) {
  * Chips represent complex entities in small blocks, such as a contact.
  */
 const Chip = React.forwardRef(function Chip(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiChip' });
+  const props = useDefaultProps(inProps, 'MuiChip');
   const {
     avatar: avatarProp,
     className,

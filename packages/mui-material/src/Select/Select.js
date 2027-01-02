@@ -43,7 +43,7 @@ const StyledOutlinedInput = styled(OutlinedInput, styledRootConfig)('');
 const StyledFilledInput = styled(FilledInput, styledRootConfig)('');
 
 const Select = React.forwardRef(function Select(inProps, ref) {
-  const props = useDefaultProps({ name: 'MuiSelect', props: inProps });
+  const props = useDefaultProps(inProps, 'MuiSelect');
   const {
     autoWidth = false,
     children,

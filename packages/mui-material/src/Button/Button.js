@@ -503,7 +503,7 @@ const Button = React.forwardRef(function Button(inProps, ref) {
   const contextProps = React.useContext(ButtonGroupContext);
   const buttonGroupButtonContextPositionClassName = React.useContext(ButtonGroupButtonContext);
   const resolvedProps = resolveProps(contextProps, inProps);
-  const props = useDefaultProps({ props: resolvedProps, name: 'MuiButton' });
+  const props = useDefaultProps(resolvedProps, 'MuiButton');
   const {
     children,
     color = 'primary',

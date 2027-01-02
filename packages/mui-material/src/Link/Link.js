@@ -168,10 +168,7 @@ const LinkRoot = styled(Typography, {
 );
 
 const Link = React.forwardRef(function Link(inProps, ref) {
-  const props = useDefaultProps({
-    props: inProps,
-    name: 'MuiLink',
-  });
+  const props = useDefaultProps(inProps, 'MuiLink');
   const theme = useTheme();
 
   const {

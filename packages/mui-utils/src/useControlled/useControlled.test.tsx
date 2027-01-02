@@ -18,11 +18,7 @@ type TestComponentProps<T> = TestProps<T> & {
 type SetProps = <T>(props: TestProps<T>) => void;
 
 function TestComponent<T>({ value: valueProp, defaultValue, children }: TestComponentProps<T>) {
-  const [value, setValue] = useControlled({
-    controlled: valueProp,
-    default: defaultValue,
-    name: 'TestComponent',
-  });
+  const [value, setValue] = useControlled(valueProp, defaultValue, 'TestComponent');
   return children({ value, setValue });
 }
 
@@ -127,13 +123,24 @@ describe('useControlled', () => {
       }).not.toErrorDev();
     });
 
+    it('should support the object argument form', () => {
+      function TestComponentObject() {
+        const [value] = useControlled({
+          controlled: undefined,
+          default: 'default',
+          name: 'TestComponent',
+          state: 'value',
+        });
+        return <span>{value}</span>;
+      }
+
+      const { container } = render(<TestComponentObject />);
+      expect(container.textContent).to.equal('default');
+    });
+
     it('should not warn when an array', () => {
       function TestComponentArray() {
-        useControlled({
-          controlled: undefined,
-          default: [],
-          name: 'TestComponent',
-        });
+        useControlled(undefined, [], 'TestComponent');
         return null;
       }
 

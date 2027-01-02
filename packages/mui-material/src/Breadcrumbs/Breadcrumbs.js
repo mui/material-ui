@@ -77,7 +77,7 @@ function insertSeparators(items, className, separator, ownerState) {
 }
 
 const Breadcrumbs = React.forwardRef(function Breadcrumbs(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiBreadcrumbs' });
+  const props = useDefaultProps(inProps, 'MuiBreadcrumbs');
   const {
     children,
     className,

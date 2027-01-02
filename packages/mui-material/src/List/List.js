@@ -55,7 +55,7 @@ const ListRoot = styled('ul', {
 });
 
 const List = React.forwardRef(function List(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiList' });
+  const props = useDefaultProps(inProps, 'MuiList');
   const {
     children,
     className,

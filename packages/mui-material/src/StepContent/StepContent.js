@@ -76,7 +76,7 @@ const StepContentTransition = styled(Collapse, {
 })({});
 
 const StepContent = React.forwardRef(function StepContent(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiStepContent' });
+  const props = useDefaultProps(inProps, 'MuiStepContent');
   const {
     children,
     className,

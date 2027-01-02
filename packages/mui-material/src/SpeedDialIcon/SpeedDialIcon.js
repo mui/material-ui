@@ -84,7 +84,7 @@ const SpeedDialIconRoot = styled('span', {
 );
 
 const SpeedDialIcon = React.forwardRef(function SpeedDialIcon(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiSpeedDialIcon' });
+  const props = useDefaultProps(inProps, 'MuiSpeedDialIcon');
   const { className, icon: iconProp, open, openIcon: openIconProp, ...other } = props;
 
   const ownerState = props;

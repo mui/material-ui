@@ -140,7 +140,7 @@ const AccordionRegion = styled('div', {
 })({});
 
 const Accordion = React.forwardRef(function Accordion(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiAccordion' });
+  const props = useDefaultProps(inProps, 'MuiAccordion');
   const {
     children: childrenProp,
     className,
@@ -154,12 +154,12 @@ const Accordion = React.forwardRef(function Accordion(inProps, ref) {
     ...other
   } = props;
 
-  const [expanded, setExpandedState] = useControlled({
-    controlled: expandedProp,
-    default: defaultExpanded,
-    name: 'Accordion',
-    state: 'expanded',
-  });
+  const [expanded, setExpandedState] = useControlled(
+    expandedProp,
+    defaultExpanded,
+    'Accordion',
+    'expanded',
+  );
 
   const handleChange = React.useCallback(
     (event) => {

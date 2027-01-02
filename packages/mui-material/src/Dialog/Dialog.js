@@ -223,7 +223,7 @@ const DialogPaper = styled(Paper, {
  * Dialogs are overlaid modal paper based components with a backdrop.
  */
 const Dialog = React.forwardRef(function Dialog(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiDialog' });
+  const props = useDefaultProps(inProps, 'MuiDialog');
   const theme = useTheme();
   const defaultTransitionDuration = {
     enter: theme.transitions.duration.enteringScreen,

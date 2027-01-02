@@ -259,7 +259,7 @@ export const TouchRippleRipple = styled(Ripple, {
  * @ignore - internal component.
  */
 const TouchRipple = React.forwardRef(function TouchRipple(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiTouchRipple' });
+  const props = useDefaultProps(inProps, 'MuiTouchRipple');
   const theme = useTheme();
   const reducedMotion = useReducedMotion(theme.motion.reducedMotion, false);
 

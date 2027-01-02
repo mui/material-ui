@@ -255,7 +255,7 @@ const warnedTabValueInvalid = /* @__PURE__ */ new WeakMap();
 let warnedOnceTabPresent = false;
 
 const Tabs = React.forwardRef(function Tabs(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiTabs' });
+  const props = useDefaultProps(inProps, 'MuiTabs');
   const theme = useTheme();
   const isRtl = useRtl();
   const reducedMotion = useReducedMotion(theme.motion.reducedMotion, false);

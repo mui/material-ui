@@ -266,7 +266,7 @@ export const InputBaseInput = styled('input', {
  * It contains a load of style reset and some state logic.
  */
 const InputBase = React.forwardRef(function InputBase(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiInputBase' });
+  const props = useDefaultProps(inProps, 'MuiInputBase');
   const {
     'aria-describedby': ariaDescribedby,
     'aria-label': ariaLabel,

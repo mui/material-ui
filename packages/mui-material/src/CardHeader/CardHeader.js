@@ -74,7 +74,7 @@ const CardHeaderContent = styled('div', {
 });
 
 const CardHeader = React.forwardRef(function CardHeader(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiCardHeader' });
+  const props = useDefaultProps(inProps, 'MuiCardHeader');
   const {
     action,
     avatar,

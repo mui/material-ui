@@ -28,10 +28,7 @@ const CardContentRoot = styled('div', {
 });
 
 const CardContent = React.forwardRef(function CardContent(inProps, ref) {
-  const props = useDefaultProps({
-    props: inProps,
-    name: 'MuiCardContent',
-  });
+  const props = useDefaultProps(inProps, 'MuiCardContent');
 
   const { className, component = 'div', ...other } = props;
 

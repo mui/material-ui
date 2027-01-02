@@ -167,7 +167,7 @@ const useUtilityClasses = (ownerState) => {
  * A `TableCell` based component for placing inside `TableFooter` for pagination.
  */
 const TablePagination = React.forwardRef(function TablePagination(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiTablePagination' });
+  const props = useDefaultProps(inProps, 'MuiTablePagination');
   const {
     ActionsComponent = TablePaginationActions,
     colSpan: colSpanProp,

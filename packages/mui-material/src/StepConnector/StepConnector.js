@@ -101,7 +101,7 @@ const StepConnectorLine = styled('span', {
 );
 
 const StepConnector = React.forwardRef(function StepConnector(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiStepConnector' });
+  const props = useDefaultProps(inProps, 'MuiStepConnector');
   const { className, ...other } = props;
 
   const { alternativeLabel, orientation = 'horizontal' } = useStepperContext();

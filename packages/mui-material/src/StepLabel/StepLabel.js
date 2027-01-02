@@ -161,7 +161,7 @@ const StepLabelLabelContainer = styled('span', {
 );
 
 const StepLabel = React.forwardRef(function StepLabel(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiStepLabel' });
+  const props = useDefaultProps(inProps, 'MuiStepLabel');
   const {
     children,
     className,

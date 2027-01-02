@@ -143,7 +143,7 @@ function getAnchorOrigin(anchorOrigin) {
 }
 
 const Badge = React.forwardRef(function Badge(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiBadge' });
+  const props = useDefaultProps(inProps, 'MuiBadge');
   const {
     anchorOrigin: anchorOriginProp,
     className,

@@ -43,7 +43,7 @@ const AccordionActionsRoot = styled('div', {
 });
 
 const AccordionActions = React.forwardRef(function AccordionActions(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiAccordionActions' });
+  const props = useDefaultProps(inProps, 'MuiAccordionActions');
   const { className, disableSpacing = false, ...other } = props;
   const ownerState = { ...props, disableSpacing };
 

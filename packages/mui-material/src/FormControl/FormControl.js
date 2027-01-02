@@ -91,7 +91,7 @@ const FormControlRoot = styled('div', {
  * For instance, only one input can be focused at the same time, the state shouldn't be shared.
  */
 const FormControl = React.forwardRef(function FormControl(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiFormControl' });
+  const props = useDefaultProps(inProps, 'MuiFormControl');
   const {
     children,
     className,

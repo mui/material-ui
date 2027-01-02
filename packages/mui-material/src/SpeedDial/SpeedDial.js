@@ -149,7 +149,7 @@ const SpeedDialActions = styled('div', {
 );
 
 const SpeedDial = React.forwardRef(function SpeedDial(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiSpeedDial' });
+  const props = useDefaultProps(inProps, 'MuiSpeedDial');
   const theme = useTheme();
   const defaultTransitionDuration = {
     enter: theme.transitions.duration.enteringScreen,
@@ -179,12 +179,7 @@ const SpeedDial = React.forwardRef(function SpeedDial(inProps, ref) {
     ...other
   } = props;
 
-  const [open, setOpenState] = useControlled({
-    controlled: openProp,
-    default: false,
-    name: 'SpeedDial',
-    state: 'open',
-  });
+  const [open, setOpenState] = useControlled(openProp, false, 'SpeedDial', 'open');
 
   const ownerState = { ...props, open, direction };
   const classes = useUtilityClasses(ownerState);

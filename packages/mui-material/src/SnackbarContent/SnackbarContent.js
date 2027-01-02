@@ -72,7 +72,7 @@ const SnackbarContentAction = styled('div', {
 });
 
 const SnackbarContent = React.forwardRef(function SnackbarContent(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiSnackbarContent' });
+  const props = useDefaultProps(inProps, 'MuiSnackbarContent');
   const { action, className, message, role = 'alert', ...other } = props;
   const ownerState = props;
   const classes = useUtilityClasses(ownerState);

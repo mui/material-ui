@@ -188,7 +188,7 @@ const SpeedDialActionStaticTooltipLabel = styled('span', {
 );
 
 const SpeedDialAction = React.forwardRef(function SpeedDialAction(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiSpeedDialAction' });
+  const props = useDefaultProps(inProps, 'MuiSpeedDialAction');
   const { className, delay = 0, icon, id, open, slots = {}, slotProps = {}, ...other } = props;
   const theme = useTheme();
   const reducedMotion = useReducedMotion(theme.motion.reducedMotion, false);

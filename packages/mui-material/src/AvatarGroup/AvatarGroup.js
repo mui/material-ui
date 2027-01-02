@@ -50,10 +50,7 @@ const AvatarGroupRoot = styled('div', {
 );
 
 const AvatarGroup = React.forwardRef(function AvatarGroup(inProps, ref) {
-  const props = useDefaultProps({
-    props: inProps,
-    name: 'MuiAvatarGroup',
-  });
+  const props = useDefaultProps(inProps, 'MuiAvatarGroup');
 
   const {
     children: childrenProp,

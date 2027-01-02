@@ -27,10 +27,7 @@ const CardRoot = styled(Paper, {
 });
 
 const Card = React.forwardRef(function Card(inProps, ref) {
-  const props = useDefaultProps({
-    props: inProps,
-    name: 'MuiCard',
-  });
+  const props = useDefaultProps(inProps, 'MuiCard');
 
   const { className, raised = false, ...other } = props;
 

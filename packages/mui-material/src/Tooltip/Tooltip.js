@@ -221,7 +221,7 @@ function composeEventHandler(handler, eventHandler) {
 }
 
 const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiTooltip' });
+  const props = useDefaultProps(inProps, 'MuiTooltip');
   const {
     arrow = false,
     children: childrenProp,
@@ -269,12 +269,7 @@ const Tooltip = React.forwardRef(function Tooltip(inProps, ref) {
   const leaveTimer = useTimeout();
   const touchTimer = useTimeout();
 
-  const [openState, setOpenState] = useControlled({
-    controlled: openProp,
-    default: false,
-    name: 'Tooltip',
-    state: 'open',
-  });
+  const [openState, setOpenState] = useControlled(openProp, false, 'Tooltip', 'open');
 
   let open = openState;
   const { current: isControlled } = React.useRef(openProp !== undefined);

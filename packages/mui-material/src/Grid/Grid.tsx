@@ -146,7 +146,7 @@ const Grid = createGrid({
     },
   }),
   componentName: 'MuiGrid',
-  useThemeProps: (inProps) => useDefaultProps({ props: inProps, name: 'MuiGrid' }),
+  useThemeProps: (inProps) => useDefaultProps(inProps, 'MuiGrid'),
   useTheme,
 }) as OverridableComponent<GridTypeMap>;
 

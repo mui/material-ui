@@ -226,16 +226,8 @@ const SelectInput = React.forwardRef(function SelectInput(props, ref) {
     ...other
   } = props;
 
-  const [value, setValueState] = useControlled({
-    controlled: valueProp,
-    default: defaultValue,
-    name: 'Select',
-  });
-  const [openState, setOpenState] = useControlled({
-    controlled: openProp,
-    default: defaultOpen,
-    name: 'Select',
-  });
+  const [value, setValueState] = useControlled(valueProp, defaultValue, 'Select');
+  const [openState, setOpenState] = useControlled(openProp, defaultOpen, 'Select');
 
   const inputRef = React.useRef(null);
   const displayRef = React.useRef(null);

@@ -601,7 +601,7 @@ function combineInputLabels(inputProps, defaultId, multiThumb) {
 }
 
 const Slider = React.forwardRef(function Slider(inProps, ref) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiSlider' });
+  const props = useDefaultProps(inProps, 'MuiSlider');
 
   const isRtl = useRtl();
 

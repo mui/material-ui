@@ -27,7 +27,7 @@ const defaultInput = <Input />;
  * An alternative to `<Select native />` with a much smaller bundle size footprint.
  */
 const NativeSelect = React.forwardRef(function NativeSelect(inProps, ref) {
-  const props = useDefaultProps({ name: 'MuiNativeSelect', props: inProps });
+  const props = useDefaultProps(inProps, 'MuiNativeSelect');
   const {
     className,
     children,

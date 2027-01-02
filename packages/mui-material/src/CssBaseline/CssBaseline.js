@@ -122,7 +122,7 @@ const GlobalStyles = globalCss(
  * Kickstart an elegant, consistent, and simple baseline to build upon.
  */
 function CssBaseline(inProps) {
-  const props = useDefaultProps({ props: inProps, name: 'MuiCssBaseline' });
+  const props = useDefaultProps(inProps, 'MuiCssBaseline');
   const { children, enableColorScheme = false } = props;
   return (
     <React.Fragment>
