@@ -157,7 +157,7 @@ export function recomposeColor(color: ColorObject): string {
 
   if (type.includes('rgb')) {
     // Only convert the first 3 values to int (i.e. not alpha)
-    values = values.map((n: any, i: number) => (i < 3 ? parseInt(n, 10) : n));
+    values = values.map((n: any, i: number) => (i < 3 ? Math.trunc(n) : n));
   } else if (type.includes('hsl')) {
     values = values.map((n: any, i: number) => (i === 1 || i === 2 ? `${n}%` : n));
   }
