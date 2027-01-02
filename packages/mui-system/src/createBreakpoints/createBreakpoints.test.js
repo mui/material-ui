@@ -126,6 +126,18 @@ describe('createBreakpoints', () => {
   });
 
   describe('not', () => {
+    it('should invert the only breakpoint when there is a single key', () => {
+      const single = createBreakpoints({ values: { tablet: 640 } });
+      expect(single.not('tablet')).to.equal('@media (max-width:639.95px)');
+    });
+
+    it('should include widths below a nonzero first breakpoint', () => {
+      const pair = createBreakpoints({ values: { tablet: 640, desktop: 1024 } });
+      expect(pair.not('tablet')).to.equal(
+        '@media not all and (min-width:640px) and (max-width:1023.95px)',
+      );
+    });
+
     it('should work', () => {
       expect(breakpoints.not('md')).to.equal(
         '@media not all and (min-width:900px) and (max-width:1199.95px)',

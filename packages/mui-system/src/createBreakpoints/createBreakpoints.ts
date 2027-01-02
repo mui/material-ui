@@ -112,11 +112,11 @@ export default function createBreakpoints(breakpoints: BreakpointsOptions): Brea
   function not(key: Breakpoint): string {
     // handle first and last key separately, for better readability
     const keyIndex = keys.indexOf(key);
-    if (keyIndex === 0) {
-      return up(keys[1] as Breakpoint);
-    }
     if (keyIndex === keys.length - 1) {
       return down(keys[keyIndex] as Breakpoint);
+    }
+    if (keyIndex === 0 && sortedValues[key] === 0) {
+      return up(keys[1] as Breakpoint);
     }
 
     return between(key, keys[keys.indexOf(key) + 1] as Breakpoint).replace(
