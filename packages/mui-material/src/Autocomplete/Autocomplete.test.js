@@ -191,6 +191,82 @@ describe('<Autocomplete />', () => {
     }).not.to.throw();
   });
 
+  describe('focus moving into the listbox', () => {
+    // Firefox + VoiceOver moves DOM focus to the highlighted option
+    it('should keep the popup open and refocus the input when an option receives focus', () => {
+      render(
+        <Autocomplete
+          openOnFocus
+          options={['one', 'two']}
+          renderInput={(params) => <TextField {...params} autoFocus />}
+        />,
+      );
+
+      act(() => screen.getAllByRole('option')[0].focus());
+
+      expect(screen.queryByRole('listbox')).not.to.equal(null);
+      expect(screen.getByRole('combobox')).toHaveFocus();
+    });
+
+    // Firefox makes scrollable elements focusable with Tab
+    it('should close the popup when the listbox itself receives focus', () => {
+      render(
+        <Autocomplete
+          openOnFocus
+          options={['one', 'two']}
+          slotProps={{ listbox: { tabIndex: 0 } }}
+          renderInput={(params) => <TextField {...params} autoFocus />}
+        />,
+      );
+
+      act(() => screen.getByRole('listbox').focus());
+
+      expect(screen.queryByRole('listbox')).to.equal(null);
+    });
+
+    it('should not move focus back to the input when an element inside an option receives focus', () => {
+      render(
+        <Autocomplete
+          open
+          options={['one']}
+          renderOption={({ key, ...props }, option) => (
+            <li key={key} {...props}>
+              {option} <button>Delete</button>
+            </li>
+          )}
+          renderInput={(params) => <TextField {...params} autoFocus />}
+        />,
+      );
+      const button = screen.getByText('Delete');
+
+      act(() => button.focus());
+
+      expect(button).toHaveFocus();
+    });
+
+    // Otherwise Tab restarts from the input, which traps keyboard focus
+    it('should not move focus to the input when an option receives focus from an element inside the listbox', () => {
+      render(
+        <Autocomplete
+          open
+          options={['one', 'two']}
+          renderOption={({ key, ...props }, option) => (
+            <li key={key} {...props}>
+              {option} <button>Delete</button>
+            </li>
+          )}
+          renderInput={(params) => <TextField {...params} autoFocus />}
+        />,
+      );
+      const option = screen.getAllByRole('option')[1];
+
+      act(() => screen.getAllByText('Delete')[0].focus());
+      act(() => option.focus());
+
+      expect(option).toHaveFocus();
+    });
+  });
+
   describe('combobox', () => {
     it('should not open popup on right click', async () => {
       const { user } = render(

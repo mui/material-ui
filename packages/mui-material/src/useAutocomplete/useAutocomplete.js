@@ -1248,6 +1248,12 @@ function useAutocomplete(props) {
   };
 
   const handleBlur = (event) => {
+    // Firefox + VoiceOver moves DOM focus to the option, so the user hasn't left
+    const nextFocus = event?.relatedTarget ?? null;
+    if (nextFocus?.getAttribute('role') === 'option' && contains(listboxRef.current, nextFocus)) {
+      return;
+    }
+
     // Ignore the event when using the scrollbar with IE 11
     if (unstable_isActiveElementInListbox(listboxRef)) {
       inputRef.current.focus();
@@ -1564,6 +1570,16 @@ function useAutocomplete(props) {
       'aria-labelledby': `${id}-label`,
       'aria-multiselectable': multiple || undefined,
       ref: handleListboxRef,
+      onFocus: (event) => {
+        other.onFocus?.(event);
+        // Options are only highlighted, so real focus goes back to the input
+        if (
+          event.target.getAttribute('role') === 'option' &&
+          event.relatedTarget === inputRef.current
+        ) {
+          inputRef.current.focus();
+        }
+      },
       onMouseDown: (event) => {
         other.onMouseDown?.(event);
         if (event.defaultMuiPrevented) {
