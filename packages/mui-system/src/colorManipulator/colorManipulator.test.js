@@ -120,6 +120,15 @@ describe('utils/colorManipulator', () => {
     });
   });
 
+  it('converts hue angles to degrees before converting HSL to RGB', () => {
+    expect(hslToRgb('hsl(0.5turn 100% 50%)')).to.equal('rgb(0, 255, 255)');
+    expect(hslToRgb('hsl(100grad, 100%, 50%)')).to.equal(hslToRgb('hsl(90deg, 100%, 50%)'));
+    expect(hslToRgb('hsl(3.141592653589793rad 100% 50% / 25%)')).to.equal(
+      'rgba(0, 255, 255, 0.25)',
+    );
+    expect(hslToRgb('hsl(-0.25turn 100% 50%)')).to.equal(hslToRgb('hsl(270 100% 50%)'));
+  });
+
   describe('hslToRgb', () => {
     it('converts an hsl color to an rgb color', () => {
       expect(hslToRgb('hsl(281, 60%, 57%)')).to.equal('rgb(169, 80, 211)');
