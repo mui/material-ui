@@ -9,6 +9,26 @@ import Box from '@mui/material/Box';
 describe('useScrollTrigger', () => {
   const { render } = createRenderer();
 
+  it('measures a new target independently and still detects upward scrolling', () => {
+    function Probe({ target }) {
+      const trigger = useScrollTrigger({ target, threshold: 100 });
+      return <span data-testid="trigger">{String(trigger)}</span>;
+    }
+    const first = document.createElement('div');
+    const second = document.createElement('div');
+    Object.defineProperty(first, 'scrollTop', { value: 300, writable: true });
+    Object.defineProperty(second, 'scrollTop', { value: 150, writable: true });
+    const { setProps } = render(<Probe target={first} />);
+    expect(screen.getByTestId('trigger').textContent).to.equal('true');
+    setProps({ target: second });
+    expect(screen.getByTestId('trigger').textContent).to.equal('true');
+    act(() => {
+      second.scrollTop = 120;
+      second.dispatchEvent(new Event('scroll'));
+    });
+    expect(screen.getByTestId('trigger').textContent).to.equal('false');
+  });
+
   describe('defaultTrigger', () => {
     it('should be false by default', () => {
       const getRenderCountRef = React.createRef();
