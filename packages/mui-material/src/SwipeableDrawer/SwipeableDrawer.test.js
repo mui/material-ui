@@ -75,6 +75,48 @@ describe('<SwipeableDrawer />', () => {
     skip: ['componentProp', 'themeDefaultProps', 'themeStyleOverrides', 'themeVariants'],
   }));
 
+  it('discards a canceled swipe and accepts a fresh one', () => {
+    const handleOpen = spy();
+    const handleClose = spy();
+    render(
+      <SwipeableDrawer
+        disableSwipeToOpen={false}
+        onOpen={handleOpen}
+        onClose={handleClose}
+        open={false}
+        slotProps={{ paper: { component: FakePaper } }}
+      >
+        <div>Panel</div>
+      </SwipeableDrawer>,
+    );
+    const area = document.querySelector('[class*=PrivateSwipeArea-root]');
+    // WebKit does not expose a constructible Touch.
+    function dispatchTouch(target, type, pageX) {
+      const touch = { identifier: 0, target, pageX, clientX: pageX, clientY: 0 };
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      fireEvent(
+        target,
+        Object.assign(event, {
+          touches: type === 'touchend' || type === 'touchcancel' ? [] : [touch],
+          changedTouches: [touch],
+        }),
+      );
+    }
+    function swipe() {
+      dispatchTouch(area, 'touchstart', 0);
+      dispatchTouch(area, 'touchmove', 20);
+      dispatchTouch(area, 'touchmove', 200);
+    }
+    swipe();
+    dispatchTouch(area, 'touchcancel', 200);
+    dispatchTouch(document.body, 'touchend', 200);
+    expect(handleOpen.callCount).to.equal(0);
+    expect(handleClose.callCount).to.equal(0);
+    swipe();
+    dispatchTouch(area, 'touchend', 200);
+    expect(handleOpen.callCount).to.equal(1);
+  });
+
   it('should render a Drawer and a SwipeArea', () => {
     render(<SwipeableDrawer open onOpen={() => {}} onClose={() => {}} />);
     expect(document.querySelector('.MuiDrawer-root')).not.to.equal(null);
