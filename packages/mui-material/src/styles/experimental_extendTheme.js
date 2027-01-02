@@ -3,16 +3,18 @@ import extendTheme from './createThemeWithVars';
 let warnedOnce = false;
 
 export default function deprecatedExtendTheme(...args) {
-  if (!warnedOnce) {
-    console.warn(
-      [
-        'MUI: The `experimental_extendTheme` has been stabilized.',
-        '',
-        "You should use `import { extendTheme } from '@mui/material/styles'`",
-      ].join('\n'),
-    );
+  if (process.env.NODE_ENV !== 'production') {
+    if (!warnedOnce) {
+      console.warn(
+        [
+          'MUI: The `experimental_extendTheme` has been stabilized.',
+          '',
+          "You should use `import { extendTheme } from '@mui/material/styles'`",
+        ].join('\n'),
+      );
 
-    warnedOnce = true;
+      warnedOnce = true;
+    }
   }
 
   return extendTheme(...args);
