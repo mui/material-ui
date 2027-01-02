@@ -39,7 +39,9 @@ describe('densityScale', () => {
       const theme = applyDensity(createTheme());
 
       expect(theme.spacing('-xSmall')).to.equal('-8px');
+      expect(theme.spacing()).to.equal('8px');
       expect(theme.spacing(2)).to.equal('16px');
+      expect(theme.spacing(1, 2)).to.equal('8px 16px');
       expect(theme.spacing('small', 2)).to.equal('12px 16px');
       expect(theme.spacing('auto')).to.equal('auto');
       expect(theme.spacing(1, 'auto')).to.equal('8px auto');
@@ -156,10 +158,22 @@ describe('densityScale', () => {
     });
 
     test('a step override changes the variable value and the fallback', () => {
-      const theme = applyDensity(createTheme({ cssVariables: true }), { spacing: { small: 6 } });
+      const theme = applyDensity(createTheme({ cssVariables: true }), {
+        spacing: { small: 6 },
+        iconSize: 20,
+        touchTarget: 28,
+      });
 
       expect(rootVars(theme)['--mui-spacing-small']).to.equal('6px');
+      expect(rootVars(theme)['--mui-iconSize']).to.equal('20px');
+      expect(rootVars(theme)['--mui-touchTarget']).to.equal('28px');
       expect(theme.spacing('small')).to.equal('var(--mui-spacing-small, 6px)');
+      expect(theme.vars!.iconSize).to.equal('var(--mui-iconSize, 20px)');
+      expect(theme.vars!.touchTarget).to.equal('var(--mui-touchTarget, 28px)');
+      expect(theme.iconSize).to.equal('20px');
+      expect(theme.touchTarget).to.equal('28px');
+      expect(theme.unstable_densityScale.iconSize).to.equal(20);
+      expect(theme.unstable_densityScale.touchTarget).to.equal(28);
     });
 
     test('the variables sheet uses the theme rootSelector', () => {
