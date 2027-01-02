@@ -100,6 +100,46 @@ describe('<Popover />', () => {
     ],
   }));
 
+  it('tracks scroll in the anchor window only while open', () => {
+    const frame = document.createElement('iframe');
+    document.body.appendChild(frame);
+    try {
+      const anchor = frame.contentDocument.createElement('button');
+      frame.contentDocument.body.appendChild(anchor);
+      let top = 40;
+      anchor.getBoundingClientRect = () => new DOMRect(40, top, 20, 20);
+      const { setProps, unmount } = render(
+        <Popover
+          anchorEl={() => anchor}
+          open
+          disableScrollLock
+          keepMounted
+          transitionDuration={0}
+          slotProps={{ paper: { 'data-testid': 'paper' } }}
+        >
+          <span>Panel</span>
+        </Popover>,
+      );
+      const paper = frame.contentDocument.querySelector('[data-testid="paper"]');
+      expect(paper.style.top).to.equal('40px');
+      top = 80;
+      act(() => {
+        frame.contentWindow.dispatchEvent(new frame.contentWindow.Event('scroll'));
+      });
+      expect(paper.style.top).to.equal('80px');
+      setProps({ open: false });
+      clock.runAll();
+      top = 100;
+      act(() => {
+        frame.contentWindow.dispatchEvent(new frame.contentWindow.Event('scroll'));
+      });
+      expect(paper.style.top).to.equal('80px');
+      unmount();
+    } finally {
+      frame.remove();
+    }
+  });
+
   describe('root node', () => {
     it('should render a Modal with an invisible backdrop as the root node', () => {
       function TestBackdrop(props) {
