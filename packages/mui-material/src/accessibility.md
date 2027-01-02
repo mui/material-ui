@@ -26,7 +26,7 @@ Means:
 
 ## Conformance
 
-Whether the component meets the applicable Success Criterion. [VPAT](https://www.itic.org/policy/accessibility/vpat) terminology is used:
+Whether the component meets the applicable Success Criterion. [VPAT](https://www.itic.org/voluntary-product-accessibility-template-vpat/) terminology is used:
 
 | Symbol | Term               | Description                                     |
 | :----- | :----------------- | :---------------------------------------------- |
