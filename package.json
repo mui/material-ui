@@ -93,7 +93,7 @@
     "@playwright/test": "1.65.2",
     "@pnpm/find-workspace-dir": "1000.1.5",
     "@types/ip": "1.1.3",
-    "@types/node": "22.20.8",
+    "@types/node": "24.19.5",
     "@types/react": "19.3.3",
     "@types/yargs": "17.0.35",
     "@typescript/native": "npm:typescript@7.0.2",
@@ -138,6 +138,6 @@
   "packageManager": "pnpm@12.26.0",
   "engines": {
     "pnpm": "12.26.0",
-    "node": ">=22.24.0"
+    "node": ">=24.24.0"
   }
 }
