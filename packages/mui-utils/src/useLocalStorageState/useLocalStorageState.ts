@@ -41,7 +41,7 @@ function subscribe(area: Storage, key: string | null, callback: () => void): () 
     return () => {};
   }
   const storageHandler = (event: StorageEvent) => {
-    if (event.storageArea === area && event.key === key) {
+    if (event.storageArea === area && (event.key === key || event.key === null)) {
       callback();
     }
   };
