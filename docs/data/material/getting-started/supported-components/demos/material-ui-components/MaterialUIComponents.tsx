@@ -117,6 +117,7 @@ const components = [
     materialUI: '/material-ui/react-menu/',
     materialDesign: 'https://m2.material.io/components/menus',
   },
+  { name: 'Meter', materialUI: '/material-ui/react-meter/' },
   {
     name: 'Modal',
     materialUI: '/material-ui/react-modal/',

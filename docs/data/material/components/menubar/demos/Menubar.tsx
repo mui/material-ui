@@ -192,9 +192,7 @@ export function MenuCheckboxItem(
   );
 }
 
-export function MenuRadioGroup(props: React.ComponentProps<typeof Menu.RadioGroup>) {
-  return <Menu.RadioGroup {...props} />;
-}
+export const MenuRadioGroup = Menu.RadioGroup;
 
 export function MenuRadioItem(
   props: React.ComponentProps<typeof Menu.RadioItem> &

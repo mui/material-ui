@@ -62,6 +62,7 @@ import Stepper from '@mui/material/Stepper';
 import Step from '@mui/material/Step';
 import StepLabel from '@mui/material/StepLabel';
 import LinearProgress from '@mui/material/LinearProgress';
+import Meter from '@mui/material/Meter';
 import Slider from '@mui/material/Slider';
 import Tooltip from '@mui/material/Tooltip';
 import AddIcon from '@mui/icons-material/Add';
@@ -2097,6 +2098,15 @@ describe.skipIf(isJsdom())('density contract', () => {
         expect(
           round2(second.getBoundingClientRect().top - first.getBoundingClientRect().bottom),
         ).to.equal(-1);
+      });
+
+      test(`${density.id}: Meter gaps follow the spacing steps`, () => {
+        renderIn(THEMES[density.id], <Meter label="Storage" value={50} showValue />);
+        const { columnGap, rowGap } = css('.MuiMeter-root');
+        expect({ columnGap, rowGap }).to.deep.equal({
+          columnGap: `${density.step.medium}px`,
+          rowGap: `${density.step.xSmall}px`,
+        });
       });
     });
   });

@@ -39,6 +39,9 @@ Have a look at the older [versions](https://mui.com/material-ui/getting-started/
 
 Material UI supports TypeScript 5 and later.
 
+Some components built on Base UI, such as Meter, use types from the `es2020.intl` library.
+Material UI's type definitions reference that library, so TypeScript adds it to your project even if your `lib` setting targets an older version.
+
 ## webpack
 
 The minimum required version of webpack to bundle applications that use Material UI is v5. webpack <= v4 can't bundle Material UI untranspiled as it uses features such as the [null coalescing operator (`??`)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing) and [optional chaining (`?.`)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Optional_chaining).
