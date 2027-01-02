@@ -279,6 +279,21 @@ describe('mergeSlotProps', () => {
     expect(merged.props).to.deep.equal({});
   });
 
+  it('keeps external handlers and merges conditional classes without getSlotProps', () => {
+    const onClick = () => {};
+    const onBlur = () => {};
+    const merged = mergeSlotProps({
+      className: ['root', [false, { selected: true, disabled: false }]],
+      externalForwardedProps: { className: 'forwarded', onClick: () => {}, onBlur },
+      externalSlotProps: { className: 'slot', onClick },
+    });
+
+    expect(merged.props.className).to.equal('root selected forwarded slot');
+    expect(merged.props.onClick).to.equal(onClick);
+    expect(merged.props.onBlur).to.equal(onBlur);
+    expect(merged.internalRef).to.equal(undefined);
+  });
+
   it('passes the external event handlers to the getSlotProps function (if defined)', () => {
     const externalClickHandler = () => {};
     const externalMouseOverHandler = () => {};
