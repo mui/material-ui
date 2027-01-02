@@ -148,6 +148,7 @@ export interface UseAutocompleteProps<
   disableClearable?: DisableClearable | undefined;
   /**
    * If `true`, the popup won't close when a value is selected.
+   * The popup still closes when the input is blurred, for example when `blurOnSelect` is used.
    * @default false
    */
   disableCloseOnSelect?: boolean | undefined;

@@ -32,7 +32,7 @@
     },
     "disableClearable": { "description": "If <code>true</code>, the input can&#39;t be cleared." },
     "disableCloseOnSelect": {
-      "description": "If <code>true</code>, the popup won&#39;t close when a value is selected."
+      "description": "If <code>true</code>, the popup won&#39;t close when a value is selected. The popup still closes when the input is blurred, for example when <code>blurOnSelect</code> is used."
     },
     "disabled": { "description": "If <code>true</code>, the component is disabled." },
     "disabledItemsFocusable": {
