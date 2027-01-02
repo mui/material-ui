@@ -222,7 +222,7 @@ overrides:
   '@pigment-css/nextjs-plugin': 0.0.31
   '@pigment-css/vite-plugin': 0.0.31
   lerna@10.1.3>minimatch: 11.0.25
-  nx@24.1.1>minimatch: 11.0.10
+  nx@24.1.1>minimatch: 11.0.25
   '@nx/devkit@24.1.1>minimatch': 11.0.25
 
 importers:
@@ -20633,7 +20633,7 @@ snapshots:
       lines-and-columns: 2.0.3
       log-symbols: 4.1.0
       mimic-fn: 2.1.0
-      minimatch: 11.0.10
+      minimatch: 11.0.25
       minimist: 1.2.8
       npm-run-path: 4.0.1
       once: 1.4.0
