@@ -30,6 +30,33 @@ describe('<MenuList />', () => {
     skip: ['componentProp', 'themeStyleOverrides', 'themeVariants'],
   }));
 
+  it('does not use canceled or composing keys in the next typeahead query', () => {
+    const onKeyDown = spy();
+    render(
+      <MenuList autoFocusItem onKeyDown={onKeyDown}>
+        <MenuItem
+          onKeyDown={(event) => {
+            if (event.key === 'b') {
+              event.preventDefault();
+            }
+          }}
+        >
+          Apple
+        </MenuItem>
+        <MenuItem>Banana</MenuItem>
+        <MenuItem>Cherry</MenuItem>
+      </MenuList>,
+    );
+    const first = screen.getByRole('menuitem', { name: 'Apple' });
+    fireEvent.keyDown(first, { key: 'b' });
+    expect(first).toHaveFocus();
+    fireEvent.keyDown(first, { key: 'a', isComposing: true });
+    expect(first).toHaveFocus();
+    fireEvent.keyDown(first, { key: 'c' });
+    expect(screen.getByRole('menuitem', { name: 'Cherry' })).toHaveFocus();
+    expect(onKeyDown.callCount).to.equal(3);
+  });
+
   it('should render a list with role menu and tabIndex -1', () => {
     render(
       <MenuList>

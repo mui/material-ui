@@ -268,7 +268,7 @@ const MenuList = React.forwardRef(function MenuList(inProps, ref) {
 
     const isModifierKeyPressed = event.ctrlKey || event.metaKey || event.altKey;
 
-    if (isModifierKeyPressed) {
+    if (isModifierKeyPressed || event.nativeEvent?.isComposing) {
       onKeyDown?.(event);
 
       return;
@@ -285,8 +285,8 @@ const MenuList = React.forwardRef(function MenuList(inProps, ref) {
 
     const currTime = performance.now();
     const hasActiveQuery = criteria.keys.length > 0 && currTime - criteria.lastTime <= 500;
-    // Leave a standalone Space to the list's keydown handler for option activation.
-    if (event.key.length === 1 && (event.key !== ' ' || hasActiveQuery)) {
+    // A MenuItem may prevent Space for activation. It still belongs to an active query.
+    if (event.key.length === 1 && (event.key === ' ' ? hasActiveQuery : !event.defaultPrevented)) {
       const lowerKey = event.key.toLowerCase();
 
       if (!hasActiveQuery) {
