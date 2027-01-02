@@ -21,7 +21,7 @@ function areArraysSame({ array1, array2, parser = (value) => value }) {
 
 // https://stackoverflow.com/questions/990904/remove-accents-diacritics-in-a-string-in-javascript
 function stripDiacritics(string) {
-  return string.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return string.normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, '');
 }
 
 export function createFilterOptions(config = {}) {
