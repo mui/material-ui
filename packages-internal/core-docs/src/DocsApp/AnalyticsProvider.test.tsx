@@ -1,9 +1,11 @@
 import * as React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, createRenderer, screen } from '@mui/internal-test-utils';
+import { isJsdom } from '@mui/internal-test-utils/env';
 import Router from 'next/router';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { AnalyticsProvider, useAnalyticsConsent } from './AnalyticsProvider';
+import { getCookie } from '../helpers/helpers';
 import type * as BrandingCssVarsProviderModule from '../branding/BrandingCssVarsProvider';
 
 const theme = createTheme();
@@ -14,7 +16,7 @@ vi.mock('../branding/BrandingCssVarsProvider', async (importOriginal) => ({
 }));
 
 describe('AnalyticsProvider', () => {
-  const { render } = createRenderer();
+  const { render, renderToString } = createRenderer();
   const doNotTrackDescriptor = Object.getOwnPropertyDescriptor(navigator, 'doNotTrack');
 
   // WebKit rejects more than 100 history writes per 10 seconds, so write only on a change.
@@ -42,6 +44,10 @@ describe('AnalyticsProvider', () => {
     });
   }
 
+  function saveCookie(value: string, maxAge = 60) {
+    document.cookie = `mui-cookie-consent=${value};path=/;max-age=${maxAge}`;
+  }
+
   async function findDialog() {
     await advanceTimers(32);
     return screen.getByRole('dialog');
@@ -54,19 +60,24 @@ describe('AnalyticsProvider', () => {
     });
     // Testing Library uses this bridge to drain its async wrapper with fake timers.
     vi.stubGlobal('jest', { advanceTimersByTime: vi.advanceTimersByTime });
-    const storage = new Map<string, string>();
-    vi.stubGlobal('localStorage', {
-      getItem: (key: string) => storage.get(key) ?? null,
-      setItem: (key: string, value: string) => storage.set(key, value),
-      removeItem: (key: string) => storage.delete(key),
+    // Like the real one, `Object.keys` gives the saved items and not the methods.
+    const items: Record<string, string> = Object.create({
+      getItem: (key: string) => items[key] ?? null,
+      setItem: (key: string, value: string) => {
+        items[key] = value;
+      },
+      removeItem: (key: string) => {
+        delete items[key];
+      },
     });
+    vi.stubGlobal('localStorage', items);
     Object.defineProperty(navigator, 'doNotTrack', { configurable: true, value: '0' });
     resetUrl();
     vi.stubGlobal('gtag', vi.fn());
   });
 
   afterEach(() => {
-    window.localStorage.removeItem('docs-cookie-consent');
+    saveCookie('', 0);
     resetUrl();
     if (doNotTrackDescriptor) {
       Object.defineProperty(navigator, 'doNotTrack', doNotTrackDescriptor);
@@ -79,23 +90,170 @@ describe('AnalyticsProvider', () => {
   });
 
   it('reopens saved consent on page load and clears the hash after a choice', async () => {
-    window.localStorage.setItem('docs-cookie-consent', 'analytics');
+    saveCookie('all');
     window.history.replaceState({ existing: true }, '', '/material-ui/?test=1#cookie-preferences');
     const { user } = renderProvider();
 
     await findDialog();
     expect(screen.getByRole('dialog')).toHaveAccessibleDescription(
-      'We use cookies to understand site usage and improve our content. This includes third-party analytics. Current preference: Analytics allowed',
+      'We use cookies to understand site usage and improve our content. This includes third-party analytics and marketing. Cookie policy. Current preference: All accepted',
     );
-    expect(window.localStorage.getItem('docs-cookie-consent')).to.equal('analytics');
+    expect(getCookie('mui-cookie-consent')).to.equal('all');
     await user.click(screen.getByRole('button', { name: 'Essential only' }));
 
     await advanceTimers(theme.transitions.duration.leavingScreen);
     expect(screen.queryByRole('dialog')).to.equal(null);
-    expect(window.localStorage.getItem('docs-cookie-consent')).to.equal('essential');
+    expect(getCookie('mui-cookie-consent')).to.equal('essential');
     expect(window.location.pathname + window.location.search).to.equal('/material-ui/?test=1');
     expect(window.location.hash).to.equal('');
     expect(window.history.state).to.deep.equal({ existing: true });
+  });
+
+  it.each([
+    ['Accept all', 'granted'],
+    ['Essential only', 'denied'],
+  ])('"%s" sets analytics and ads to %s', async (button, status) => {
+    const { user } = renderProvider();
+    await findDialog();
+    expect(window.gtag).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: button }));
+    expect(window.gtag).toHaveBeenLastCalledWith('consent', 'update', {
+      ad_storage: status,
+      ad_user_data: status,
+      ad_personalization: status,
+      analytics_storage: status,
+    });
+  });
+
+  it.each([
+    ['starts', 'all', '0', true],
+    ['does not start', 'essential', '0', false],
+    ['does not start', 'all', '1', false],
+  ])('%s Apollo on page load with "%s" and Do Not Track %s', (_, choice, doNotTrack, started) => {
+    const initApollo = vi.fn();
+    vi.stubGlobal('initApollo', initApollo);
+    Object.defineProperty(navigator, 'doNotTrack', { configurable: true, value: doNotTrack });
+    saveCookie(choice);
+    renderProvider();
+    // Strict Mode calls it twice. The script itself starts once.
+    expect(initApollo.mock.calls.length > 0).to.equal(started);
+  });
+
+  // A real browser does not let a test replace the location.
+  it.skipIf(!isJsdom()).each([
+    ['reloads the page after a refusal', 'essential', true, 1],
+    ['reloads the page after the cookie expires', '', true, 1],
+    ['does not reload the page after a refusal', 'essential', false, 0],
+  ])('%s with "%s" and Apollo started: %s', (_, choice, apolloInitialized, reloads) => {
+    const reload = vi.fn();
+    const { hostname, protocol, href } = window.location;
+    const url = { hostname, protocol, href, pathname: '/', search: '', hash: '' };
+    vi.stubGlobal('location', { ...url, reload });
+    vi.stubGlobal('apolloInitialized', apolloInitialized);
+    saveCookie('all');
+    renderProvider();
+    expect(reload).toHaveBeenCalledTimes(0);
+
+    saveCookie(choice, choice ? 60 : 0);
+    act(() => {
+      window.dispatchEvent(new Event('focus'));
+    });
+    expect(reload).toHaveBeenCalledTimes(reloads);
+  });
+
+  const trackingCookies = [
+    '_ga',
+    '_ga_TEST',
+    '_gcl_au',
+    '_li_dcdm_c',
+    '_lc2_fpi',
+    'lidids.1',
+    'ph_test_posthog',
+  ];
+  const trackingItems = [
+    'apolloAnonId',
+    'liveIntentData',
+    '_li_duid',
+    '_li_ss',
+    'test_eventQueue',
+    'test_canTrack',
+    'ph_test_posthog',
+  ];
+  const savedCookies = () => trackingCookies.filter((name) => getCookie(name) !== undefined);
+  const savedItems = () =>
+    trackingItems.filter((name) => window.localStorage.getItem(name) !== null);
+  function saveTrackingData() {
+    trackingCookies.forEach((name) => {
+      document.cookie = `${name}=1;path=/;max-age=60`;
+    });
+    trackingItems.forEach((name) => window.localStorage.setItem(name, '1'));
+    window.localStorage.setItem('colorScheme', 'dark');
+  }
+
+  it('deletes what the tracking saved after "Essential only"', async () => {
+    saveTrackingData();
+    saveCookie('all');
+    const { user } = renderProvider(<a href="#cookie-preferences">Cookie settings</a>);
+    expect(savedCookies()).to.deep.equal(trackingCookies);
+    expect(savedItems()).to.deep.equal(trackingItems);
+
+    act(() => {
+      window.history.replaceState(null, '', '/#cookie-preferences');
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    await findDialog();
+    await user.click(screen.getByRole('button', { name: 'Essential only' }));
+    expect(savedCookies()).to.deep.equal([]);
+    expect(savedItems()).to.deep.equal([]);
+    expect(window.localStorage.getItem('colorScheme')).to.equal('dark');
+    expect(getCookie('mui-cookie-consent')).to.equal('essential');
+  });
+
+  it('deletes what the tracking saved with Do Not Track', () => {
+    Object.defineProperty(navigator, 'doNotTrack', { configurable: true, value: '1' });
+    saveTrackingData();
+    saveCookie('all');
+    renderProvider();
+    expect(savedCookies()).to.deep.equal([]);
+    expect(savedItems()).to.deep.equal([]);
+    expect(window.localStorage.getItem('colorScheme')).to.equal('dark');
+    // The setting of the browser can change, so the choice stays.
+    expect(getCookie('mui-cookie-consent')).to.equal('all');
+  });
+
+  // The server does not know the setting, so the page assumes Do Not Track until it hydrates.
+  it.each([
+    ['keeps', '0', trackingCookies],
+    ['deletes', '1', []],
+  ])(
+    '%s what the tracking saved when the page hydrates with Do Not Track %s',
+    (_, setting, saved) => {
+      Object.defineProperty(navigator, 'doNotTrack', { configurable: true, value: setting });
+      saveTrackingData();
+      saveCookie('all');
+      const { hydrate } = renderToString(
+        <ThemeProvider theme={theme}>
+          <AnalyticsProvider>Page</AnalyticsProvider>
+        </ThemeProvider>,
+      );
+      hydrate();
+      expect(savedCookies()).to.deep.equal(saved);
+    },
+  );
+
+  it('denies everything and does not ask with Do Not Track', async () => {
+    Object.defineProperty(navigator, 'doNotTrack', { configurable: true, value: '1' });
+    saveCookie('all');
+    renderProvider();
+    await advanceTimers(32);
+    expect(screen.queryByRole('dialog')).to.equal(null);
+    expect(window.gtag).toHaveBeenLastCalledWith('consent', 'update', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied',
+    });
   });
 
   it('does not show a current preference before the first choice', async () => {
@@ -113,14 +271,14 @@ describe('AnalyticsProvider', () => {
     const { user } = renderProvider(<ConsentButton />);
     await advanceTimers(16);
     await user.click(screen.getByRole('button', { name: 'Choose essential cookies' }));
-    expect(window.localStorage.getItem('docs-cookie-consent')).to.equal('essential');
+    expect(getCookie('mui-cookie-consent')).to.equal('essential');
 
     await advanceTimers(16);
     expect(screen.queryByRole('dialog')).to.equal(null);
   });
 
   it('allows reopening repeatedly through a hash link', async () => {
-    window.localStorage.setItem('docs-cookie-consent', 'essential');
+    saveCookie('essential');
     const { user } = renderProvider(<a href="#cookie-preferences">Cookie settings</a>);
     expect(screen.queryByRole('dialog')).to.equal(null);
 
@@ -136,25 +294,111 @@ describe('AnalyticsProvider', () => {
       });
       await findDialog();
       expect(screen.getByText(`Current preference: ${currentPreference}`)).not.to.equal(null);
-      await user.click(screen.getByRole('button', { name: 'Allow analytics' }));
+      await user.click(screen.getByRole('button', { name: 'Accept all' }));
       await advanceTimers(theme.transitions.duration.leavingScreen);
       expect(screen.queryByRole('dialog')).to.equal(null);
-      expect(window.localStorage.getItem('docs-cookie-consent')).to.equal('analytics');
+      expect(getCookie('mui-cookie-consent')).to.equal('all');
     };
     await reopenAndAccept('Essential only');
-    await reopenAndAccept('Analytics allowed');
+    await reopenAndAccept('All accepted');
   });
 
   it.each(['hashChangeComplete', 'routeChangeComplete'] as const)(
     'opens after Next.js %s navigation',
     async (event) => {
-      window.localStorage.setItem('docs-cookie-consent', 'essential');
+      saveCookie('essential');
       renderProvider();
       act(() => {
         window.history.pushState(null, '', '/#cookie-preferences');
         Router.events.emit(event, '/#cookie-preferences', { shallow: false });
       });
       await findDialog();
+    },
+  );
+
+  it.each(['analytics', 'essential', 'essential:1'])(
+    'asks again after the old choice "%s", and deletes it',
+    async (choice) => {
+      window.localStorage.setItem('docs-cookie-consent', choice);
+      renderProvider();
+      await findDialog();
+      expect(getCookie('mui-cookie-consent')).to.equal(undefined);
+      expect(window.localStorage.getItem('docs-cookie-consent')).to.equal(null);
+    },
+  );
+
+  it('saves the choice only in the cookie', async () => {
+    const { user } = renderProvider();
+    await findDialog();
+    await user.click(screen.getByRole('button', { name: 'Essential only' }));
+    expect(getCookie('mui-cookie-consent')).to.equal('essential');
+    expect(Object.keys(window.localStorage)).to.deep.equal([]);
+  });
+
+  it('stops the tracking after a refusal in another tab', async () => {
+    saveTrackingData();
+    saveCookie('all');
+    renderProvider();
+    expect(window.gtag).toHaveBeenLastCalledWith(
+      'consent',
+      'update',
+      expect.objectContaining({ analytics_storage: 'granted' }),
+    );
+
+    saveCookie('essential');
+    const otherTab = new BroadcastChannel('mui-cookie-consent');
+    await act(async () => {
+      const received = new Promise((resolve) => {
+        const thisTab = new BroadcastChannel('mui-cookie-consent');
+        thisTab.addEventListener('message', () => {
+          thisTab.close();
+          resolve(undefined);
+        });
+      });
+      otherTab.postMessage('essential');
+      await received;
+    });
+    otherTab.close();
+
+    expect(window.gtag).toHaveBeenLastCalledWith(
+      'consent',
+      'update',
+      expect.objectContaining({ ad_storage: 'denied', analytics_storage: 'denied' }),
+    );
+    expect(savedCookies()).to.deep.equal([]);
+  });
+
+  it('stops the tracking and asks again when the cookie expires', async () => {
+    saveTrackingData();
+    saveCookie('all');
+    renderProvider();
+    await advanceTimers(32);
+    expect(screen.queryByRole('dialog')).to.equal(null);
+
+    saveCookie('', 0);
+    act(() => {
+      window.dispatchEvent(new Event('focus'));
+    });
+    await findDialog();
+    expect(window.gtag).toHaveBeenLastCalledWith(
+      'consent',
+      'update',
+      expect.objectContaining({ ad_storage: 'denied', analytics_storage: 'denied' }),
+    );
+    expect(savedCookies()).to.deep.equal([]);
+  });
+
+  it.each(['focus', 'pageshow'])(
+    'closes when the visitor chose somewhere else: %s',
+    async (event) => {
+      renderProvider();
+      await findDialog();
+      saveCookie('essential');
+      act(() => {
+        window.dispatchEvent(new Event(event));
+      });
+      await advanceTimers(theme.transitions.duration.leavingScreen);
+      expect(screen.queryByRole('dialog')).to.equal(null);
     },
   );
 });

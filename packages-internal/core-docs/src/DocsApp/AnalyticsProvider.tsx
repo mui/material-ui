@@ -6,17 +6,21 @@ import Paper from '@mui/material/Paper';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import useLocalStorageState from '@mui/utils/useLocalStorageState';
+import Link from '@mui/material/Link';
 import { alpha } from '@mui/system';
 import Portal from '@mui/material/Portal';
 import TrapFocus from '@mui/material/Unstable_TrapFocus';
 import CookieOutlinedIcon from '@mui/icons-material/CookieOutlined';
 import { BrandingCssThemeProvider } from '../branding/BrandingCssVarsProvider';
+import {
+  deleteTrackingData,
+  getCookieConsent,
+  setCookieConsent,
+  subscribeToCookieConsent,
+} from './cookieConsent';
+import type { CookieConsent } from './cookieConsent';
 
-const COOKIE_CONSENT_KEY = 'docs-cookie-consent';
 const COOKIE_PREFERENCES_HASH = '#cookie-preferences';
-
-type ConsentStatus = 'analytics' | 'essential' | null;
 
 function getDoNotTrack(): boolean {
   if (typeof window === 'undefined') {
@@ -39,11 +43,19 @@ function useDoNotTrack(): boolean {
   );
 }
 
+// Do Not Track counts as a refusal
+const getChoice = () => (getDoNotTrack() ? 'essential' : getCookieConsent());
+const getChoiceServerSnapshot = () => null;
+
+function useConsentStatus() {
+  return React.useSyncExternalStore(subscribeToCookieConsent, getChoice, getChoiceServerSnapshot);
+}
+
 interface AnalyticsContextValue {
-  consentStatus: ConsentStatus;
+  consentStatus: CookieConsent | null;
   hasAnalyticsConsent: boolean;
   needsConsent: boolean;
-  setAnalyticsConsent: () => void;
+  setAllAccepted: () => void;
   setEssentialOnly: () => void;
 }
 
@@ -51,7 +63,7 @@ const AnalyticsContext = React.createContext<AnalyticsContextValue>({
   consentStatus: null,
   hasAnalyticsConsent: false,
   needsConsent: false,
-  setAnalyticsConsent: () => {},
+  setAllAccepted: () => {},
   setEssentialOnly: () => {},
 });
 
@@ -60,8 +72,7 @@ export function useAnalyticsConsent() {
 }
 
 export function CookieConsentDialog() {
-  const { consentStatus, needsConsent, setAnalyticsConsent, setEssentialOnly } =
-    useAnalyticsConsent();
+  const { consentStatus, needsConsent, setAllAccepted, setEssentialOnly } = useAnalyticsConsent();
   const [show, setShow] = React.useState(false);
 
   React.useEffect(() => {
@@ -146,23 +157,28 @@ export function CookieConsentDialog() {
                     sx={{ textAlign: { xs: 'center', sm: 'start' } }}
                   >
                     We use cookies to understand site usage and improve our content. This includes
-                    third-party analytics.{' '}
+                    third-party analytics and marketing.{' '}
+                    <Link href="https://mui.com/legal/cookies/" target="_blank" rel="noopener">
+                      Cookie policy
+                    </Link>
+                    .{' '}
                     {consentStatus !== null && (
                       <Box component="span" sx={{ display: 'block', mt: 1 }}>
                         Current preference:{' '}
-                        {consentStatus === 'analytics' ? 'Analytics allowed' : 'Essential only'}
+                        {consentStatus === 'all' ? 'All accepted' : 'Essential only'}
                       </Box>
                     )}
                   </Typography>
                 </Stack>
               </Stack>
 
-              <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-start' }}>
-                <Button onClick={setAnalyticsConsent} variant="contained" size="small">
-                  Allow analytics
-                </Button>
-                <Button onClick={setEssentialOnly} size="small">
+              {/* Both look the same on purpose: refusing must be as easy as accepting. */}
+              <Stack direction="row" spacing={1}>
+                <Button onClick={setEssentialOnly} variant="outlined" size="small" fullWidth>
                   Essential only
+                </Button>
+                <Button onClick={setAllAccepted} variant="outlined" size="small" fullWidth>
+                  Accept all
                 </Button>
               </Stack>
             </Stack>
@@ -173,27 +189,29 @@ export function CookieConsentDialog() {
   );
 }
 
-function updateGoogleConsent(hasAnalytics: boolean) {
+function updateGoogleConsent(acceptedAll: boolean) {
   if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+    const status = acceptedAll ? 'granted' : 'denied';
     window.gtag('consent', 'update', {
-      ad_storage: 'denied',
-      ad_user_data: 'denied',
-      ad_personalization: 'denied',
-      analytics_storage: hasAnalytics ? 'granted' : 'denied',
+      ad_storage: status,
+      ad_user_data: status,
+      ad_personalization: status,
+      analytics_storage: status,
     });
 
-    // Initialize Apollo when analytics consent is granted
+    // Initialize Apollo when all the cookies are accepted
     const win = window as typeof window & { initApollo?: () => void };
-    if (hasAnalytics && typeof win.initApollo === 'function') {
+    if (acceptedAll && typeof win.initApollo === 'function') {
       win.initApollo();
     }
   }
 }
 
 export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
-  const [consentStatus, setConsentStatus] = useLocalStorageState(COOKIE_CONSENT_KEY, null);
+  const consentStatus = useConsentStatus();
   const doNotTrack = useDoNotTrack();
   const [preferencesRequested, setPreferencesRequested] = React.useState(false);
+  const hadAcceptedAll = React.useRef(false);
 
   React.useEffect(() => {
     const handleHashChange = () => {
@@ -221,38 +239,47 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Respect Do Not Track - don't show dialog and treat as essential only
+  // Respect Do Not Track - don't show dialog
   const needsConsent = (consentStatus === null || preferencesRequested) && !doNotTrack;
 
-  // Update Google consent when status changes or on mount if already set
+  // Apply the choice on mount, and each time it changes
   React.useEffect(() => {
-    if (doNotTrack) {
-      // DNT is enabled - always deny analytics
-      updateGoogleConsent(false);
-    } else if (consentStatus !== null) {
-      updateGoogleConsent(consentStatus === 'analytics');
+    // From the browser: while the page hydrates, the values of the render are the server ones.
+    const choice = getChoice();
+    // The cookie can expire while the page is open. That counts as a refusal.
+    if (choice === null && !hadAcceptedAll.current) {
+      return;
     }
-  }, [consentStatus, doNotTrack]);
+    hadAcceptedAll.current = choice === 'all';
+    updateGoogleConsent(choice === 'all');
+    if (choice !== 'all') {
+      deleteTrackingData();
+      // The Apollo script has no way to stop, so a refusal needs a new page.
+      if ((window as { apolloInitialized?: boolean }).apolloInitialized) {
+        window.location.reload();
+      }
+    }
+  }, [consentStatus]);
 
-  const setAnalyticsConsent = React.useCallback(() => {
-    setConsentStatus('analytics');
+  const setAllAccepted = React.useCallback(() => {
+    setCookieConsent('all');
     closePreferences();
-  }, [setConsentStatus, closePreferences]);
+  }, [closePreferences]);
 
   const setEssentialOnly = React.useCallback(() => {
-    setConsentStatus('essential');
+    setCookieConsent('essential');
     closePreferences();
-  }, [setConsentStatus, closePreferences]);
+  }, [closePreferences]);
 
   const contextValue = React.useMemo<AnalyticsContextValue>(
     () => ({
-      consentStatus: doNotTrack ? 'essential' : (consentStatus as ConsentStatus),
-      hasAnalyticsConsent: !doNotTrack && consentStatus === 'analytics',
+      consentStatus,
+      hasAnalyticsConsent: consentStatus === 'all',
       needsConsent,
-      setAnalyticsConsent,
+      setAllAccepted,
       setEssentialOnly,
     }),
-    [consentStatus, doNotTrack, needsConsent, setAnalyticsConsent, setEssentialOnly],
+    [consentStatus, needsConsent, setAllAccepted, setEssentialOnly],
   );
 
   return (
