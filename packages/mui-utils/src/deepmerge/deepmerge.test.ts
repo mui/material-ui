@@ -137,6 +137,37 @@ describe('deepmerge', () => {
     expect(result.defaultProps.component).to.equal(Link);
   });
 
+  it('should not deep clone React object element types', () => {
+    const MemoComp = React.memo(() => React.createElement('div'));
+    const LazyComp = React.lazy(() =>
+      Promise.resolve({ default: () => React.createElement('div') }),
+    );
+    const Ctx = React.createContext('default');
+    const legacyProvider = { $$typeof: Symbol.for('react.provider'), _context: Ctx };
+    const clientRef = { $$typeof: Symbol.for('react.client.reference'), id: 'mod' };
+    const moduleRef = { getModuleId: () => 'mod' };
+    const types = {
+      MemoComp,
+      LazyComp,
+      Ctx,
+      Consumer: Ctx.Consumer,
+      legacyProvider,
+      clientRef,
+      moduleRef,
+    };
+
+    const merged = deepmerge<{ nested: Record<string, unknown> }>(
+      { nested: { MemoComp: { stale: true } } },
+      { nested: types },
+    );
+    const cloned = deepmerge<{ nested?: Record<string, unknown> }>({}, { nested: types });
+
+    Object.entries(types).forEach(([key, value]) => {
+      expect(merged.nested[key]).to.equal(value);
+      expect(cloned.nested![key]).to.equal(value);
+    });
+  });
+
   it('should deep clone example correctly', () => {
     const result = deepmerge({ a: { b: 1 }, d: 2 }, { a: { c: 2 }, d: 4 });
 
