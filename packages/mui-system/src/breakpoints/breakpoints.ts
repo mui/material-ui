@@ -176,11 +176,10 @@ function setupBreakpoints<Props, BreakpointsInput extends string = DefaultBreakP
 export function createEmptyBreakpointObject(
   breakpoints: Breakpoints = DEFAULT_BREAKPOINTS,
 ): Record<string, object> {
-  const { internal_mediaKeys: mediaKeys } = breakpoints;
   const result: Record<string, object> = {};
-  for (let i = 0; i < mediaKeys.length; i += 1) {
-    result[mediaKeys[i]] = {};
-  }
+  breakpoints.internal_mediaKeys.forEach((key) => {
+    result[key] = {};
+  });
   return result;
 }
 
@@ -189,15 +188,11 @@ export function removeUnusedBreakpoints(
   breakpoints: Breakpoints,
   style: Record<string, any>,
 ): Record<string, any> {
-  const breakpointKeys = breakpoints.internal_mediaKeys;
-
-  for (let i = 0; i < breakpointKeys.length; i += 1) {
-    const key = breakpointKeys[i];
-
+  breakpoints.internal_mediaKeys.forEach((key) => {
     if (isObjectEmpty(style[key])) {
       delete style[key];
     }
-  }
+  });
 
   return style;
 }
@@ -223,20 +218,15 @@ export function computeBreakpointsBase(
     return {};
   }
   const base: Record<string, true> = {};
-  const breakpointsKeys = Object.keys(themeBreakpoints);
-  if (Array.isArray(breakpointValues)) {
-    breakpointsKeys.forEach((breakpoint, i) => {
-      if (i < breakpointValues.length) {
-        base[breakpoint] = true;
-      }
-    });
-  } else {
-    breakpointsKeys.forEach((breakpoint) => {
-      if (breakpointValues[breakpoint] != null) {
-        base[breakpoint] = true;
-      }
-    });
-  }
+  Object.keys(themeBreakpoints).forEach((breakpoint, i) => {
+    if (
+      Array.isArray(breakpointValues)
+        ? i < breakpointValues.length
+        : breakpointValues[breakpoint] != null
+    ) {
+      base[breakpoint] = true;
+    }
+  });
   return base;
 }
 
@@ -282,17 +272,10 @@ export function hasBreakpoint(breakpoints: Breakpoints, value: any): boolean {
     return true;
   }
   if (typeof value === 'object' && value !== null) {
-    for (let i = 0; i < breakpoints.keys.length; i += 1) {
-      if (breakpoints.keys[i] in value) {
-        return true;
-      }
-    }
-    const valueKeys = Object.keys(value);
-    for (let i = 0; i < valueKeys.length; i += 1) {
-      if (isCqShorthand(breakpoints.keys, valueKeys[i])) {
-        return true;
-      }
-    }
+    return (
+      breakpoints.keys.some((key) => key in value) ||
+      Object.keys(value).some((key) => isCqShorthand(breakpoints.keys, key))
+    );
   }
   return false;
 }

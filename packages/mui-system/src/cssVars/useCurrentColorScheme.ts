@@ -76,27 +76,16 @@ function processState<T>(
   state: { mode: Mode | undefined; systemMode: SystemMode | undefined },
   callback: (mode: SystemMode) => T,
 ) {
-  if (state.mode === 'light' || (state.mode === 'system' && state.systemMode === 'light')) {
-    return callback('light');
-  }
-  if (state.mode === 'dark' || (state.mode === 'system' && state.systemMode === 'dark')) {
-    return callback('dark');
-  }
-  return undefined;
+  const mode = state.mode === 'system' ? state.systemMode : state.mode;
+  return mode === 'light' || mode === 'dark' ? callback(mode) : undefined;
 }
 
 export function getColorScheme<SupportedColorScheme extends string>(
   state: State<SupportedColorScheme>,
 ) {
-  return processState(state, (mode) => {
-    if (mode === 'light') {
-      return state.lightColorScheme;
-    }
-    if (mode === 'dark') {
-      return state.darkColorScheme;
-    }
-    return undefined;
-  });
+  return processState(state, (mode) =>
+    mode === 'light' ? state.lightColorScheme : state.darkColorScheme,
+  );
 }
 
 interface UseCurrentColoSchemeOptions<SupportedColorScheme extends string> {
