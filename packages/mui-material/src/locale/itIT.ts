@@ -45,6 +45,13 @@ export const itIT: Localization = {
         openText: 'Apri',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Aumenta',
+        decrementText: 'Diminuisci',
+        roleDescriptionText: 'Campo numerico',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Chiudi',

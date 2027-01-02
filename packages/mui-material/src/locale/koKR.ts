@@ -45,6 +45,13 @@ export const koKR: Localization = {
         openText: '열기',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: '늘리기',
+        decrementText: '줄이기',
+        roleDescriptionText: '숫자 입력란',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: '닫기',

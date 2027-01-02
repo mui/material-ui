@@ -49,6 +49,13 @@ export const msMS: Localization = {
         openText: 'Buka',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Tambah',
+        decrementText: 'Kurangkan',
+        roleDescriptionText: 'Medan nombor',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'tutup',

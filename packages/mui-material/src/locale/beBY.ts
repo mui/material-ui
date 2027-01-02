@@ -58,6 +58,13 @@ export const beBY: Localization = {
         openText: 'Адкрыць',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Павялічыць',
+        decrementText: 'Паменшыць',
+        roleDescriptionText: 'Лікавае поле',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Закрыць',

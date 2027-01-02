@@ -47,6 +47,13 @@ export const urPK: Localization = {
         openText: 'کھولیں',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'بڑھائیں',
+        decrementText: 'گھٹائیں',
+        roleDescriptionText: 'عدد درج کرنے کا خانہ',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'بند کریں',

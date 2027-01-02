@@ -45,6 +45,13 @@ export const arSD: Localization = {
         openText: 'فتح',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'زيادة',
+        decrementText: 'تقليل',
+        roleDescriptionText: 'حقل رقمي',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'إغلاق',

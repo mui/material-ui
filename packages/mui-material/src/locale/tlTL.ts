@@ -48,6 +48,13 @@ export const tlTL: Localization = {
         openText: 'Bukas',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Dagdagan',
+        decrementText: 'Bawasan',
+        roleDescriptionText: 'Patlang para sa numero',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Isara',

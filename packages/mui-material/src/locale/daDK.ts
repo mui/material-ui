@@ -45,6 +45,13 @@ export const daDK: Localization = {
         openText: 'Åben',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Forøg',
+        decrementText: 'Formindsk',
+        roleDescriptionText: 'Talfelt',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Luk',

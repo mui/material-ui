@@ -47,6 +47,13 @@ export const kuCKB: Localization = {
         openText: 'کردنەوە',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'زیاد بکە',
+        decrementText: 'کەم بکەوە',
+        roleDescriptionText: 'خانەی ژمارە',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'داخستن',

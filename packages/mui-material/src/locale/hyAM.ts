@@ -42,6 +42,13 @@ export const hyAM: Localization = {
         openText: 'Բացել',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Ավելացնել',
+        decrementText: 'Նվազեցնել',
+        roleDescriptionText: 'Թվային դաշտ',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Փակել',

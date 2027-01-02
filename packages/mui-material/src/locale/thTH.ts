@@ -45,6 +45,13 @@ export const thTH: Localization = {
         openText: 'เปิด',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'เพิ่มค่า',
+        decrementText: 'ลดค่า',
+        roleDescriptionText: 'ช่องป้อนตัวเลข',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'ปิด',

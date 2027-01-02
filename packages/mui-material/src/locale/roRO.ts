@@ -45,6 +45,13 @@ export const roRO: Localization = {
         openText: 'Deschide',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Mărește',
+        decrementText: 'Micșorează',
+        roleDescriptionText: 'Câmp numeric',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Închide',

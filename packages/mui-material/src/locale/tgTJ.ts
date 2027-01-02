@@ -47,6 +47,13 @@ export const tgTJ: Localization = {
         openText: 'Кушодан',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Зиёд кардан',
+        decrementText: 'Кам кардан',
+        roleDescriptionText: 'Майдони рақамӣ',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Пӯшидан',

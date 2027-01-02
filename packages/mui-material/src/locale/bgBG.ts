@@ -42,6 +42,13 @@ export const bgBG: Localization = {
         openText: 'Отвори',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Увеличаване',
+        decrementText: 'Намаляване',
+        roleDescriptionText: 'Числово поле',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Затвори',

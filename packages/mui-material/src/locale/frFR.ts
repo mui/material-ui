@@ -45,6 +45,13 @@ export const frFR: Localization = {
         openText: 'Ouvrir',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Augmenter',
+        decrementText: 'Diminuer',
+        roleDescriptionText: 'Champ numérique',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Fermer',

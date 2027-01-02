@@ -47,6 +47,13 @@ export const nnNO: Localization = {
         openText: 'Opna',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Auk',
+        decrementText: 'Reduser',
+        roleDescriptionText: 'Talfelt',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Lukk',

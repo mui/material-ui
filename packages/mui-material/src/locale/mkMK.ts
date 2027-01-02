@@ -51,6 +51,13 @@ export const mkMK: Localization = {
         openText: 'Отвори',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Зголеми',
+        decrementText: 'Намали',
+        roleDescriptionText: 'Поле за број',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Затвори',

@@ -45,6 +45,13 @@ export const ptBR: Localization = {
         openText: 'Abrir',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'Aumentar',
+        decrementText: 'Diminuir',
+        roleDescriptionText: 'Campo numérico',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'Fechar',

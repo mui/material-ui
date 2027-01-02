@@ -46,6 +46,13 @@ export const bnBD: Localization = {
         openText: 'ওপেন করুন',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'বাড়ান',
+        decrementText: 'কমান',
+        roleDescriptionText: 'সংখ্যা লেখার ঘর',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'বন্ধ করুন',

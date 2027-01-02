@@ -50,6 +50,13 @@ export const faIR: Localization = {
         openText: 'بازکردن',
       },
     },
+    MuiNumberField: {
+      defaultProps: {
+        incrementText: 'افزایش',
+        decrementText: 'کاهش',
+        roleDescriptionText: 'فیلد عددی',
+      },
+    },
     MuiAlert: {
       defaultProps: {
         closeText: 'بستن',
