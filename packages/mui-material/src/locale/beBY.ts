@@ -37,10 +37,12 @@ export const beBY: Localization = {
         getLabelText: (value) => {
           let pluralForm = 'Зорак';
           const lastDigit = value % 10;
+          const lastTwoDigits = value % 100;
+          const isTeen = lastTwoDigits >= 11 && lastTwoDigits <= 14;
 
-          if (lastDigit > 1 && lastDigit < 5 && (value < 10 || value > 20)) {
+          if (value % 1 !== 0 || (!isTeen && lastDigit >= 2 && lastDigit <= 4)) {
             pluralForm = 'Зоркі';
-          } else if (lastDigit === 1 && value % 100 !== 11) {
+          } else if (!isTeen && lastDigit === 1) {
             pluralForm = 'Зорка';
           }
 

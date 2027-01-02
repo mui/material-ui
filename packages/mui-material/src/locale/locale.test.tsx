@@ -94,6 +94,63 @@ describe('locale', () => {
     });
   });
 
+  (
+    [
+      { name: 'azAZ', labels: { 1: '1 Ulduz', 2: '2 Ulduz', 5: '5 Ulduz' } },
+      {
+        name: 'beBY',
+        labels: { 0.5: '0.5 Зоркі', 1: '1 Зорка', 2: '2 Зоркі', 5: '5 Зорак', 112: '112 Зорак' },
+      },
+      {
+        name: 'csCZ',
+        labels: {
+          0.5: '0.5 hvězdičky',
+          1: '1 hvězdička',
+          2: '2 hvězdičky',
+          4.5: '4.5 hvězdičky',
+          5: '5 hvězdiček',
+        },
+      },
+      {
+        name: 'frFR',
+        labels: { 0.5: '0.5 Etoile', 1: '1 Etoile', 1.5: '1.5 Etoile', 2: '2 Etoiles' },
+      },
+      { name: 'mkMK', labels: { 1: '1 Ѕвезда', 2: '2 Ѕвезди', 11: '11 Ѕвезди', 21: '21 Ѕвезда' } },
+      { name: 'msMS', labels: { 1: '1 Bintang', 2: '2 Bintang' } },
+      { name: 'myMY', labels: { 1: '1 ကြယ်ပွင့်', 2: '2 ကြယ်ပွင့်' } },
+      { name: 'neNP', labels: { 1: '1 तारा', 2: '2 तारा' } },
+      {
+        name: 'plPL',
+        labels: {
+          0.5: '0.5 gwiazdki',
+          1: '1 gwiazdka',
+          2: '2 gwiazdki',
+          5: '5 gwiazdek',
+          112: '112 gwiazdek',
+        },
+      },
+      {
+        name: 'skSK',
+        labels: {
+          0.5: '0.5 hviezdičky',
+          1: '1 hviezdička',
+          2: '2 hviezdičky',
+          4.5: '4.5 hviezdičky',
+          5: '5 hviezdičiek',
+        },
+      },
+      { name: 'tlTL', labels: { 1: '1 Bituin', 2: '2 Bituin' } },
+    ] as const
+  ).forEach(({ name, labels }) => {
+    it(`pluralizes the ${name} Rating labels`, () => {
+      const getLabelText = locales[name].components?.MuiRating?.defaultProps.getLabelText;
+
+      Object.entries(labels).forEach(([value, label]) => {
+        expect(getLabelText?.(Number(value))).to.equal(label);
+      });
+    });
+  });
+
   it('shows the hiIN Pagination labels without extra spaces', () => {
     render(
       <ThemeProvider theme={createTheme({}, locales.hiIN)}>

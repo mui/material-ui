@@ -35,10 +35,7 @@ export const myMY: Localization = {
     },
     MuiRating: {
       defaultProps: {
-        getLabelText: (value) => {
-          const lastDigit = value % 10;
-          return `${value} ကြယ်ပွင့်${lastDigit === 1 ? '၎' : ''}`;
-        },
+        getLabelText: (value) => `${value} ကြယ်ပွင့်`,
         emptyLabelText: 'ဗလာ',
       },
     },

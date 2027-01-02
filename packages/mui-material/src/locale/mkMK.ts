@@ -36,8 +36,8 @@ export const mkMK: Localization = {
     MuiRating: {
       defaultProps: {
         getLabelText: (value) => {
-          const lastDigit = value % 10;
-          return `${value} Ѕвезд${lastDigit === 1 ? 'а' : 'и'}`;
+          const isSingular = value % 10 === 1 && value % 100 !== 11;
+          return `${value} Ѕвезд${isSingular ? 'а' : 'и'}`;
         },
         emptyLabelText: 'Празно',
       },

@@ -38,7 +38,7 @@ export const ruRU: Localization = {
           const lastTwoDigits = value % 100;
           const isTeen = lastTwoDigits >= 11 && lastTwoDigits <= 14;
 
-          if (!Number.isInteger(value) || (!isTeen && lastDigit >= 2 && lastDigit <= 4)) {
+          if (value % 1 !== 0 || (!isTeen && lastDigit >= 2 && lastDigit <= 4)) {
             pluralForm = 'Звезды';
           } else if (!isTeen && lastDigit === 1) {
             pluralForm = 'Звезда';

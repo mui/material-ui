@@ -35,10 +35,7 @@ export const neNP: Localization = {
     },
     MuiRating: {
       defaultProps: {
-        getLabelText: (value) => {
-          const lastDigit = value % 10;
-          return `${value} तारा${lastDigit === 1 ? 'स' : ''}`;
-        },
+        getLabelText: (value) => `${value} तारा`,
         emptyLabelText: 'खाली',
       },
     },

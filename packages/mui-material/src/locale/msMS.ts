@@ -33,10 +33,7 @@ export const msMS: Localization = {
     },
     MuiRating: {
       defaultProps: {
-        getLabelText: (value) => {
-          const lastDigit = value % 10;
-          return `${value} Bintang${lastDigit === 1 ? 's' : ''}`;
-        },
+        getLabelText: (value) => `${value} Bintang`,
         emptyLabelText: 'kosong',
       },
     },
