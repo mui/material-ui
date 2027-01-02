@@ -1,30 +1,15 @@
 'use client';
 import * as React from 'react';
 import PropTypes from 'prop-types';
-import clsx from 'clsx';
-import composeClasses from '@mui/utils/composeClasses';
+import { actionsOverridesResolver, getActionsRootProps } from '../internal/actions';
 import { styled } from '../zero-styled';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import { getDialogActionsUtilityClass } from './dialogActionsClasses';
 
-const useUtilityClasses = (ownerState) => {
-  const { classes, disableSpacing } = ownerState;
-
-  const slots = {
-    root: ['root', !disableSpacing && 'spacing'],
-  };
-
-  return composeClasses(slots, getDialogActionsUtilityClass, classes);
-};
-
 const DialogActionsRoot = styled('div', {
   name: 'MuiDialogActions',
   slot: 'Root',
-  overridesResolver: (props, styles) => {
-    const { ownerState } = props;
-
-    return [styles.root, !ownerState.disableSpacing && styles.spacing];
-  },
+  overridesResolver: actionsOverridesResolver,
 })({
   display: 'flex',
   alignItems: 'center',
@@ -49,18 +34,7 @@ const DialogActions = React.forwardRef(function DialogActions(inProps, ref) {
     name: 'MuiDialogActions',
   });
 
-  const { className, disableSpacing = false, ...other } = props;
-  const ownerState = { ...props, disableSpacing };
-  const classes = useUtilityClasses(ownerState);
-
-  return (
-    <DialogActionsRoot
-      className={clsx(classes.root, className)}
-      ownerState={ownerState}
-      ref={ref}
-      {...other}
-    />
-  );
+  return <DialogActionsRoot {...getActionsRootProps(props, ref, getDialogActionsUtilityClass)} />;
 });
 
 DialogActions.propTypes /* remove-proptypes */ = {

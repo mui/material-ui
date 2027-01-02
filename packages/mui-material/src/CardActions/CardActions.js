@@ -1,30 +1,15 @@
 'use client';
 import * as React from 'react';
 import PropTypes from 'prop-types';
-import clsx from 'clsx';
-import composeClasses from '@mui/utils/composeClasses';
+import { actionsOverridesResolver, getActionsRootProps } from '../internal/actions';
 import { styled } from '../zero-styled';
 import { useDefaultProps } from '../DefaultPropsProvider';
 import { getCardActionsUtilityClass } from './cardActionsClasses';
 
-const useUtilityClasses = (ownerState) => {
-  const { classes, disableSpacing } = ownerState;
-
-  const slots = {
-    root: ['root', !disableSpacing && 'spacing'],
-  };
-
-  return composeClasses(slots, getCardActionsUtilityClass, classes);
-};
-
 const CardActionsRoot = styled('div', {
   name: 'MuiCardActions',
   slot: 'Root',
-  overridesResolver: (props, styles) => {
-    const { ownerState } = props;
-
-    return [styles.root, !ownerState.disableSpacing && styles.spacing];
-  },
+  overridesResolver: actionsOverridesResolver,
 })({
   display: 'flex',
   alignItems: 'center',
@@ -47,20 +32,7 @@ const CardActions = React.forwardRef(function CardActions(inProps, ref) {
     name: 'MuiCardActions',
   });
 
-  const { disableSpacing = false, className, ...other } = props;
-
-  const ownerState = { ...props, disableSpacing };
-
-  const classes = useUtilityClasses(ownerState);
-
-  return (
-    <CardActionsRoot
-      className={clsx(classes.root, className)}
-      ownerState={ownerState}
-      ref={ref}
-      {...other}
-    />
-  );
+  return <CardActionsRoot {...getActionsRootProps(props, ref, getCardActionsUtilityClass)} />;
 });
 
 CardActions.propTypes /* remove-proptypes */ = {
