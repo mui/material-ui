@@ -107,7 +107,7 @@ theme.spacing('-xSmall'); // '-8px'
 ```
 
 :::warning
-Add your own `styleOverrides` to the theme you pass into `enhanceDensity`. The enhancer keeps your overrides as the last layer, so they win over the density values. Adding them afterwards with `createTheme(enhancedTheme, { components: ... })` replaces each overridden slot wholesale (array values are not merged), silently dropping that slot's density emission.
+Add your own `styleOverrides` to the theme you pass into `enhanceDensity`. The enhancer keeps your overrides as the last layer, so they win over the density values. If you add them afterwards with `createTheme(enhancedTheme, { components: ... })`, `createTheme` keeps the density values of each slot and adds yours after them, so yours win.
 :::
 
 To use the scale in your theme component overrides, write a callback that receives the theme and calls `theme.spacing(<scale>)`:
