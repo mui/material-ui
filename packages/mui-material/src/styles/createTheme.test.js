@@ -8,10 +8,13 @@ import {
 import Button from '@mui/material/Button';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
+import LinearProgress from '@mui/material/LinearProgress';
 import MenuList from '@mui/material/MenuList';
 import MenuItem from '@mui/material/MenuItem';
 import GlobalStyles from '@mui/material/GlobalStyles';
 import OutlinedInput, { outlinedInputClasses } from '@mui/material/OutlinedInput';
+import Slider from '@mui/material/Slider';
+import Switch from '@mui/material/Switch';
 import SystemThemeProvider from '@mui/system/ThemeProvider';
 import { ThemeProvider, THEME_ID, createTheme, styled } from '@mui/material/styles';
 import { deepOrange, green, grey } from '@mui/material/colors';
@@ -1410,6 +1413,82 @@ describe('createTheme', () => {
         'color-mix(in oklch, oklch(from var(--mui-palette-divider) l c h / 1), #000 68%)',
       );
     });
+
+    it('should generate the component color tokens for custom palette colors', () => {
+      const custom = { light: '#ffb8a1', main: '#fa8072', dark: '#c4544a' };
+      const theme = createTheme({
+        cssVariables: true,
+        colorSchemes: {
+          light: { palette: { custom, 'main-only': { main: '#fa8072' } } },
+          dark: { palette: { custom } },
+        },
+      });
+      const { light, dark } = theme.colorSchemes;
+
+      expect(light.palette.Alert).to.include({
+        customColor: theme.darken(custom.light, 0.6),
+        customFilledBg: 'var(--mui-palette-custom-main, #fa8072)',
+        customFilledColor: light.palette.getContrastText(custom.main),
+        customStandardBg: theme.lighten(custom.light, 0.9),
+        customIconColor: 'var(--mui-palette-custom-main, #fa8072)',
+      });
+      expect(light.palette.LinearProgress.customBg).to.equal(theme.lighten(custom.main, 0.62));
+      expect(light.palette.Slider.customTrack).to.equal(theme.lighten(custom.main, 0.62));
+      expect(light.palette.Switch.customDisabledColor).to.equal(theme.lighten(custom.main, 0.62));
+
+      expect(dark.palette.Alert).to.include({
+        customColor: theme.lighten(custom.light, 0.6),
+        customFilledBg: 'var(--mui-palette-custom-dark, #c4544a)',
+        customFilledColor: dark.palette.getContrastText(custom.dark),
+        customStandardBg: theme.darken(custom.light, 0.9),
+        customIconColor: 'var(--mui-palette-custom-main, #fa8072)',
+      });
+      expect(dark.palette.LinearProgress.customBg).to.equal(theme.darken(custom.main, 0.5));
+      expect(dark.palette.Slider.customTrack).to.equal(theme.darken(custom.main, 0.5));
+      expect(dark.palette.Switch.customDisabledColor).to.equal(theme.darken(custom.main, 0.55));
+
+      // The Alert `standard` and `outlined` variants need `light`.
+      expect(light.palette.Alert).not.to.have.property('main-onlyColor');
+      expect(light.palette.LinearProgress).to.have.property('main-onlyBg');
+    });
+
+    it.skipIf(isJSDOM)(
+      'should render custom palette colors the same with and without CSS variables',
+      () => {
+        const palette = { custom: { light: '#ffb8a1', main: '#fa8072', dark: '#c4544a' } };
+        const getStyles = (cssVariables) => {
+          const { container, unmount } = render(
+            <ThemeProvider theme={createTheme({ cssVariables, palette })}>
+              <Alert color="custom">standard</Alert>
+              <Alert color="custom" variant="outlined">
+                outlined
+              </Alert>
+              <Alert color="custom" variant="filled">
+                filled
+              </Alert>
+              <Alert color="primary">primary</Alert>
+              <LinearProgress color="custom" aria-label="progress" />
+              <Slider color="custom" track="inverted" aria-label="slider" />
+              <Switch color="custom" checked disabled />
+            </ThemeProvider>,
+          );
+          const styles = Array.from(
+            container.querySelectorAll(
+              '.MuiAlert-root, .MuiAlert-icon, .MuiLinearProgress-root, .MuiSlider-track, .MuiSwitch-switchBase',
+            ),
+          ).map((element) => {
+            const { color, backgroundColor, borderTopColor } = window.getComputedStyle(element);
+            return { color, backgroundColor, borderTopColor };
+          });
+          unmount();
+          return styles;
+        };
+
+        const styles = getStyles(true);
+        expect(styles).to.have.length(11);
+        expect(styles).to.deep.equal(getStyles(false));
+      },
+    );
 
     it.skipIf(isJSDOM)(
       '[CSS variables] `alpha()` colors should render without the CSS variables stylesheet',
