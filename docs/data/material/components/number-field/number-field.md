@@ -57,6 +57,19 @@ This is ideal for touch devices and narrow ranges of values.
 
 {{"component": "file://./demos/spinner-demo/index.ts"}}
 
+## Decimal step and precision
+
+The `step` prop sets how much the field increments and decrements by, and it accepts decimal values.
+For example, `step={0.25}` moves the value in quarters.
+
+The number of decimal places shown in the input comes from the [`format`](https://base-ui.com/react/components/number-field#NumberFieldRoot-format) prop, which accepts [`Intl.NumberFormatOptions`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat#options).
+Without it, the `Intl.NumberFormat` defaults apply, which display at most three fraction digits.
+Set `maximumFractionDigits` to show the precision your step produces:
+
+```jsx
+<NumberField label="Amount" step={0.25} format={{ maximumFractionDigits: 2 }} />
+```
+
 ## Units and currency
 
 Both fields above use the input's end adornment for the increment and decrement buttons, so that slot is not available for a unit or currency symbol.
