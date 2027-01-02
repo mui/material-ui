@@ -1,5 +1,4 @@
 // From mui-x: https://github.com/mui/mui-x/blob/bb92fb0adac6764461adea9a9d7d43f1095f49e5/packages/x-internals/src/fastObjectShallowCompare/fastObjectShallowCompare.ts
-/* eslint-disable guard-for-in */
 
 const is = Object.is;
 
@@ -13,29 +12,19 @@ export default function fastObjectShallowCompare<T extends Record<string, any> |
     return true;
   }
 
-  if (!(a instanceof Object) || !(b instanceof Object)) {
+  if (a === null || b === null) {
     return false;
   }
 
-  let aLength = 0;
-  let bLength = 0;
-
-  for (const key in a) {
-    aLength += 1;
-
-    if (!is(a[key], b[key])) {
-      return false;
-    }
-
-    if (!(key in b)) {
+  const keys = Object.keys(a);
+  if (keys.length !== Object.keys(b).length) {
+    return false;
+  }
+  for (let i = 0; i < keys.length; i += 1) {
+    const key = keys[i];
+    if (!Object.prototype.propertyIsEnumerable.call(b, key) || !is(a[key], b[key])) {
       return false;
     }
   }
-
-  // eslint-disable-next-line @typescript-eslint/naming-convention, @typescript-eslint/no-unused-vars
-  for (const _ in b) {
-    bLength += 1;
-  }
-
-  return aLength === bLength;
+  return true;
 }
