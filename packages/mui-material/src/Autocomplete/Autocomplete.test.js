@@ -2197,6 +2197,7 @@ describe('<Autocomplete />', () => {
       // Actual Behavior when "가" (Korean) is entered and press the arrow down key once on macOS/Chrome
       fireEvent.change(textbox, { target: { value: '가' } });
       fireEvent.keyDown(textbox, { key: 'ArrowDown', keyCode: 229 });
+      fireEvent.keyDown(textbox, { key: 'ArrowDown', keyCode: 40, isComposing: true });
       fireEvent.keyDown(textbox, { key: 'ArrowDown', keyCode: 40 });
 
       checkHighlightIs(listbox, '가1');
@@ -3491,6 +3492,7 @@ describe('<Autocomplete />', () => {
       // Actual behavior when "あ" (Japanese) is entered on macOS/Safari with IME
       fireEvent.change(textbox, { target: { value: 'あ' } });
       fireEvent.keyDown(textbox, { key: 'Enter', keyCode: 229 });
+      fireEvent.keyDown(textbox, { key: 'Enter', keyCode: 13, isComposing: true });
 
       expect(handleChange.callCount).to.equal(0);
 

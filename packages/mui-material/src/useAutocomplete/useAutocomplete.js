@@ -1004,7 +1004,7 @@ function useAutocomplete(props) {
     }
 
     // Wait until IME is settled.
-    if (event.which !== 229) {
+    if (event.which !== 229 && !event.nativeEvent?.isComposing) {
       switch (event.key) {
         case 'Home':
           if (popupOpen && handleHomeEndKeys) {
