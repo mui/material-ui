@@ -208,6 +208,13 @@ describe('utils/colorManipulator', () => {
       expect(values).to.deep.equal([0, 1, 0, 0.4]);
     });
 
+    it('converts the percentage channels of a CSS4 color to numbers', () => {
+      expect(decomposeColor('color(srgb 100% 0% 50%)').values).to.deep.equal([1, 0, 0.5]);
+      expect(decomposeColor('color(display-p3 50% 0.25 0% / 40%)').values).to.deep.equal([
+        0.5, 0.25, 0, 0.4,
+      ]);
+    });
+
     it('should throw error with inexistent color color space', () => {
       const decomposeWithError = () => decomposeColor('color(foo 0 1 0)');
       expect(decomposeWithError).to.throw();
@@ -232,6 +239,12 @@ describe('utils/colorManipulator', () => {
   describe('getContrastRatio', () => {
     it('returns a ratio for black : white', () => {
       expect(getContrastRatio('#000', '#FFF')).to.equal(21);
+    });
+
+    it('returns the same ratio for percentage and number channels of a CSS4 color', () => {
+      expect(getContrastRatio('color(srgb 100% 0% 0%)', '#FFF')).to.equal(
+        getContrastRatio('color(srgb 1 0 0)', '#FFF'),
+      );
     });
 
     it('returns a ratio for black : black', () => {
@@ -346,6 +359,10 @@ describe('utils/colorManipulator', () => {
 
     it('replaces the alpha of a CSS4 color with spaces around the slash', () => {
       expect(alpha('color(display-p3 1 2 3 / 0.2)', 0.4)).to.equal('color(display-p3 1 2 3 /0.4)');
+    });
+
+    it('converts the percentage channels of a CSS4 color to numbers', () => {
+      expect(alpha('color(srgb 50% 50% 50%)', 0.4)).to.equal('color(srgb 0.5 0.5 0.5 /0.4)');
     });
 
     it('updates an rgba color with the alpha value provided', () => {
