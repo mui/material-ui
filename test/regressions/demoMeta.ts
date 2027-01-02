@@ -378,6 +378,38 @@ const CHECKBOX_A11Y_DEMOS = [
   'IndeterminateCheckbox',
 ];
 
+// Slider docs demos enrolled for axe assertions. Excluded demos:
+// - CustomMarks: unlabeled active slider and clickable non-button Typography.
+// - DiscreteSlider: unlabeled disabled slider (disabled sliders with labels are
+//   covered by ContinuousSlider, VerticalSlider, and the a11y fixtures).
+// - MusicPlayerSlider: custom composite with low-contrast translucent labels.
+//
+// Split into demos without closed `valueLabelDisplay="auto"` popups (every rule
+// asserted) and demos with closed `valueLabelDisplay="auto"` popups (scaled to
+// `scale(0)` onto their `::before` arrow pseudo-element, which causes axe
+// `color-contrast` to return `incomplete`; contrast is verified on open value
+// labels in DiscreteSliderLabel and SliderA11yColorMatrix).
+const SLIDER_A11Y_DEMOS = [
+  'ContinuousSlider',
+  'DiscreteSliderLabel',
+  'InputSlider',
+  'ColorSlider',
+  'TrackFalseSlider',
+  'TrackInvertedSlider',
+];
+
+const SLIDER_AUTO_LABEL_A11Y_DEMOS = [
+  'SliderSizes',
+  'DiscreteSliderMarks',
+  'DiscreteSliderValues',
+  'RangeSlider',
+  'DraggableTrackSlider',
+  'MinimumDistanceSlider',
+  'CustomizedSlider',
+  'VerticalSlider',
+  'NonLinearSlider',
+];
+
 // Switch docs demos enrolled for axe assertions. FormControlLabelPosition is
 // not enrolled. It shows label placement only, which the other demos cover.
 const SWITCH_A11Y_DEMOS = [
@@ -659,6 +691,38 @@ export const A11Y_RULES: A11yRule[] = [
   },
   {
     test: `docs/data/material/components/radio-buttons/{${RADIO_A11Y_DEMOS.join(',')}}`,
+    enabled: true,
+    assertions: 'all',
+  },
+  {
+    test: `docs/data/material/components/slider/{${SLIDER_A11Y_DEMOS.join(',')}}`,
+    enabled: true,
+    assertions: 'all',
+  },
+  // Closed `valueLabelDisplay="auto"` popups collapse via `scale(0)` onto their
+  // `::before` arrow pseudo-element, so axe reports `color-contrast` incomplete.
+  // Open value labels pass `color-contrast` in DiscreteSliderLabel and
+  // SliderA11yColorMatrix.
+  {
+    test: `docs/data/material/components/slider/{${SLIDER_AUTO_LABEL_A11Y_DEMOS.join(',')}}`,
+    enabled: true,
+    assertions: 'all',
+    skipAssertions: ['color-contrast'],
+  },
+  // `aria-valid-attr-value` is a documented gap (4.1.2): Slider formats values
+  // below `1e-6` with JavaScript scientific notation (`5e-8`, `1e-7`, `-5e-8`),
+  // which violates ARIA's decimal syntax. `color-contrast` is incomplete on the
+  // closed `valueLabelDisplay="auto"` popup as above.
+  {
+    test: 'docs/data/material/components/slider/DiscreteSliderSteps',
+    enabled: true,
+    assertions: 'all',
+    skipAssertions: ['aria-valid-attr-value', 'color-contrast'],
+  },
+  // A11y-only fixtures under `test/regressions/a11y/fixtures/slider/`; the
+  // suite name maps their results into the same `slider.a11y.json`.
+  {
+    test: 'test/regressions/a11y/fixtures/slider/{SliderA11ySemanticStates,SliderA11yColorMatrix,SliderA11yDenseMarks}',
     enabled: true,
     assertions: 'all',
   },

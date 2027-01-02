@@ -177,3 +177,11 @@ However, you need to make sure that:
 - Each thumb has a user-friendly text for its current value.
   This is not required if the value matches the semantics of the label.
   You can change the name with the `getAriaValueText` or `aria-valuetext` prop.
+  When you format the visible tooltip with `valueLabelFormat`, pass the same formatter to `getAriaValueText` so screen readers announce the same units.
+- Keyboard focus indicators meet non-text contrast requirements.
+  By default, keyboard focus renders a translucent halo around the thumb; enable `focusVisible: true` in the theme to draw a high-contrast outline ring instead.
+  Override `.MuiSlider-rail` opacity or color when the inactive rail must reach `3:1` against the page.
+- Range sliders can be adjusted without dragging.
+  For range selections where users may need equal endpoints, adjacent steps near the maximum, or non-overlapping `draggableTrack` intervals, pair the slider with numeric input fields (as in the [Slider with input field](#slider-with-input-field) demo) or stepper buttons.
+- Mark labels have room to grow.
+  Keep mark labels short and spaced far enough apart that they do not overlap at 320 px or 200% text size, and add horizontal padding around the slider so the minimum and maximum labels do not clip at container edges.

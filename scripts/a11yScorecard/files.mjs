@@ -22,7 +22,8 @@ export const knownGapsPath = path.join(
 );
 export const packageJsonPath = path.join(rootDirectory, 'packages/mui-material/package.json');
 
-export const relative = (filepath) => path.relative(rootDirectory, filepath);
+export const relative = (filepath) =>
+  path.relative(rootDirectory, filepath).split(path.sep).join('/');
 
 /** Returns the file content, or `null` when the file does not exist. */
 export async function readOptional(filepath) {

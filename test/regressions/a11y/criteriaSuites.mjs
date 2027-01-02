@@ -59,6 +59,7 @@ export const CSS_LAYOUT_SUITES = [
   },
   { component: 'Link', route: '/docs-components-links/Links' },
   { component: 'Radio', route: '/docs-components-radio-buttons/RadioButtonsGroup' },
+  { component: 'Slider', route: '/a11y-slider/SliderA11ySemanticStates' },
   { component: 'Switch', route: '/docs-components-switches/BasicSwitches' },
   { component: 'TextField', route: '/docs-components-text-fields/BasicTextFields' },
   { component: 'ToggleButton', route: '/docs-components-toggle-button/ToggleButtons' },
@@ -117,6 +118,11 @@ export const FOCUS_VISIBLE_TARGETS = [
     component: 'Radio',
     route: '/docs-components-radio-buttons/RadioButtonsGroup',
     selector: '.MuiRadio-root',
+  },
+  {
+    component: 'Slider',
+    route: '/docs-components-slider/ContinuousSlider',
+    selector: '.MuiSlider-thumb',
   },
   {
     component: 'Switch',

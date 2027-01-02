@@ -623,6 +623,112 @@ async function main() {
       });
     });
 
+    describe('Slider', () => {
+      // A tripwire for the 1.4.4 Resize Text, 1.4.10 Reflow, and 1.4.12 Text Spacing gaps:
+      // mark labels are absolutely positioned with `white-space: nowrap` and `translateX(-50%)`
+      // while the marked root reserves a fixed `marginBottom: 20px`. Edge labels protrude past
+      // the root, and adjacent labels overlap when enlarged or narrowed. When this fails,
+      // Slider handles mark-label sizing or wrapping: update Slider/accessibility.md and knownGaps.json.
+      const ROUTE = '/a11y-slider/SliderA11yDenseMarks';
+      const measureMarks = (page, index) =>
+        page.evaluate((i) => {
+          const slider = document.querySelectorAll('.MuiSlider-root')[i];
+          const rootRect = slider.getBoundingClientRect();
+          const markRects = Array.from(slider.querySelectorAll('.MuiSlider-markLabel'), (label) =>
+            label.getBoundingClientRect(),
+          );
+          let maxOverlap = -Infinity;
+          for (let j = 0; j < markRects.length - 1; j += 1) {
+            maxOverlap = Math.max(maxOverlap, markRects[j].right - markRects[j + 1].left);
+          }
+          const marginBottom = parseFloat(getComputedStyle(slider).marginBottom);
+          const maxBottom = Math.max(...markRects.map((rect) => rect.bottom));
+          return {
+            leftProtrusion: rootRect.left - markRects[0].left,
+            rightProtrusion: markRects[markRects.length - 1].right - rootRect.right,
+            maxOverlap,
+            labelBottomOverflow: maxBottom - (rootRect.bottom + marginBottom),
+          };
+        }, index);
+
+      test('known gap: edge mark labels protrude past the root, and adjacent labels overlap at 200% text-only resize and with WCAG text spacing', async ({
+        pooled,
+      }) => {
+        const { page } = pooled;
+        await renderFixture(page, ROUTE);
+        const baseline = await measureMarks(page, 0);
+        if (baseline.maxOverlap > 0) {
+          throw new Error(
+            `SliderA11yDenseMarks already overlaps by ${baseline.maxOverlap}px at 100%; widen the track or shorten labels`,
+          );
+        }
+        if (baseline.leftProtrusion <= 1 || baseline.rightProtrusion <= 1) {
+          throw new Error(
+            'Slider edge mark labels no longer protrude past the root; the gap may be fixed',
+          );
+        }
+
+        const textResizeStyle = await page.addStyleTag({
+          content: 'html { font-size: 200% !important; }',
+        });
+        try {
+          const resized = await measureMarks(page, 0);
+          if (resized.maxOverlap <= 1) {
+            throw new Error(
+              'Slider mark labels no longer overlap at 200% text-only resize; the gap may be fixed',
+            );
+          }
+          if (resized.labelBottomOverflow <= 1) {
+            throw new Error(
+              'Slider mark labels no longer overflow marginBottom at 200% text-only resize; the gap may be fixed',
+            );
+          }
+        } finally {
+          await textResizeStyle.evaluate((node) => node.remove());
+        }
+
+        const spacingStyle = await page.addStyleTag({
+          content:
+            '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }',
+        });
+        try {
+          const spaced = await measureMarks(page, 0);
+          if (spaced.maxOverlap <= 1) {
+            throw new Error(
+              'Slider mark labels no longer overlap under WCAG text spacing; the gap may be fixed',
+            );
+          }
+        } finally {
+          await spacingStyle.evaluate((node) => node.remove());
+        }
+      });
+
+      test('known gap: 200% page zoom from 640 to 320 CSS px causes responsive mark labels to overlap', async ({
+        pooled,
+      }) => {
+        const { page } = pooled;
+        await page.setViewportSize({ width: 640, height: 1024 });
+        try {
+          await renderFixture(page, ROUTE);
+          const wide = await measureMarks(page, 1);
+          if (wide.maxOverlap > 0) {
+            throw new Error(
+              `SliderA11yDenseMarks responsive slider already overlaps by ${wide.maxOverlap}px at 640 CSS px`,
+            );
+          }
+          await page.setViewportSize({ width: 320, height: 512 });
+          const narrow = await measureMarks(page, 1);
+          if (narrow.maxOverlap <= 1) {
+            throw new Error(
+              'Slider responsive mark labels no longer overlap at 320 CSS px; the gap may be fixed',
+            );
+          }
+        } finally {
+          await page.setViewportSize(DEFAULT_VIEWPORT);
+        }
+      });
+    });
+
     describe('Avatar', () => {
       // Deterministic clip check for 1.4.12 Text Spacing, which axe cannot cover.
       // Renders `LetterAvatars` and targets the two-character ("OP") avatar,
@@ -962,6 +1068,7 @@ function registerFocusVisibleSuites({ test, renderFixture, routes }) {
     { component: 'Chip', route: RING_ROUTE, selector: '.MuiChip-clickable' },
     { component: 'IconButton', route: RING_ROUTE, selector: '.MuiIconButton-root' },
     { component: 'Radio', route: RING_ROUTE, selector: '.MuiRadio-root' },
+    { component: 'Slider', route: RING_ROUTE, selector: '.MuiSlider-thumb' },
     { component: 'Switch', route: RING_ROUTE, selector: '.MuiSwitch-root' },
     { component: 'ToggleButton', route: RING_ROUTE, selector: '.MuiToggleButton-root' },
   ];
