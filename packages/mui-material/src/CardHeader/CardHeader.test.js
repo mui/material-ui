@@ -44,6 +44,20 @@ describe('<CardHeader />', () => {
     }),
   );
 
+  it('keeps zero counters in their slots and uses the avatar typography', () => {
+    const { container, setProps } = render(
+      <CardHeader avatar={0} action={0} title="Inbox" subheader="Unread" />,
+    );
+    expect(container.querySelector(`.${classes.avatar}`)).to.have.text('0');
+    expect(container.querySelector(`.${classes.action}`)).to.have.text('0');
+    expect(container.querySelector(`.${classes.title}`)).to.have.class(typographyClasses.body2);
+    expect(container.querySelector(`.${classes.subheader}`)).to.have.class(typographyClasses.body2);
+    setProps({ avatar: false, action: null });
+    expect(container.querySelector(`.${classes.avatar}`)).to.equal(null);
+    expect(container.querySelector(`.${classes.action}`)).to.equal(null);
+    expect(container.querySelector(`.${classes.title}`)).to.have.class(typographyClasses.h5);
+  });
+
   describe('without an avatar', () => {
     it('should render the title as headline text', () => {
       const cardHeader = render(<CardHeader title="Title" subheader="Subheader" />).container

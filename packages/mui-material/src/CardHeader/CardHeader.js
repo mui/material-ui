@@ -100,6 +100,7 @@ const CardHeader = React.forwardRef(function CardHeader(inProps, ref) {
     slotProps,
   };
 
+  const hasAvatar = Boolean(avatar) || avatar === 0;
   let title = titleProp;
   const [TitleSlot, titleSlotProps] = useSlot('title', {
     className: classes.title,
@@ -107,7 +108,7 @@ const CardHeader = React.forwardRef(function CardHeader(inProps, ref) {
     externalForwardedProps,
     ownerState,
     additionalProps: {
-      variant: avatar ? 'body2' : 'h5',
+      variant: hasAvatar ? 'body2' : 'h5',
       component: 'span',
     },
   });
@@ -122,7 +123,7 @@ const CardHeader = React.forwardRef(function CardHeader(inProps, ref) {
     externalForwardedProps,
     ownerState,
     additionalProps: {
-      variant: avatar ? 'body2' : 'body1',
+      variant: hasAvatar ? 'body2' : 'body1',
       color: 'textSecondary',
       component: 'span',
     },
@@ -166,12 +167,12 @@ const CardHeader = React.forwardRef(function CardHeader(inProps, ref) {
 
   return (
     <RootSlot {...rootSlotProps}>
-      {avatar && <AvatarSlot {...avatarSlotProps}>{avatar}</AvatarSlot>}
+      {hasAvatar && <AvatarSlot {...avatarSlotProps}>{avatar}</AvatarSlot>}
       <ContentSlot {...contentSlotProps}>
         {title}
         {subheader}
       </ContentSlot>
-      {action && <ActionSlot {...actionSlotProps}>{action}</ActionSlot>}
+      {(action || action === 0) && <ActionSlot {...actionSlotProps}>{action}</ActionSlot>}
     </RootSlot>
   );
 });
