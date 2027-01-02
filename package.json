@@ -113,7 +113,7 @@
     "globby": "17.0.0",
     "jsdom": "31.0.1",
     "lerna": "10.1.3",
-    "minimatch": "11.0.10",
+    "minimatch": "11.0.25",
     "nx": "24.1.1",
     "pkg-pr-new": "0.0.95",
     "playwright": "1.65.2",
